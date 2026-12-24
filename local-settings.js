@@ -1,5 +1,6 @@
 // Native state and component-local settings are deliberately separate. Controls
 // are built only while Extensions is visible, not when messages are streamed.
+export const isChristmasSeason=(now=new Date())=>{const m=now.getMonth()+1,d=now.getDate();return m===12&&d>=20&&d<=26;};
 export const fields=[
  ['外观',[
   ['theme','主题切换','day',[['day','日间'],['night','夜间'],['auto','跟随系统'],['schedule','按时段']]],
@@ -9,7 +10,7 @@ export const fields=[
   ['weightScope','文字粗细应用范围','chat',[['chat','聊天正文'],['all','正文和界面文字']]],
   ['reading-weight','文字粗细','400',[300,700,50]]]],
  ['圣诞主题',[
-  ['noel','启用平安夜来信',true],
+  ['noel','启用平安夜来信',isChristmasSeason()],
   ['noelMid','中间楼饰','star-line',[['star-line','微星短线'],['folio-num','信笺页序'],['snow-dot','冰晶微点'],['none','纯留白']]],
   ['noelLights','红银微灯','wire-twinkle',[['wire-twinkle','丝线错峰'],['red-silver','原版红银'],['minimal','极疏'],['still','红银常亮'],['off','关闭']]],
   ['noelIcons','圣诞细线图标',true],['noelSnow','启用微雪',true],['noelDrift','微雪位置','drift',[['drift','扉页与桌面两侧'],['cover','仅扉页飘雪'],['static','扉页静态微雪']]],

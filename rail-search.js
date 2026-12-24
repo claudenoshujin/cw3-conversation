@@ -35,15 +35,32 @@ export function mountRailSearch({doc,win,port,rail,brand,lane,onChoose}){
    async function run(ticket){
       if(ticket!==generation||signal.aborted)return;
       const ctrl=new AbortController();queryController=ctrl;
-      let done=false;
-      await port.searchLibrary(query,ctrl.signal,(kind,value)=>{
-         if(ticket!==generation||signal.aborted)return;
-         if(kind==='row'){if(value)items.set(value.key,value);}
-         if(kind==='excerpt'){const found=items.get(value.key);if(found)found.preview=value.preview;}
-         if(kind==='state'){done=value.done;if(!done)note.textContent='正在搜索 '+value.checked+'/'+value.total;}
-         lane.request('rail-search',()=>{if(ticket!==generation||signal.aborted)return;draw();if(done)note.textContent=items.size?'全部聊天 · '+items.size:'没有搜索结果';});
-      });
-      if(queryController===ctrl)queryController=null;
+      let done=false,failed=0;
+      try{
+       await port.searchLibrary(query,ctrl.signal,(kind,value)=>{
+          if(ticket!==generation||signal.aborted)return;
+          if(kind==='row'){if(value)items.set(value.key,value);}
+          if(kind==='excerpt'){const found=items.get(value.key);if(found)found.preview=value.preview;}
+          if(kind==='state'){
+            done=Boolean(value.done);failed=Number(value.failed)||0;
+            if(!done)note.textContent='正在搜索 '+value.checked+'/'+value.total+(failed?'（'+failed+' 个失败）':'');
+          }
+          lane.request('rail-search',()=>{
+            if(ticket!==generation||signal.aborted)return;
+            draw();
+            if(done){
+              if(failed>0)note.textContent=items.size?'全部聊天 · '+items.size+'（'+failed+' 个未搜索）':'搜索失败（'+failed+' 个未完成）';
+              else note.textContent=items.size?'全部聊天 · '+items.size:'没有搜索结果';
+            }
+          });
+       });
+      }catch(error){
+       if(ticket===generation&&!signal.aborted&&error?.name!=='AbortError'){
+         note.textContent='搜索失败，请稍后重试';
+       }
+      }finally{
+       if(queryController===ctrl)queryController=null;
+      }
    }
    function update(){
      cancelWork();query=input.value.trim();items=new Map();list.replaceChildren();

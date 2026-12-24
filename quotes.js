@@ -135,7 +135,7 @@ export function mountQuotes({doc,win,chat,header,port,lane,onNavigate}){
    const meta=mk('div','cwn-quotes-head');count=mk('span','');meta.append(count,button('导出文本','cwn-quote-export',exportAll,scope));
    draft=mk('div','cwn-quotes-draft');draftText=mk('p','');draft.append(draftText,button('收藏选中文字','',()=>void save(),scope));
    list=mk('div','cwn-quote-list');panel.append(title,draft,meta,list);doc.body.append(panel);refresh();dismiss.focus();
-   doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!doc.querySelector('dialog[open]'))close();},{signal:scope});
+   doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!doc.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();close();}},{signal:scope,capture:true});
    doc.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!paper.contains(e.target))close(false);},{signal:scope,capture:true});
  }
  const unsub=port.subscribe(['CHAT_CHANGED'],()=>{active=null;bubble.hidden=true;syncDraft();});

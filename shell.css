@@ -281,6 +281,17 @@ html[data-cwn] #chat>.mes .mes_text>pre>.cwn-code-head{height:34px;margin-bottom
 html[data-cwn] #chat>.mes .mes_text>pre:has(>.cwn-code-head)>code{display:block;box-sizing:border-box;border:1px solid #d9d7ca;border-radius:12px;background:#efede2!important;color:var(--cwn-ink);min-height:45px;padding:8px 12px;font-size:16px;}
 html[data-cwn-theme=night] #form_sheld #send_form{border-color:var(--cwn-line)!important;}
 html[data-cwn-theme=night] #chat>.mes .mes_text>pre:has(>.cwn-code-head)>code{background:var(--cwn-quote)!important;border-color:var(--cwn-line);}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre:not([id],[style],[data-component]):has(>code){background:transparent!important;border:0;}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre:not([id],[style],[data-component])>code{background:#efede2!important;border:1px solid #d9d7ca;border-radius:12px;color:#1f1e1d;}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code.hljs,html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code :is(.hljs,.hljs-subst,.hljs-code,.hljs-formula){color:#1f1e1d;}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code :is(.hljs-comment,.hljs-quote){color:#625f57;}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code :is(.hljs-punctuation,.hljs-operator,.hljs-tag){color:#59554c;}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code :is(.hljs-string,.hljs-regexp,.hljs-addition,.hljs-meta-string,.hljs-meta .hljs-string){color:#2b6137;background:transparent;}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code :is(.hljs-keyword,.hljs-selector-tag,.hljs-doctag,.hljs-template-tag,.hljs-meta-keyword,.hljs-meta .hljs-keyword){color:#9e3e22;}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code :is(.hljs-number,.hljs-literal,.hljs-symbol,.hljs-bullet,.hljs-attr,.hljs-attribute,.hljs-link,.hljs-selector-id,.hljs-selector-attr,.hljs-selector-pseudo,.hljs-char.escape_){color:#1d5388;}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code :is(.hljs-title,.hljs-title.function_,.hljs-section,.hljs-selector-class){color:#5b3f8c;}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code :is(.hljs-built_in,.hljs-type,.hljs-title.class_,.hljs-variable,.hljs-params,.hljs-name,.hljs-property,.hljs-template-variable){color:#7a4d11;}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code :is(.hljs-deletion,.hljs-meta){color:#a32828;background:transparent;}
 html[data-cwn-mode=desktop][data-cwn-theme=day]{--cwn-bg:#fcfcfb;}
 html[data-cwn-mode=desktop] #sheld{position:fixed!important;top:52px!important;bottom:0!important;height:auto!important;min-height:0!important;}
 html[data-cwn-mode=desktop] .cwn-header{height:52px;padding-inline:20px 14px;}
@@ -623,6 +634,7 @@ html[data-cwn] #chat>.mes .timestamp{font:400 11px/1.4 var(--cwn-sans);color:var
 html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.ch_name>.flex-container:first-child{padding-inline:0}
 html[data-cwn] #chat>.mes[is_user=false] .mes_text{line-height:1.72}
 html[data-cwn] #chat>.mes .mes_text :is(pre,code){color:var(--cwn-ink)}
+html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text code:not(pre code){background:#efede2;color:#8c3b20;border:1px solid #d9d7ca;border-radius:5px;padding:1px 5px}
 html[data-cwn] .cwn-header[data-portrait]:after{content:"";position:absolute;top:100%;left:0;right:0;height:14px;pointer-events:none;background:linear-gradient(var(--cwn-bg),transparent)}
 html[data-cwn-mode=mobile] #form_sheld #send_form #send_but{opacity:1!important;filter:none!important;background:#141413;color:white}
 html[data-cwn-mode=mobile] #form_sheld #send_form[data-cwn-draft] #send_but{background:#c96442}
@@ -843,6 +855,12 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  #openai_api_usage{color:var(--r6accent);font-size:12.5px}
  .r6padded{padding:12px 16px}
  .r6padded>small{flex:1}
+ .cwn-r86-page #tagList:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 16px 12px;margin:0;min-height:0;max-height:none;overflow:visible}
+ .cwn-r86-page #tagList:empty{display:none!important;padding:0}
+ .cwn-r86-page #tagList .tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--edge);background:var(--r6hi);color:var(--r6ink);font:450 12.5px/1.35 var(--cwn-sans);margin:0;max-width:100%;box-sizing:border-box}
+ .cwn-r86-page #tagList .tag .tag_name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .cwn-r86-page #tagList .tag .tag_remove{display:inline-flex;align-items:center;cursor:pointer;opacity:.75;flex:none}
+ .cwn-r86-page #tagList .tag .tag_remove:hover{opacity:1}
  .r6api>.r6col>section{min-width:0}
  .r6tabs{gap:18px;border-bottom:1px solid var(--hair);margin:0 0 18px;overflow:auto;scrollbar-width:none}
  .r6tabs .r6btn.r6tab{height:38px;min-height:38px;padding:0 4px 8px;border-radius:0;color:var(--muted)!important}
@@ -1086,7 +1104,7 @@ html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_bl
 html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name{order:2;display:flex;align-items:center!important;justify-content:flex-end!important;gap:8px;height:auto;flex-wrap:nowrap}
 html[data-cwn] #sheld #chat>.mes[is_user=true]>.mes_block>.ch_name .name_text{display:none!important}
 html[data-cwn] #sheld #chat>.mes[is_user=true]>.mes_block>.ch_name .mes_buttons{margin-inline:2px!important;position:relative;inset:auto}
-html[data-cwn] #sheld #chat>.mes>.mes_block>.ch_name small.timestamp{display:block;max-width:4.95ch;white-space:nowrap;text-overflow:clip;overflow:hidden;direction:rtl;text-align:right;font-variant-numeric:tabular-nums}
+html[data-cwn] #sheld #chat>.mes>.mes_block>.ch_name small.timestamp{display:block;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;direction:ltr;text-align:start;font-variant-numeric:tabular-nums}
 html[data-cwn-mode=mobile] .cwn-floor-nav{top:auto;right:67px;bottom:15px}
 html[data-cwn-mode=mobile] #cwn-rail{width:min(320px,90vw)!important}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recent-wrap .cwn-history-face{width:31px!important;height:31px!important;min-width:31px!important}

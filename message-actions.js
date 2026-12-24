@@ -1,8 +1,9 @@
 import {icons} from './ui-icons.js';
 /** Native message controls stay in their native row. Own only the opted-in visual lane. */
 export function mountMessageActions({doc, chat, lane, port}) {
- const life=new AbortController(), mounted=new Map(), active=life.signal;
- let last=null,controls=null;
+ const life=new AbortController(), mounted=new Map(), active=life.signal, win=doc.defaultView;
+ let last=null,controls=null,settleTimer=0,settleTries=0;
+ function clearSettle(){if(settleTimer){win?.clearTimeout(settleTimer);settleTimer=0;}settleTries=0;}
  const glyph={
    left:'<path d="m14 6-6 6 6 6"/>',right:'<path d="m10 6 6 6-6 6"/>',
    roll:'<path d="M20 7v5h-5m3.9-3.7a7 7 0 1 0 .6 6.3"/>'
@@ -48,7 +49,7 @@ export function mountMessageActions({doc, chat, lane, port}) {
    // A user row temporarily becomes last during a send. Keep the existing
    // toolbar mounted and hidden by .last_mes rather than deleting it mid-frame.
    // Move the same controls only when there is an actual assistant target.
-   if(!record)return;
+   if(!record){clearSettle();return;}
    if(!controls){
      const picker=create('span','cwn-row-variants'),count=create('output','cwn-row-count');
      const left=icon('上一条回复','left'),right=icon('下一条回复','right'),roll=icon('重新生成','roll');
@@ -64,11 +65,21 @@ export function mountMessageActions({doc, chat, lane, port}) {
    const value=data.count?(data.current+1)+'/'+data.count:'';
    if(count.textContent!==value)count.textContent=value;
    if(picker.hidden!==!data.count)picker.hidden=!data.count;
-   const busy=port.isBusy()||!port.swipeAvailable();
+   const available=port.swipeAvailable();
+   const busy=port.isBusy()||!available;
    const disable=(control,on)=>{if(control.disabled!==on)control.disabled=on;};
    disable(left,busy||data.count<2);
    disable(right,busy||data.count<1);
    disable(roll,busy||data.count<1);
+   if(available)clearSettle();
+   else if(!port.isBusy()&&!settleTimer&&settleTries<25&&win&&!active.aborted){
+     settleTimer=win.setTimeout(()=>{
+       settleTimer=0;
+       if(active.aborted)return;
+       settleTries++;
+       lane.request('mes-action-last',latest);
+     },120);
+   }
  }
  function rebuild(){
    for(const row of mounted.keys())if(row.parentElement!==chat)forget(row);
@@ -77,12 +88,12 @@ export function mountMessageActions({doc, chat, lane, port}) {
  }
  function onRow(id){if(Number.isInteger(Number(id)))lane.request('mes-action-'+id,()=>{mount(chat.querySelector(':scope>.mes[mesid="'+Number(id)+'"]'));latest();});}
  const off=[
-   port.subscribe(['CHAT_CHANGED','MORE_MESSAGES_LOADED'],()=>{releaseMenu?.();lane.request('mes-actions-mounted',rebuild);}),
+   port.subscribe(['CHAT_CHANGED','MORE_MESSAGES_LOADED'],()=>{clearSettle();releaseMenu?.();lane.request('mes-actions-mounted',rebuild);}),
    port.subscribe(['MESSAGE_DELETED'],()=>releaseMenu?.()),
-   port.subscribe(['CHARACTER_MESSAGE_RENDERED','MESSAGE_SWIPED','MESSAGE_EDITED','MESSAGE_UPDATED'],onRow),
+   port.subscribe(['CHARACTER_MESSAGE_RENDERED','MESSAGE_EDITED','MESSAGE_UPDATED'],onRow),
+   port.subscribe(['MESSAGE_SWIPED'],id=>{settleTries=0;onRow(id);}),
    port.subscribe(['GENERATION_STARTED','GENERATION_ENDED','GENERATION_STOPPED','MESSAGE_DELETED','USER_MESSAGE_RENDERED'],()=>lane.request('mes-action-last',latest)),
  ];
- const win=doc.defaultView;
  let releaseMenu=null;
  let current=null;
  function menuPlacement(anchor){
@@ -114,23 +125,32 @@ export function mountMessageActions({doc, chat, lane, port}) {
      });strip.append(b);
    }
    function native(sel){return ()=>row.querySelector(sel)?.click()}
-   function edit(sel){
+   function edit(sel,finish=false){
      if(port.isBusy()||doc.getElementById('curEditTextarea'))return;
      row.querySelector('.mes_edit')?.click();
      let tries=0;function dispatch(){
        if(active.aborted||!match())return;
        if(!row.querySelector('#curEditTextarea')){if(++tries<10)win.requestAnimationFrame(dispatch);return}
        const target=row.querySelector(sel);
-       if(target&&!target.matches('[disabled],.disabled')&&target.getClientRects().length)target.click();
+       if(target&&!target.matches('[disabled],.disabled')&&target.getClientRects().length){
+         target.click();
+         if(finish)win.requestAnimationFrame(()=>{
+           if(active.aborted)return;
+           win.requestAnimationFrame(()=>{
+             if(active.aborted)return;
+             doc.getElementById('curEditTextarea')?.closest('.mes')?.querySelector('.mes_edit_cancel')?.click();
+           });
+         });
+       }
      }win.requestAnimationFrame(dispatch);
    }
    add('copy','复制文字',native('.mes_copy'));
    add('bookmark','收藏',()=>row.dispatchEvent(new win.CustomEvent('cwn-bookmark-row',{bubbles:true})));
    const mutable=!port.isBusy()&&!doc.getElementById('curEditTextarea');
    add('branch','分支',native('.mes_create_branch'),mutable&&!!row.querySelector('.mes_create_branch'));
-   add('clone','克隆消息',()=>edit('.mes_edit_copy'),mutable&&!!row.querySelector('.mes_edit_copy'));
-   add('up','上移',()=>edit('.mes_edit_up'),mutable&&!!row.previousElementSibling?.matches('.mes'));
-   add('down','下移',()=>edit('.mes_edit_down'),mutable&&!!row.nextElementSibling?.matches('.mes'));
+   add('clone','克隆消息',()=>edit('.mes_edit_copy',true),mutable&&!!row.querySelector('.mes_edit_copy'));
+   add('up','上移',()=>edit('.mes_edit_up',true),mutable&&!!row.previousElementSibling?.matches('.mes'));
+   add('down','下移',()=>edit('.mes_edit_down',true),mutable&&!!row.nextElementSibling?.matches('.mes'));
    add('erase','删除',()=>edit('.mes_edit_delete'),mutable&&!!row.querySelector('.mes_edit_delete'));
    const more=doc.createElement('button');more.className='cwn-expand-inline';more.type='button';more.innerHTML=icons.more;more.setAttribute('aria-label','其他原生操作');
    more.addEventListener('click',()=>{strip.toggleAttribute('data-expanded');more.setAttribute('aria-expanded',String(strip.hasAttribute('data-expanded')))});strip.append(more);
@@ -146,7 +166,8 @@ export function mountMessageActions({doc, chat, lane, port}) {
  chat.addEventListener('click',e=>{
    if(e.target.closest?.('.cwn-save-row')){e.target.closest('.mes')?.dispatchEvent(new win.CustomEvent('cwn-bookmark-row',{bubbles:true}));return}
    const menuToggle=e.target.closest?.('.extraMesButtonsHint');if(menuToggle&&chat.contains(menuToggle)){e.preventDefault();e.stopPropagation();menuPlacement(menuToggle);return;}
-   const button=e.target.closest('button[data-cwn-mes]');if(!button||button.disabled||!chat.contains(button))return;
+   const button=e.target.closest?.('button[data-cwn-mes]');
+   if(!button||button.disabled||!chat.contains(button)||!button.closest('.mes_buttons')||(button!==controls?.left&&button!==controls?.right&&button!==controls?.roll))return;
    const row=button.closest('.mes');if(row!==port.atLast())return;
    const action=button.dataset.cwnMes;
    if(action==='roll')port.regenerate(row);
@@ -157,5 +178,5 @@ export function mountMessageActions({doc, chat, lane, port}) {
    }
  },{signal:active});
  rebuild();
- return ()=>{life.abort();releaseMenu?.();off.forEach(fn=>fn());for(const row of mounted.keys())forget(row);};
+ return ()=>{life.abort();clearSettle();releaseMenu?.();off.forEach(fn=>fn());for(const row of mounted.keys())forget(row);};
 }

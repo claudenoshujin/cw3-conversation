@@ -110,7 +110,9 @@ export function mountRegions({ doc, window:win, port, lane }) {
   off.push(()=>{releaseSurface?.();panelWatch?.disconnect();presetOff?.();extensionLease?.abort();settingsOff?.();holder.removeAttribute('data-cwn-native-open');nativeCloseLife?.abort();nativeClose?.remove();paintPresetSurface(false);chatShell?.removeAttribute('data-cwn-rail-shift');});
   let releaseNew=null;
   function openNewChat(){
-    if(port.isBusy()||releaseNew||doc.querySelector('dialog[open]'))return false;
+    if(port.isBusy()){win.toastr?.info?.('正在生成回复，请稍后再试。');return false;}
+    if(doc.querySelector('dialog[open]'))return false;
+    if(releaseNew){win.toastr?.info?.('正在打开新建对话确认，请稍候。');return false;}
     const draft=textarea?.value?.trim()||doc.getElementById('curEditTextarea')||doc.querySelector('#file_form input[type=file]')?.files?.length;
     if(draft){win.toastr?.info?.('请先处理草稿、附件或正在编辑的消息。');return false;}
     let modalAbort,timer;
@@ -139,7 +141,20 @@ export function mountRegions({ doc, window:win, port, lane }) {
   const composeNew=button('','cwn-compose-new',openNewChat);
   composeNew.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c-4.75 0-8.6 3.35-8.6 7.5 0 2.15 1.03 4.08 2.7 5.45l-.75 3.85 4.05-2.05c.83.2 1.7.3 2.6.3 4.75 0 8.6-3.35 8.6-7.55S16.75 3.6 12 3.6Z" fill="currentColor"/><path d="M12 7.9v6.4M8.8 11.1h6.4" stroke="white" stroke-width="1.7" stroke-linecap="round"/></svg>';set(composeNew,'aria-label','新建对话');
   let tempPending=false;
-  const temp=button('','cwn-temp',async()=>{if(tempPending)return;tempPending=true;try{await port.temporary();}finally{tempPending=false;paintHeader();}},'chat');
+  const temp=button('','cwn-temp',async()=>{
+    if(tempPending){win.toastr?.info?.('正在打开临时聊天，请稍候。');return;}
+    if(port.isBusy()){win.toastr?.info?.('正在生成回复，请稍后再试。');return;}
+    if(textarea?.value?.trim()){win.toastr?.info?.('请先处理输入框草稿，再进入临时聊天。');return;}
+    tempPending=true;
+    try{
+      const ok=await port.temporary();
+      if(!ok&&!lifetime.signal.aborted){
+        if(port.isBusy())win.toastr?.info?.('正在生成回复，请稍后再试。');
+        else if(textarea?.value?.trim())win.toastr?.info?.('请先处理输入框草稿，再进入临时聊天。');
+        else if(port.canTemporary())win.toastr?.info?.('当前无法打开临时聊天，请稍后再试。');
+      }
+    }finally{tempPending=false;paintHeader();}
+  },'chat');
   set(temp,'aria-label','临时聊天');
   temp.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M3.6 20.3V12.05a8.45 8.45 0 1 1 16.9 0V20.3l-2.86-2.05-2.81 2.05-2.81-2.05-2.81 2.05-2.81-2.05z"/><circle cx="8.15" cy="11.9" r="1" fill="currentColor" stroke="none"/><circle cx="15.9" cy="11.9" r="1" fill="currentColor" stroke="none"/></svg>';
   header.append(toggle,title,more,composeNew,temp);

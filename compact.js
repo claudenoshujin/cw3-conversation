@@ -63,7 +63,7 @@ export function makeMenu(doc){
    if(e.key==='Escape'||e.key==='ArrowLeft'){e.preventDefault();e.stopImmediatePropagation();back();return}
    if(e.key==='Tab'){close(true);return}
    if(!panel.contains(e.target))return;
-   if(e.key==='ArrowRight'&&e.target.hasAttribute('aria-haspopup')){e.preventDefault();e.target.click();return}
+   if(e.key==='ArrowRight'){e.preventDefault();e.stopImmediatePropagation();if(e.target.hasAttribute?.('aria-haspopup'))e.target.click();return}
    const nodes=focusable(),i=nodes.indexOf(doc.activeElement),j=({ArrowDown:i+1,ArrowUp:i-1,Home:0,End:nodes.length-1})[e.key];
    if(j!=null&&nodes.length){e.preventDefault();nodes[(j+nodes.length)%nodes.length].focus()}
   },{signal,capture:true});

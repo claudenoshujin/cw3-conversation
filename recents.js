@@ -7,7 +7,7 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
  const filter=make('button','cwn-recent-filter','全部 ▾');filter.type='button';filter.setAttribute('aria-pressed','false');
  const list=make('div','cwn-recent-items');container.append(filter,list);
  const rows=new Map();
- let visible=false,dirty=true,reading=null,epoch=0,items=[],account=null,stars=new Map(),starOnly=false,menu=null,menuLife=null,terminalPending=false;
+ let visible=false,dirty=true,reading=null,epoch=0,items=[],account=null,stars=new Map(),starOnly=false,menu=null,menuLife=null,terminalPending=false,loadError=false;
  const recordKey=item=>JSON.stringify([item?.group?'group':'character',String(item?.group||item?.avatar||''),String(item?.file??item?.file_name??'').replace(/\.jsonl$/i,'')]);
  const ref=item=>({group:item.group||'',avatar:item.avatar||'',file_name:item.file+'.jsonl'});
  const storage=()=>account?'cw3:chat-tools:'+account+':favorites':'';
@@ -76,6 +76,17 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    row.addEventListener('click',()=>onNativeChoice(record.item));
    more.addEventListener('click',()=>more.getAttribute('aria-expanded')==='true'?closeMenu():openMenu(record.item,more));return record;
  }
+ function buildErrorNotice(compact){
+   const box=make('div','cwn-recent-error');box.setAttribute('role','status');
+   box.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:'+(compact?'6px 10px':'10px')+';margin:0 6px;border:1px solid var(--cwn-line);border-radius:9px;background:var(--cwn-card);color:var(--cwn-muted);font:400 12.5px/1.4 var(--cwn-sans)';
+   const text=make('span','',compact?'刷新失败，显示上次缓存':'最近对话加载失败');
+   text.style.cssText='min-width:0;flex:1;overflow-wrap:anywhere';
+   const retry=make('button','cwn-recent-retry','重试');retry.type='button';
+   retry.style.cssText='flex:none;padding:4px 9px;border:1px solid var(--cwn-line);border-radius:7px;color:var(--cwn-ink);font:500 12px/1.2 var(--cwn-sans)';
+   retry.addEventListener('click',()=>{dirty=true;void load();});
+   box.append(text,retry);
+   return box;
+ }
  function paint(){
    if(!visible)return;
    const existing=new Set(), groups=new Map(), fragment=doc.createDocumentFragment(), pinned=port.pinnedSnapshot(), current=port.activeRecent(true);
@@ -90,7 +101,13 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
      rec.row.title=item.file;if(item.key===current)rec.row.setAttribute('aria-current','true');else rec.row.removeAttribute('aria-current');groups.get(day).append(rec.wrap);
    }
    for(const k of rows.keys())if(!existing.has(k))rows.delete(k);
-   if(!existing.size)fragment.append(make('p','cwn-recent-empty-note',starOnly?'没有收藏的聊天':'没有近期对话'));
+   if(loadError){
+     if(!items.length)fragment.append(buildErrorNotice(false));
+     else{
+       fragment.prepend(buildErrorNotice(true));
+       if(!existing.size)fragment.append(make('p','cwn-recent-empty-note',starOnly?'没有收藏的聊天':'没有近期对话'));
+     }
+   }else if(!existing.size)fragment.append(make('p','cwn-recent-empty-note',starOnly?'没有收藏的聊天':'没有近期对话'));
    list.replaceChildren(fragment);
  }
  // Native terminal event invalidates at most one record. Closed rail keeps only a dirty bit.
@@ -137,8 +154,8 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    try{
      if(!account){account=await port.currentAccount();if(!visible||ticket!==epoch)return;readStars();}
      const data=await port.readRecents(controller.signal,[...stars.values()]);
-     if(visible&&ticket===epoch){items=data;list.removeAttribute('data-error');paint();succeeded=true;}
-   }catch(error){if(visible&&ticket===epoch){dirty=true;if(error?.name!=='AbortError')list.setAttribute('data-error','');}}
+     if(visible&&ticket===epoch){items=data;loadError=false;paint();succeeded=true;}
+   }catch(error){if(visible&&ticket===epoch){dirty=true;if(error?.name!=='AbortError'){loadError=true;paint();}}}
    finally{if(reading===controller){reading=null;if(succeeded&&visible){if(dirty)void load();else refreshCurrent();}}}
  }
  function show(on){
@@ -147,7 +164,11 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    if(dirty)void load();else refreshCurrent();
  }
  filter.addEventListener('click',()=>{starOnly=!starOnly;filter.setAttribute('aria-pressed',String(starOnly));filter.textContent=starOnly?'收藏 ▾':'全部 ▾';paint();},{signal});
- const off=port.subscribe(['APP_READY','CHAT_CHANGED','CHAT_RENAMED','CHAT_DELETED','GROUP_CHAT_DELETED'],()=>{terminalPending=false;dirty=true;if(visible)void load();});
+ const reload=()=>{terminalPending=false;dirty=true;if(visible)void load();};
+ const off=port.subscribe(['APP_READY','CHAT_CHANGED'],reload);
+ const offRenamed=port.subscribe(['CHAT_RENAMED'],(a,b)=>{port.syncPinnedRename?.(a,b);reload();});
+ const offDeleted=port.subscribe(['CHAT_DELETED'],a=>{port.syncPinnedDelete?.(a,false);reload();});
+ const offGroupDeleted=port.subscribe(['GROUP_CHAT_DELETED'],a=>{port.syncPinnedDelete?.(a,true);reload();});
  const offTerminal=port.subscribe(['GENERATION_ENDED'],()=>{terminalPending=true;refreshCurrent();});
- return {show,dispose(){show(false);life.abort();off();offTerminal();rows.clear();list.remove();filter.remove();}};
+ return {show,dispose(){show(false);life.abort();off();offRenamed();offDeleted();offGroupDeleted();offTerminal();rows.clear();list.remove();filter.remove();}};
 }

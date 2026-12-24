@@ -63,7 +63,7 @@ export function mountQuickPeople({doc,win,chat,header,port,root,lane}){
     finally{pending=false}
    },{signal});
    doc.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!anchor.contains(e.target))close(false)},{capture:true,signal});
-   doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!doc.querySelector('dialog[open]'))close()},{signal});
+   doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!doc.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();close()}},{capture:true,signal});
  }
  const reduce=win.matchMedia('(prefers-reduced-motion: reduce)');
  function reset(){win.clearTimeout(stopTimer);stopTimer=0;until=0;motion.removeAttribute('data-looking-back')}

@@ -227,9 +227,38 @@ export function dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,ch
   }
   render();watch(pick,render)
  }
- function renderCharacter(){
+ function characterFormStale(current){
+  const form=$('form_create');
+  if(!form)return false;
+  if(form.getAttribute('actiontype')!=='editcharacter')return true;
+  const pole=$('avatar_url_pole');
+  return Boolean(pole&&current?.avatar&&pole.value!==current.avatar);
+ }
+ async function reloadCurrentCharacter(){
+  const job=++groupJob;
+  reset();panel.scrollTop=0;heading('角色卡','正在载入角色…');
+  try{
+   const host=await import(new URL('script.js',doc.baseURI).href);
+   if(job!==groupJob||life.signal.aborted||!visible)return;
+   const ctx=win.SillyTavern?.getContext?.(),rawId=ctx?.characterId,id=Number(rawId);
+   if(rawId==null||rawId===''||!Number.isInteger(id)||!ctx?.characters?.[id]||ctx?.groupId){reset();characters(true);return}
+   if(typeof host.select_selected_character==='function')await host.select_selected_character(rawId);
+   else if(port.isBusy()){
+    win.toastr?.info?.('正在生成中，暂时无法载入当前角色卡。');
+    reset();characters(true);return;
+   }else if(typeof host.selectCharacterById==='function')await host.selectCharacterById(id,{switchMenu:false});
+   else if(typeof ctx.selectCharacterById==='function')await ctx.selectCharacterById(id,{switchMenu:false});
+   if(job!==groupJob||life.signal.aborted||!visible)return;
+   reset();if(!renderCharacter(true))characters(true);
+  }catch(e){
+   if(job===groupJob&&!life.signal.aborted&&visible){reset();characters(true)}
+   console.error('CW3 reload character',e);
+  }
+ }
+ function renderCharacter(reloaded=false){
   const c=win.SillyTavern.getContext(),current=c.characters?.[c.characterId];
   if(!current||c.groupId||!$('description_textarea')||!$('firstmessage_textarea'))return false;
+  if(!reloaded&&characterFormStale(current)){void reloadCurrentCharacter();return true}
   const back=()=>{reset();panel.scrollTop=0;characters(true)};
   const h=heading('角色卡');btn(h,'‹ 全部角色',back,'r6flat c87-return');
   const project=section(root,'','c87-hero'),line=D(project,'r6flex c87-main');
@@ -289,7 +318,10 @@ export function dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,ch
    borrow(card,n);if(enhance&&!phone)simpleAction(card.previousElementSibling,'expand','放大'+card.previousElementSibling.textContent.trim(),()=>native(enhance),'r6flat')
   }
   const moreOptions=section(L);btn(row(moreOptions,'备选开场白'),(current.data?.alternate_greetings?.length||0)+' 条 · 管理',()=>native(by('.open_alternate_greetings')),'r6flat');
-  const tags=section(R,'标签');const tag=$('tagInput');if(tag){const line=D(tags,'r6flex r6padded');borrow(line,tag);const all=by('.tags_view');if(all)borrow(line,all)}
+  const tags=section(R,'标签'),tag=$('tagInput'),tagList=$('tagList');
+  const tagView=$('rm_ch_create_block')?.querySelector('.tags_view')||tag?.parentElement?.querySelector('.tags_view')||by('#form_create .tags_view')||many(panel,'.tags_view').find(n=>!n.closest('#rm_group_chats_block'));
+  if(tag||tagView){const line=D(tags,'r6flex r6padded');if(tag)borrow(line,tag);if(tagView)borrow(line,tagView)}
+  if(tagList)borrow(tags,tagList);
   const links=section(R,'关联');
   btn(row(links,'角色世界书'),(current.data?.extensions?.world||'未绑定')+' ›',()=>bridge.scope('character'),'r6flat');
   btn(row(links,'聊天世界书'),(c.chatMetadata?.world_info||'未绑定')+' ›',()=>bridge.scope('chat'),'r6flat');
@@ -362,12 +394,23 @@ export function dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,ch
   if(actor.group)btn(bar,'当前群聊 · 成员管理',()=>openGroupManager(actor.group),'r6primary c100-current-group');
   else if(actor.name)btn(bar,'当前角色',()=>{reset();panel.scrollTop=0;characters()});
   simpleAction(bar,'plus','创建角色',()=>stageCreation('character'));simpleAction(bar,'users','新建群聊',()=>stageCreation('group'));
-  const tags=by('.rm_tag_filter');for(const [name,sel] of [['文件夹','.filterByFolder'],['标签','.manageTags'],['收藏','.filterByFavorites']]){
-   const n=tags?.querySelector(sel);if(n)btn(bar,name,x=>{native(n);x.classList.toggle('on')})
+  const charMenu=$('rm_characters_block')||$('rm_print_characters_block')?.closest('.right_menu');
+  const tags=charMenu?.querySelector('.rm_tag_filter, #rm_tag_filter')||$('rm_tag_filter')||by('.rm_tag_filter:has(.filterByFolder)')||by('.rm_tag_filter');
+  const isTagActive=n=>!!n&&(n.classList.contains('selected')||n.classList.contains('excluded')||n.classList.contains('is-selected')||n.getAttribute('aria-pressed')==='true'||n.dataset.state==='SELECTED'||n.dataset.state==='EXCLUDED');
+  const filterSyncs=[];
+  let syncCount=null;
+  const syncFilters=()=>{for(const fn of filterSyncs)fn();syncCount?.()};
+  for(const [name,sel,toggle] of [['文件夹','.filterByFolder',true],['标签','.manageTags',false],['收藏','.filterByFavorites',true]]){
+   const target=()=>tags?.querySelector(sel);
+   if(!target())continue;
+   const b=btn(bar,name,()=>{const cur=target();if(!cur)return;native(cur);if(toggle){syncFilters();defer(syncFilters)}});
+   if(toggle)filterSyncs.push(()=>b.classList.toggle('on',isTagActive(target())));
   }
+  if(tags){syncFilters();watch(tags,syncFilters,{attributes:true,attributeFilter:['class','data-state','aria-pressed'],childList:true,subtree:true})}
   const sort=D(bar,'r6flex r6sorting');el('span','','排序',sort);borrow(sort,'character_sort_order');const mode=simpleAction(bar,'grid','切为网格',()=>native('charListGridToggle'),'r6flat c114-grid-toggle');
   const syncGrid=()=>{const on=doc.body.classList.contains('charListGrid');glyph(mode,on?'list':'grid',on?'切为列表':'切为网格');mode.setAttribute('aria-pressed',String(on))};
   syncGrid();watch(doc.body,syncGrid,{attributes:true,attributeFilter:['class']});
+  const pagination=$('rm_print_characters_pagination');
   const line=D(root,'r6flex r6worldtitle');const count=el('h3','','全部角色',line);borrow(line,'rm_print_characters_pagination');if(phone)line.append(sort);
   const list=borrow(root,'rm_print_characters_block');
   if(!list)return openNative();
@@ -403,9 +446,19 @@ export function dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,ch
   on(list,'click',()=>defer(syncBulk),{capture:true});
   if(status)watch(status,syncBulk,{childList:true,subtree:true});
   forget.push(()=>{if(list.classList.contains('bulk_select'))native('bulkEditButton')});
+  const isFiltered=()=>Boolean(search?.value?.trim()||tags?.querySelector('.selected,.excluded,.is-selected,[aria-pressed="true"],[data-state="SELECTED"],[data-state="EXCLUDED"]'));
+  const isPaginated=()=>Boolean(pagination?.querySelector('li.paginationjs-next:not(.disabled),li.paginationjs-prev:not(.disabled)'));
+  const updateCount=pageCount=>{
+   const ctx=win.SillyTavern?.getContext?.();
+   const total=(Array.isArray(ctx?.characters)?ctx.characters.filter(Boolean).length:0)+(Array.isArray(ctx?.groups)?ctx.groups.filter(Boolean).length:0);
+   if(!isFiltered())count.textContent='全部角色   '+(total||pageCount);
+   else if(isPaginated())count.textContent=total?'本页 '+pageCount+'（共 '+total+'）':'本页 '+pageCount;
+   else count.textContent=total?'已筛选 '+pageCount+' / '+total:'已筛选 '+pageCount;
+  };
+  syncCount=()=>updateCount(many(list,':scope > :is(.character_select,.group_select)').length);
   const decorate=()=>{
    const rows=many(list,':scope > :is(.character_select,.group_select)');
-   count.textContent='全部角色   '+rows.length;
+   updateCount(rows.length);
    for(const r of rows){
     if(r.querySelector('.r6charactions'))continue;
     const n=r.querySelector('.ch_name');if(n)n.title=n.textContent.trim();
@@ -417,6 +470,8 @@ export function dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,ch
    }
   };
   decorate();watch(list,decorate);
+  if(pagination)watch(pagination,syncCount,{childList:true,subtree:true});
+  if(search)on(search,'input',()=>defer(syncCount,200));
   on(list,'click',e=>{if(list.classList.contains('bulk_select')||e.target.closest('.r6charactions'))return;const group=e.target.closest('.group_select[data-grid]');if(group){e.preventDefault();e.stopPropagation();openGroupManager(group.dataset.grid);return}const character=e.target.closest('.character_select[data-chid]');if(character){e.preventDefault();e.stopPropagation();openCharacterCard(Number(character.dataset.chid))}},{capture:true});
  }
  function persona(){

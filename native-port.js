@@ -31,17 +31,94 @@ export function createNativePort(doc, context) {
     return { name: group?.name ?? ctx?.characters?.[ctx?.characterId]?.name ?? '', file: ctx?.chatId ?? '', persona: ctx?.name1 ?? 'User', group:String(group?.id??'') };
   }
   function recentReady(){return Boolean(context()?.getRequestHeaders&&(context()?.characters?.length || context()?.groups?.length));}
-  function pinStore(){
-    try{const out=JSON.parse(context()?.accountStorage?.getItem('pinnedChats')??'{}');return out&&typeof out==='object'&&!Array.isArray(out)?out:{};}catch{return {};}
+  const cwPinKey='cw3:pinnedChats';
+  function readJsonStore(key){
+    try{const out=JSON.parse(context()?.accountStorage?.getItem(key)??'{}');return out&&typeof out==='object'&&!Array.isArray(out)?out:{};}catch{return {};}
   }
-  function pinKey(record){return (record.group?'group_'+record.group:'')+(record.avatar?'char_'+record.avatar:'')+'_'+record.file+'.jsonl';}
+  function nativePinStore(){return readJsonStore('pinnedChats');}
+  function cwPinStore(){
+    const raw=readJsonStore(cwPinKey);
+    const pinned=raw.pinned&&typeof raw.pinned==='object'&&!Array.isArray(raw.pinned)?raw.pinned:{};
+    const unpinned=raw.unpinned&&typeof raw.unpinned==='object'&&!Array.isArray(raw.unpinned)?raw.unpinned:{};
+    return {pinned,unpinned};
+  }
+  function saveCwPinStore(overlay){
+    const store=context()?.accountStorage;if(!store?.setItem)return false;
+    try{store.setItem(cwPinKey,JSON.stringify({pinned:overlay.pinned,unpinned:overlay.unpinned}));return true;}catch{return false;}
+  }
+  function pinStore(){
+    const native=nativePinStore(), cw=cwPinStore(), out={};
+    for(const [k,v] of Object.entries(native)){
+      if(!Object.hasOwn(cw.unpinned,k)&&v&&typeof v==='object')out[k]=v;
+    }
+    for(const [k,v] of Object.entries(cw.pinned)){
+      if(v&&typeof v==='object')out[k]=v;
+    }
+    return out;
+  }
+  function pinKey(record){
+    const file=String(record?.file??record?.file_name??'').replace(/\.jsonl$/i,'');
+    return (record?.group?'group_'+record.group:'')+(record?.avatar?'char_'+record.avatar:'')+'_'+file+'.jsonl';
+  }
   function isPinned(record){return Object.hasOwn(pinStore(),pinKey(record));}
+  // Keep ST's 'pinnedChats' untouched so its in-memory welcome cache never clobbers CW pins on rename.
   function togglePinned(record){
     const store=context()?.accountStorage;if(!store?.setItem)return false;
-    const state={...pinStore()},key=pinKey(record);
-    if(Object.hasOwn(state,key))delete state[key];
-    else state[key]={group:record.group,avatar:record.avatar,file_name:record.file+'.jsonl'};
-    try{store.setItem('pinnedChats',JSON.stringify(state));return true;}catch{return false;}
+    const file=String(record?.file??record?.file_name??'').replace(/\.jsonl$/i,'');
+    if(!file||(!record?.group&&!record?.avatar))return false;
+    const key=pinKey(record), native=nativePinStore(), cw=cwPinStore();
+    const pinnedNow=Object.hasOwn(cw.pinned,key)||(Object.hasOwn(native,key)&&!Object.hasOwn(cw.unpinned,key));
+    if(pinnedNow){
+      delete cw.pinned[key];
+      if(Object.hasOwn(native,key))cw.unpinned[key]=true;
+      else delete cw.unpinned[key];
+    }else{
+      delete cw.unpinned[key];
+      if(!Object.hasOwn(native,key))cw.pinned[key]={group:String(record.group??''),avatar:String(record.avatar??''),file_name:file+'.jsonl'};
+    }
+    return saveCwPinStore(cw);
+  }
+  function syncPinnedRename(first,second){
+    let oldFile='',newFile='',group='',avatar='';
+    if(first&&typeof first==='object'){
+      oldFile=String(first.oldFileName??first.oldName??first.old??'');
+      newFile=String(first.newFileName??first.newName??first.new??'');
+      group=String(first.group??first.groupId??'');
+      avatar=String(first.avatar??'');
+    }else{
+      oldFile=String(first??'');
+      newFile=String(second??'');
+    }
+    oldFile=oldFile.replace(/\.jsonl$/i,'');
+    newFile=newFile.replace(/\.jsonl$/i,'');
+    if(!oldFile||!newFile||oldFile===newFile)return false;
+    if(!group&&!avatar){const owner=chatIdentity();group=owner.group;avatar=owner.avatar;}
+    if(!group&&!avatar)return false;
+    const oldKey=pinKey({group,avatar,file:oldFile}), newKey=pinKey({group,avatar,file:newFile});
+    const cw=cwPinStore();
+    let changed=false;
+    if(Object.hasOwn(cw.pinned,oldKey)){
+      delete cw.pinned[oldKey];
+      cw.pinned[newKey]={group,avatar,file_name:newFile+'.jsonl'};
+      changed=true;
+    }
+    if(Object.hasOwn(cw.unpinned,oldKey)){
+      delete cw.unpinned[oldKey];
+      cw.unpinned[newKey]=true;
+      changed=true;
+    }
+    return changed?saveCwPinStore(cw):false;
+  }
+  function syncPinnedDelete(target,isGroup=false){
+    const file=String(typeof target==='string'?target:(target?.file_name??target?.file??target?.id??'')).replace(/\.jsonl$/i,'');
+    if(!file)return false;
+    const owner=chatIdentity(), group=isGroup?owner.group:'', avatar=isGroup?'':owner.avatar;
+    if(!group&&!avatar)return false;
+    const key=pinKey({group,avatar,file}), cw=cwPinStore();
+    let changed=false;
+    if(Object.hasOwn(cw.pinned,key)){delete cw.pinned[key];changed=true;}
+    if(Object.hasOwn(cw.unpinned,key)){delete cw.unpinned[key];changed=true;}
+    return changed?saveCwPinStore(cw):false;
   }
   function shortTitle(file,name,group){
     if(group||!file||/^\d{10,}$/.test(file))return String(name||file||'');
@@ -262,7 +339,8 @@ export function createNativePort(doc, context) {
     try{const user=await import(new URL('scripts/user.js',doc.baseURI).href), name=user.getCurrentUserHandle?.();return typeof name==='string'&&name?name:null;}catch{return null;}
   }
   async function searchLibrary(query, signal, emit){
-    const ctx=context();if(!ctx?.getRequestHeaders||!query||signal.aborted)return;
+    if(!query||signal.aborted)return;
+    const ctx=context();if(!ctx?.getRequestHeaders)throw Error('搜索服务未就绪');
     const base=new URL('./',doc.baseURI), needle=query.toLocaleLowerCase();
     const actors=[
       ...(ctx.characters??[]).filter(a=>a?.avatar).map(a=>({name:String(a.name??''),avatar:String(a.avatar),group:''})),
@@ -270,10 +348,11 @@ export function createNativePort(doc, context) {
     ];
     const fetchLocal=async(rel,body)=>{
       const r=await doc.defaultView.fetch(new URL(rel,base),{method:'POST',headers:ctx.getRequestHeaders(),signal,body:JSON.stringify(body)});
-      return r.ok?await r.json():[];
+      if(!r.ok)throw Error('HTTP '+r.status);
+      return await r.json();
     };
-    const result=[];let next=0,checked=0;
-    emit('state',{checked,total:actors.length,done:false});
+    const result=[];let next=0,checked=0,failed=0;
+    emit('state',{checked,total:actors.length,failed,done:false});
     const search=async()=>{
       while(next<actors.length&&!signal.aborted){
         const actor=actors[next++];
@@ -286,8 +365,11 @@ export function createNativePort(doc, context) {
             const item={...actor,key:JSON.stringify([actor.group||actor.avatar,file]),file,preview:String(row.preview_message??'').slice(0,170),last:Date.parse(row.last_mes)||0};
             result.push(item);emit('row',item);
           }
-        }catch{}
-        if(!signal.aborted)emit('state',{checked:++checked,total:actors.length,done:false});
+        }catch(error){
+          if(signal.aborted||error?.name==='AbortError')return;
+          failed++;
+        }
+        if(!signal.aborted)emit('state',{checked:++checked,total:actors.length,failed,done:false});
       }
     };
     await Promise.all(Array.from({length:Math.min(4,actors.length)},search));
@@ -303,11 +385,13 @@ export function createNativePort(doc, context) {
             const text=String(items[i]?.mes??'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' '),found=text.toLocaleLowerCase().indexOf(needle);
             if(found<0)continue;emit('excerpt',{key:a.key,preview:text.slice(Math.max(0,found-42),found+needle.length+65)});break;
           }
-        }catch{}
+        }catch(error){
+          if(signal.aborted||error?.name==='AbortError')return;
+        }
       }
     };
     await Promise.all(Array.from({length:Math.min(3,top.length)},snippets));
-    if(!signal.aborted)emit('state',{checked,total:actors.length,done:true});
+    if(!signal.aborted)emit('state',{checked,total:actors.length,failed,done:true});
   }
   return {
     personaImage:async()=>{
@@ -381,7 +465,7 @@ export function createNativePort(doc, context) {
       ctl.value=String(next);doc.defaultView.jQuery(ctl).trigger('input',{forced:true});
       ctl.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));return true;
     },
-    recentReady,readRecents,activeRecent,followRecent,closeArchiveHint,isPinned,pinnedSnapshot:()=>{const view=pinStore();return record=>Object.hasOwn(view,pinKey(record));},togglePinned,nodes, closeOtherDrawers: keep => {for(const [key,id] of Object.entries(endpoint))if(key!==keep&&by(id)?.querySelector(':scope > .drawer-content.openDrawer'))drawer(key);}, drawer, subscribe, info, drawerPanel: key => by(endpoint[key])?.querySelector(':scope > .drawer-content'),
+    recentReady,readRecents,activeRecent,followRecent,closeArchiveHint,isPinned,pinnedSnapshot:()=>{const view=pinStore();return record=>Object.hasOwn(view,pinKey(record));},togglePinned,syncPinnedRename,syncPinnedDelete,nodes, closeOtherDrawers: keep => {for(const [key,id] of Object.entries(endpoint))if(key!==keep&&by(id)?.querySelector(':scope > .drawer-content.openDrawer'))drawer(key);}, drawer, subscribe, info, drawerPanel: key => by(endpoint[key])?.querySelector(':scope > .drawer-content'),
     ready: () => Boolean(context() && nodes().chat && nodes().textarea && nodes().holder),
     isBusy: () => doc.body?.dataset.generating === 'true' || context()?.isGenerating?.() === true,
     nativeHistory: () => invoke(by('option_select_chat')),

@@ -69,7 +69,7 @@ export function mountReading({doc, win, chat, port, header, beforeOpen}) {
    mode.addEventListener('change',()=>switchStory(mode.checked),{signal});story.append(mode);
    avatars.append(check);pane.append(story,avatars);doc.body.append(pane);
    doc.addEventListener('pointerdown',e=>{if(!pane.contains(e.target)&&!toggle.contains(e.target))dismiss(false);},{capture:true,signal});
-   doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!doc.querySelector('dialog[open]')){e.preventDefault();dismiss();}},{signal});
+   doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!doc.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();dismiss();}},{capture:true,signal});
    close.focus();
  }
  return {avatars(v){avatar=v?'on':'off';paint();},close:dismiss,dispose(){root.removeAttribute('data-c90');dismiss(false);controller.abort();toggle.remove();chat.style.removeProperty('--cwn-reading-spacing');delete chat.dataset.cwnAvatars;chat.removeAttribute('data-cwn-spacing');}};
