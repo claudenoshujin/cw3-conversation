@@ -1,6 +1,7 @@
 import { installClawdPointer } from './clawd-pointer.js';
-import ambientTimes from './clawd-ambient-times.js';
 import { createIdleBlink } from './clawd-idle-blink.js';
+// 闲着时随机播的小动作和时长，和 clawd-ambient-art.css 里的一致。
+const ambientMs={around:2100,spin:1200,lean:1900,hide:2900,tramp:1600,scratch:1300,crouch:1300,heart:1900,point:1500,facepalm:1900};
 export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,header,rail}){
  const style=doc.createElement('link');style.rel='stylesheet';style.href=new URL('./clawd-art.css',import.meta.url);doc.head.append(style);owned.add(style);
  const button=doc.createElement('button');button.type='button';button.className='cwn-clawd';button.title='Clawd';button.setAttribute('aria-label','Clawd');
@@ -53,14 +54,14 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
        doc.head.append(link);owned.add(link);
      }
      if(!await ambientCSS||!ambientAllowed())return;
-     const choices=Object.keys(ambientTimes).filter(x=>x!==ambientLast&&(!pile?.riders()||quietRider.has(x)));
+     const choices=Object.keys(ambientMs).filter(x=>x!==ambientLast&&(!pile?.riders()||quietRider.has(x)));
      const next=choices[Math.floor(Math.random()*choices.length)];
-     if(!next)return;ambientLast=next;play(next,ambientTimes[next].ms);
+     if(!next)return;ambientLast=next;play(next,ambientMs[next]);
    },ambientFirst?18000:22000+Math.round(Math.random()*14000));
  }
  function reconcileAmbient(){
    idleBlink.update();
-   if(ambientTimes[state]&&(!motionReady()))play('');
+   if(ambientMs[state]&&(!motionReady()))play('');
    else ambient();
  }
  function motionReady(){return !passive()&&!doc.hidden&&root.dataset.cwnHalloween!=='on';}

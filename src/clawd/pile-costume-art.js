@@ -20,7 +20,6 @@ export function halloweenPileCells(name,eyes,pose,face,by,night=false){
   if(name!=='cowboy'){
     if(pose==='stand')grid(['...#.#....#.#...','...#.#....#.#...'],0,by+8);
     if(pose==='dangleA')grid(['...#.#....#.#...','...#.#..........','...#.#..........'],0,by+8);
-    if(pose==='dangleB')grid(['...#.#....#.#...','..........#.#...','..........#.#...'],0,by+8);
   }
   return c;
 }

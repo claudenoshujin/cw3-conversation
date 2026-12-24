@@ -1,2 +1,0 @@
-// Static artwork timing metadata only.
-export default {"press":{"ms":300,"loop":false},"grab":{"ms":400,"loop":false},"drag":{"ms":800,"loop":true},"fly":{"ms":400,"loop":true},"land":{"ms":1100,"loop":false},"pet":{"ms":2200,"loop":false},"poke1":{"ms":600,"loop":false},"poke2":{"ms":700,"loop":false},"poke3":{"ms":700,"loop":false},"poke4":{"ms":1100,"loop":false},"rage":{"ms":1500,"loop":false}};

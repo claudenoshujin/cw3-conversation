@@ -1,5 +1,6 @@
-import clocks from './clawd-clip-timings.js';
 import {clamp,clawdLimits,groundX,flightPath,trackPoint,throwSpeed} from './clawd-kinetics.js';
+// 各动作的动画时长，和 clawd-input-art.css 里的一致。
+const clipMs={land:1100,pet:2200,poke1:600,poke2:700,poke3:700,poke4:1100,rage:1500};
 const zero={x:0,y:0},round=n=>Math.round(n*10)/10;
 /** One captured gesture, one bounded landing lease, no passive frame loop. */
 export function installClawdPointer({button,win,listen,play,resume,isMotionOff,prepare,ride,measure,form}){
@@ -31,7 +32,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
  function finish(x,y=0,id=null,animate=true){
    clearFlight();parkedOn=id;button.toggleAttribute('data-c155-seated',Boolean(id));
    setPoint(x,y);ride?.finish(pose.x,pose.y,id);
-   if(animate&&physics())play('land',clocks.land.ms,resume);
+   if(animate&&physics())play('land',clipMs.land,resume);
    else resume();
    trackSize();
  }
@@ -44,7 +45,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
  function tap(){
    const t=now();taps=t-lastTap<680?taps+1:1;lastTap=t;
    const next=taps<5?'poke'+taps:'rage';
-   play(next,clocks[next]?.ms||1050,resume);
+   play(next,clipMs[next],resume);
  }
  function startFall(velocity=zero,cancelled=false){
    if(!bounds){finish(0,0,null,false);return;}
@@ -115,7 +116,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    try{button.setPointerCapture?.(e.pointerId);}catch{}
    if(!wasAir)hold=win.setTimeout(()=>{
      hold=0;if(!session||session.drag)return;
-     session.held=true;play('pet',clocks.pet.ms,resume);
+     session.held=true;play('pet',clipMs.pet,resume);
    },600);
    trackSize();
  });
