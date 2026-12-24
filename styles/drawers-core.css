@@ -148,6 +148,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6col>.r6sect:first-child>.r6label,.r6col>.r6label:first-child{margin-top:0}
  .r6row{padding:var(--cwn-sp-md) var(--cwn-sp-lg);min-height:var(--cwn-row);justify-content:space-between;gap:var(--cwn-sp-lg)}
  .r6card>.r6row+.r6row{border-top:1px solid var(--hair)}
+ .r6card>#context_story_string_inject_settings{gap:var(--cwn-sp-sm);padding:0 var(--cwn-sp-lg) var(--cwn-sp-md)}
  .r6control{width:55%;justify-content:flex-end;line-height:1.45}
  .r6check .r6control,.r6control:has(>input[type=checkbox]),.r6control:has(>.r6btn:only-child){width:auto}
  .r6check{cursor:pointer}

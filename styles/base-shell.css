@@ -60,7 +60,7 @@ html[data-cwn] #send_but,html[data-cwn] #mes_stop,html[data-cwn] #extensionsMenu
 .cwn-navitem{height:var(--cwn-ctl);flex:none;padding:0 var(--cwn-rail-pad);font-size:var(--cwn-fs-md);font-weight:500;text-align:start;letter-spacing:0;}
 .cwn-icon{width:20px;height:20px;object-fit:contain;flex:none;filter:grayscale(1);color:inherit}
 html[data-cwn-theme=night] .cwn-icon{filter:grayscale(1) invert(1)}
-.cwn-history{text-align:left;font-size:var(--cwn-fs-sm);color:var(--cwn-muted)!important;height:var(--cwn-ctl);padding:0 var(--cwn-rail-pad);margin-top:var(--cwn-sp-xl)!important}
+.cwn-history{text-align:left;font-size:var(--cwn-fs-sm);color:var(--cwn-muted)!important;flex:none;height:var(--cwn-ctl);padding:0 var(--cwn-rail-pad);margin-top:var(--cwn-sp-xl)!important}
 .cwn-more{color:var(--cwn-muted)!important}
 .cwn-more-list{display:flex;flex-direction:column}
 .cwn-footer{border-top:1px solid var(--cwn-line);height:var(--cwn-row);display:flex;align-items:center;justify-content:space-between;margin-top:auto;}
@@ -122,7 +122,7 @@ html[data-cwn] #chat>.mes .mes_buttons{color:var(--cwn-muted);filter:none;text-s
 .cwn-nav{flex-shrink:0;}
 .cwn-recents{overflow:auto;min-height:0;flex:1;scrollbar-width:thin;padding-bottom:var(--cwn-sp-md)}
 .cwn-footer{flex-shrink:0;}
-.cwn-recent-items{display:flex;flex-direction:column;gap:var(--cwn-sp-lg)}
+.cwn-recent-items{display:flex;flex-direction:column;gap:var(--cwn-sp-lg);padding-top:var(--cwn-sp-sm)}
 .cwn-recent-group{font:400 var(--cwn-fs-sm)/1.2 var(--cwn-sans);color:var(--cwn-muted);}
 .cwn-rail .cwn-recent-row{min-width:0;width:100%;height:var(--cwn-ctl);padding:0 var(--cwn-rail-pad);font:500 var(--cwn-fs-md)/1.2 var(--cwn-sans);overflow:hidden;}
 .cwn-recent-row :is(img,.cwn-recent-empty){width:28px;height:28px;flex:none;border-radius:50%;object-fit:cover;}
