@@ -115,6 +115,7 @@ html[data-cwn] [data-cwn-group-manager] .c100-group-tab {
  border:0;border-radius:var(--cwn-r-sm);background:transparent;font:550 var(--cwn-fs-sm)/1.35 var(--cwn-sans);
  position:relative;isolation:isolate;
 }
+html[data-cwn] [data-cwn-group-manager] .c100-group-tab:not([aria-selected=true]) {z-index:1;}
 html[data-cwn] [data-cwn-group-manager] .c100-group-tab[aria-selected=true] {color:var(--g-ink);font-weight:620;}
 html[data-cwn] [data-cwn-group-manager] .c100-group-tab[aria-selected=true]::before {
  content:'';position:absolute;inset:0;z-index:-1;transform-origin:0 0;border-radius:var(--cwn-r-sm);

@@ -175,7 +175,6 @@ export function mountExtensions(kit,{remount,initial={}}={}){
   const tabs=D(main,'r6tabs');
   const box=D(h,'c94-drawer-search');svg(box,'search');
   const search=filter(box,'搜索扩展',v=>{query=v;refresh()});search.value=query;
-  el('span','r6help','点击名称打开扩展的设置。',h);
   let sortMode=false;
   const sortBtn=btn(h,'',()=>{sortMode=!sortMode;paintSort();refresh()},'c87-sort-toggle c94-drawer-sort');
   function paintSort(){

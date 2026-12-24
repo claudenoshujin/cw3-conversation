@@ -8,7 +8,7 @@ export function mountPreferences(kit,options={}){
    render(i);panel.scrollTop=0;
    root.querySelector('.c113-pref-title')?.focus({preventScroll:true});
   }
-  const h=heading(names[active],active?'设置与操作由酒馆保存。':'色彩、显示方式、尺寸与动效。');
+  const h=heading(names[active]);
   const title=h.querySelector('h2');title.classList.add('c113-pref-title');title.tabIndex=-1;
   const nested=D(null,'r6subnav');nav.querySelector('[data-path=preferences]')?.after(nested);
   names.forEach((s,i)=>{const b=btn(nested,s,()=>hop(i),i===active?'on':'');if(i===active)b.setAttribute('aria-current','page')});

@@ -499,6 +499,8 @@ html[data-cwn] #right-nav-panel .r6-characters .r6charbar>.c114-grid-toggle{disp
 html[data-cwn] #right-nav-panel .r6-characters #rm_print_characters_block:not(.bulk_select) .r6charactions{justify-self:end!important}
 @media(max-width:535px){
  html[data-cwn] #right-nav-panel .r6-characters .r6charbar{flex-wrap:wrap;align-items:center;row-gap:var(--cwn-sp-sm)}
+ /* 窄屏放不下会单独占一行；同一个功能在旁边的“⋯”菜单里。 */
+ html[data-cwn] #right-nav-panel .r6-characters .r6charbar>.c114-grid-toggle{display:none!important}
 }
 
 html[data-cwn] #WorldInfo .c114-world-toolbar{justify-content:flex-end;min-height:var(--cwn-ctl);margin-bottom:var(--cwn-sp-xs)}

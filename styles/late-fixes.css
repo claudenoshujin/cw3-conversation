@@ -272,6 +272,7 @@ html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[da
 @media(max-width:1050px){
  html[data-cwn][data-cwn-mode=desktop] {
   --cwn-preset-bound-x:clamp(12px,2vw,21px);--cwn-preset-nav-w:clamp(152px,20vw,186px);
+  @supports(width:round(1px,1px)){--cwn-preset-bound-x:round(clamp(12px,2vw,21px),1px);--cwn-preset-nav-w:round(clamp(152px,20vw,186px),1px)}
   & body > #cwn-rail, & body > .cwn-preset-backdrop {height:100dvh;bottom:auto}
   & body > .cwn-preset-sidebar,
   & #top-settings-holder #left-nav-panel.cwn-preset.openDrawer {

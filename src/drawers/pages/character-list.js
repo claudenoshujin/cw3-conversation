@@ -26,7 +26,6 @@ export function mountCharacterList(kit,{openCharacter,openGroup,showCurrentChara
   // Start at the collection, not the edit form of the active conversation.
   if(by('#rm_print_characters_block')?.closest('.right_menu')?.style.display==='none'||!$('rm_print_characters_block')?.getClientRects().length)native('rm_button_characters');
   const h=heading('角色卡'),search=borrow(h,'character_search_bar');if(search)search.placeholder='搜索角色名、标签、创作者备注';
-  el('span','r6help','一个角色就是一张卡，写上设定，就能开始对话。',h);
   simpleAction(h,'fileImport','导入角色',()=>native('character_import_button'),'r6desk');more(h,'角色卡操作',[['导入角色','character_import_button'],['从 URL 导入','external_import_button'],['新建群聊',()=>stageCreation('group')],['批量管理',()=>toggleBulk()],['切换网格／列表',()=>native('charListGridToggle')]]);
   const bar=D(root,'r6charbar r6flex');
   const actor=port.info();

@@ -8,6 +8,8 @@ html[data-cwn]{--cwn-fs-xs:12px;--cwn-fs-sm:13px;--cwn-fs-md:14px;--cwn-fs-lg:16
 /* 间距、控件高度和圆角只用这几档，用法在 docs/DESIGN.md。手机控件高一档，方便点按。 */
 html[data-cwn]{--cwn-sp-xs:4px;--cwn-sp-sm:8px;--cwn-sp-md:12px;--cwn-sp-lg:16px;--cwn-sp-xl:24px;--cwn-sp-2xl:32px;--cwn-ctl:36px;--cwn-ctl-sm:28px;--cwn-row:52px;--cwn-r-sm:8px;--cwn-r-md:12px;--cwn-r-lg:16px}
 html[data-cwn-mode=mobile]{--cwn-ctl:40px;--cwn-ctl-sm:32px}
+/* 桌面的设置页和弹窗地方够，留白放宽一档；侧栏、对话流和手机不变。 */
+html[data-cwn-mode=desktop] :is(#top-settings-holder,#completion_prompt_manager_popup,dialog.popup){--cwn-sp-lg:20px;--cwn-sp-xl:32px;--cwn-sp-2xl:40px;--cwn-row:60px}
 /* 聊天栏：正文、气泡、消息按钮和输入框共用一个栏宽和左右边距。--cwn-act-edge 把 17px 图标两侧的空白移到栏外，图标才和文字对齐。 */
 html[data-cwn]{--cwn-col:822px;--cwn-gutter:24px;--cwn-act-edge:calc((17px - var(--cwn-ctl-sm))/2)}
 html[data-cwn-mode=mobile]{--cwn-gutter:20px}
@@ -393,7 +395,9 @@ html[data-cwn] #left-nav-panel.cwn-preset.ap-panel-covering .cwn-preset-top{visi
 .cwn-generation-clock[data-done]{color:var(--cwn-ink);}
 html[data-cwn] #top-settings-holder[data-cwn-native-open]{z-index:63!important;}
 .cwn-preset-backdrop,.cwn-preset-sidebar{display:none;}
-html[data-cwn-mode=desktop]{--cwn-preset-bound-x:max(25px,5.6vw);--cwn-preset-bound-y:max(34px,6.45vh);--cwn-preset-nav-w:192px;--cwn-preset-list-w:clamp(230px,28vw,398px);}
+html[data-cwn-mode=desktop]{--cwn-preset-bound-x:max(25px,5.6vw);--cwn-preset-bound-y:max(34px,6.45vh);--cwn-preset-nav-w:192px;--cwn-preset-list-w:clamp(256px,32vw,398px);}
+/* 边距带小数时，切换页面后侧栏的字会发虚，取整到像素。 */
+@supports(width:round(1px,1px)){html[data-cwn-mode=desktop]{--cwn-preset-bound-x:round(max(25px,5.6vw),1px);--cwn-preset-bound-y:round(max(34px,6.45vh),1px);--cwn-preset-list-w:round(clamp(256px,32vw,398px),1px);}}
 html[data-cwn-mode=desktop] .cwn-preset-backdrop{display:block;position:fixed;z-index:62;inset:0;border:0;background:#0006;backdrop-filter:blur(2px);}
 html[data-cwn-mode=desktop] #top-settings-holder #left-nav-panel.cwn-preset.openDrawer{position:fixed!important;inset:var(--cwn-preset-bound-y) var(--cwn-preset-bound-x)!important;width:auto!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:none!important;box-sizing:border-box;padding:0 30px 20px calc(var(--cwn-preset-nav-w) + 30px)!important;border-radius:16px;overflow:auto;box-shadow:0 14px 56px #0003!important;}
 html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset .cwn-preset-top{padding-top:10px;}
@@ -405,6 +409,8 @@ html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset .cwn-preset-sidebar{displ
 .cwn-preset-side-link[hidden]{display:none;}
 .cwn-preset-side-link:hover{background:var(--cwn-hover);}
 .cwn-preset-side-link[aria-current]{position:relative;isolation:isolate;background:none;}
+/* 选中底色滑过时垫在其他项的文字下面，不盖住它们。 */
+.cwn-preset-side-link:not([aria-current]){position:relative;z-index:1;}
 .cwn-preset-side-link[aria-current]::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--cwn-hover);transform-origin:0 0;}
 html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset[data-cwn-preset=prompts] :is(.cwn-preset-filter,#completion_prompt_manager){max-width:var(--cwn-preset-list-w);}
 html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset #completion_prompt_manager_list li[data-pm-identifier]{min-height:36px;padding:5px 8px!important;}

@@ -74,7 +74,7 @@ html[data-cwn] #character_popup[data-cwn-character-advanced] #depth_prompt_div {
 html[data-cwn] #character_popup[data-cwn-character-advanced] #depth_prompt_div > div {min-inline-size:0;}
 html[data-cwn] #character_popup[data-cwn-character-advanced] #depth_prompt_div > div:nth-child(2) {flex:0 1 140px;}
 html[data-cwn] #character_popup[data-cwn-character-advanced] :is(#depth_prompt_depth,#depth_prompt_role) {margin-bottom:var(--cwn-sp-sm);}
-html[data-cwn] #character_popup[data-cwn-character-advanced] #talkativeness_slider {display:block;width:100%;margin-inline:0;}
+html[data-cwn] #character_popup[data-cwn-character-advanced] #talkativeness_slider {display:block;width:100%;margin:var(--cwn-sp-sm) 0!important;}
 html[data-cwn] #character_popup[data-cwn-character-advanced] .editor_maximize {margin-block:0;}
 html[data-cwn] #character_popup[data-cwn-character-advanced] #character_popup_ok {
  position:absolute;right:calc(var(--cwn-ctl) + var(--cwn-sp-sm));top:var(--cwn-sp-lg);z-index:2;display:flex;justify-content:center;align-items:center;
@@ -185,7 +185,7 @@ html[data-cwn] #character_popup[data-cwn-character-layout=sections] .c99-advance
  border-radius:var(--cwn-r-sm);background:var(--c97-card);line-height:1.5;min-height:100px;
 }
 html[data-cwn] #character_popup[data-cwn-character-layout=sections] .c99-advanced-pane .extension_token_counter {
- margin-top:var(--cwn-sp-xs);
+ margin-top:var(--cwn-sp-sm);
 }
 html[data-cwn] #character_popup[data-cwn-character-layout=sections] .c99-advanced-pane #talkativeness_div {
  padding-top:var(--cwn-sp-lg);border-top:1px solid var(--c97-line);
@@ -257,14 +257,16 @@ html[data-cwn] #right-nav-panel[data-c114-creation=group] .c114-creation-surface
 html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #avatar_div{min-height:0!important;flex:0 0 auto;align-items:center;gap:var(--cwn-sp-md)}
 html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #avatar_div_div{flex:0 0 50px;height:50px}
 html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #avatar_div_div img{margin:0}
-html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #avatar_controls{flex:1 1 200px;padding:0;align-items:stretch}
+html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #avatar_controls{flex:1 1 200px;padding:0;align-items:stretch;gap:var(--cwn-sp-sm)}
 html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #char-management-dropdown{width:100%}
 html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #spoiler_free_desc{margin:0;padding-inline:var(--cwn-sp-sm)}
 html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface .form_create_bottom_buttons_block{flex:0 1 auto;justify-content:flex-start}
-html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #avatar-and-name-block .expander{gap:var(--cwn-sp-md)}
+html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #avatar-and-name-block{gap:var(--cwn-sp-lg)}
+html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #avatar-and-name-block .expander{gap:var(--cwn-sp-md)!important}
+html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #tagInput{height:var(--cwn-ctl);margin-block:0}
 html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #character_name_pole{margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-md);font-size:var(--cwn-fs-sm)}
 html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface #form_create{padding:0}
-html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface .extension_token_counter{font-size:var(--cwn-fs-xs)}
+html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface .extension_token_counter{font-size:var(--cwn-fs-xs);margin-block-start:var(--cwn-sp-xs)}
 html[data-cwn] #right-nav-panel[data-c114-creation=character] .c114-creation-surface .open_alternate_greetings span{font-size:var(--cwn-fs-sm)}
 @media(max-width:535px){
  html[data-cwn] #right-nav-panel[data-c114-creation=group] .c114-creation-surface :is(.flex-container,.paginationjs){

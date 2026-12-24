@@ -232,4 +232,11 @@ html[data-cwn] dialog.popup[data-cwn-ext-manager] .extensions_info :is(.extensio
 
 html[data-cwn] dialog.popup[data-cwn-ext-manager] .extension_version{opacity:1;}
 
-
+/* 酒馆自带扩展的设置是整块借来的，标签和控件之间原本只有 0–2px，这里补成和其他页一样的间隔；第三方扩展保持原样。 */
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .cwn-r86-page [data-extension-detail]:not([data-extension-detail^="third-party/"]) .c153-settings {
+ & :not(.flex-container:not(.flexFlowColumn))>:is(label,small,span,.flex-container)+:is(select,textarea,input.text_pole),
+ & :is(label,small,h4)+.flex-container:has(>:is(select,input.text_pole)) {margin-block:var(--cwn-sp-sm) var(--cwn-sp-lg)!important;}
+ & .neo-range-input {margin-block:var(--cwn-sp-sm) var(--cwn-sp-lg)!important;}
+ & .title_restorable {gap:var(--cwn-sp-sm);margin-block:var(--cwn-sp-lg) var(--cwn-sp-sm);}
+ & .title_restorable>.menu_button {width:auto;white-space:nowrap;}
+}

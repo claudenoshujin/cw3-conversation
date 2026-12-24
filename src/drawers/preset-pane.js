@@ -151,7 +151,8 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  function openNativeEditor(){
    if(noPrompts()||frame||openedEditor||shell.dataset.cwnMode!=='desktop'||!editor||panel.classList.contains('ap-panel-covering'))return;
    frame=win.requestAnimationFrame(()=>{
-     frame=0;if(active.aborted||shell.dataset.cwnMode!=='desktop')return;
+     // 等这一帧时可能已经切到「参数」，不再打开，否则原生编辑窗会盖住页面。
+     frame=0;if(active.aborted||shell.dataset.cwnMode!=='desktop'||panel.dataset.cwnPreset!=='prompts')return;
      const trigger=target?.querySelector('.prompt-manager-edit-action');if(!trigger)return;
      openedEditor=true;trigger.click();win.jQuery?.(editor).stop(true,true);
    });

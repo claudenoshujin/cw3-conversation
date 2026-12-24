@@ -3,7 +3,6 @@ export function mountPersona(kit){
  const h=heading('用户角色');simpleAction(h,'plus','创建用户角色',()=>native('create_dummy_persona'),'r6mobile');
  const stats=by(':scope > :not(.cwn-r86-page) .user_stats_button');
  more(h,'用户角色操作',[['备份','personas_backup'],['导入','personas_restore'],['网格视图','persona_grid_toggle'],['使用统计',stats?()=>native(stats):null]]).classList.add('r6mobile');
- el('span','r6help','你在聊天中使用的身份，有自己的名字、头像和描述。',h);
  const [L,R]=cols(root,'r6persona'),tools=D(L,'r6flex r6search');const input=borrow(tools,'persona_search_bar');if(input)input.placeholder='搜索…';
  borrow(tools,'persona_sort_order');const list=$('user_avatar_block');
  const mobile=host.dataset.cwnMode==='mobile',current=D(L,'r6current');el('h3','r6label','当前',current);

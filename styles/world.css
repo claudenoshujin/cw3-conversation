@@ -423,11 +423,12 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edi
   align-self:stretch;text-align:start!important;color:var(--wi-mute);margin-bottom:var(--cwn-sp-xs);
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit [name=keywordsAndLogicBlock]{
-  gap:var(--cwn-sp-sm);align-items:end;
+  gap:var(--cwn-sp-lg) var(--cwn-sp-md);align-items:end;
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit [name=perEntryOverridesBlock]{
-  gap:var(--cwn-sp-sm);align-items:end;margin-block:0;
+  gap:var(--cwn-sp-lg) var(--cwn-sp-md);align-items:end;margin-block:0;
 }
+html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit [name=perEntryOverridesBlock] > .flex1{flex-basis:112px}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit [name=contentAndCharFilterBlock] > .world_entry_form_control > label > small > span > div{
   display:flex;gap:var(--cwn-sp-sm) var(--cwn-sp-lg);align-items:stretch;flex-wrap:wrap;
 }
@@ -508,7 +509,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edi
  display:none!important;
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section {
- display:grid;gap:var(--cwn-sp-sm);align-items:start;min-width:0;padding:var(--cwn-sp-md) var(--cwn-sp-lg);border-radius:var(--cwn-r-md);
+ display:grid;gap:var(--cwn-sp-lg);align-items:start;min-width:0;padding:var(--cwn-sp-lg);border-radius:var(--cwn-r-md);
  border:1px solid var(--wi-edge);background:var(--wi-plain);
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=writing] {
@@ -529,6 +530,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-sect
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=strategy] > .flex-container {
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cwn-sp-sm) var(--cwn-sp-lg);
 }
+html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=strategy] .flexFlowColumn {gap:var(--cwn-sp-sm);}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=strategy] label.checkbox {
  display:grid!important;grid-template-columns:var(--cwn-sw-w) minmax(0,1fr);column-gap:var(--cwn-sp-sm)!important;align-items:center;min-height:var(--cwn-ctl-sm);
 }
@@ -556,7 +558,8 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-sect
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit[data-c126-entry] {
  box-sizing:border-box;flex:1 1 100%;width:100%;align-items:start;
 }
-@media(min-width:1000px){
+/* 分两列后每列至少要放得下一行四个控件，窗口不够宽就保持一列。 */
+@media(min-width:1400px){
  html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit[data-c126-entry] {
   grid-template-columns:repeat(2,minmax(0,1fr));
  }
@@ -583,7 +586,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-sect
 /* R127: align native keyword inputs; match roles and sources to the same visual language. */
 @media(min-width:761px){
  html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=match] [name=keywordsAndLogicBlock]{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(94px,0.32fr);gap:var(--cwn-sp-sm);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(94px,0.32fr);gap:var(--cwn-sp-lg) var(--cwn-sp-md);
   align-items:start;
  }
  html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=match] [name=keywordsAndLogicBlock] > .keysecondary{

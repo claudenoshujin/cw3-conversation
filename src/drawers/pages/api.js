@@ -4,7 +4,7 @@ export function mountApi(kit){
  // form ownership, conditional data-source/data-type branches, and handlers.
  const main=$('main_api'),stock=main?.closest('#main-API-selector-block')?.parentElement;
  if(!main||!stock){openNative();return {}}
- heading('API 连接','选择服务、模型与连接配置');
+ heading('API 连接');
  const [L,R]=cols(root,'c113-api-grid');
  const connection=section(L,'接口与模型','c113-api-source');
  // 节点一挪动，酒馆的 i18n 就会把状态文字重译回“未连接”；等它译完（两轮微任务后）写回原文。

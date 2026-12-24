@@ -8,8 +8,8 @@ html[data-cwn] #top-settings-holder .drawer-content[data-cwn-live=api]{
  .c113-api-host :is(form,input,select,textarea,.select2,.select2-container,.flex-container,.inline-drawer,.inline-drawer-content,.toggle-description,[data-source],[data-type]){min-width:0;max-width:100%;box-sizing:border-box}
  .c113-api-host>#main-API-selector-block{margin:0;padding:var(--cwn-sp-md) 0 var(--cwn-sp-lg);border-bottom:1px solid var(--hair);width:100%}
  .c113-api-host>div[id]:not(#main-API-selector-block){margin:0;padding:var(--cwn-sp-md) 0 0;width:100%}
- .c113-api-host #main-API-selector-block::before{content:"接口类型";display:block;margin:0 0 var(--cwn-sp-xs);font-weight:550;font-size:var(--cwn-fs-sm)}
- .c113-api-host :is(h4,.range-block-title){font-weight:550;font-size:var(--cwn-fs-sm);line-height:1.5;color:var(--r6ink);text-shadow:none;margin:var(--cwn-sp-md) 0 var(--cwn-sp-xs);text-align:left}
+ .c113-api-host #main-API-selector-block::before{content:"接口类型";display:block;margin:0 0 var(--cwn-sp-sm);font-weight:500;font-size:var(--cwn-fs-sm)}
+ .c113-api-host :is(h4,.range-block-title){font-weight:500;font-size:var(--cwn-fs-sm);line-height:1.5;color:var(--r6ink);text-shadow:none;margin:var(--cwn-sp-lg) 0 var(--cwn-sp-sm);text-align:left}
  .c113-api-host :is(form,h4,small,p,ul,ol,[data-i18n=Connect],.menu_button,.online_status_text){overflow-wrap:anywhere}
  .c113-api-host :is(small,.toggle-description,.online_status_text){color:var(--muted);font-size:var(--cwn-fs-xs);line-height:1.45;text-shadow:none}
  .c113-api-host :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),textarea:not(.select2-search__field),select,.select2-selection){
@@ -17,6 +17,7 @@ html[data-cwn] #top-settings-holder .drawer-content[data-cwn-live=api]{
  }
  .c113-api-host :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),textarea,select){width:100%;min-width:0}
  .c113-api-host .menu_button{margin-block:0}
+ .c113-api-host .flex-container:has(>.api_button){margin-block-start:var(--cwn-sp-lg)}
  .c113-api-host ul{padding-inline-start:var(--cwn-sp-lg)}
  .c113-api-host .checkbox_label{align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl)}
  .c113-api-grid a{color:color-mix(in oklab,var(--r6accent) 80%,var(--r6ink))}
