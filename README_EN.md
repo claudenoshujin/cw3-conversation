@@ -10,6 +10,7 @@
   <img alt="Native ESM No Build" src="https://img.shields.io/badge/Runtime-Native%20ESM%20%C2%B7%20No%20Build-5E5D59?style=flat-square&labelColor=262624" />
   <img alt="Host Untouched" src="https://img.shields.io/badge/Host-Untouched%20%C2%B7%20Clean%20Rollback-4F6F52?style=flat-square&labelColor=262624" />
   <img alt="Themes" src="https://img.shields.io/badge/Themes-Official%20%C2%B7%20Plain%20%C2%B7%20Noel-8C4A32?style=flat-square&labelColor=262624" />
+  <a href="LICENSE"><img alt="License GPL-3.0-only" src="https://img.shields.io/badge/License-GPL--3.0--only-3D3D3A?style=flat-square&labelColor=262624" /></a>
 </p>
 
 [简体中文](README.md) | English

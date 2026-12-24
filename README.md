@@ -10,6 +10,7 @@
   <img alt="Native ESM No Build" src="https://img.shields.io/badge/%E6%9E%B6%E6%9E%84-%E5%8E%9F%E7%94%9F%20ESM%20%C2%B7%20%E9%9B%B6%E6%9E%84%E5%BB%BA-5E5D59?style=flat-square&labelColor=262624" />
   <img alt="Host Untouched" src="https://img.shields.io/badge/%E5%AE%BF%E4%B8%BB-%E9%9B%B6%E4%BF%AE%E6%94%B9%20%C2%B7%20%E5%81%9C%E7%94%A8%E5%8D%B3%E8%BF%98%E5%8E%9F-4F6F52?style=flat-square&labelColor=262624" />
   <img alt="Themes" src="https://img.shields.io/badge/%E4%B8%BB%E9%A2%98-%E5%AE%98%E7%BD%91%20%C2%B7%20%E7%BA%AF%E7%99%BD%20%C2%B7%20%E5%9C%A3%E8%AF%9E-8C4A32?style=flat-square&labelColor=262624" />
+  <a href="LICENSE"><img alt="License GPL-3.0-only" src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF-GPL--3.0--only-3D3D3A?style=flat-square&labelColor=262624" /></a>
 </p>
 
 简体中文 | [English](README_EN.md)
