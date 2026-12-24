@@ -170,14 +170,23 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
     if (titleName.textContent !== text) titleName.textContent = text;
     temp.hidden = !port.canTemporary();
     chat.toggleAttribute('data-cwn-group', !!model.group);
-    const { form, textarea } = port.nodes();
-    textarea.placeholder = form.classList.contains('no-connection')
-      ? textarea.getAttribute('no_connection_text')
-      : model.name
-        ? (root.hasAttribute('data-c90') ? '对' + model.name + '说些什么…' : '回复 ' + model.name)
-        : welcome ? '回复 Assistant' : textarea.getAttribute('connected_text');
+    paintPlaceholder();
     rail.syncPersonaLabel(model.persona);
   }
+
+  function paintPlaceholder() {
+    const { form, textarea } = port.nodes(), { name } = port.info();
+    const text = form.classList.contains('no-connection')
+      ? textarea.getAttribute('no_connection_text')
+      : name
+        ? (root.hasAttribute('data-c90') ? '对' + name + '说些什么…' : '回复 ' + name)
+        : port.welcomeState().show ? '回复 Assistant' : textarea.getAttribute('connected_text');
+    if (textarea.placeholder !== text) textarea.placeholder = text;
+  }
+  // API 状态一变，酒馆就会改回自己的提示文字，而且不发事件。
+  const placeholderWatch = new win.MutationObserver(paintPlaceholder);
+  placeholderWatch.observe(port.nodes().textarea, { attributes: true, attributeFilter: ['placeholder'] });
+  off.push(() => placeholderWatch.disconnect());
 
   off.push(prefs.subscribe(['genTimer', 'halloween', 'layout', 'story'], (key, value) => {
     if (key === 'genTimer') clock.setting(value);

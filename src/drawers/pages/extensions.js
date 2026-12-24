@@ -134,7 +134,7 @@ export function mountExtensions(kit){
   const localAliases={'third-party/st-chatu8':'智绘姬 文生图','third-party/Extension-TypingIndicator':'正在输入 输入提示','quick-reply':'快捷回复 QR quick replies','third-party/JS-Slash-Runner':'酒馆助手 Tavern Helper JS Slash Runner'};
   const stockList=m.extensionNames.map(id=>{
    const manifest=m.getExtensionManifest(id),a=manifest||{},name=a.display_name||id.split('/').at(-1);
-   return{id,label:id===core?'Claude Web':nativeExtensionLabels[id]||name,sourceName:name,manifest,aliases:[name,localAliases[id]],version:a.version,third:id.startsWith('third-party/'),update:a.isUpToDate===false};
+   return{id,label:id===core?'Claude Web':nativeExtensionLabels[id]||name,sourceName:name,manifest,aliases:[name,localAliases[id]],version:a.version,third:id.startsWith('third-party/')};
   });
   const labels=new Map(),labelKey=s=>s.trim().toLocaleLowerCase();
   for(const item of stockList){const key=labelKey(item.sourceName);labels.set(key,(labels.get(key)||0)+1)}
@@ -183,7 +183,7 @@ export function mountExtensions(kit){
    btn(row(ctl,'旧版 Extras API'),'打开',extras,'r6flat c131-old-extras').setAttribute('aria-label','旧版 Extras API');
    btn(row(ctl,'管理扩展','使用酒馆原生启停与版本管理。'),'打开',()=>native('extensions_details'),'r6flat').setAttribute('aria-label','管理扩展');
   }else actionLine(ctl,'旧版 Extras API','plug',extras,'c131-old-extras');
-  const names=['全部','有更新','已停用','已隐藏'];
+  const names=['全部','已停用','已隐藏'];
   const tabsButtons=names.map((name,i)=>tab(tabs,name,()=>{mode=i;paintTabs();refresh()}));
   const install=simpleAction(h,'plus','安装扩展',()=>native('third_party_extension_button'),phone?'c187-install':'c132-ext-install');
   install.setAttribute('aria-label','安装扩展');
@@ -211,11 +211,11 @@ export function mountExtensions(kit){
     return;
    }
    const q=search.value.trim().toLocaleLowerCase();
-   const matches=[...stockList,...components].filter(r=>(!q||[r.label,r.id,r.version,...r.aliases].some(v=>String(v||'').trim().toLocaleLowerCase().includes(q)))&&(mode===0?!hidden.has(r.id):mode===1?r.update:mode===2?disabled.includes(r.id):hidden.has(r.id)));
+   const matches=[...stockList,...components].filter(r=>(!q||[r.label,r.id,r.version,...r.aliases].some(v=>String(v||'').trim().toLocaleLowerCase().includes(q)))&&(mode===0?!hidden.has(r.id):mode===1?disabled.includes(r.id):hidden.has(r.id)));
    function list(items,title){
     const parent=section(L,title,'r6apps c153-group');
     el('span','c153-count',String(items.length),parent.previousElementSibling);
-    if(!items.length){el('small','r6status',mode===1?'没有已知更新。可在原生管理中检查。':'没有符合条件的扩展。',parent);return}
+    if(!items.length){el('small','r6status','没有符合条件的扩展。',parent);return}
     for(const item of items){
      const b=D(parent,'r6row r6app');b.dataset.extensionId=item.id;
      const icon=D(b,'r6appicon');icon.setAttribute('aria-hidden','true');

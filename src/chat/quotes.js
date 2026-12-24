@@ -33,7 +33,7 @@ export function mountQuotes({doc,win,chat,header,port,lane,onNavigate}){
    if(!a||a!==b||!chat.contains(a))return null;
    const text=clean(sel.toString());if(!text||text.length>4000)return null;
    const source=port.messageIdentity(Number(a.closest('.mes').getAttribute('mesid')));
-   return source?{...source,text,rect:r.getBoundingClientRect()}:null;
+   return source?.owner.file_name?{...source,text,rect:r.getBoundingClientRect()}:null;
  }
  function paintSelection(){
    active=selection();

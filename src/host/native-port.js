@@ -266,7 +266,7 @@ export function createNativePort(doc, context) {
   }
   function messageIdentity(index){
     const msg=context().chat[index], owner=chatIdentity();
-    if(!msg||!owner.file_name)return null;
+    if(!msg)return null;
     return {owner,index,raw:msg.mes,sendDate:String(msg.send_date),user:!!msg.is_user};
   }
   // 收藏句子里可能有 2.0 存下的旧记录，文件名带 .jsonl。
