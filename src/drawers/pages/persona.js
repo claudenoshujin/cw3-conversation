@@ -27,10 +27,36 @@ export function mountPersona(kit){
  const connections=section(R,'绑定情况','c113-connections');
  borrow(connections,'persona_connections_info_block');borrow(connections,'persona_connections_list');
  const [A,B]=cols(R,'r6smallcols');
- const boundaries=section(A,'自动选中');for(const [id,label] of [['lock_persona_default','新聊天默认用这个'],['lock_persona_to_char','绑定到当前角色'],['lock_user_name','绑定到当前聊天']]){
+ const boundaries=section(A,'自动选中'),ctx=kit.port.context();
+ const hasActor=ctx?.groupId!=null&&ctx.groupId!==''||!!ctx?.characters?.[ctx.characterId]?.avatar;
+ const personaAPI=kit.port.importHostModule('scripts/personas.js').catch(()=>null);
+ for(const [id,label,type,note] of [
+  ['lock_persona_default','新聊天默认用这个','default',''],
+  ['lock_persona_to_char','绑定到当前角色','character',hasActor?'':'请先打开角色或群聊'],
+  ['lock_user_name','绑定到当前聊天','chat',hasActor&&ctx.chatId?'':'请先打开聊天']
+ ]){
   const nativeNode=$(id);if(!nativeNode)continue;
   const checked=()=>nativeNode.classList.contains('locked');
-  const b=switcher(row(boundaries,label),label,checked(),()=>{nativeNode.click();defer(()=>b.checked=checked(),300)});watch(nativeNode,()=>b.checked=checked(),{subtree:true,attributes:true,attributeFilter:['class']})
+  const b=switcher(row(boundaries,label,note),label,checked(),async value=>{
+   b.disabled=true;
+   try{
+    const api=await personaAPI;
+    if(!b.isConnected)return;
+    // 宿主会异步刷新头像列表，固定延时可能读到旧的锁定状态。
+    if(api?.setPersonaLockState&&api.isPersonaLocked){
+     if(api.isPersonaLocked(type)!==value)await api.setPersonaLockState(value,type);
+     b.checked=api.isPersonaLocked(type);
+    }else{
+     nativeNode.click();
+     b.checked=checked();
+    }
+   }catch(error){
+    b.checked=checked();
+    console.warn('[CW] 用户角色绑定失败',type,error);
+   }finally{b.disabled=false;}
+  });
+  b.disabled=!!note;
+  watch(nativeNode,()=>{if(!b.disabled)b.checked=checked()},{attributes:true,attributeFilter:['class']});
  }
  const options=section(B,'全局设置');checkbox(options,'切换时显示通知','persona_show_notifications');checkbox(options,'允许一个角色绑定多个用户角色','persona_allow_multi_connections');checkbox(options,'自动把选中的用户角色绑定到聊天','persona_auto_lock');
  return {};
