@@ -507,20 +507,20 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edi
 
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]{
  appearance:none!important;background:none!important;box-shadow:none!important;
- padding:0!important;border:0!important;height:22px;min-height:22px;cursor:pointer
+ padding:0!important;border:0!important;filter:none!important;cursor:pointer
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-webkit-slider-runnable-track{
- background:var(--c125-control-line)!important;border-radius:999px;box-shadow:none!important;height:4px
+ background:var(--cwn-slider)!important;border-radius:999px;box-shadow:none!important;height:4px
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-webkit-slider-thumb{
- appearance:none!important;background:var(--cwn-muted)!important;border:1px solid var(--c125-control-bg)!important;
- width:13px;height:13px;border-radius:50%;margin-top:-4.5px;box-shadow:none!important
+ appearance:none!important;background:var(--cwn-ink)!important;border:0!important;
+ width:14px;height:14px;border-radius:50%;margin-top:-5px;box-shadow:none!important
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-moz-range-track{
- background:var(--c125-control-line);border-radius:999px;height:4px
+ background:var(--cwn-slider);border-radius:999px;height:4px
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-moz-range-thumb{
- background:var(--cwn-muted);border:1px solid var(--c125-control-bg);width:12px;height:12px;border-radius:50%
+ background:var(--cwn-ink);border:0;width:14px;height:14px;border-radius:50%
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]:focus-visible{
  outline:2px solid var(--cwn-muted)!important;outline-offset:1px;border-radius:6px
@@ -539,18 +539,6 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders>div>input[type=range]{
  width:100%!important;height:34px;min-height:34px;touch-action:none
-}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-webkit-slider-runnable-track{
- background:color-mix(in srgb,var(--cwn-ink) 77%,var(--r6paper))!important;height:5px
-}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-webkit-slider-thumb{
- width:17px;height:17px;margin-top:-6px;background:var(--cwn-ink)!important
-}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-moz-range-track{
- background:color-mix(in srgb,var(--cwn-ink) 77%,var(--r6paper));height:5px
-}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-moz-range-thumb{
- width:16px;height:16px;background:var(--cwn-ink)
 }
 
 
@@ -632,23 +620,6 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-sect
  }
 }
 
-/* R127: keep the R126 width and target, ease the darkness of the rail and thumb. */
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]{
- --c127-slider-track:color-mix(in srgb,var(--cwn-muted) 55%,var(--r6paper));
- --c127-slider-thumb:color-mix(in srgb,var(--cwn-muted) 80%,var(--r6paper))
-}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-webkit-slider-runnable-track{
- background:var(--c127-slider-track)!important
-}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-webkit-slider-thumb{
- background:var(--c127-slider-thumb)!important
-}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-moz-range-track{
- background:var(--c127-slider-track)
-}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]::-moz-range-thumb{
- background:var(--c127-slider-thumb)
-}
 
 /* R127: align native keyword inputs; match roles and sources to the same visual language. */
 @media(min-width:761px){
@@ -710,10 +681,5 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-sect
  html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=targets] label[for=character_exclusion] small{
   display:inline-flex;align-items:center;gap:3px;color:var(--wi-mute);line-height:1.2
  }
-}
-/* Keep the dark theme unchanged. Deepen each daylight tone by only a few steps. */
-html[data-cwn][data-cwn-theme=day] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]{
- --c127-slider-track:color-mix(in srgb,var(--cwn-muted) 58%,var(--r6paper));
- --c127-slider-thumb:color-mix(in srgb,var(--cwn-muted) 83%,var(--r6paper))
 }
 

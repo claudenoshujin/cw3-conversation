@@ -259,11 +259,6 @@ html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[da
  html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .cwn-local-settings
  .c87-field:not([hidden]):has(>select) {grid-template-columns:minmax(0,1fr)!important;gap:5px;justify-items:stretch}
 }
-html[data-cwn][data-cwn-theme=night] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=preferences] .r6-preferences input[type=range] {
- background:var(--cwn-muted)!important;
- &::-webkit-slider-thumb {background:var(--cwn-ink)!important;border:1px solid var(--cwn-bg)!important}
- &::-moz-range-thumb {background:var(--cwn-ink)!important;border:1px solid var(--cwn-bg)!important}
-}
 @media(max-width:375px){
  html[data-cwn] dialog.popup:not(.transparent_dialogue_popup):has(#extension_branch_name) {
   & .popup-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

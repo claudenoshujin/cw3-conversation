@@ -58,6 +58,17 @@ html[data-cwn] .cwn-r86-page label:has(>input[type=checkbox][style*=none]) .menu
 }
 html[data-cwn] .cwn-r86-page label:has(>input[type=checkbox][style*=none]:checked) .menu_button{color:var(--cwn-card)!important;background:var(--cwn-ink)!important}
 
+/* 滑块：酒馆用滤镜调明暗，鼠标移上去再调亮，浅色滑块会融进背景。这里去掉滤镜，深浅都从墨色推导。
+   世界书的轨道画法不同，规则在 world.css，颜色共用。 */
+html[data-cwn] body{--cwn-slider:color-mix(in oklab,var(--cwn-ink) 28%,var(--cwn-card))}
+html[data-cwn] :is(.r6-preferences,.cwn-local-settings,.cwn-reading-pane,#left-nav-panel.cwn-preset,#character_popup[data-cwn-character-advanced]) input[type=range]{
+ appearance:none!important;height:4px!important;min-height:4px!important;border:0!important;border-radius:999px!important;
+ background:var(--cwn-slider)!important;box-shadow:none!important;filter:none!important;cursor:pointer;
+ &::-webkit-slider-thumb{appearance:none!important;width:14px!important;height:14px!important;border:0!important;border-radius:50%!important;background:var(--cwn-ink)!important;box-shadow:none!important}
+ &::-moz-range-thumb{width:14px!important;height:14px!important;border:0!important;border-radius:50%!important;background:var(--cwn-ink)!important;box-shadow:none!important}
+}
+html[data-cwn] input[type=range]:hover{--cwn-slider:color-mix(in oklab,var(--cwn-ink) 42%,var(--cwn-card))}
+
 /* 批量选择的勾 */
 html[data-cwn] .cwn-r86-page .bulk_select_checkbox{appearance:auto;accent-color:var(--cwn-ink);filter:none;border:0;box-shadow:none;background:none}
 

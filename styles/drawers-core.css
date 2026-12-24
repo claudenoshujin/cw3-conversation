@@ -412,8 +412,6 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] {
  #bg_tabs .bg_example .mobile-only-menu-toggle{display:none!important}
  #bg_tabs .bg_example.selected-background::before{content:'✓';display:grid;place-items:center;color:#fff;position:absolute;right:6px;top:6px;z-index:3;width:22px;height:22px;border-radius:50%;background:var(--r6accent);box-shadow:0 1px 3px #0001;pointer-events:none}
  #bg_tabs .bg_example.selected-background .fa-check{display:none!important}
- .r6-preferences input[type=range]{appearance:none!important;height:4px!important;min-height:4px!important;background:var(--hair)!important;border:0!important;box-shadow:none!important;border-radius:12px!important;cursor:pointer}
- .r6-preferences input[type=range]::-webkit-slider-thumb{appearance:none!important;width:14px!important;height:14px!important;border-radius:50%!important;background:var(--field)!important;border:1px solid var(--edge)!important;box-shadow:0 1px 3px #0002!important}
  .r6-preferences :is(.r6demo,.r6type){padding-block:14px}
  .r6-preferences .r6demo p{font:inherit;line-height:1.7}
  .r6-preferences .r6type>input{margin-block:20px!important}
