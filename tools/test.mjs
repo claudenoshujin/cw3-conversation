@@ -758,18 +758,13 @@ test('scroll: mountChatScroll encapsulates inputScrollGeneration via epoch/userM
     info: () => ({ file: 'chat-1' }),
     isBusy: () => false,
     atLast: () => null,
-    chatToken: () => 'tok-1',
     autoScroll: () => ({ enabled: true, waifuMode: false }),
     subscribe: () => () => {},
-    floorEnd: () => 0,
-    userFloors: () => ({ before: 0, items: [] }),
-    messageIdentity: () => null,
-    previousUserFloor: () => null,
   };
   const life = new AbortController();
   const scroll = mountChatScroll({
     doc, win, root: doc.documentElement, chat, anchor, port,
-    lane: createImmediateLane(), signal: life.signal,
+    lane: createImmediateLane(), signal: life.signal, onSample() {},
   });
 
   assert.equal(scroll.epoch(), 0);

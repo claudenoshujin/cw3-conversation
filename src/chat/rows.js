@@ -1,5 +1,5 @@
 // Coordinates message-row decoration across initial history, incremental updates, and generation completion.
-export function mountChatRows({ chat, port, lane, story, codeBlocks, scroll, onRehydrate }) {
+export function mountChatRows({ chat, port, lane, story, codeBlocks, scroll }) {
   function decorateRow(row) {
     if (!row) return 0;
     story.mark(row);
@@ -11,15 +11,12 @@ export function mountChatRows({ chat, port, lane, story, codeBlocks, scroll, onR
   }
 
   function hydrateMountedMessages() {
-    onRehydrate?.();
-    codeBlocks.prune();
     // This one-time history pass visits only visible ST-owned message rows.
     for (const row of chat.querySelectorAll(':scope > .mes')) decorateRow(row);
   }
 
   function refreshRow(id) {
-    if (!Number.isInteger(Number(id))) return;
-    lane.request('message-' + id, () => decorateRow(chat.querySelector(':scope > .mes[mesid="' + Number(id) + '"]')));
+    lane.request('message-' + id, () => decorateRow(chat.querySelector(':scope > .mes[mesid="' + id + '"]')));
   }
 
   const off = [
@@ -29,5 +26,5 @@ export function mountChatRows({ chat, port, lane, story, codeBlocks, scroll, onR
   ];
 
   hydrateMountedMessages();
-  return { hydrate: hydrateMountedMessages, refreshLast, refreshRow, dispose() { off.forEach(fn => fn()); } };
+  return { dispose() { off.forEach(fn => fn()); } };
 }

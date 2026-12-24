@@ -25,7 +25,6 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
   icon.innerHTML = DOWN_SVG;
   jump.append(icon);
   listen(jump, 'click', toBottom);
-  anchor?.before(jump);
 
   const epoch = () => inputScrollGeneration;
 
@@ -35,15 +34,8 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
   }
 
   function toBottom() {
-    const intent = ++inputScrollGeneration;
-    const current = port.info().file;
-    const pin = () => {
-      if (port.info().file === current && inputScrollGeneration === intent) {
-        chat.scrollTo({ top: chat.scrollHeight, behavior: 'instant' });
-      }
-    };
-    pin();
-    lane.request('explicit-return-bottom', pin);
+    ++inputScrollGeneration;
+    chat.scrollTo({ top: chat.scrollHeight, behavior: 'instant' });
     if (!port.isBusy()) tail.hold(port.atLast(), true);
   }
 
@@ -55,14 +47,13 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
       inputScrollGeneration++;
     }
     const previousTop = observedTop;
-    const moved = top !== previousTop;
     observedTop = top;
     observedGap = gap;
     observedHeight = height;
     tail.notice(top, gap, height);
     const away = gap > 90;
-    if (jump.hidden === away) jump.hidden = !away;
-    onSample?.({ top, previousTop, away, moved });
+    jump.hidden = !away;
+    onSample({ top, previousTop, away, moved: top !== previousTop });
   }
 
   const requestSample = () => lane.request('scroll-affordance', sample);
@@ -70,9 +61,7 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
   const tail = createTailLease({ win, chat, port, lane, epoch, paintScroll: sample });
   off.push(tail.stop);
 
-  if (anchor) {
-    off.push(mountFloorNavigation({ doc, win, chat, anchor, jump, port, onIntent: userMoved }));
-  }
+  off.push(mountFloorNavigation({ doc, win, chat, anchor, jump, port, onIntent: userMoved }));
 
   listen(chat, 'scroll', requestSample, { passive: true });
   for (const type of ['wheel', 'touchmove', 'pointerdown']) listen(chat, type, userMoved, { passive: true });
@@ -85,58 +74,35 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
     nativeFollow = null;
     requestSample();
     const mark = inputScrollGeneration;
-    const token = port.chatToken();
     if (!port.autoScroll().enabled) return;
-    // ST schedules a further scroll when moving between profiles. Check once, only
-    // on desktop when still near the end and with the same chat and no user intent.
-    if (root.dataset.cwnMode === 'desktop') {
-      const file = port.info().file;
-      win.setTimeout(() => {
-        if (signal.aborted || mark !== inputScrollGeneration || port.isBusy() || !chat.isConnected || file !== port.info().file) return;
-        const gap = chat.scrollHeight - chat.scrollTop - chat.clientHeight;
-        if (gap > 0 && gap <= 88 && port.atLast()?.isConnected) chat.scrollTo({ top: chat.scrollHeight, behavior: 'instant' });
-      }, 280);
-    }
     // Align only after ST has opened a chat at the tail. Leave jump targets and manual scroll alone.
     lane.request('chat-entry-tail', () => {
       const row = port.atLast();
-      if (!row?.isConnected || port.isBusy() || port.chatToken() !== token || inputScrollGeneration !== mark) return;
+      if (!row || port.isBusy() || inputScrollGeneration !== mark) return;
       if (chat.scrollHeight - chat.scrollTop - chat.clientHeight > Math.min(230, chat.clientHeight * .36)) return;
       tail.hold(row, true, true);
-      lane.request('chat-entry-after-frame', () => {
-        if (!signal.aborted && inputScrollGeneration === mark && row.isConnected && port.atLast() === row
-          && port.chatToken() === token && !port.isBusy()
-          && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 190) {
-          chat.scrollTo({ top: chat.scrollHeight, behavior: 'instant' });
-        }
-      });
     });
   }));
 
   off.push(port.subscribe(['GENERATION_STARTED'], (type, _, dry) => {
-    if (dry === true || ['quiet', 'impersonate'].includes(type)) return;
+    if (dry || ['quiet', 'impersonate'].includes(type)) return;
     tail.stop();
-    nativeFollow = { epoch: inputScrollGeneration, chat: port.chatToken(), wasNear: observedGap <= 90, beganAtBottom: observedGap <= 6 };
+    nativeFollow = { epoch: inputScrollGeneration, wasNear: observedGap <= 90, beganAtBottom: observedGap <= 6 };
   }));
 
   function follow(row, decorate) {
     if (!row) { sample(); return; }
     const pinned = chat.scrollHeight - chat.scrollTop - chat.clientHeight <= 6
-      || (nativeFollow?.wasNear && nativeFollow.epoch === inputScrollGeneration && nativeFollow.chat === port.chatToken());
+      || (nativeFollow?.wasNear && nativeFollow.epoch === inputScrollGeneration);
     const guard = inputScrollGeneration;
-    const current = port.chatToken();
-    const grew = Boolean(decorate?.(row));
-    if (pinned && grew) {
+    if (decorate(row) && pinned) {
       lane.request('terminal-scroll', () => {
-        if (guard === inputScrollGeneration && row.isConnected && current === port.chatToken()) {
-          chat.scrollTop = chat.scrollHeight;
-        }
+        if (guard === inputScrollGeneration) chat.scrollTop = chat.scrollHeight;
         sample();
       });
     } else sample();
     if (!port.isBusy()) {
-      const ownsTerminal = root.dataset.cwnMode === 'mobile' && nativeFollow?.beganAtBottom
-        && nativeFollow.epoch === guard && nativeFollow.chat === current;
+      const ownsTerminal = root.dataset.cwnMode === 'mobile' && nativeFollow?.beganAtBottom && nativeFollow.epoch === guard;
       tail.hold(row, pinned, ownsTerminal);
     }
   }
@@ -145,9 +111,9 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
     const auto = port.autoScroll();
     if (!target || prior === target || !auto.enabled || auto.waifuMode) return;
     lane.request('open-record-tail', () => {
-      if (signal.aborted || intent !== inputScrollGeneration || port.activeRecent(true) !== target || port.isBusy()) return;
+      if (intent !== inputScrollGeneration || port.activeRecent(true) !== target || port.isBusy()) return;
       const row = port.atLast();
-      if (!row?.isConnected) return;
+      if (!row) return;
       chat.scrollTo({ top: chat.scrollHeight, behavior: 'instant' });
       tail.hold(row, true, true);
       sample();
@@ -156,8 +122,7 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
 
   function dispose() {
     off.forEach(fn => fn());
-    jump.remove();
   }
 
-  return { epoch, userMoved, toBottom, follow, followHistory, sample, requestSample, jump, dispose };
+  return { epoch, userMoved, toBottom, follow, followHistory, requestSample, jump, dispose };
 }
