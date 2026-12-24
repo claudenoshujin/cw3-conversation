@@ -374,4 +374,4 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .r
  width:var(--cwn-ctl-sm)!important;min-width:0!important;height:var(--cwn-ctl-sm)!important;min-height:0!important;
 }
 /* 手机上时间和模型图标收紧一点，避免图标掉到第二行。 */
-html[data-cwn][data-cwn-mode=mobile] #chat>.mes>.mes_block>.ch_name>.flex1>.flex-container{column-gap:3px}
+html[data-cwn][data-cwn-mode=mobile] #chat>.mes>.mes_block>.ch_name>.flex1>.flex-container{column-gap:3px!important}
