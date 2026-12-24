@@ -1,7 +1,7 @@
 import {ids,home,clamp,loadPile,savePile,depth,unseat,dropPile} from './pile-layout.js';
 import {pileArt} from './pile-sprites.js';
 import {createPileIdle} from './pile-idle.js';
-import {fallTime} from './clawd-kinetics.js';
+import {flightPath,trackPoint,throwSpeed,throwDrift} from './clawd-kinetics.js';
 
 /** Local companion stack. Only an enabled stack observes its own width/QR edge. */
 export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=false,night=false,suspended=false,onSupportLost}){
@@ -158,18 +158,19 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=fa
    temporary.set(id,win.setTimeout(()=>{temporary.delete(id);paint(id);},ms));
    paint(id);
  }
- /** 执行 change，位置变了的小 Clawd 从原处加速落到新位置，不直接跳过去。 */
- function fall(change){
+ /** 执行 change，位置变了的小 Clawd 从原处飞落到新位置，不直接跳过去。thrown 是被甩出去的那只和它的速度。 */
+ function fall(change,thrown=null){
    const from=new Map(ids.map(id=>[id,place(id)]));
    change();all();
    if(reduced())return;
    for(const id of ids){
      const a=from.get(id),b=place(id),dx=a.x-b.x,drop=a.y-b.y;
      if(b.held||!dx&&!drop)continue;
-     const duration=fallTime(Math.abs(drop),Math.abs(dx));
-     dangle(id,duration);
-     // 这条曲线等于 t²，也就是匀加速，和大 Clawd 的下落一致。
-     animate(id,[{translate:dx+'px '+(-drop)+'px',easing:drop>0?'cubic-bezier(.333,0,.667,.333)':'ease-out'},{translate:'0 0'}],{duration});
+     // 以落点为原点，走和大 Clawd 相同的轨迹，取 13 个点交给浏览器播放。
+     const bounds={minX:clamp(0,size)-b.x,maxX:clamp(size,size)-b.x,minY:-Infinity,ground:[[0,0]]};
+     const path=flightPath({x:dx,y:-drop},thrown?.id===id?thrown.speed:{x:0,y:0},bounds,0);
+     dangle(id,path.duration);
+     animate(id,Array.from({length:13},(_,i)=>{const p=path.at(path.duration*i/12);return {translate:p.x+'px '+p.y+'px'};}),{duration:path.duration});
    }
  }
  function tap(id){
@@ -179,7 +180,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=fa
  function begin(e,id){
    if(e.button!==0||!state||drag)return;
    const snapshot=Object.fromEntries(ids.map(x=>[x,{x:state[x].x,on:[...state[x].on]}]));
-   drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:state[id].x,lift:depth(state,id),x:state[id].x,y:depth(state,id),live:false};
+   drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:state[id].x,lift:depth(state,id),x:state[id].x,y:depth(state,id),live:false,samples:[]};
    wild.stop();effects.get(id)?.cancel();cache.get(id).grip.setPointerCapture?.(e.pointerId);
  }
  function move(e,id){
@@ -188,21 +189,22 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=fa
    if(!drag.live&&Math.abs(dx)+Math.abs(dy)<5)return;
    if(!drag.live)fall(()=>{drag.live=true;if(seat&&descends(seat,id)){seat=null;onSupportLost?.();}unseat(state,id);});
    drag.x=clamp(drag.base+dx,size);drag.y=Math.max(0,Math.min(130,drag.lift-dy));
+   trackPoint(drag.samples,{at:e.timeStamp,x:drag.x,y:-drag.y});
    queuePaint();
  }
  function end(e,id,aborted=false){
    if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
-   const hand=drag;
+   const hand=drag,speed=aborted?{x:0,y:0}:throwSpeed(hand.samples,e.timeStamp);
    fall(()=>{
      drag=null;
      if(!hand.live)return;
      if(aborted){state=hand.snapshot;return;}
-     const pileRect=root.getBoundingClientRect(),big=large?.getBoundingClientRect();
-     const spot=big&&Math.abs(hand.x-(big.left-pileRect.left))<25&&hand.y>18&&(!seat||!descends(seat,id));
-     if(spot){unseat(state,id);state[id].x=clamp(hand.x,size);state[id].on=['big'];}
-     else dropPile(state,id,besideFloor(hand.x),hand.y,size);
+     const x=clamp(hand.x+throwDrift(speed.x),size),pileRect=root.getBoundingClientRect(),big=large?.getBoundingClientRect();
+     const spot=big&&Math.abs(x-(big.left-pileRect.left))<25&&hand.y>18&&(!seat||!descends(seat,id));
+     if(spot){unseat(state,id);state[id].x=x;state[id].on=['big'];}
+     else dropPile(state,id,besideFloor(x),hand.y,size);
      customized=true;save();
-   });
+   },{id,speed});
    refreshIdle();if(!hand.live&&!aborted)tap(id);
  }
  for(const id of ids){

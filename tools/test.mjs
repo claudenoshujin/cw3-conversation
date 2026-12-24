@@ -1324,7 +1324,7 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
     doc.body.append(form);
     const pile = mountClawdPile({ doc, win, form, lane: createImmediateLane(), large: null, motion });
     const grip = id => [...form.querySelectorAll('.cwn-pile-piece')].find(n => n.dataset.clawdId === id).querySelector('button');
-    const send = (id, type, x, y) => grip(id).dispatchEvent({ type, bubbles: false, button: 0, pointerId: 1, clientX: x, clientY: y });
+    const send = (id, type, x, y, timeStamp) => grip(id).dispatchEvent({ type, bubbles: false, button: 0, pointerId: 1, clientX: x, clientY: y, timeStamp });
     return { pile, falls, send };
   };
 
@@ -1334,12 +1334,24 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
   send('cowboy', 'pointermove', 300, -100);
   assert.equal(falls.length, 0, 'still supported by the other piece');
   send('cowboy', 'pointerup', 300, -100);
-  assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate, f.frames[1].translate]), [['cowboy', '0px -100px', '0 0']]);
+  assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate, f.frames.at(-1).translate]), [['cowboy', '0px -100px', '0px 0px']]);
   assert.ok(falls[0].options.duration >= 135 && falls[0].options.duration <= 580);
   falls.length = 0;
   send('shades', 'pointerdown', 550, 0);
   send('shades', 'pointermove', 450, -60);
   assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate]), [['wizard', '0px -14px']], 'losing its last support drops the rider');
+  send('shades', 'pointerup', 450, -60);
+  falls.length = 0;
+  // 向左甩：速度 1 像素/毫秒，应当比松手点再飘出 110 像素；停住再松手就不飘。
+  const flick = releaseAt => {
+    send('cowboy', 'pointerdown', 300, 0, 0);
+    for (let i = 1; i <= 5; i++) send('cowboy', 'pointermove', 300 - i * 20, -i * 10, i * 20);
+    send('cowboy', 'pointerup', 200, -50, releaseAt);
+    return parseFloat(falls.at(-1).frames[0].translate);
+  };
+  assert.equal(flick(110), 110, 'a flick carries the piece on in the throw direction');
+  assert.ok(falls.at(-1).frames.some(f => parseFloat(f.translate.split(' ')[1]) < -50), 'an upward flick arcs above the hand');
+  assert.equal(flick(400), 0, 'pausing before release drops it straight down');
   pile.dispose();
 
   const still = setup(false);

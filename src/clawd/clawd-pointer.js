@@ -1,5 +1,5 @@
 import clocks from './clawd-clip-timings.js';
-import {clamp,clawdLimits,groundX,flightPath} from './clawd-kinetics.js';
+import {clamp,clawdLimits,groundX,flightPath,trackPoint,throwSpeed} from './clawd-kinetics.js';
 const zero={x:0,y:0},round=n=>Math.round(n*10)/10;
 /** One captured gesture, one bounded landing lease, no passive frame loop. */
 export function installClawdPointer({button,win,listen,play,resume,isMotionOff,prepare,ride,measure,form}){
@@ -125,17 +125,13 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    if(!s.drag&&Math.abs(dx)+Math.abs(dy)<=5)return;
    if(!s.drag){s.drag=true;clearHold();ride?.start(pose.x,pose.y);parkedOn=null;button.removeAttribute('data-c155-seated');play('drag',0);}
    setPoint(clamp(s.from.x+dx,s.bounds.minX,s.bounds.maxX),clamp(s.from.y+dy,s.bounds.minY,0));
-   const at=e.timeStamp;
-   s.samples.push({at,x:pose.x,y:pose.y});while(s.samples.length>2&&at-s.samples[0].at>100)s.samples.shift();
+   trackPoint(s.samples,{at:e.timeStamp,x:pose.x,y:pose.y});
  });
  function release(e,aborted){
    const s=session;if(!s||s.id!==e.pointerId)return;
    resetSession();suppress=now()+700;
    if(s.drag||s.air){
-     const last=s.samples.at(-1),first=s.samples[0];
-     const dt=last&&first?Math.max(22,last.at-first.at):0;
-     const fresh=!aborted&&dt&&e.timeStamp-last.at<=85;
-     startFall(fresh?{x:(last.x-first.x)/dt,y:(last.y-first.y)/dt}:zero,aborted||!s.drag);return;
+     startFall(aborted?zero:throwSpeed(s.samples,e.timeStamp),aborted||!s.drag);return;
    }
    if(aborted)resume();
    else if(!s.held)tap();
