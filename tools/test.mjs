@@ -11,6 +11,9 @@ import { mountCharacter } from '../src/drawers/pages/character.js';
 import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
+import { pileArt } from '../src/clawd/pile-sprites.js';
+import { pileCostumes } from '../src/clawd/pile-costume-art.js';
+import { createAppearance } from '../src/shell/appearance.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
 import { mountRecents } from '../src/shell/recents.js';
 import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
@@ -1285,6 +1288,30 @@ test('select-menu: takes over dropdowns only, and leaves card content and list b
   assert.equal(press(fakeSelect({ ...labelled, closest: s => s === '.mes_text' })), false, '角色卡正文不接管');
   assert.equal(press(fakeSelect({ ...labelled, matches: () => true })), false, '停用的不接管');
   assert.equal(press({ tagName: 'INPUT' }), false);
+});
+
+test('clawd costumes: each one draws its own art and switches its own attribute and stylesheet', () => {
+  for (const id of ['cowboy', 'wizard', 'shades']) {
+    const looks = [null, pileCostumes.halloween, pileCostumes.christmas].map(costume => pileArt(id, { eyes: 'open', pose: 'stand' }, costume));
+    assert.equal(new Set(looks).size, 3, id + ' 的三种样子不能共用缓存');
+    assert.ok(looks.every(look => !look.includes('undefined')), id + ' 用到了没有定义的颜色');
+  }
+
+  const { doc, win } = createFakeDom({ storage: createStorage({ 'cw3:christmas': 'on' }) });
+  win.matchMedia = () => ({ matches: false, addEventListener() {} });
+  win.navigator = { userAgent: '' };
+  const root = doc.documentElement, prefs = createPrefs(win);
+  const appearance = createAppearance({ doc, win, root, prefs, signal: new AbortController().signal });
+  const sheets = () => doc.head.querySelectorAll('link').map(link => String(link.href).split('/').at(-1));
+  assert.deepEqual([root.dataset.cwnChristmas, root.dataset.cwnHalloween], ['on', undefined]);
+  assert.deepEqual(sheets(), ['clawd-christmas-art.css']);
+  prefs.set('christmas', false);
+  prefs.set('halloween', true);
+  appearance.paintCostume();
+  assert.deepEqual([root.dataset.cwnChristmas, root.dataset.cwnHalloween], [undefined, 'on']);
+  appearance.dispose();
+  assert.equal(root.dataset.cwnHalloween, undefined);
+  assert.deepEqual(sheets(), []);
 });
 
 test('clawd-pile: a released piece and the piece it was holding fall instead of jumping', () => {

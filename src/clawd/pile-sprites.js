@@ -9,7 +9,7 @@ const wand=[[0,3,'n'],[1,2,'n'],[2,1,'n'],[2,-1,'.y.'],[2,0,'yYy'],[2,1,'.y.']];
 const legs={stand:['...#.#....#.#...','...#.#....#.#...'],walkA:['...#.#....#.#...','...#........#...'],walkB:['...#.#....#.#...','.....#....#.....'],dangleA:['...#.#....#.#...','...#.#..........','...#.#..........']};
 const cache=new Map();
 export function pileArt(id,{eyes:eye='shut',pose='crouch',face=0}={},costume=null,night=false){
- const key=[id,eye,pose,face,costume?'costume':'core',Boolean(costume&&night)].join('-');
+ const key=[id,eye,pose,face,costume?.name,Boolean(costume&&night)].join('-');
  if(cache.has(key))return cache.get(key);
  const pixels=[];
  function put(x,y,color){if(!color||x<0||x>=22||y<(!costume?0:-8)||y>=18)return;

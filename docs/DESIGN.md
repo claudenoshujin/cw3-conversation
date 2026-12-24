@@ -204,4 +204,5 @@
 ### Phase 2：实机验证与 Claude 体验深耕
 - **实机回归清单（合并发布前必点）**：桌面端（SillyTavern）与移动端（含 TauriTavern），日间与夜间双态下依次验证：打开聊天、收发与流式渲染、切换回复、编辑/克隆/上下移、8 个设置页与第三方顶栏入口、无剧透模式、立绘与背景模式、9 项自定义取色器、Clawd 互动与开关、停用扩展刷新还原。
 - **性能再进化**：在真实长对话下做帧率与内存观测，视实测数据按需引入 `content-visibility: auto` 等低侵入优化；若发现覆写路线无法化解的瓶颈，再评审拦截方案。
+- **给 Clawd 加装扮**：在 `src/core/prefs.js` 的 Clawd 分组加开关，在 `src/shell/appearance.js` 的 `COSTUME_ART` 登记样式，在 `src/clawd/pile-costume-art.js` 的 `pileCostumes` 画三只小的，再把键名补进 `account.js` 和 `regions.js` 的订阅。两套装扮互斥，后打开的生效。大只的帽子和衣服画在 `.clr-p-body` 的伪元素里，会跟随所有动作，只有“落地”和“抚摸”要另外对齐，参考 `clawd-christmas-art.css`。
 - **主题与 Clawd 扩展**：依托已解耦的 `src/themes/` 与 `src/clawd/` 架构，后续可持续扩展更多低侵入主题包与 Clawd 互动/装扮内容，而不污染主干代码。

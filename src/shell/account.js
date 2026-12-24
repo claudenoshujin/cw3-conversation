@@ -68,9 +68,9 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
  function apply(key='all'){
    const enabled=(k,v)=>{if(v)root.dataset[k]='on';else delete root.dataset[k]};
    if(['theme','dawn','dusk','layout','all'].includes(key)){appearance();timer()}
-   if(['clawd','pile','motion','decorations','halloween','halloweenMotion','all'].includes(key)){
+   if(['clawd','pile','motion','decorations','halloween','christmas','halloweenMotion','all'].includes(key)){
      enabled('cwnNoPet',!prefs.get('clawd'));enabled('cwnNoDecoration',!prefs.get('decorations'));
-     root.dataset.cwnMotion=prefs.get('motion')&&prefs.get('clawd')&&(!prefs.get('halloween')||prefs.get('halloweenMotion'))?'on':'off';if(key!=='all')refreshClawd()
+     root.dataset.cwnMotion=prefs.get('motion')&&prefs.get('clawd')&&(!(prefs.get('halloween')||prefs.get('christmas'))||prefs.get('halloweenMotion'))?'on':'off';if(key!=='all')refreshClawd()
    }
    if(key==='all'||key==='recentSize')rail.dataset.c87Size=prefs.get('recentSize');
    if(key==='all'||key==='lines'){root.style.setProperty('--c87-lines',String(prefs.get('lines')));$('#send_textarea').classList.toggle('c87-lines',Number(prefs.get('lines'))>1)}
@@ -92,7 +92,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
     if(val)root.style.setProperty(name,val);else root.style.removeProperty(name);
    }
  }
- const watched=['theme','dawn','dusk','layout','clawd','pile','motion','decorations','halloween','halloweenMotion','recentSize','lines','reading-face','surface','quote-tone','reading-weight','weightScope','fontFamily','transparent','blur','opacity','dim','imageBlur','radius','effect',...COLOR_LIST.map(([k])=>'tint-'+k)];
+ const watched=['theme','dawn','dusk','layout','clawd','pile','motion','decorations','halloween','christmas','halloweenMotion','recentSize','lines','reading-face','surface','quote-tone','reading-weight','weightScope','fontFamily','transparent','blur','opacity','dim','imageBlur','radius','effect',...COLOR_LIST.map(([k])=>'tint-'+k)];
  const offPrefs=prefs.subscribe(watched,key=>apply(key));
  apply();
  return {close,dispose(){offPrefs();close();clearTimeout(alarm);$('#send_textarea').classList.remove('c87-lines');for(const key of ['cwnNoPet','cwnNoDecoration','cwnFont','cwnPaper','cwnQuoteTone','c87WeightAll','c87Image','c87Veil'])delete root.dataset[key];

@@ -5,12 +5,18 @@ const GLYPHS = {
   sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
 };
 
+// 每套 Clawd 装扮的样式，键名就是设置项和 html 属性的名字。
+const COSTUME_ART = {
+  halloween: '../clawd/clawd-halloween-art.css',
+  christmas: '../clawd/clawd-christmas-art.css',
+};
+
 // Manages root theme/mode/motion/costume attributes and theme shortcut glyph sync.
 export function createAppearance({ doc, win, root, prefs, signal }) {
   const dark = win.matchMedia('(prefers-color-scheme:dark)');
   const small = win.matchMedia('(max-width:700px)');
   const isPhone = /Android.+Mobile|iPhone|iPod/i.test(win.navigator.userAgent);
-  let costumeLink = null;
+  const costumeLinks = {};
   let themeShortcut = null;
   let renderClawdCostume = null;
   let renderClawdMotion = null;
@@ -35,25 +41,25 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
     root.dataset.cwnMode = layout !== 'auto' ? layout : (small.matches || isPhone ? 'mobile' : 'desktop');
     if (previousTheme !== root.dataset.cwnTheme) {
       syncThemeShortcut();
-      if (prefs.get('halloween')) renderPile?.();
+      if (costume()) renderPile?.();
     }
   }
 
+  const costume = () => Object.keys(COSTUME_ART).find(name => prefs.get(name)) ?? '';
+
   function paintCostume() {
-    if (!prefs.get('halloween')) {
-      delete root.dataset.cwnHalloween;
-      renderClawdCostume?.(false);
-      renderPile?.();
-      return;
+    const worn = costume();
+    for (const name of Object.keys(COSTUME_ART)) {
+      if (name === worn) root.setAttribute('data-cwn-' + name, 'on');
+      else root.removeAttribute('data-cwn-' + name);
     }
-    if (!costumeLink) {
-      costumeLink = doc.createElement('link');
-      costumeLink.rel = 'stylesheet';
-      costumeLink.href = new URL('../clawd/clawd-halloween-art.css', import.meta.url);
-      doc.head.append(costumeLink);
+    if (worn && !costumeLinks[worn]) {
+      const link = costumeLinks[worn] = doc.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = new URL(COSTUME_ART[worn], import.meta.url);
+      doc.head.append(link);
     }
-    root.dataset.cwnHalloween = 'on';
-    renderClawdCostume?.(true);
+    renderClawdCostume?.(worn === 'halloween');
     renderPile?.();
   }
 
@@ -66,6 +72,7 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
   return {
     small,
     apply,
+    costume,
     paintCostume,
     setThemeShortcut(node) {
       themeShortcut = node;
@@ -81,13 +88,14 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
       renderPile?.();
     },
     dispose() {
-      costumeLink?.remove();
+      for (const link of Object.values(costumeLinks)) link.remove();
       delete root.dataset.cwnTheme;
       delete root.dataset.cwnMode;
       delete root.dataset.cwn;
       delete root.dataset.cwnRail;
       delete root.dataset.cwnMotion;
       delete root.dataset.cwnHalloween;
+      delete root.dataset.cwnChristmas;
     },
   };
 }

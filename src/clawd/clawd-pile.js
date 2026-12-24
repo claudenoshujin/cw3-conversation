@@ -4,14 +4,14 @@ import {createPileIdle} from './pile-idle.js';
 import {flightPath,trackPoint,throwSpeed,throwDrift} from './clawd-kinetics.js';
 
 /** Local companion stack. Only an enabled stack observes its own width/QR edge. */
-export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=false,night=false,suspended=false,onSupportLost}){
+export function mountClawdPile({doc,win,form,lane,large,motion=true,costumeName:firstCostume='',night=false,suspended=false,onSupportLost}){
  const life=new AbortController(),signal=life.signal,root=doc.createElement('div');
  root.className='cwn-pile';root.setAttribute('aria-label','Clawd companions');form.append(root);
  root.toggleAttribute('data-cwn-scroll-hidden',suspended);
  const cache=new Map(), key='cw3:clawd-pile-positions',base='claude-web-clawd-pile-v3', media=win.matchMedia('(prefers-reduced-motion: reduce)');
  const readState=()=>{try{return JSON.parse(win.localStorage.getItem(key)??win.localStorage.getItem(base)??'null');}catch{return null;}};
  let size=0,state=null,customized=false,drag=null,qr=null,qrRects=[],bigRect=null,largeX=0,largeY=0,seat=null,largeStart=null;
- const temporary=new Map(),poses=new Map(),effects=new Map();let costume=null,costumeRev=0,costumeLoading=false;
+ const temporary=new Map(),poses=new Map(),effects=new Map();let costume=null,costumeName='';
  const on=(node,events,handler,options={})=>events.forEach(t=>node?.addEventListener(t,handler,{...options,signal}));
  const reduced=()=>suspended||!motion||media.matches||doc.hidden;
  const set=(el,key,value)=>{if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value);};
@@ -297,19 +297,16 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=fa
      wild.stop();for(const effect of effects.values())effect.cancel();effects.clear();
    }else wild.start();
  }
- function setAppearance(enabled,isNight){
-   const changed=night!==isNight||halloween!==enabled;
-   night=isNight;
-   if(!enabled){halloween=false;++costumeRev;costumeLoading=false;costume=null;}
-   else if(!costume&&!costumeLoading){
-     halloween=true;costumeLoading=true;const ticket=++costumeRev;
-     void import('./pile-costume-art.js').then(({halloweenPileCells})=>{
-       if(signal.aborted||ticket!==costumeRev)return;costumeLoading=false;costume=halloweenPileCells;all();
-     }).catch(()=>{if(ticket===costumeRev)costumeLoading=false;});
-   }
-   if(changed)all();
+ function setAppearance(name,isNight){
+   if(name===costumeName&&isNight===night)return;
+   costumeName=name;night=isNight;
+   if(!name)costume=null;
+   else void import('./pile-costume-art.js').then(({pileCostumes})=>{
+     if(signal.aborted||name!==costumeName)return;costume=pileCostumes[name];all();
+   }).catch(()=>win.toastr.warning('小 Clawd 的装扮未能加载。'));
+   all();
  }
-  on(media,['change'],refreshIdle);on(doc,['visibilitychange'],refreshIdle);refreshIdle();queueGeometry();setAppearance(halloween,night);
+  on(media,['change'],refreshIdle);on(doc,['visibilitychange'],refreshIdle);refreshIdle();queueGeometry();setAppearance(firstCostume,night);
  return {
    ride,
    setAppearance,setSuspended(next){

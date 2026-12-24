@@ -26,7 +26,7 @@ export function mountNoel({doc,port,lane,prefs,welcome}){
    noelIcons:s=>s.noel,
    noelSnow:s=>s.noel,
    noelDrift:s=>s.noel&&s.noelSnow,
-   noelClawd:s=>s.noel,
+   noelClawd:s=>s.noel&&!s.halloween&&!s.christmas,
   },
  });
  const create=(name,cl,text)=>{const n=doc.createElement(name);n.className=cl;if(text)n.textContent=text;return n};

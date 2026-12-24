@@ -188,9 +188,13 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   placeholderWatch.observe(port.nodes().textarea, { attributes: true, attributeFilter: ['placeholder'] });
   off.push(() => placeholderWatch.disconnect());
 
-  off.push(prefs.subscribe(['genTimer', 'halloween', 'layout', 'story'], (key, value) => {
+  off.push(prefs.subscribe(['genTimer', 'halloween', 'christmas', 'layout', 'story'], (key, value) => {
     if (key === 'genTimer') clock.setting(value);
-    else if (key === 'halloween') appearance.paintCostume();
+    else if (key === 'halloween' || key === 'christmas') {
+      // 两套装扮只穿一套，后打开的算数。
+      if (value) prefs.set(key === 'halloween' ? 'christmas' : 'halloween', false);
+      appearance.paintCostume();
+    }
     else if (key === 'layout') rail.syncMode();
     else {
       paintHeader();
@@ -239,13 +243,13 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
       const updatePile = () => {
         const ticket = ++pileGeneration;
         if (!prefs.get('pile') || !prefs.get('clawd')) { clawd.setPile(null); pile?.dispose(); pile = null; return; }
-        if (pile) { pile.setMotion(root.dataset.cwnMotion === 'on'); pile.setAppearance(prefs.get('halloween'), root.dataset.cwnTheme === 'night'); return; }
+        if (pile) { pile.setMotion(root.dataset.cwnMotion === 'on'); pile.setAppearance(appearance.costume(), root.dataset.cwnTheme === 'night'); return; }
         void import('../clawd/clawd-pile.js').then(({ mountClawdPile }) => {
           if (ticket !== pileGeneration) return;
           pile = mountClawdPile({
             doc, win, form, lane, large: clawd.button,
             motion: root.dataset.cwnMotion === 'on',
-            halloween: prefs.get('halloween'),
+            costumeName: appearance.costume(),
             night: root.dataset.cwnTheme === 'night',
             suspended: petScroll.state().hidden,
             onSupportLost: clawd.supportLost,
