@@ -122,7 +122,7 @@ export function createPrefs(win) {
  }
 
  function registerGroup(id, spec) {
-  groupMap.set(id, { ...spec, id, fields: spec.fields.map(row => registerField(...row)) });
+  groupMap.set(id, { deps: {}, ...spec, id, fields: spec.fields.map(row => registerField(...row)) });
   return () => groupMap.delete(id);
  }
 
