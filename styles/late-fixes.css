@@ -105,20 +105,19 @@ html[data-cwn] #sheld[data-cwn-empty-chat] .cwn-floor-nav{display:none!important
 
 /* Common native extensions: one calm list with three direct, non-duplicated routes. */
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card{
- display:block;border:1px solid var(--cwn-line)!important;background:var(--cwn-card)!important;border-radius:var(--cwn-r-md)
+ display:block;border:1px solid var(--cwn-line)!important;background:var(--cwn-card)!important
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app{
- display:flex!important;align-items:center;justify-content:initial;gap:0!important;
+ display:flex!important;gap:0!important;
  min-height:var(--cwn-row)!important;padding:0 var(--cwn-sp-sm)!important;margin:0;border:0;border-radius:0;background:transparent
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app:first-child{border-radius:calc(var(--cwn-r-md) - 1px) calc(var(--cwn-r-md) - 1px) 0 0}
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app:last-child{border-radius:0 0 calc(var(--cwn-r-md) - 1px) calc(var(--cwn-r-md) - 1px)}
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app:only-child{border-radius:calc(var(--cwn-r-md) - 1px)}
-html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app+.r6app{border-top:1px solid var(--cwn-line)}
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app:hover{background:transparent}
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6app>.r6apptitle.c178-native-open{
- display:flex!important;flex:1 1 auto;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:var(--cwn-sp-sm)!important;
- min-height:var(--cwn-ctl)!important;min-width:0;padding:0 var(--cwn-sp-sm)!important;border-radius:var(--cwn-r-sm);color:var(--cwn-ink);filter:none
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:var(--cwn-sp-sm)!important;
+ min-height:var(--cwn-ctl)!important;padding:0 var(--cwn-sp-sm)!important;filter:none
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-open:is(:hover,:focus-visible){background:var(--cwn-hover)!important}
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-mark{
@@ -127,20 +126,19 @@ html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-mark :is(.r6svg,svg){display:block;width:16px;height:16px}
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-name{
- font-size:var(--cwn-fs-md);font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ font-size:var(--cwn-fs-md);font-weight:500;line-height:1.3;overflow:hidden;text-overflow:ellipsis
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-version{
- flex:0 0 auto;font-size:var(--cwn-fs-xs);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap
+ flex:0 0 auto;white-space:nowrap
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-cue{
- margin-inline-start:auto;flex:0 0 14px;display:block;width:14px;height:14px;color:var(--muted)
+ margin-inline-start:auto;flex:0 0 14px;width:14px;height:14px;color:var(--muted)
 }
-html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-cue svg{display:block;width:14px;height:14px}
-html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6app>.r6more{
- flex:0 0 var(--cwn-ctl);width:var(--cwn-ctl)!important;height:var(--cwn-ctl)!important;min-height:var(--cwn-ctl)!important;padding:0!important;color:var(--muted)
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-cue svg{display:block}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6app>.r6more{width:var(--cwn-ctl)!important;height:var(--cwn-ctl)!important;min-height:var(--cwn-ctl)!important;padding:0!important
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-switch{
- flex:0 0 var(--cwn-sw-w);width:var(--cwn-sw-w);height:var(--cwn-ctl);display:grid;place-items:center;box-sizing:border-box;margin:0;cursor:pointer
+ flex:0 0 var(--cwn-sw-w);width:var(--cwn-sw-w);height:var(--cwn-ctl);display:grid;place-items:center;box-sizing:border-box;cursor:pointer
 }
 @media(max-width:360px){
  html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6app>.r6apptitle.c178-native-open{padding-inline:var(--cwn-sp-xs)!important}
@@ -190,15 +188,13 @@ html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-
 /* Mobile action targets stay inside their own row. */
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recent-wrap .cwn-recent-more{min-width:var(--cwn-ctl);flex-basis:var(--cwn-ctl);min-height:var(--cwn-ctl);align-items:center}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recents .cwn-recent-filter{align-items:center}
-html[data-cwn-mode=mobile] #top-settings-holder [data-cwn-live=extensions] .r6app :is(.r6more,.c153-go){width:var(--cwn-ctl-sm)!important;min-width:var(--cwn-ctl-sm)!important;min-height:var(--cwn-ctl)!important;flex-shrink:0}
-html[data-cwn-mode=mobile] .r6-extensions .r6app{column-gap:var(--cwn-sp-sm)}
+html[data-cwn-mode=mobile] #top-settings-holder [data-cwn-live=extensions] .r6app :is(.r6more,.c153-go){width:var(--cwn-ctl-sm)!important;min-width:var(--cwn-ctl-sm)!important;min-height:var(--cwn-ctl)!important}
 
 html[data-cwn] #top-settings-holder [data-cwn-live=extensions] .cwn-local-settings .c87-field:has(>input[type=checkbox]):not([hidden]){
  display:flex!important;justify-content:space-between!important;align-items:center!important;min-height:var(--cwn-row);gap:var(--cwn-sp-lg);
 }
-html[data-cwn] #top-settings-holder [data-cwn-live=extensions] .cwn-local-settings .c87-field>input[type=checkbox]{margin-inline-start:auto!important;flex-shrink:0}
-html[data-cwn-mode=mobile] #top-settings-holder [data-cwn-live=api] label:is([for=openai_bypass_status_check],[for=openai_show_external_models]){min-height:var(--cwn-ctl)!important;align-items:center;gap:var(--cwn-sp-sm)}
-html[data-cwn-mode=mobile] #top-settings-holder [data-cwn-live=api] label:is([for=openai_bypass_status_check],[for=openai_show_external_models]) input{flex-shrink:0}
+html[data-cwn] #top-settings-holder [data-cwn-live=extensions] .cwn-local-settings .c87-field>input[type=checkbox]{margin-inline-start:auto!important}
+html[data-cwn-mode=mobile] #top-settings-holder [data-cwn-live=api] label:is([for=openai_bypass_status_check],[for=openai_show_external_models]){min-height:var(--cwn-ctl)!important}
 
 html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6heading button.c187-install{
  display:inline-grid!important;place-items:center;flex:0 0 var(--cwn-ctl);width:var(--cwn-ctl)!important;height:var(--cwn-ctl)!important;min-height:var(--cwn-ctl)!important;padding:0!important;border-radius:var(--cwn-r-sm)!important
@@ -271,7 +267,6 @@ html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[da
    for fixed descendants. Match the explicit viewport size of the drawers. */
 @media(max-width:1050px){
  html[data-cwn][data-cwn-mode=desktop] {
-  --cwn-preset-bound-x:clamp(12px,2vw,21px);--cwn-preset-nav-w:clamp(152px,20vw,186px);
   @supports(width:round(1px,1px)){--cwn-preset-bound-x:round(clamp(12px,2vw,21px),1px);--cwn-preset-nav-w:round(clamp(152px,20vw,186px),1px)}
   & body > #cwn-rail, & body > .cwn-preset-backdrop {height:100dvh;bottom:auto}
   & body > .cwn-preset-sidebar,
@@ -354,7 +349,7 @@ html[data-cwn][data-cwn-mode=mobile] #completion_prompt_manager_popup.openDrawer
 }
 /* BaiBai's compact world book rows are 28px tall, including padding. */
 html[data-cwn][data-cwn-mode=mobile] #top-settings-holder #WorldInfo[data-c116-world] .wi-card-entry .wi-enter-footer-text :is(select[name=position],input[name=order],input[name=probability],input[name=depth]){
- padding-block:3px!important;min-height:30px;line-height:1.35;
+ padding-block:3px!important;min-height:30px;
 }
 /* TT puts Assistant and Advanced Formatting in the same drawer and hides all
    siblings of #tt-assistant. Expose only CW's header and current page. */

@@ -46,7 +46,7 @@ html[data-cwn] [data-extension-detail=regex] #regex_container .regex_settings :i
 /* 借到设置行里的勾选框，原生可能是藏起来的，这里要露出来。 */
 html[data-cwn] .cwn-r86-page :is(.r6control,.r6toolbar label)>input[type=checkbox]{display:inline-block!important}
 html[data-cwn] :is(.cwn-r86-page,#left-nav-panel.cwn-preset,#completion_prompt_manager_popup) label:has(>input[type=checkbox]:not([style*=none])){align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl)}
-html[data-cwn] dialog.popup #regex_editor_template label:has(>input[type=checkbox]){align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl)}
+html[data-cwn] dialog.popup #regex_editor_template label:has(>input[type=checkbox]){align-items:center;min-height:var(--cwn-ctl)}
 /* 正则编辑器分两列：每行撑满本列，两列拉开，免得左列的开关像是右列文字的。 */
 html[data-cwn] dialog.popup #regex_editor_template .wi-enter-footer-text{align-items:stretch!important}
 html[data-cwn] dialog.popup #regex_editor_template .flex-container:has(>.wi-enter-footer-text){column-gap:var(--cwn-sp-xl)}
@@ -73,10 +73,8 @@ html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset #comp
 }
 
 /* 图标开关：原生把勾选框藏起来，只露图标。亮底是开，灰字是关。 */
-html[data-cwn] .cwn-r86-page label:has(>input[type=checkbox][style*=none]) .menu_button{
- color:var(--cwn-muted)!important;transition:background-color var(--cwn-dur) var(--cwn-ease),color var(--cwn-dur) var(--cwn-ease);
+html[data-cwn] .cwn-r86-page label:has(>input[type=checkbox][style*=none]) .menu_button{transition:background-color var(--cwn-dur) var(--cwn-ease),color var(--cwn-dur) var(--cwn-ease);
 }
-html[data-cwn] .cwn-r86-page label:has(>input[type=checkbox][style*=none]:checked) .menu_button{color:var(--cwn-card)!important;background:var(--cwn-ink)!important}
 
 /* 滑块：酒馆用滤镜调明暗，鼠标移上去再调亮，浅色滑块会融进背景。这里去掉滤镜，深浅都从墨色推导。
    世界书的轨道画法不同，规则在 world.css，颜色共用。 */
