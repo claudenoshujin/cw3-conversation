@@ -14,6 +14,7 @@ import { mountClawdPile } from '../src/clawd/clawd-pile.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
 import { mountRecents } from '../src/shell/recents.js';
 import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
+import { matchOptions, mountSuggestList } from '../src/shell/suggest-list.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
 import { leave, slideMark } from '../src/core/motion.js';
 
@@ -1374,4 +1375,42 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
   still.send('cowboy', 'pointerup', 300, -100);
   assert.equal(still.falls.length, 0, 'motion off places it directly');
   still.pile.dispose();
+});
+
+test('suggest-list: filters by label or value, and hands the native list attribute back on leave', () => {
+  const options = [
+    { value: '', label: 'None' },
+    { value: 'gpt-4o', label: 'gpt-4o' },
+    { value: 'a1b2', label: '备用密钥' },
+    { value: 'gpt-old', label: 'gpt-old', disabled: true },
+  ];
+  assert.deepEqual(matchOptions(options, '').map(o => o.value), ['gpt-4o', 'a1b2'], '没有值的占位项和停用项不列');
+  assert.deepEqual(matchOptions(options, ' GPT ').map(o => o.value), ['gpt-4o']);
+  assert.deepEqual(matchOptions(options, '备用').map(o => o.value), ['a1b2']);
+
+  const { doc } = createFakeDom();
+  const handlers = {};
+  doc.addEventListener = (type, fn) => { handlers[type] = fn; };
+  const life = new AbortController();
+  mountSuggestList({ doc, signal: life.signal });
+  const field = type => {
+    const node = doc.createElement('input');
+    node.type = type;
+    node.setAttribute('list', 'models');
+    return node;
+  };
+  const text = field('text');
+  handlers.focusin({ target: text });
+  assert.equal(text.hasAttribute('list'), false, '聚焦时摘掉，浏览器不弹自己的列表');
+  handlers.focusout({ target: text });
+  assert.equal(text.getAttribute('list'), 'models');
+  assert.equal(text.hasAttribute('role'), false);
+
+  handlers.focusin({ target: text });
+  life.abort();
+  assert.equal(text.getAttribute('list'), 'models', '停用扩展时也要还原');
+
+  const range = field('range');
+  handlers.focusin({ target: range });
+  assert.equal(range.getAttribute('list'), 'models', '滑块的刻度不接管');
 });

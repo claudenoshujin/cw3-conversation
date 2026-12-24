@@ -73,6 +73,9 @@ html[data-cwn] input[type=range]:hover{--cwn-slider:color-mix(in oklab,var(--cwn
 /* 下拉列表：和其他菜单同一套外观，宽度至少与下拉框相同，长名称可以更宽。 */
 html[data-cwn] .cwn-compact.cwn-options{inset:auto;margin:0;z-index:99999;width:max-content;max-width:min(420px,calc(100vw - 18px))}
 html[data-cwn] .cwn-options>button{width:100%}
+html[data-cwn] .cwn-options>button[aria-selected=true]{background:var(--cwn-hover)}
+/* 输入框的建议由 suggest-list.js 显示，浏览器自带的小箭头不再需要；日期类输入框的日历按钮保留。 */
+html[data-cwn] input[list]:not(.mes_text *,[type^=date],[type=month],[type=week],[type=time])::-webkit-calendar-picker-indicator{display:none!important}
 /* 鼠标点开时浏览器会给第一项画焦点框，用过键盘才显示。 */
 html[data-cwn] .cwn-options:not([data-cwn-keys])>button{outline:0}
 html[data-cwn] .cwn-options .cwn-symbol{width:17px;flex:none}
@@ -80,6 +83,10 @@ html[data-cwn] .cwn-menu-heading{flex:none;padding:8px 10px 3px;color:var(--cwn-
 
 /* 批量选择的勾 */
 html[data-cwn] .cwn-r86-page .bulk_select_checkbox{appearance:auto;accent-color:var(--cwn-ink);filter:none;border:0;box-shadow:none;background:none}
+
+/* 输入框聚焦只把边框加深。浏览器对输入框不分鼠标和键盘，一点就算键盘焦点，所以不能用下面的细环。
+   设置页（.cwn-r86-page）的同一条写在 drawers-core.css，那里的边框规则优先级更高。 */
+html[data-cwn] :is([data-cwn-world-editor],[data-cwn-group-manager],#left-nav-panel.cwn-preset,#character_popup[data-cwn-character-advanced]) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea):focus{outline:0!important;border-color:var(--cwn-muted)!important}
 
 /* 键盘焦点：自己画的界面统一用一圈中性细环，不用系统强调色。整条都是低优先级，单独写过焦点样式的不受影响。 */
 :where(html[data-cwn]) :where(#cwn-rail,.cwn-header,.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.cwn-reading-pane,.cwn-quotes-pane,.cwn-preset-sidebar,.cwn-preset-top,.cwn-inline) button:focus-visible{outline:2px solid var(--cwn-muted);outline-offset:-1px}

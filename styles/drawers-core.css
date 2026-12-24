@@ -158,7 +158,8 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .cwn-r86-page select[multiple]:not(.select2-hidden-accessible){height:auto;max-height:none}
  .cwn-r86-page select[multiple]>option{background:none;color:inherit}
  .cwn-r86-page select[multiple]>option:checked{background:var(--r6hi)}
- .cwn-r86-page :is(input,select,button,textarea):focus-visible{outline:2px solid var(--cwn-muted)!important}
+ .cwn-r86-page :is(select,button,input:is([type=checkbox],[type=radio],[type=range],[type=color])):focus-visible{outline:2px solid var(--cwn-muted)!important}
+ .cwn-r86-page :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea):focus{outline:0!important;border-color:var(--cwn-muted)!important}
  .r6stats>.r6card{display:flex;align-items:center;padding:13px 16px;gap:8px;min-height:68px}
  .r6stats .online_status{margin:0!important;width:auto!important;min-width:0!important;font:450 var(--cwn-fs-md)/20px var(--cwn-sans);color:var(--r6ink)}
  .r6stats .online_status_indicator{display:none}

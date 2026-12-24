@@ -1,5 +1,22 @@
 import { icons } from './ui-icons.js';
 import { leave } from './motion.js';
+/** 放在触发控件下方，下面不够再往上；cap 是最大高度。 */
+export function placePanel(panel,trigger,cap=Infinity){
+ const win=panel.ownerDocument.defaultView,t=trigger.getBoundingClientRect(),vv=win.visualViewport,x=vv?.offsetLeft??0,y=vv?.offsetTop??0,w=vv?.width??win.innerWidth,h=vv?.height??win.innerHeight;
+ const pad=9,down=y+h-t.bottom-pad-5,up=t.top-y-pad-5;
+ const above=down<Math.min(panel.scrollHeight,cap)&&up>down;
+ panel.style.maxHeight=Math.min(h-2*pad,cap,Math.max(138,above?up:down))+'px';
+ const height=panel.offsetHeight,width=panel.offsetWidth;
+ const left=Math.max(pad+x,Math.min(x+w-width-pad,t.left+(t.left>x+w*.55?t.width-width:0)));
+ const top=Math.max(y+pad,Math.min(y+h-pad-height,above?t.top-5-height:t.bottom+5));
+ Object.assign(panel.style,{left:Math.round(left)+'px',top:Math.round(top)+'px',transformOrigin:(t.left-left+t.width/2)+'px '+(above?'bottom':'top')});
+}
+/** 下拉类列表的挂载：控件可能在模态弹窗或层级更高的面板里，放进同一个弹窗，再升到浏览器顶层，才不会被盖住。 */
+export function floatPanel(panel,anchor){
+ (anchor.closest('dialog[open]')||anchor.ownerDocument.body).append(panel);
+ panel.classList.add('cwn-options');panel.style.minWidth=anchor.offsetWidth+'px';
+ panel.popover='manual';panel.showPopover?.();
+}
 // A short-lived popup shared by composer, title and active drawer. The root
 // anchor survives submenu changes, and no button IDs from the host are cloned.
 export function makeMenu(doc){
@@ -14,15 +31,7 @@ export function makeMenu(doc){
  }
  function place(){
   if(!trigger?.isConnected||!panel)return close();
-  const t=trigger.getBoundingClientRect(),vv=win.visualViewport,x=vv?.offsetLeft??0,y=vv?.offsetTop??0,w=vv?.width??win.innerWidth,h=vv?.height??win.innerHeight;
-  const pad=9,down=y+h-t.bottom-pad-5,up=t.top-y-pad-5;
-  const cap=trigger.tagName==='SELECT'?360:Infinity;
-  const above=down<Math.min(panel.scrollHeight,cap)&&up>down;
-  panel.style.maxHeight=Math.min(h-2*pad,cap,Math.max(138,above?up:down))+'px';
-  const height=panel.offsetHeight,width=panel.offsetWidth;
-  const left=Math.max(pad+x,Math.min(x+w-width-pad,t.left+(t.left>x+w*.55?t.width-width:0)));
-  const top=Math.max(y+pad,Math.min(y+h-pad-height,above?t.top-5-height:t.bottom+5));
-  Object.assign(panel.style,{left:Math.round(left)+'px',top:Math.round(top)+'px',transformOrigin:(t.left-left+t.width/2)+'px '+(above?'bottom':'top')});
+  placePanel(panel,trigger,trigger.tagName==='SELECT'?360:Infinity);
  }
  function draw(){
   const current=history.at(-1);
@@ -61,10 +70,8 @@ export function makeMenu(doc){
   close();scope=new AbortController();const signal=scope.signal;
   trigger=anchor;anchor.setAttribute('aria-expanded','true');
   panel=doc.createElement('div');panel.className='cwn-compact';panel.setAttribute('role','menu');
-  // 下拉框可能在模态弹窗或层级更高的面板里：放进同一个弹窗，再升到浏览器顶层，才不会被盖住。
   const list=anchor.tagName==='SELECT';
-  (list&&anchor.closest('dialog[open]')||doc.body).append(panel);
-  if(list){panel.classList.add('cwn-options');panel.style.minWidth=anchor.offsetWidth+'px';panel.popover='manual';panel.showPopover?.()}
+  if(list)floatPanel(panel,anchor);else doc.body.append(panel);
   for(const event of ['mousedown','touchstart',...(list?['pointerdown','click','keydown']:[])])panel.addEventListener(event,e=>e.stopPropagation(),{signal,passive:true});
   history.push({title,items});draw();
   const reflow=()=>{if(!raf)raf=win.requestAnimationFrame(()=>{raf=0;place()})};

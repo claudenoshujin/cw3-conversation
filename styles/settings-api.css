@@ -21,6 +21,7 @@ html[data-cwn] #top-settings-holder .drawer-content[data-cwn-live=api]{
  .c113-api-host .checkbox_label{align-items:center;gap:8px;min-height:30px}
  .c113-api-grid a{color:color-mix(in oklab,var(--r6accent) 80%,var(--r6ink))}
  .c113-api-host input.flex1{width:auto;flex:1 1 100px}
+ .c113-api-host .flexFlowColumn>input.flex1{width:100%;flex:none}
  .c113-api-host :is(.menu_button:not([style*="display: none"]),.menu_button_icon){border-radius:8px;box-shadow:none;text-shadow:none;min-height:34px;padding:6px 10px;font-size:var(--cwn-fs-sm)}
  .c113-api-host :is(.api_button:not([style*="display: none"]),#horde_api_key_button){background:var(--r6ink)!important;color:var(--r6base)!important;border:1px solid transparent!important;font-weight:600}
  .c113-api-host .inline-drawer{margin:9px 0;border:1px solid var(--edge);border-radius:9px;background:var(--field)}
