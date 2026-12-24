@@ -4,6 +4,7 @@ import { createNewChat } from './new-chat.js';
 import { createDrawerHost } from './drawer-host.js';
 import { mountRail } from './rail.js';
 import { mountCompactMenus } from './compact-menus.js';
+import { mountSelectMenu } from './select-menu.js';
 import { mountWelcome } from './welcome.js';
 import { mountQuickPeople } from './quick-people.js';
 import { makeGenerationClock } from '../chat/generation-clock.js';
@@ -158,6 +159,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   const people = mountQuickPeople({ doc, win, chat, header, port, root, lane });
   menus = mountCompactMenus({ doc, win, port, chat, people, go: drawerHost.go, openNewChat: newChat.open, header, temp });
   off.push(people.dispose, menus.dispose);
+  mountSelectMenu({ doc, signal });
 
   kit = attachCapabilities({
     doc, win, root, rail: rail.rail, chat, persona: rail.persona,

@@ -250,7 +250,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head
  position:relative;display:block!important;padding:0!important;min-width:0
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head>.world_entry_thin_controls{
- display:grid!important;grid-template-columns:25px 44px minmax(0,1fr) 28px!important;align-items:center!important;
+ display:grid!important;grid-template-columns:25px var(--cwn-sw-w) minmax(0,1fr) 28px!important;align-items:center!important;
  row-gap:5px!important;column-gap:5px!important;width:100%!important;max-width:100%!important
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head>.world_entry_thin_controls>.wide100p{display:contents!important}
@@ -492,7 +492,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edi
   }
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit [name=contentAndCharFilterBlock] label.checkbox {
- display:grid!important;grid-template-columns:44px minmax(0,1fr);column-gap:8px!important;
+ display:grid!important;grid-template-columns:var(--cwn-sw-w) minmax(0,1fr);column-gap:8px!important;
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit label.checkbox > span {
  display:block;margin-inline:0!important;padding-inline:0!important;transform:none!important;
@@ -572,8 +572,9 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-sect
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=strategy] label.checkbox {
- display:grid!important;grid-template-columns:44px minmax(0,1fr);column-gap:8px!important;align-items:center;min-height:30px;
+ display:grid!important;grid-template-columns:var(--cwn-sw-w) minmax(0,1fr);column-gap:8px!important;align-items:center;min-height:30px;
 }
+html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=strategy] .wi-enter-footer-text {gap:6px!important}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=targets] > .flex-container {
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;
 }

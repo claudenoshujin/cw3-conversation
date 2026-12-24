@@ -1,7 +1,7 @@
 /* 全站共用的开关：双段选择器“关｜开”，亮的一段是当前状态。
    只改原生勾选框的外观，不动 DOM；多选列表里的勾选框（批量选择）不算开关，保持打勾；“固定面板”的勾选框本来就藏着，只露图标。 */
 /* 双段选择器里凸起的那一段：深色下要比轨道亮，否则会看反。 */
-html[data-cwn] body{--cwn-seg-face:var(--cwn-card)}
+html[data-cwn] body{--cwn-seg-face:var(--cwn-card);--cwn-sw-w:60px;--cwn-sw-h:28px}
 html[data-cwn][data-cwn-theme=night] body{--cwn-seg-face:color-mix(in oklab,var(--cwn-ink) 24%,var(--cwn-card))}
 html[data-cwn] :is(
  :is(.cwn-r86-page,.cwn-reading-pane,.cwn-local-settings,#left-nav-panel.cwn-preset,#completion_prompt_manager_popup,[data-cwn-ext-manager] .extension_toggle,[data-cwn-group-manager],#floatingPrompt[data-c154-author-note],dialog.popup:not(.transparent_dialogue_popup) .popup-inputs,dialog.popup[data-cwn-new-dialog],dialog.popup :is(#regex_editor_template,#qr--modalEditor,label[for=del_char_checkbox])) input[type=checkbox]:not(.regex_bulk_checkbox,.bulk_select_checkbox,[id$=panel_pin]),
@@ -12,12 +12,13 @@ html[data-cwn] :is(
 ){
  --sw-track:color-mix(in oklab,var(--cwn-ink) 9%,var(--cwn-card));
  display:inline-block;appearance:none!important;box-sizing:border-box!important;position:relative!important;overflow:hidden;
- flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:24px!important;min-height:24px!important;max-height:24px!important;
+ --sw-step:calc(var(--cwn-sw-w)/2 - 2px);
+ flex:0 0 var(--cwn-sw-w)!important;width:var(--cwn-sw-w)!important;min-width:var(--cwn-sw-w)!important;height:var(--cwn-sw-h)!important;min-height:var(--cwn-sw-h)!important;max-height:var(--cwn-sw-h)!important;
  margin:0;padding:0!important;border:0!important;border-radius:8px!important;outline:0;box-shadow:none!important;
  background:var(--sw-track)!important;filter:none!important;transform:none!important;opacity:1;cursor:pointer;
 
  &::before{
-  content:''!important;display:block!important;position:absolute!important;inset:2px auto auto 2px!important;width:20px!important;height:20px!important;
+  content:''!important;display:block!important;position:absolute!important;inset:2px auto auto 2px!important;width:var(--sw-step)!important;height:calc(var(--cwn-sw-h) - 4px)!important;
   border:0!important;border-radius:6px!important;clip-path:none!important;opacity:1!important;transform:none!important;
   background:var(--cwn-seg-face)!important;box-shadow:0 1px 2px #0002!important;
   transition:transform var(--cwn-dur) var(--cwn-ease),background-color var(--cwn-dur) var(--cwn-ease)!important;
@@ -26,12 +27,12 @@ html[data-cwn] :is(
  &::after{
   content:'关开'!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;
   border:0!important;border-radius:0!important;clip-path:none!important;opacity:1!important;transform:none!important;box-shadow:none!important;pointer-events:none;
-  font:500 var(--cwn-fs-xs)/24px var(--cwn-sans)!important;letter-spacing:8px;text-indent:6px;text-align:start;white-space:nowrap;
+  font:500 var(--cwn-fs-sm)/var(--cwn-sw-h) var(--cwn-sans)!important;letter-spacing:calc(var(--sw-step) - var(--cwn-fs-sm));text-indent:calc(2px + (var(--sw-step) - var(--cwn-fs-sm))/2);text-align:start;white-space:nowrap;
   color:transparent!important;-webkit-text-fill-color:transparent;
   background:linear-gradient(90deg,var(--cwn-ink) 50%,var(--cwn-muted) 50%) text!important;
  }
  &:is(:checked,.fa-toggle-on,[aria-checked=true]){
-  &::before{transform:translateX(20px)!important;background:var(--cwn-ink)!important}
+  &::before{transform:translateX(var(--sw-step))!important;background:var(--cwn-ink)!important}
   &::after{background:linear-gradient(90deg,var(--cwn-muted) 50%,var(--cwn-card) 50%) text!important}
  }
  &:disabled{opacity:.5;cursor:not-allowed}
@@ -49,7 +50,7 @@ html[data-cwn] dialog.popup #regex_editor_template label:has(>input[type=checkbo
 
 /* 手机上轨道大小不变，四周留透明边框，凑够点按面积。 */
 html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off){
- box-sizing:content-box!important;border:10px solid transparent!important;border-inline-width:3px!important;border-radius:18px 11px!important;background-clip:padding-box!important;
+ box-sizing:content-box!important;border:8px solid transparent!important;border-inline-width:3px!important;border-radius:11px/16px!important;background-clip:padding-box!important;
 }
 
 /* 图标开关：原生把勾选框藏起来，只露图标。亮底是开，灰字是关。 */
@@ -68,6 +69,14 @@ html[data-cwn] :is(.r6-preferences,.cwn-local-settings,.cwn-reading-pane,#left-n
  &::-moz-range-thumb{width:14px!important;height:14px!important;border:0!important;border-radius:50%!important;background:var(--cwn-ink)!important;box-shadow:none!important}
 }
 html[data-cwn] input[type=range]:hover{--cwn-slider:color-mix(in oklab,var(--cwn-ink) 42%,var(--cwn-card))}
+
+/* 下拉列表：和其他菜单同一套外观，宽度至少与下拉框相同，长名称可以更宽。 */
+html[data-cwn] .cwn-compact.cwn-options{inset:auto;margin:0;z-index:99999;width:max-content;max-width:min(420px,calc(100vw - 18px))}
+html[data-cwn] .cwn-options>button{width:100%}
+/* 鼠标点开时浏览器会给第一项画焦点框，用过键盘才显示。 */
+html[data-cwn] .cwn-options:not([data-cwn-keys])>button{outline:0}
+html[data-cwn] .cwn-options .cwn-symbol{width:17px;flex:none}
+html[data-cwn] .cwn-menu-heading{flex:none;padding:8px 10px 3px;color:var(--cwn-muted);font-size:var(--cwn-fs-xs)}
 
 /* 批量选择的勾 */
 html[data-cwn] .cwn-r86-page .bulk_select_checkbox{appearance:auto;accent-color:var(--cwn-ink);filter:none;border:0;box-shadow:none;background:none}

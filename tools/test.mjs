@@ -13,6 +13,7 @@ import * as routes from '../src/drawers/routes.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
 import { mountRecents } from '../src/shell/recents.js';
+import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
 import { leave, slideMark } from '../src/core/motion.js';
 
@@ -1248,6 +1249,59 @@ test('recents: favorites follow chat rename and delete even before the rail is o
   await settle();
   assert.deepEqual(saved(), [star('Bob.png', 'B')]);
   recents.dispose();
+});
+
+/** 迷你 DOM 没有下拉框的行为，这里用普通对象拼一个：两项直属，一个有名字的分组和一个没名字的分组，一项被酒馆藏起来。 */
+function fakeSelect(extra = {}) {
+  const view = { getComputedStyle: n => ({ display: n.gone ? 'none' : 'block' }), Event: class { constructor(type) { this.type = type; } } };
+  const fired = [];
+  const select = {
+    tagName: 'SELECT', multiple: false, size: 0, ownerDocument: { defaultView: view }, fired,
+    matches: () => false, closest: () => null, focus() {}, dispatchEvent: e => fired.push(e.type), ...extra,
+  };
+  const group = { label: '分组', disabled: true };
+  select.options = [
+    { label: '甲', parentElement: select, selected: true },
+    { label: '乙', parentElement: select, selected: false },
+    { label: '隐藏', parentElement: select, selected: false, gone: true },
+    { label: '丙', parentElement: group, selected: false },
+    { label: '丁', parentElement: { label: '' }, selected: false },
+  ];
+  return select;
+}
+
+test('select-menu: rows follow option state, groups become headings, hidden options are skipped', () => {
+  const select = fakeSelect();
+  const rows = optionRows(select, () => {});
+  assert.deepEqual(rows.map(r => r ? (r.heading ? '#' + r.heading : r.label) : '—'), ['甲', '乙', '#分组', '丙', '—', '丁']);
+  assert.equal(rows[0].checked, true);
+  assert.equal(rows[3].disabled, true, '分组停用时组内选项也停用');
+  select.options = [];
+  assert.deepEqual(optionRows(select, () => {}), [{ label: '没有可选项', disabled: true }]);
+});
+
+test('select-menu: takes over dropdowns only, and leaves card content and list boxes alone', () => {
+  const { doc } = createFakeDom();
+  const handlers = {};
+  doc.addEventListener = (type, fn) => { handlers[type] = fn; };
+  mountSelectMenu({ doc, signal: new AbortController().signal });
+  // 菜单本身需要真实布局，在酒馆里测；这里拦下默认动作就算接管。
+  const taken = Symbol('taken');
+  const press = target => {
+    try {
+      handlers.mousedown({ button: 0, target, preventDefault() { throw taken; } });
+      return false;
+    } catch (reason) {
+      if (reason === taken) return true;
+      throw reason;
+    }
+  };
+  const labelled = { getAttribute: () => '名称' };
+  assert.equal(press(fakeSelect(labelled)), true);
+  assert.equal(press(fakeSelect({ ...labelled, multiple: true })), false, '摊开的多选列表不接管');
+  assert.equal(press(fakeSelect({ ...labelled, closest: s => s === '.mes_text' })), false, '角色卡正文不接管');
+  assert.equal(press(fakeSelect({ ...labelled, matches: () => true })), false, '停用的不接管');
+  assert.equal(press({ tagName: 'INPUT' }), false);
 });
 
 test('clawd-pile: a released piece and the piece it was holding fall instead of jumping', () => {
