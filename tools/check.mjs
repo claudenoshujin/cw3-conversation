@@ -19,6 +19,9 @@ for (const f of files.filter(f => /\.(js|css)$/.test(f))) {
   // 字号只用 base-shell.css 里的 --cwn-fs-* 分级；小于 12px 的只剩箭头符号
   if (f.startsWith('styles/')) for (const [, size] of text.matchAll(/(?:font-size\s*:\s*|[\s;{]font\s*:\s*(?:[\w ]+\s)?)([\d.]+)px/g))
     if (Number(size) >= 12) fail(`字号没走分级: ${f} -> ${size}px`);
+  // 中文字体没有 510–590 这几档，浏览器会强行描粗，笔画糊在一起
+  if (f.endsWith('.css')) for (const [, w] of text.matchAll(/(?:font-weight\s*:\s*|font\s*:\s*(?:italic\s+)?)(5(?:[1-9]\d|0[1-9]))(?!\d)/g))
+    fail(`字重会让中文发糊，改用 500 或 600: ${f} -> ${w}`);
   const refs = f.endsWith('.css')
     ? [...text.matchAll(/url\(["']?((?!data:|#|%23)[^"')]+)["']?\)/g)]
     : [...text.matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.[^'"]+)['"]/g),
@@ -30,5 +33,5 @@ for (const f of files.filter(f => /\.(js|css)$/.test(f))) {
       fail(`方向不对: ${f} -> ${target}`);
   }
 }
-console.log(bad ? `${bad} 处问题` : '路径、依赖方向和字号都没问题');
+console.log(bad ? `${bad} 处问题` : '路径、依赖方向、字号和字重都没问题');
 process.exitCode = bad ? 1 : 0;

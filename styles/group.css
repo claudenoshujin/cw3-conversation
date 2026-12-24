@@ -112,7 +112,7 @@ html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] .c100-group-tabs {
 }
 html[data-cwn] [data-cwn-group-manager] .c100-group-tab {
  flex:1 1 0;min-width:0;min-height:var(--cwn-ctl-sm);color:var(--g-muted);margin:0;padding:0 var(--cwn-sp-xs);
- border:0;border-radius:var(--cwn-r-sm);background:transparent;font:550 var(--cwn-fs-sm)/1.35 var(--cwn-sans);
+ border:0;border-radius:var(--cwn-r-sm);background:transparent;font:500 var(--cwn-fs-sm)/1.35 var(--cwn-sans);
  position:relative;isolation:isolate;
 }
 html[data-cwn] [data-cwn-group-manager] .c100-group-tab:not([aria-selected=true]) {z-index:1;}
@@ -155,7 +155,7 @@ html[data-cwn] [data-cwn-group-manager] .group_member[data-chid].disabled .group
  border-radius:4px;background:var(--g-hover);font:500 var(--cwn-fs-xs)/1.2 var(--cwn-sans);
 }
 html[data-cwn] [data-cwn-group-manager] #rm_group_add_members .group_member_icon [data-action=add]::after {
- content:"添加";margin-inline-start:var(--cwn-sp-xs);font:520 var(--cwn-fs-xs)/1 var(--cwn-sans);
+ content:"添加";margin-inline-start:var(--cwn-sp-xs);font:500 var(--cwn-fs-xs)/1 var(--cwn-sans);
 }
 html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] #rm_group_members .group_member_icon {flex:1 0 100%;}
 html[data-cwn] [data-cwn-group-manager] .group_member > .group_member_name,

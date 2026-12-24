@@ -27,7 +27,7 @@ html[data-cwn] .c130-ext-version {
 html[data-cwn] :is(.c130-ext-launch,.c130-ext-options)>.r6card {
  background:var(--x-paper);border:1px solid var(--x-line);border-radius:var(--cwn-r-md);min-width:0;
 }
-html[data-cwn] :is(.c130-ext-launch,.c130-ext-options) .r6label {font-size:var(--cwn-fs-sm);font-weight:550;}
+html[data-cwn] :is(.c130-ext-launch,.c130-ext-options) .r6label {font-size:var(--cwn-fs-sm);font-weight:500;}
 html[data-cwn] .c130-ext-action {
  display:flex;align-items:center;width:100%;min-width:0;text-align:start;color:var(--x-ink);
 }
@@ -173,7 +173,7 @@ html[data-cwn] dialog.popup[data-cwn-ext-manager] .c153-manager-group > .extensi
  overflow-wrap:anywhere;white-space:normal;
 }
 html[data-cwn] dialog[data-cwn-ext-manager] .extension_toggle{display:flex;}
-html[data-cwn] dialog[data-cwn-ext-manager] .extension_name{color:var(--ext-ink);font-size:var(--cwn-fs-md);font-weight:580;}
+html[data-cwn] dialog[data-cwn-ext-manager] .extension_name{color:var(--ext-ink);font-size:var(--cwn-fs-md);font-weight:600;}
 html[data-cwn] dialog[data-cwn-ext-manager] .extension_version{
  margin-inline-start:var(--cwn-sp-sm);font-size:var(--cwn-fs-xs);color:var(--ext-muted);border:1px solid var(--ext-rule);border-radius:5px;padding:1px 5px;
 }

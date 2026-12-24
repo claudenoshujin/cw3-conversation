@@ -634,7 +634,7 @@ html[data-cwn] .cwn-header .cwn-face[hidden]{display:none}
 .cwn-portrait img{width:100%;height:100%;inset:0;position:absolute;object-fit:cover}
 .cwn-portrait:first-child:not(:last-child),.cwn-portrait+.cwn-portrait{width:calc(var(--size)*.78);height:calc(var(--size)*.78)}
 .cwn-portrait+.cwn-portrait{margin-left:calc(var(--size)*-.27);margin-top:calc(var(--size)*.22)}
-.cwn-face-label{max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font:550 var(--cwn-fs-md)/1.25 var(--cwn-sans)}
+.cwn-face-label{max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font:500 var(--cwn-fs-md)/1.25 var(--cwn-sans)}
 html[data-cwn-mode=desktop] .cwn-header[data-portrait]{height:102px;align-items:flex-start;padding-top:10px}
 html[data-cwn-mode=desktop] .cwn-header[data-portrait]>.cwn-title{max-width:26%}
 html[data-cwn] #sheld[data-cwn-face]{--portrait-top:102px;top:var(--portrait-top)!important;height:calc(100dvh - var(--portrait-top) - var(--cwn-ime-inset,0px))!important;max-height:calc(100dvh - var(--portrait-top) - var(--cwn-ime-inset,0px))!important}
@@ -642,7 +642,7 @@ html[data-cwn-mode=mobile] #sheld[data-cwn-face]{--portrait-top:90px}
 html[data-cwn-mode=mobile] .cwn-header[data-portrait]{height:90px;align-items:flex-start;padding-top:12px}
 html[data-cwn-mode=mobile] .cwn-header .cwn-face{--size:clamp(46px,5.8dvh,52px);max-width:25%;top:6px}
 html[data-cwn-mode=mobile] .cwn-face-label{display:none}
-html[data-cwn-mode=mobile] .cwn-header[data-portrait]>.cwn-title{display:flex;position:absolute;justify-content:center;left:50%;transform:translateX(-50%);max-width:89%;padding:0 6px 2px 9px;height:29px;bottom:0;gap:4px;font:560 var(--cwn-fs-md)/1.3 var(--cwn-sans)}
+html[data-cwn-mode=mobile] .cwn-header[data-portrait]>.cwn-title{display:flex;position:absolute;justify-content:center;left:50%;transform:translateX(-50%);max-width:89%;padding:0 6px 2px 9px;height:29px;bottom:0;gap:4px;font:500 var(--cwn-fs-md)/1.3 var(--cwn-sans)}
 html[data-cwn] .cwn-people-pane{bottom:auto;right:auto}
 html[data-cwn] .cwn-people-item{--size:29px;display:flex;gap:10px;align-items:center;padding:7px 10px}
 html[data-cwn] .cwn-people-item .cwn-portrait{flex:none}

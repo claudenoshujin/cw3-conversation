@@ -127,7 +127,7 @@ html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-mark :is(.r6svg,svg){display:block;width:16px;height:16px}
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-name{
- font-size:var(--cwn-fs-md);font-weight:550;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ font-size:var(--cwn-fs-md);font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-version{
  flex:0 0 auto;font-size:var(--cwn-fs-xs);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap

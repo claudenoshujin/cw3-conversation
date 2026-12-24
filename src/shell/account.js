@@ -83,7 +83,8 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    if(key==='all'||key==='recentSize')rail.dataset.c87Size=prefs.get('recentSize');
    if(key==='all'||key==='lines'){root.style.setProperty('--c87-lines',String(prefs.get('lines')));$('#send_textarea')?.classList.toggle('c87-lines',Number(prefs.get('lines'))>1)}
    root.dataset.cwnFont=prefs.get('reading-face');root.dataset.cwnPaper=prefs.get('surface');root.dataset.cwnQuoteTone=prefs.get('quote-tone')?'on':'off';
-   const weight=prefs.get('reading-weight');
+   // 中文字体没有 550 这一档，浏览器会强行描粗，笔画糊在一起，按 600 显示。
+   const weight=prefs.get('reading-weight').replace('550','600');
    root.style.setProperty('--cwn-weight',weight);
    if(prefs.hasStored('reading-weight'))root.style.setProperty('--r90-weight',weight);
    else root.style.removeProperty('--r90-weight');

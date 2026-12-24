@@ -64,7 +64,8 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
   root.dataset.cwnFont = prefs.get('reading-face');
   root.dataset.cwnPaper = prefs.get('surface');
   root.dataset.cwnQuoteTone = prefs.get('quote-tone') ? 'on' : 'off';
-  const weight = prefs.get('reading-weight');
+  // 550 会被描粗发糊，按 600 显示，和 account.js 一致
+  const weight = prefs.get('reading-weight').replace('550', '600');
   if (prefs.hasStored('reading-weight') && /^[3-7][05]0$/.test(weight)) root.style.setProperty('--cwn-weight', weight);
   apply();
   syncMotion();

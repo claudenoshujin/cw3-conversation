@@ -76,7 +76,7 @@ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content{
  overflow-y:auto;scrollbar-width:thin;
 }
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content :is(.popup-header,h3):first-child{
- font:590 var(--cwn-fs-lg)/1.35 var(--cwn-sans);letter-spacing:-.015em;
+ font:600 var(--cwn-fs-lg)/1.35 var(--cwn-sans);letter-spacing:-.015em;
  color:var(--c112-ink);
 }
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content>p{margin:0 0 var(--cwn-sp-sm)}
@@ -103,7 +103,7 @@ html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls
  #dialogue_popup_controls .menu_button,#select_chat_popup [name=selectChatPopupHeader] .menu_button,#dialogue_del_mes .menu_button){
  min-height:var(--cwn-ctl);max-width:100%;padding:var(--cwn-sp-xs) var(--cwn-sp-lg);box-sizing:border-box;margin:0;
  border:1px solid var(--c112-line);border-radius:var(--cwn-r-sm);box-shadow:none;text-shadow:none;
- background:var(--c112-face);color:var(--c112-ink);font:550 var(--cwn-fs-sm)/1.3 var(--cwn-sans);white-space:normal;
+ background:var(--c112-face);color:var(--c112-ink);font:500 var(--cwn-fs-sm)/1.3 var(--cwn-sans);white-space:normal;
 }
 html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls .popup-button-ok,
  #dialogue_popup_controls #dialogue_popup_ok){
@@ -199,7 +199,7 @@ html[data-cwn] dialog.popup:has(.dataBankAttachments):not(.transparent_dialogue_
  width:min(780px,var(--c112-fit));height:auto!important;max-height:min(88dvh,860px);
 }
 html[data-cwn] dialog.popup .dataBankAttachments{padding:0!important;box-sizing:border-box;}
-html[data-cwn] dialog.popup .dataBankAttachments>h2{font:590 var(--cwn-fs-xl)/1.35 var(--cwn-sans);margin:0 0 var(--cwn-sp-sm);}
+html[data-cwn] dialog.popup .dataBankAttachments>h2{font:600 var(--cwn-fs-xl)/1.35 var(--cwn-sans);margin:0 0 var(--cwn-sp-sm);}
 html[data-cwn] dialog.popup .dataBankAttachments>h2+div,
 html[data-cwn] dialog.popup .dataBankAttachments>h2+div+div{color:var(--c112-quiet);font-size:var(--cwn-fs-sm);line-height:1.5}
 html[data-cwn] dialog.popup .dataBankAttachments>div:has(>#attachmentSearch){
@@ -214,7 +214,7 @@ html[data-cwn] dialog.popup .dataBankAttachments :is(.globalAttachmentsBlock,.ch
  margin:var(--cwn-sp-sm) 0 0;border:1px solid var(--c112-line);
 }
 html[data-cwn] dialog.popup .dataBankAttachments :is(.globalAttachmentsTitle,.characterAttachmentsTitle,.chatAttachmentsTitle){
- min-width:0;margin:0 0 var(--cwn-sp-xs)!important;padding:0;font:570 var(--cwn-fs-md)/1.35 var(--cwn-sans)!important;
+ min-width:0;margin:0 0 var(--cwn-sp-xs)!important;padding:0;font:600 var(--cwn-fs-md)/1.35 var(--cwn-sans)!important;
  border:0!important;background:none!important;box-shadow:none!important;
 }
 html[data-cwn] dialog.popup .dataBankAttachments :is(.globalAttachmentsBlock,.characterAttachmentsBlock,.chatAttachmentsBlock)>hr{display:none;}
@@ -441,7 +441,7 @@ html[data-cwn] .cwn-r86-page .c114-creation-surface :is(#avatar-and-name-block,#
 html[data-cwn] .cwn-r86-page .c114-creation-surface :is(#avatar-and-name-block,#group-metadata-controls,#GroupFavDelOkBack){flex-wrap:wrap;gap:var(--cwn-sp-sm)}
 html[data-cwn] .cwn-r86-page .c114-creation-surface :is(#avatar_div,#avatar_controls,.form_create_bottom_buttons_block,.title_restorable){flex-wrap:wrap;gap:var(--cwn-sp-sm);max-width:100%;min-width:0}
 html[data-cwn] .cwn-r86-page .c114-creation-surface :is(#name_div,#character_name_pole){flex:1 1 16ch;min-width:0}
-html[data-cwn] .cwn-r86-page .c114-creation-surface :is(.title_restorable,.inline-drawer-header){font-weight:580;color:var(--r6ink);text-shadow:none}
+html[data-cwn] .cwn-r86-page .c114-creation-surface :is(.title_restorable,.inline-drawer-header){font-weight:600;color:var(--r6ink);text-shadow:none}
 html[data-cwn] .cwn-r86-page .c114-creation-surface :is(.extension_token_counter,.notes-link){color:var(--muted);opacity:1;text-shadow:none}
 html[data-cwn] .cwn-r86-page .c114-creation-surface :is(textarea,.text_pole){border:1px solid var(--edge);background:var(--r6paper);color:var(--r6ink);outline-offset:2px}
 html[data-cwn] .cwn-r86-page .c114-creation-surface :is(#description_textarea,#firstmessage_textarea){
@@ -488,7 +488,7 @@ html[data-cwn] #select_chat_popup #select_chat_search{
 html[data-cwn] #select_chat_popup #select_chat_div .select_chat_block_wrapper+.select_chat_block_wrapper{border-top:1px solid var(--cwn-line)}
 /* 每行往两侧多铺 8px 给悬停底色，文字仍和标题、分隔线对齐。 */
 html[data-cwn] #select_chat_popup #select_chat_div .select_chat_block{flex:none;width:calc(100% + 2 * var(--cwn-sp-sm));margin-inline:calc(-1 * var(--cwn-sp-sm));padding:var(--cwn-sp-md) var(--cwn-sp-sm)}
-html[data-cwn] #select_chat_popup #select_chat_div .select_chat_block_filename{font:540 var(--cwn-fs-sm)/1.35 var(--cwn-sans)}
+html[data-cwn] #select_chat_popup #select_chat_div .select_chat_block_filename{font:500 var(--cwn-fs-sm)/1.35 var(--cwn-sans)}
 html[data-cwn] #select_chat_popup #select_chat_div .select_chat_block_mes{font:400 var(--cwn-fs-xs)/1.4 var(--cwn-sans)}
 @media(max-width:700px){
  html[data-cwn] #select_chat_popup [name=selectChatPopupHeader]>.menu_button:not(#select_chat_cross){min-width:0;width:100%;padding-inline:var(--cwn-sp-xs)}
