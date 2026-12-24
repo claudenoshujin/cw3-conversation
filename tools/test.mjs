@@ -758,18 +758,13 @@ test('scroll: mountChatScroll encapsulates inputScrollGeneration via epoch/userM
     info: () => ({ file: 'chat-1' }),
     isBusy: () => false,
     atLast: () => null,
-    chatToken: () => 'tok-1',
     autoScroll: () => ({ enabled: true, waifuMode: false }),
     subscribe: () => () => {},
-    floorEnd: () => 0,
-    userFloors: () => ({ before: 0, items: [] }),
-    messageIdentity: () => null,
-    previousUserFloor: () => null,
   };
   const life = new AbortController();
   const scroll = mountChatScroll({
     doc, win, root: doc.documentElement, chat, anchor, port,
-    lane: createImmediateLane(), signal: life.signal,
+    lane: createImmediateLane(), signal: life.signal, onSample() {},
   });
 
   assert.equal(scroll.epoch(), 0);
@@ -799,7 +794,7 @@ test('scroll: mountChatScroll encapsulates inputScrollGeneration via epoch/userM
 // 4. src/chat/message-actions.js (Security Guard)
 // ---------------------------------------------------------------------------
 
-test('message-actions security guard: blocks forged data-cwn-mes buttons and allows only mounted controls', () => {
+test('message-actions security guard: blocks forged roll buttons and allows only mounted controls', () => {
   const { doc } = createFakeDom();
   const chat = doc.createElement('div');
   chat.id = 'chat';
@@ -819,19 +814,24 @@ test('message-actions security guard: blocks forged data-cwn-mes buttons and all
   mesButtons.className = 'mes_buttons';
   const extraHint = doc.createElement('div');
   extraHint.className = 'extraMesButtonsHint';
-  mesButtons.append(extraHint);
+  const extras = doc.createElement('div');
+  extras.className = 'extraMesButtons';
+  for (const cls of ['mes_copy', 'mes_narrate']) {
+    const native = doc.createElement('div');
+    native.className = cls;
+    extras.append(native);
+  }
+  mesButtons.append(extraHint, extras);
   chName.append(mesButtons);
 
   const mesText = doc.createElement('div');
   mesText.className = 'mes_text';
   const forgedInText = doc.createElement('button');
-  forgedInText.type = 'button';
-  forgedInText.dataset.cwnMes = 'roll';
+  forgedInText.className = 'cwn-row-roll';
   mesText.append(forgedInText);
 
   const forgedInButtons = doc.createElement('button');
-  forgedInButtons.type = 'button';
-  forgedInButtons.dataset.cwnMes = 'roll';
+  forgedInButtons.className = 'cwn-row-roll';
   mesButtons.append(forgedInButtons);
 
   mesBlock.append(chName, mesText);
@@ -856,18 +856,19 @@ test('message-actions security guard: blocks forged data-cwn-mes buttons and all
   assert.equal(regenCalls, 0);
   assert.equal(swipeCalls, 0);
 
-  // Forged button even inside .mes_buttons (not CW's mounted controls.roll) must be rejected
+  // Forged button even inside .mes_buttons (not the button CW created) must be rejected
   forgedInButtons.click();
   assert.equal(regenCalls, 0);
 
   // Genuine CW-mounted roll button MUST trigger regenerate
-  const realRoll = mesButtons.querySelector('button.cwn-row-roll');
+  const realRoll = mesButtons.querySelectorAll('button.cwn-row-roll').find(node => node !== forgedInButtons);
   assert.ok(realRoll, 'CW roll button should be mounted');
   realRoll.click();
   assert.equal(regenCalls, 1);
 
   dispose();
   assert.equal(realRoll.isConnected, false);
+  assert.deepEqual(extras.children.map(node => node.className), ['mes_copy', 'mes_narrate'], 'native buttons go home in order');
 });
 
 // ---------------------------------------------------------------------------
