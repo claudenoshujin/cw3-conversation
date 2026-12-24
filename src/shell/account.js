@@ -1,4 +1,7 @@
 import {COLOR_LIST} from '../core/prefs.js';
+import {icons as menuGlyphs} from '../core/ui-icons.js';
+// 带图标文件的入口：主题按 data-cwn-action 换图。
+const PAGE_ROWS=[['preferences','偏好设置','preferences.svg'],['extensions','扩展','extensions.svg'],['formatting','格式化','format.svg'],['background','背景','background.svg']];
 // All browser listeners are passive or scoped to the active interaction.
 // No document-wide mutation observer, no interval, no 2.x runtime.
 export function scheduleDay(s,now=new Date()) {
@@ -23,6 +26,9 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    const r=persona.getBoundingClientRect();
    menu.style.bottom='auto';menu.style.left=Math.max(8,Math.min(r.left,win.innerWidth-260))+'px';menu.style.top='0px';const align=()=>{if(!menu)return;const n=menu.getBoundingClientRect();menu.style.top=(parseFloat(menu.style.top)-n.top+Math.max(8,r.top-8-n.height))+'px'};const resize=new ResizeObserver(align);resize.observe(menu);scope.addEventListener('abort',()=>resize.disconnect(),{once:true});
    const row=(title,fn,desc)=>option(menu,title,fn,scope,desc);
+   const glyphRow=(glyph,title,fn,desc)=>{const mark=doc.createElement('span');mark.className='cwn-svg';mark.innerHTML=menuGlyphs[glyph];row(title,fn,desc).prepend(mark)};
+   const pageRow=([key,title,asset])=>{const item=row(title,()=>{close();go(key)}),image=doc.createElement('img');
+     item.dataset.cwnAction=key;image.className='cwn-icon';image.alt='';image.src=new URL('../../icons/'+asset,import.meta.url);item.prepend(image)};
    const enter=(title,fn)=>{menu.replaceChildren();const back=row('‹  '+title,home);back.classList.add('c87-subhead');back.focus();fn()};
    const people=async()=>{const label=row('读取中…',()=>{});label.disabled=true;
     try{
@@ -43,11 +49,11 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    const themes={day:'日间',night:'夜间',auto:'跟随系统',schedule:'按时段'};
    function home(){menu.replaceChildren();
      const small=doc.createElement('small');small.textContent=port.info().persona;menu.append(small);
-     row('切换用户角色',()=>enter('切换用户角色',people),'›');
-     row('用户角色设置',()=>{close();go('persona')});
-     for(const [key,label] of [['preferences','偏好设置'],['extensions','扩展'],['formatting','格式化'],['background','背景']])row(label,()=>{close();go(key)});
-     row('编辑侧栏',()=>{close();void editRail()});
-     row('主题',()=>enter('主题',()=>{for(const [k,label] of Object.entries(themes)) row(label,()=>{prefs.set('theme',k);close(true)},prefs.get('theme')===k?'✓':'')}),themes[prefs.get('theme')]);
+     glyphRow('users','切换用户角色',()=>enter('切换用户角色',people),'›');
+     glyphRow('user','用户角色设置',()=>{close();go('persona')});
+     PAGE_ROWS.forEach(pageRow);
+     glyphRow('edit','编辑侧栏',()=>{close();void editRail()});
+     glyphRow('sun','主题',()=>enter('主题',()=>{for(const [k,label] of Object.entries(themes)) row(label,()=>{prefs.set('theme',k);close(true)},prefs.get('theme')===k?'✓':'')}),themes[prefs.get('theme')]);
      menu.querySelector('button')?.focus({preventScroll:true})
    }
    home();align();

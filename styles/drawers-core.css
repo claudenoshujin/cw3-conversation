@@ -539,7 +539,8 @@ html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-
 .c87-account>small{padding:6px 12px;color:var(--cwn-muted)}
 .c87-account .c87-opt,.c87-tools .c87-button{background:transparent;color:inherit;font:inherit;min-width:0;padding:8px 11px;border:0;border-radius:9px;text-align:start;display:flex;align-items:center;gap:9px;cursor:pointer;overflow-wrap:anywhere}
 .c87-account .c87-opt small{color:var(--cwn-muted);margin-inline-start:auto}
-.c87-opt img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.c87-account .cwn-svg,.c87-account .cwn-svg svg{width:20px;height:20px;stroke-width:1.2}
+.c87-opt img:not(.cwn-icon){width:26px;height:26px;border-radius:50%;object-fit:cover}
 .c87-account .c87-opt:hover,.c87-tools .c87-button:hover{background:var(--cwn-hover)}
 .c87-opt:last-child:not(:only-child),.c87-subhead{border-top:1px solid var(--cwn-line);margin-top:4px}
 .c87-tools{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px auto 10px}
