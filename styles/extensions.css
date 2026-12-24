@@ -20,8 +20,7 @@ html[data-cwn] .c130-ext-badge {
  display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;
  color:var(--x-muted);background:var(--x-tint);border:1px solid color-mix(in srgb,var(--x-line) 65%,transparent);
 }
-html[data-cwn] .c130-ext-badge[data-c130-kind=cw] {color:#a85136;background:#f6e8e0;border-color:#f1dfd5;}
-html[data-cwn][data-cwn-theme=night] .c130-ext-badge[data-c130-kind=cw] {color:#edae97;background:#563b32;border-color:#644235;}
+html[data-cwn] .c130-ext-badge[data-c130-kind=cw] {color:var(--cwn-accent);background:color-mix(in oklab,var(--cwn-accent) 12%,var(--cwn-card));border-color:color-mix(in oklab,var(--cwn-accent) 20%,var(--cwn-card));}
 html[data-cwn] .c130-ext-version {
  display:inline-flex;align-items:center;max-width:100%;border-radius:6px;background:var(--x-tint);color:var(--x-muted);padding:3px 5px;font-size:var(--cwn-fs-xs);line-height:1.2;white-space:nowrap;
 }

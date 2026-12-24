@@ -41,9 +41,8 @@ html[data-cwn][data-c90][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is
 }
 html[data-cwn][data-c90][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block:has(>.mes_reasoning_details:not([open])):not(:has(.edit_textarea))::before{content:none!important}
 html[data-cwn][data-c90][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block:has(>.mes_reasoning_details:not([open])):not(:has(.edit_textarea)) .mes_reasoning_header::before{
- content:""!important;width:1px!important;height:12px!important;inset:calc(50% - 6px) auto auto 2px!important;border-radius:0!important;background:#B81D2A!important
+ content:""!important;width:1px!important;height:12px!important;inset:calc(50% - 6px) auto auto 2px!important;border-radius:0!important;background:var(--cwn-accent)!important
 }
-html[data-cwn][data-c90][data-cwn-mode][data-cwn-theme=night] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block:has(>.mes_reasoning_details:not([open])):not(:has(.edit_textarea)) .mes_reasoning_header::before{background:#D43844!important}
 
 html[data-cwn] #cwn-rail .cwn-recent-wrap .cwn-history-face>img+img{clip-path:inset(0 0 0 50%)}
 /* Keep horizontal clipping stable per mobile mode, not per drawer action. */

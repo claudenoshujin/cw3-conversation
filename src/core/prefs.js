@@ -1,6 +1,7 @@
 // Single source of truth for CW3 settings. Preserves all cw3:* keys and
 // legacy claude-web:* fallbacks verbatim; theme/plugin modules register their
-// own groups dynamically via registerGroup().
+// own groups dynamically via registerGroup(). A theme group also passes
+// theme: { key, label } so the preferences page can list it.
 export const COLOR_LIST = [
  ['bg', '页面'], ['card', '输入框'], ['quote', '气泡'], ['rail', '侧栏'],
  ['ink', '文字'], ['muted', '辅助文字'], ['line', '分隔线'], ['accent', '强调'], ['hover', '悬停'],
@@ -18,7 +19,7 @@ const CORE_GROUPS = [
  {
   id: 'appearance', label: '外观', open: true, order: 10,
   fields: [
-   ['theme', '主题切换', 'day', [['day', '日间'], ['night', '夜间'], ['auto', '跟随系统'], ['schedule', '按时段']], {
+   ['theme', '明暗切换', 'day', [['day', '日间'], ['night', '夜间'], ['auto', '跟随系统'], ['schedule', '按时段']], {
     legacyRead: raw => raw('claude-web:theme-auto') === 'auto' ? 'auto' : raw('claude-web:variant') === 'night' ? 'night' : null,
    }],
    ['dawn', '日间开始', '07:00', 'time'],
@@ -166,6 +167,7 @@ export function createPrefs(win = typeof window !== 'undefined' ? window : null)
    label: spec.label,
    open: !!spec.open,
    className: spec.className || '',
+   theme: spec.theme || null,
    order: spec.order ?? 100,
    fields,
    deps: spec.deps || {},

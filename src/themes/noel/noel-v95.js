@@ -9,6 +9,7 @@ export function mountNoel({doc,port,lane,prefs,welcome}){
  const unregisterPrefs=prefs.registerGroup('noel',{
   label:'圣诞主题',
   className:'cwn-noel-options',
+  theme:{key:'noel',label:'圣诞'},
   order:15,
   fields:[
    ['noel','启用平安夜来信',isChristmasSeason],

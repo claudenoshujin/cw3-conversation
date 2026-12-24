@@ -67,9 +67,14 @@ export function mountPreferences(kit,options={}){
    return;
   }
   const [L,R]=cols(root),style=section(L,'风格');
-  const opts=[['classic','官网'],['plain','纯白']];
-  choice(row(style,'风格预设'),'风格预设',opts,prefs.get('surface'),v=>changePref('surface',v));
-  const timing=choice(row(style,'主题切换'),'主题切换',[['manual','关闭（手动）'],['auto','跟随系统'],['schedule','按时段']],['auto','schedule'].includes(prefs.get('theme'))?prefs.get('theme'):'manual',v=>changePref('theme',v==='manual'?host.dataset.cwnTheme:v));
+  // 主题包在自己的设置分组里登记，这里只负责列出来；没选主题包时才看底色。
+  const packs=prefs.groups().flatMap(g=>g.theme||[]);
+  const opts=[['classic','官网'],['plain','纯白'],...packs.map(t=>[t.key,t.label])];
+  choice(row(style,'主题'),'主题',opts,packs.find(t=>prefs.get(t.key))?.key??prefs.get('surface'),v=>{
+   for(const {key} of packs)changePref(key,key===v);
+   if(!packs.some(t=>t.key===v))changePref('surface',v);
+  });
+  const timing=choice(row(style,'明暗切换'),'明暗切换',[['manual','关闭（手动）'],['auto','跟随系统'],['schedule','按时段']],['auto','schedule'].includes(prefs.get('theme'))?prefs.get('theme'):'manual',v=>changePref('theme',v==='manual'?host.dataset.cwnTheme:v));
   const seg=D(row(style,'当前明暗'),'r6seg r6flex');
   for(const [k,s] of [['day','日间'],['night','夜间']]){
    const t=tab(seg,s,()=>{timing.value='manual';changePref('theme',k)});t.classList.toggle('on',host.dataset.cwnTheme===k);

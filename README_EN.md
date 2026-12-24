@@ -22,7 +22,7 @@
 - **Sidebar**: Integrated sidebar layout
 - **Settings Drawer**: Managed under **Extensions → Claude Web**
 - **Clawd Desktop Decoration**: Built-in Clawd desktop ornament
-- **Built-in Christmas Theme (“平安夜来信” / Christmas Eve Letter)**: Bundled out of the box with selectable micro-light styles
+- **Built-in Themes**: The Claude theme uses the claude.com palette; the Christmas theme (“平安夜来信” / Christmas Eve Letter) adds micro-lights and snow. Both support day and night
 
 ---
 
@@ -52,8 +52,8 @@ Place the contents of this repository into your current SillyTavern user's `exte
 
 Adjust extension options under **Extensions → Claude Web**:
 
-- **Christmas Theme**: Expand **圣诞主题 (Christmas Theme)** and toggle **启用平安夜来信 (Enable Christmas Eve Letter)** — no separate installation required.
-- **Micro-lights**: Choose between **红银常亮 (Red & Silver Steady)** or **关闭 (Off)**.
+- **Switching themes**: Open **偏好设置 (Preferences) → 外观 (Appearance)** and pick **官网 (Claude)**, **纯白 (Plain white)** or **圣诞 (Christmas)** under **主题 (Theme)**. If you have never picked one, Christmas shows from December 20 to 26 and Claude the rest of the year.
+- **Micro-lights**: Under **圣诞主题 (Christmas Theme)**, choose between **红银常亮 (Red & Silver Steady)** or **关闭 (Off)**.
 
 ### Disabling & Reverting
 

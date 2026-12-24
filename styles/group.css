@@ -453,16 +453,10 @@ html[data-cwn] [data-cwn-group-manager] #rm_group_members {
 /* R103: only the two circled fills/foregrounds. Native brightness was
    tinting the supplied color to opaque gray and bleaching it on hover. */
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block {
- --c103-small-action-fill:#f3eee8;
- --c103-small-action-hover:#ebe2d8;
- --c103-small-action-ink:#534139;
- --c103-small-action-edge:#e3d9cf;
-}
-html[data-cwn][data-cwn-theme=night] [data-cwn-group-manager] #rm_group_chats_block {
- --c103-small-action-fill:#39332f;
- --c103-small-action-hover:#494037;
- --c103-small-action-ink:#eee1d6;
- --c103-small-action-edge:#51463d;
+ --c103-small-action-fill:var(--cwn-hover);
+ --c103-small-action-hover:color-mix(in oklab,var(--cwn-hover) 92%,var(--cwn-ink));
+ --c103-small-action-ink:var(--cwn-ink);
+ --c103-small-action-edge:var(--cwn-line);
 }
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_add_members .group_member_icon [data-action=add],
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #groupControlsToggle > .inline-drawer-icon {
