@@ -152,6 +152,7 @@ export function mountExtensions(kit){
   const tabs=D(main,'r6tabs');
   const box=D(h,'c94-drawer-search');svg(box,'search');
   const search=filter(box,'搜索扩展',()=>refresh());search.value=query;
+  const nativeIcons={regex:'terminal','quick-reply':'reply','connection-manager':'plug'};
   let sortMode=false;
   const sortBtn=btn(h,'',()=>{sortMode=!sortMode;paintSort();refresh()},'c87-sort-toggle c94-drawer-sort');
   function paintSort(){
@@ -212,26 +213,18 @@ export function mountExtensions(kit){
    }
    const q=search.value.trim().toLocaleLowerCase();
    const matches=[...stockList,...components].filter(r=>(!q||[r.label,r.id,r.version,...r.aliases].some(v=>String(v||'').trim().toLocaleLowerCase().includes(q)))&&(mode===0?!hidden.has(r.id):mode===1?r.update:mode===2?disabled.includes(r.id):hidden.has(r.id)));
-   function list(items,title,kind){
-    const parent=section(L,title,'r6apps c153-group');parent.parentElement.dataset.extensionGroup=kind;
+   function list(items,title){
+    const parent=section(L,title,'r6apps c153-group');
     el('span','c153-count',String(items.length),parent.previousElementSibling);
     if(!items.length){el('small','r6status',mode===1?'没有已知更新。可在原生管理中检查。':'没有符合条件的扩展。',parent);return}
-    const pinned=kind==='native-pinned';
-    const pinIcons={regex:'terminal','quick-reply':'reply','connection-manager':'plug'};
     for(const item of items){
      const b=D(parent,'r6row r6app');b.dataset.extensionId=item.id;
-     if(!pinned){
-      const icon=D(b,'r6appicon');icon.textContent=item.label.slice(0,1);
-      if(item.third&&item.id!==core)icon.style.background=item.label.includes('QR')?'#9c6836':'#388362';
-      icon.setAttribute('aria-hidden','true');
-     }
-     const goTo=btn(b,'',()=>openItem(item),'r6flat r6apptitle c153-identity'+(pinned?' c178-native-open':''));
-     if(pinned){
-      const mark=el('span','c178-native-mark',null,goTo);mark.setAttribute('aria-hidden','true');svg(mark,pinIcons[item.id]);
-      goTo.setAttribute('aria-label','打开 '+item.label+' 设置');
-     }
-     el('span',pinned?'c178-native-name':'',item.label,goTo);if(item.version)el('small',pinned?'c178-native-version':'','v'+item.version,goTo);
-     if(pinned){const cue=svg(goTo,'r');cue.classList.add('c178-native-cue');cue.setAttribute('aria-hidden','true');}
+     const icon=D(b,'r6appicon');icon.setAttribute('aria-hidden','true');
+     if(nativeIcons[item.id]){icon.classList.add('c178-native-mark');svg(icon,nativeIcons[item.id])}
+     else icon.textContent=item.label.slice(0,1);
+     if(item.third&&item.id!==core)icon.style.background=item.label.includes('QR')?'#9c6836':'#388362';
+     const goTo=btn(b,'',()=>openItem(item),'r6flat r6apptitle c153-identity');
+     el('span','',item.label,goTo);if(item.version)el('small','','v'+item.version,goTo);
      if(!item.component&&item.id!==core){
       const tail=btn(b,'⋯',anchor=>menu.open(anchor,'扩展操作',()=>[
        {label:hidden.has(item.id)?'在列表显示':'在列表隐藏',run:()=>{setHidden(item.id,!hidden.has(item.id));refresh()}},
@@ -240,21 +233,18 @@ export function mountExtensions(kit){
       tail.title=item.label+' 操作';tail.setAttribute('aria-label',tail.title);
      }
      if(!item.component&&item.manifest){
-      const hit=pinned?el('label','c178-native-switch',null,b):b;
-      const cb=el('input','',null,hit);cb.type='checkbox';cb.role='switch';cb.setAttribute('aria-label',item.label);cb.checked=!disabled.includes(item.id);
+      const cb=el('input','',null,b);cb.type='checkbox';cb.role='switch';cb.setAttribute('aria-label',item.label);cb.checked=!disabled.includes(item.id);
       on(cb,'change',()=>changeExtension(item,cb.checked,cb));
-      if(pinned)hit.previousElementSibling.before(hit);
      }
-     if(!pinned){const access=btn(b,'',()=>openItem(item),'r6flat c153-go');access.setAttribute('aria-label','打开 '+item.label+' 设置');svg(access,'r');}
+     const access=btn(b,'',()=>openItem(item),'r6flat c153-go');access.setAttribute('aria-label','打开 '+item.label+' 设置');svg(access,'r');
     }
    }
    const nativeItems=matches.filter(x=>!x.third&&!x.component);
-   const firstNative=['regex','quick-reply','connection-manager'];
-   const pinned=!q&&mode===0?firstNative.flatMap(id=>nativeItems.filter(x=>x.id===id)):[];
-   if(pinned.length)list(pinned,'常用原生','native-pinned');
-   list(matches.filter(x=>x.third),'我添加的','third-party');
-   list(nativeItems.filter(item=>!pinned.includes(item)),'酒馆原生扩展组件','system');
-   if(matches.some(x=>x.component))list(matches.filter(x=>x.component),'其他宿主设置','host');
+   const pinned=!q&&mode===0?Object.keys(nativeIcons).flatMap(id=>nativeItems.filter(x=>x.id===id)):[];
+   if(pinned.length)list(pinned,'常用原生');
+   list(matches.filter(x=>x.third),'我添加的');
+   list(nativeItems.filter(item=>!pinned.includes(item)),'酒馆原生扩展组件');
+   if(matches.some(x=>x.component))list(matches.filter(x=>x.component),'其他宿主设置');
   }
   paintTabs();refresh();if(pos)panel.scrollTop=pos;
   if(focus)(focus.startsWith('.')?root.querySelector(focus):

@@ -19,11 +19,11 @@ export function mountPersona(kit){
  borrow(row(desc,'更多人设操作','','c129-persona-tools'),'persona-management-dropdown');
  const connections=section(R,'绑定情况','c113-connections');
  borrow(connections,'persona_connections_info_block');borrow(connections,'persona_connections_list');
- const [A,B]=cols(R,'r6smallcols');
- const boundaries=section(A,'自动选中');for(const [id,label] of [['lock_persona_default','新聊天默认用这个'],['lock_persona_to_char','绑定到当前角色'],['lock_user_name','绑定到当前聊天']]){
+ const rules=D(R,'r6persona-options');
+ const boundaries=section(rules,'自动选中');for(const [id,label] of [['lock_persona_default','新聊天默认用这个'],['lock_persona_to_char','绑定到当前角色'],['lock_user_name','绑定到当前聊天']]){
   const nativeNode=$(id);
   const checked=()=>nativeNode.classList.contains('locked');
   const b=switcher(row(boundaries,label),label,checked(),()=>{nativeNode.click();defer(()=>b.checked=checked(),300)});watch(nativeNode,()=>b.checked=checked(),{subtree:true,attributes:true,attributeFilter:['class']})
  }
- const options=section(B,'全局设置');checkbox(options,'切换时显示通知','persona_show_notifications');checkbox(options,'允许一个角色绑定多个用户角色','persona_allow_multi_connections');checkbox(options,'自动把选中的用户角色绑定到聊天','persona_auto_lock');
+ const options=section(rules,'全局设置');checkbox(options,'切换时显示通知','persona_show_notifications');checkbox(options,'允许一个角色绑定多个用户角色','persona_allow_multi_connections');checkbox(options,'自动把选中的用户角色绑定到聊天','persona_auto_lock');
 }

@@ -44,6 +44,8 @@ export function createPageKit(view){
   n.innerHTML=icons[iconKey];
   return n;
  }
+ /* 行尾的“值 + 箭头”，点了会打开下一层。 */
+ function forward(p,label,fn){const b=btn(p,label,fn,'r6flat r6go');svg(b,'r');return b}
  function glyph(b,iconKey,label){
   b.replaceChildren();
   b.classList.add('c125-simple-action');
@@ -143,6 +145,6 @@ export function createPageKit(view){
  return {
   ...view,host,
   $,by,many,el,D,on,watch,borrow,defer,reset,registerCleanup,trackLocal,
-  btn,svg,glyph,simpleAction,native,section,cols,row,field,more,tab,heading,checkbox,choice,switcher,filter,resolveButton,
+  btn,svg,forward,glyph,simpleAction,native,section,cols,row,field,more,tab,heading,checkbox,choice,switcher,filter,resolveButton,
  };
 }

@@ -176,6 +176,7 @@ html[data-cwn] dialog.popup[data-cwn-ext-manager] .popup-controls{
 /* Preserve R129 list density/R132 rail; adjust only extension list identity + detail chrome. */
 html[data-cwn] .r6-extensions .c153-group h3.r6label{gap:var(--cwn-sp-sm);}
 html[data-cwn] .r6-extensions .c153-group .c153-count{font-size:var(--cwn-fs-xs);font-weight:400;color:var(--muted);}
+html[data-cwn] .r6-extensions .r6appicon.c178-native-mark{background:var(--cwn-hover);color:var(--cwn-ink);}
 html[data-cwn] .r6-extensions .r6app .c153-identity{align-self:stretch;}
 html[data-cwn] .r6-extensions .r6app .c153-identity>span{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
 html[data-cwn] .r6-extensions .r6app .c153-go{width:var(--cwn-ctl-sm);text-align:center;}

@@ -1,5 +1,5 @@
 export function mountPreferences(kit){
- const {by,many,panel,nav,host,phone,root,go,prefs,changePref,reset,heading,D,btn,choice,filter,el,on,cols,section,borrow,row,tab,switcher,field,resolveButton,checkbox,trackLocal}=kit;
+ const {by,many,panel,nav,host,phone,root,go,prefs,changePref,reset,heading,D,btn,choice,filter,el,on,cols,section,borrow,row,tab,switcher,field,resolveButton,checkbox,trackLocal,forward}=kit;
  const names=['外观','界面','角色处理','聊天','生成与流式','高级','账户和语言'];
  function render(active){
   function hop(i){
@@ -109,7 +109,7 @@ export function mountPreferences(kit){
    const line=row(dims,name);borrow(line,id);borrow(line,id+'_counter');
   }
   const av=section(R,'动效');checkbox(av,'减少动态效果','reduced_motion');checkbox(av,'快速界面','fast_ui_mode');checkbox(av,'关闭阴影','noShadowsmode');
-  btn(row(av,'更多 CW 设置'),'扩展  ›',()=>go('extensions'),'r6flat');
+  forward(row(av,'更多 CW 设置'),'扩展',()=>go('extensions'));
   btn(row(av,'更多界面设置'),'查看',()=>hop(1),'r6flat');
  }
  render(0);

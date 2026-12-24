@@ -296,13 +296,6 @@ html[data-cwn] .c113-extras .c164-extras-status>label{display:inline-flex;align-
  html[data-cwn] .c113-extras>.r6card>.c164-extras-fields{grid-template-columns:minmax(0,1fr) max-content}
  html[data-cwn] .c113-extras .c164-extras-fields #extensions_url{grid-column:1/-1;}
 }
-html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card{gap:var(--cwn-sp-sm);
-}
-html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app:hover{background:var(--cwn-hover)}
-html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6appicon{width:31px;height:31px;font-size:var(--cwn-fs-md)}
-@media(max-width:700px){
- html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card{grid-template-columns:minmax(0,1fr);}
-}
 html[data-cwn] .c153-detail[data-extension-detail="quick-reply"] #qr--settings{
  color:var(--cwn-ink);min-width:0;
  &>.inline-drawer>.inline-drawer-content{padding:var(--cwn-sp-sm) 0;min-width:0}
@@ -347,11 +340,6 @@ html[data-cwn] .c153-detail[data-extension-detail="quick-reply"] #qr--settings{
 html[data-cwn] .r6-background .r6bgoptions .c164-bg-row .r6control>button.c164-bg-fit{
  min-width:102px!important;min-height:var(--cwn-ctl)!important;
 }
-@media(min-width:701px){
- html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card{
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,208px),1fr));
- }
-}
 @media(min-width:1151px){
  html[data-cwn] .c153-detail[data-extension-detail="quick-reply"] #qr--editor>.qr--head{
   display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;
@@ -371,20 +359,6 @@ html[data-cwn-theme=night] .c153-detail[data-extension-detail="quick-reply"] #qr
 }
 
 /* R164 compact row geometry: no wrapped four-character labels or isolated handle. */
-@media(min-width:701px){
- html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app{grid-template-columns:31px minmax(0,1fr) 24px 36px 22px;
- }
- html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6apptitle{padding-inline:1px!important;}
- html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6apptitle>span,
- html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6apptitle>small{
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
- }
- html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c153-go{
-  width:22px!important;padding-inline:0!important;min-width:0;
- }
- html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6app>.r6more{padding-inline:0!important;
- }
-}
 @media(max-width:700px){
  html[data-cwn] .c153-detail[data-extension-detail="quick-reply"] #qr--settings .qr--setList>.qr--item{
   display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:var(--cwn-sp-xs) var(--cwn-sp-sm);align-items:center;

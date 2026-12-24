@@ -3,7 +3,7 @@ import {presentGroupManager} from '../group-manager.js';
 import {mountCharacterList} from './character-list.js';
 
 export function mountCharacter(kit){
- const {$,by,doc,win,panel,phone,root,port,go,bridge,openNative,remount,reset,registerCleanup,heading,btn,section,D,el,watch,borrow,more,cols,on,simpleAction,native,row}=kit;
+ const {$,by,doc,win,panel,phone,root,port,go,bridge,openNative,remount,reset,registerCleanup,heading,btn,section,D,el,watch,borrow,more,cols,on,simpleAction,native,row,forward}=kit;
  let stopAdvanced=null,groupReturn=null,groupJob=0;
 
  function render(){if(!renderCharacter())showList()}
@@ -103,16 +103,16 @@ export function mountCharacter(kit){
    }
    borrow(card,n);
   }
-  const moreOptions=section(L);btn(row(moreOptions,'备选开场白'),(current.data?.alternate_greetings?.length||0)+' 条 · 管理',()=>native(by('.open_alternate_greetings')),'r6flat');
+  const moreOptions=section(L);forward(row(moreOptions,'备选开场白'),(current.data?.alternate_greetings?.length||0)+' 条',()=>native(by('.open_alternate_greetings')));
   const tags=section(R,'标签'),tagLine=D(tags,'r6flex r6padded');
   borrow(tagLine,'tagInput');borrow(tagLine,by('#rm_ch_create_block .tags_view'));borrow(tags,'tagList');
   const links=section(R,'关联');
-  btn(row(links,'角色世界书'),(current.data?.extensions?.world||'未绑定')+' ›',()=>bridge.scope('character'),'r6flat');
-  btn(row(links,'聊天世界书'),(c.chatMetadata?.world_info||'未绑定')+' ›',()=>bridge.scope('chat'),'r6flat');
-  btn(row(links,'已绑定的用户角色'),'查看 ›',()=>native('char_connections_button'),'r6flat');
+  forward(row(links,'角色世界书'),(current.data?.extensions?.world||'未绑定'),()=>bridge.scope('character'));
+  forward(row(links,'聊天世界书'),(c.chatMetadata?.world_info||'未绑定'),()=>bridge.scope('chat'));
+  forward(row(links,'已绑定的用户角色'),'查看',()=>native('char_connections_button'));
   const options=section(R,'其他');
-  btn(row(options,'角色设置覆盖'),'设置 ›',()=>action('set_chat_character_settings'),'r6flat');
-  btn(row(options,'外部媒体'),'设置 ›',()=>native(by('.open_media_overrides')),'r6flat');
+  forward(row(options,'角色设置覆盖'),'设置',()=>action('set_chat_character_settings'));
+  forward(row(options,'外部媒体'),'设置',()=>native(by('.open_media_overrides')));
   return true;
  }
 
