@@ -1,0 +1,289 @@
+import {ids,home,clamp,loadPile,savePile,depth,unseat,dropPile} from './pile-layout.js';
+import {pileArt} from './pile-sprites.js';
+import {createPileIdle} from './pile-idle.js';
+
+/** Local companion stack. Only an enabled stack observes its own width/QR edge. */
+export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=false,night=false,suspended=false,onSupportLost}){
+ const life=new AbortController(),signal=life.signal,root=doc.createElement('div');
+ root.className='cwn-pile';root.setAttribute('aria-label','Clawd companions');form.append(root);
+ root.toggleAttribute('data-cwn-scroll-hidden',suspended);
+ const cache=new Map(), key='cw3:clawd-pile-positions',base='claude-web-clawd-pile-v3', media=win.matchMedia('(prefers-reduced-motion: reduce)');
+ const readState=()=>{try{return JSON.parse(win.localStorage.getItem(key)??win.localStorage.getItem(base)??'null');}catch{return null;}};
+ let size=0,state=null,customized=false,drag=null,qr=null,qrRects=[],bigRect=null,largeX=0,largeY=0,seat=null,largeStart=null;
+ const temporary=new Map(),poses=new Map(),effects=new Map();let costume=null,costumeRev=0,costumeLoading=false;
+ const on=(node,events,handler,options={})=>events.forEach(t=>node?.addEventListener(t,handler,{...options,signal}));
+ const reduced=()=>suspended||!motion||media.matches||doc.hidden;
+ const set=(el,key,value)=>{if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value);};
+ function hit(id,x,y){
+   const {grip}=cache.get(id),l=x,t=-36-y;let segments=[[0,0,44,36]];
+   for(const q of qrRects){
+     const left=q.left-l,top=q.top-t,right=q.right-l,bottom=q.bottom-t;
+     segments=segments.flatMap(a=>{
+       const [x1,y1,x2,y2]=a,h1=Math.max(left,x1),h2=Math.min(right,x2),v1=Math.max(top,y1),v2=Math.min(bottom,y2);
+       if(h1>=h2||v1>=v2)return [a];
+       return [[x1,y1,x2,v1],[x1,v2,x2,y2],[x1,v1,h1,v2],[h2,v1,x2,v2]].filter(p=>p[0]<p[2]&&p[1]<p[3]);
+     });
+   }
+   const trim=segments.length===1&&segments[0].join(',')==='0,0,44,36'?'':segments.length?
+      'path("'+segments.map(([l,t,r,b])=>'M'+l+' '+t+'H'+r+'V'+b+'H'+l+'Z').join('')+'")':'inset(100%)';
+   set(grip,'clip-path',trim);
+ }
+ function rides(id,seen=new Set()){
+   if(seen.has(id))return false;seen.add(id);
+   return state[id].on.some(s=>s==='big'||rides(s,new Set(seen)));
+ }
+ function descends(id,ancestor,seen=new Set()){
+   if(id===ancestor)return true;
+   if(seen.has(id)||id==='big')return false;seen.add(id);
+   return state[id].on.some(x=>descends(x,ancestor,new Set(seen)));
+ }
+ const ride={
+   riders:()=>state?ids.filter(id=>rides(id)).length:0,
+   capture(body,board,pos){
+     if(!large||!state)return;
+     bigRect={l:body.left-board.left-pos.x,r:body.right-board.left-pos.x};
+   },
+   start(x,y){
+     if(!large||!state)return;
+     if(!largeStart)largeStart={x};
+     seat=null;largeX=x;largeY=y;
+   },
+   move(x,y){
+     largeX=x;largeY=y;
+     if(largeStart&&state&&ids.some(id=>rides(id)))queuePaint();
+   },
+   groundBlocks(deck){
+     if(!state||suspended)return [];
+     return ids.filter(id=>!rides(id)).map(id=>{
+       const left=deck.left+state[id].x, bottom=deck.top-depth(state,id);
+       return {left,right:left+44,top:bottom-36,bottom};
+     });
+   },
+   aim(x,y){
+     if(!largeStart||!state||!bigRect)return;
+     return ids.filter(id=>drag?.id!==id&&!rides(id)).map(id=>({
+       id,x:state[id].x-bigRect.l-3,y:-(depth(state,id)+14),
+     })).filter(t=>Math.abs(t.x-x)<=16&&t.y>y+5)
+       .sort((a,b)=>a.y-b.y||Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+   },
+   contact(x,previousY,y){
+     if(!largeStart||!state||!bigRect)return;
+     const hits=ids.filter(id=>drag?.id!==id&&!rides(id)).map(id=>({
+       id,x:state[id].x-bigRect.l-3,y:-(depth(state,id)+14),
+     })).filter(t=>Math.abs(t.x-x)<=16&&previousY<=t.y&&y>=t.y)
+       .sort((a,b)=>a.y-b.y||Math.abs(a.x-x)-Math.abs(b.x-x));
+     return hits[0];
+   },
+   finish(x,y,id){
+     if(!state)return;
+     const previous=largeStart?.x??largeX;
+     largeX=x;largeY=y;seat=id;largeStart=null;
+     if(previous!==x&&ids.some(name=>rides(name))){
+       for(const name of ids)if(rides(name))state[name].x=clamp(state[name].x+x-previous,size);
+       customized=true;save();
+     }
+     if(ids.some(name=>rides(name)))queuePaint();
+   },
+   dismount(){
+     if(!state)return;
+     if(seat){seat=null;onSupportLost?.();}
+     for(const id of ids)if(state[id].on.includes('big'))dropPile(state,id,state[id].x,0,size);
+     queuePaint();
+   },
+ };
+ function paint(id){
+   if(suspended||!state)return;
+   const node=cache.get(id),held=drag?.id===id&&drag.live, onBig=!held&&rides(id), x=held?drag.x:state[id].x+(onBig&&largeStart?largeX-largeStart.x:0), y=held?drag.y:depth(state,id)+(onBig?-largeY:0);
+   set(node.shell,'--cwn-pile-x',x+'px');set(node.shell,'--cwn-pile-y',(-y)+'px');
+   set(node.shell,'z-index',String(held?8:Math.round(y/14)+1));
+   if(node.shell.hasAttribute('data-held')!==held)node.shell.toggleAttribute('data-held',held);
+   const local=poses.get(id), supported=!held&&state[id].on.length>0;
+   const art=pileArt(id,held||temporary.has(id)?{eyes:'open',pose:'dangleA'}:supported&&local?.pose==='stand'?{...local,pose:'dangleA'}:local,costume,night);
+   if(node.shell.hasAttribute('data-costume')!==Boolean(costume))node.shell.toggleAttribute('data-costume',Boolean(costume));
+   const pose=held?'held':local?.mode??'sleep';
+   if(node.shell.dataset.pose!==pose)node.shell.dataset.pose=pose;
+   if(node.art.getAttribute('src')!==art)node.art.src=art;
+   hit(id,x,y);
+ }
+ function all(){for(const id of ids)paint(id);}
+ function queuePaint(){lane.request('pile-paint',()=>{if(!signal.aborted)all();});}
+ function save(){if(!state||!size)return;try{win.localStorage.setItem(key,JSON.stringify(savePile(state,size)));}catch{}}
+ // Measure once per layout change, never during an idle animation step.
+ const floorButtons=[...(form.parentElement?.querySelectorAll('.cwn-floor-nav button')??[])];
+ let floor=null;
+ function measureFloor(area){
+   floor=null;
+   if(doc.documentElement.dataset.cwnMode!=='mobile')return;
+   for(const b of floorButtons){
+     const r=b.getBoundingClientRect();
+     if(!r.width||!r.height||r.bottom<=area.top-36||r.top>=area.top)continue;
+     const left=r.left-area.left-44,right=r.right-area.left;
+     floor=floor?{left:Math.min(floor.left,left),right:Math.max(floor.right,right)}:{left,right};
+   }
+ }
+ function besideFloor(x){
+   if(!floor||x<=floor.left||x>=floor.right)return x;
+   const a=clamp(Math.floor(floor.left/2)*2,size),b=clamp(Math.ceil(floor.right/2)*2,size);
+   if(a>floor.left)return b;
+   if(b<floor.right)return a;
+   return x-a<b-x?a:b;
+ }
+
+ function geometry(){
+   if(suspended||signal.aborted||!root.isConnected)return;
+   const area=root.getBoundingClientRect(),w=Math.round(area.width);
+   if(!w)return;
+   if(w!==size){const saved=state&&size&&customized?savePile(state,size):state?null:readState();if(!state)customized=Boolean(saved);size=w;state=saved?loadPile(saved,w):home(w);}
+   measureFloor(area);
+   if(floor&&!drag)for(const id of ids)if(!rides(id))state[id].x=besideFloor(state[id].x);
+   qrRects=[...form.querySelectorAll('#qr--bar .qr--button,#qr--popoutTrigger,#quick-reply-rocket-button')]
+     .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({left:r.left-area.left,top:r.top-area.top,right:r.right-area.left,bottom:r.bottom-area.top}));
+   bigRect=large?.isConnected?(()=>{const b=large.getBoundingClientRect();return {l:b.left-area.left-largeX,r:b.right-area.left-largeX};})():null;
+   all();
+ }
+ function queueGeometry(){if(!suspended)lane.request('pile-geometry',geometry);}
+ function animate(id,keyframes,options){
+   const old=effects.get(id);old?.cancel();
+   if(reduced())return;
+   const effect=cache.get(id)?.art.animate?.(keyframes,options);if(!effect)return;
+   effects.set(id,effect);effect.onfinish=()=>{if(effects.get(id)===effect)effects.delete(id);};
+ }
+ function tap(id){
+   if(wild.poke(id))animate(id,[{translate:'0 0'},{offset:.25,translate:'0 -6px'},{translate:'0 0'}],{duration:460});
+   else {
+     if(temporary.has(id))win.clearTimeout(temporary.get(id));
+     const timer=win.setTimeout(()=>{temporary.delete(id);paint(id);},460);
+     temporary.set(id,timer);paint(id);
+   }
+ }
+ function begin(e,id){
+   if(e.button!==0||!state||drag)return;
+   const snapshot=Object.fromEntries(ids.map(x=>[x,{x:state[x].x,on:[...state[x].on]}]));
+   drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:state[id].x,lift:depth(state,id),x:state[id].x,y:depth(state,id),live:false};
+   wild.stop();cache.get(id).grip.setPointerCapture?.(e.pointerId);
+ }
+ function move(e,id){
+   if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
+   const dx=e.clientX-drag.cx,dy=e.clientY-drag.cy;
+   if(!drag.live&&Math.abs(dx)+Math.abs(dy)<5)return;
+   if(!drag.live){drag.live=true;if(seat&&descends(seat,id)){seat=null;onSupportLost?.();}unseat(state,id);}
+   drag.x=clamp(drag.base+dx,size);drag.y=Math.max(0,Math.min(130,drag.lift-dy));
+   queuePaint();
+ }
+ function end(e,id,aborted=false){
+   if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
+   const hand=drag;drag=null;
+   if(hand.live){
+     if(aborted)state=hand.snapshot;
+     else{
+       const pileRect=root.getBoundingClientRect(),big=large?.getBoundingClientRect();
+       const spot=big&&Math.abs(hand.x-(big.left-pileRect.left))<25&&hand.y>18&&(!seat||!descends(seat,id));
+       if(spot){unseat(state,id);state[id].x=clamp(hand.x,size);state[id].on=['big'];}
+       else dropPile(state,id,besideFloor(hand.x),hand.y,size);
+       customized=true;save();
+     }
+     queuePaint();
+   }
+   refreshIdle();if(!hand.live&&!aborted)tap(id);
+ }
+ for(const id of ids){
+   const shell=doc.createElement('span'),art=doc.createElement('img'),grip=doc.createElement('button');
+   shell.className='cwn-pile-piece';shell.dataset.clawdId=id;art.alt='';art.draggable=false;
+   grip.type='button';grip.setAttribute('aria-label','Small Clawd: '+id);
+   shell.append(art,grip);root.append(shell);cache.set(id,{shell,art,grip});
+   on(grip,['swiped-left','swiped-right'],e=>e.stopPropagation());
+   on(grip,['pointerdown'],e=>begin(e,id));on(grip,['pointermove'],e=>move(e,id));
+   on(grip,['pointerup'],e=>end(e,id));on(grip,['pointercancel','lostpointercapture'],e=>end(e,id,true));
+   on(grip,['click'],e=>{if(e.detail===0)tap(id);});
+ }
+ const ro=new win.ResizeObserver(queueGeometry);
+ const qrWatch=new win.MutationObserver(queueGeometry);
+ const outer=new win.MutationObserver(()=>{
+   const next=form.querySelector('#qr--bar');
+   if(next===qr)return;
+   if(qr)ro.unobserve(qr);
+   qrWatch.disconnect();qr=next;
+   if(qr){ro.observe(qr);qrWatch.observe(qr,{childList:true,subtree:true});}
+   queueGeometry();
+ });
+ for(const b of floorButtons)ro.observe(b);
+ ro.observe(root);qr=form.querySelector('#qr--bar');
+ if(qr){ro.observe(qr);qrWatch.observe(qr,{childList:true,subtree:true});}
+ outer.observe(form,{childList:true});
+ on(win,['resize'],queueGeometry,{passive:true});
+ on(win.visualViewport,['resize','scroll'],queueGeometry,{passive:true});
+
+ function occupied(id,x,from=x){
+   if(floor&&x>floor.left&&x<floor.right)return "floor";
+   return ids.find(other=>other!==id&&!state[other].on.length&&Math.abs(state[other].x-x)<36&&Math.abs(state[other].x-x)<=Math.abs(state[other].x-from))
+     ??(bigRect&&!largeStart&&x+32>bigRect.l+largeX&&x<bigRect.r+largeX&&Math.abs(x+16-(bigRect.l+bigRect.r)/2-largeX)<=Math.abs(from+16-(bigRect.l+bigRect.r)/2-largeX)?'big':null);
+ }
+ function choose(id,propose){
+   const at=state[id].x;
+   for(let i=0;i<12;i++){
+     const to=clamp(at+propose(),size),direction=Math.sign(to-at);
+     if(!direction)continue;
+     let blocked=false;
+     for(let x=at+direction*2;;x+=direction*2){if(occupied(id,x,x-direction*2)){blocked=true;break;}if(x===to)break;}
+     if(!blocked)return {to,direction};
+   }
+   return null;
+ }
+ const wild=createPileIdle({ids,clock:{now:()=>win.performance.now(),after:(f,ms)=>win.setTimeout(f,ms),cancel:t=>win.clearTimeout(t)},
+   ready:()=>Boolean(state&&size),
+   visual(id,pose){poses.set(id,{...pose});paint(id);},
+   carrier:id=>ids.some(x=>state[x].on.includes(id))||seat===id,
+   descend(id){
+     if(!state[id].on.length)return 'ground';
+     if(largeStart&&rides(id))return 'defer';
+     const old=state[id].x,y=depth(state,id);
+     const direction=Math.random()<.5?-1:1;let target=null;
+     for(let d=34;d<size&&target===null;d+=2)for(const dir of [direction,-direction]){
+       const x=clamp(old+d*dir,size);if(!occupied(id,x)){target=x;break;}
+     }
+     if(target===null)return 'none';
+     dropPile(state,id,target,0,size);
+     animate(id,[{translate:(old-target)+'px '+(-y)+'px'},{offset:.35,translate:Math.round((old-target)*.55)+'px '+(-y-14)+'px'},{translate:'0 0'}],{duration:520});
+     return 'hop';
+   },
+   choose,
+   step(id,target){
+     const at=state[id].x;if((target.to-at)*target.direction<=0)return {kind:'arrived'};
+     const next=at+target.direction*2, hit=occupied(id,next,at);
+     if(next!==clamp(next,size)||hit){const back=at-target.direction*2;if(back===clamp(back,size)&&!occupied(id,back))state[id].x=back;return {kind:'blocked',hit:ids.includes(hit)?hit:null};}
+     state[id].x=next;return {kind:'step'};
+   },
+   arrive(){},
+   persist(){customized=true;save();},
+   disturb:id=>wild.glance(id),
+ });
+ function refreshIdle(){
+   if(reduced()||signal.aborted||drag){
+     wild.stop();for(const effect of effects.values())effect.cancel();effects.clear();
+   }else wild.start();
+ }
+ function setAppearance(enabled,isNight){
+   const changed=night!==isNight||halloween!==enabled;
+   night=isNight;
+   if(!enabled){halloween=false;++costumeRev;costumeLoading=false;costume=null;}
+   else if(!costume&&!costumeLoading){
+     halloween=true;costumeLoading=true;const ticket=++costumeRev;
+     void import('./pile-costume-art.js').then(({halloweenPileCells})=>{
+       if(signal.aborted||ticket!==costumeRev)return;costumeLoading=false;costume=halloweenPileCells;all();
+     }).catch(()=>{if(ticket===costumeRev)costumeLoading=false;});
+   }
+   if(changed)all();
+ }
+  on(media,['change'],refreshIdle);on(doc,['visibilitychange'],refreshIdle);refreshIdle();queueGeometry();setAppearance(halloween,night);
+ return {
+   ride,
+   setAppearance,setSuspended(next){
+     if(next===suspended)return;
+     suspended=next;root.toggleAttribute('data-cwn-scroll-hidden',suspended);
+     if(suspended){for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();}
+     refreshIdle();
+     if(!suspended)queueGeometry();
+   },setMotion(enabled){if(motion===enabled)return;motion=enabled;refreshIdle();},
+   dispose(){life.abort();ro.disconnect();qrWatch.disconnect();outer.disconnect();refreshIdle();for(const timer of temporary.values())win.clearTimeout(timer);root.remove();}
+ };
+}

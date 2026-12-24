@@ -1,0 +1,221 @@
+import {makeMenu} from './compact.js';
+import {drawerNavigation,drawerChoices} from './drawers.js?v=r190';
+import {icons} from './ui-icons.js';
+/** Short-lived presentation lease: the native preset list stays in place. */
+export function mountPresetPane({doc,panel,onClose,onRoute}){
+ let target=panel.querySelector('#completion_prompt_manager'), advanced=panel.querySelector(':scope > ap-panel');
+ if(!target)return null;
+ const controller=new AbortController(),active=controller.signal;
+ const make=(name,cls,text)=>{const e=doc.createElement(name);e.className=cls;if(text!=null)e.textContent=text;return e;};
+ const button=(cls,name,action)=>{const e=make('button',cls,name);e.type='button';e.addEventListener('click',action,{signal:active});return e;};
+ const header=make('div','cwn-preset-head'),title=make('strong','','预设');
+ const close=button('cwn-preset-close','×',onClose);close.setAttribute('aria-label','关闭预设');
+ const tabs=make('div','cwn-preset-tabs'), search=make('input','cwn-preset-filter');
+ search.type='search';search.setAttribute('aria-label','搜索提示词名称');search.placeholder='搜索提示词名称';
+ const head=make('div','cwn-preset-top');header.append(title,close);
+ const promptTab=button('cwn-preset-tab','提示词',()=>change('prompts'));
+ const configTab=button('cwn-preset-tab','参数',()=>change('parameters'));tabs.append(promptTab,configTab);
+ head.append(header,tabs,search);panel.prepend(head);
+ const win=doc.defaultView, shell=doc.documentElement, editor=doc.getElementById('completion_prompt_manager_popup');
+ // TT shrinks its WebView when the IME opens. Scroll only the native prompt drawer.
+ if(editor){
+   let pending=0;
+   const reveal=()=>{
+     if(pending||shell.dataset.cwnMode!=='mobile'||!editor.classList.contains('openDrawer'))return;
+     pending=win.requestAnimationFrame(()=>{
+       pending=0;
+       if(active.aborted||shell.dataset.cwnMode!=='mobile'||!editor.classList.contains('openDrawer'))return;
+       const field=doc.activeElement?.closest?.('.tt-codemirror-editor,textarea');
+       if(!field||!editor.contains(field))return;
+       const box=field.getBoundingClientRect(), panelBox=editor.getBoundingClientRect();
+       const top=panelBox.top+12, bottom=panelBox.bottom-12;
+       if(box.height>bottom-top&&box.top<=top&&box.bottom>=bottom)return;
+       if(box.bottom>bottom)editor.scrollTop+=Math.min(box.bottom-bottom,box.top-top);
+       else if(box.top<top)editor.scrollTop+=box.top-top;
+     });
+   };
+   editor.addEventListener('focusin',reveal,{signal:active});
+   win.addEventListener('resize',reveal,{signal:active,passive:true});
+   active.addEventListener('abort',()=>win.cancelAnimationFrame(pending),{once:true});
+ }
+
+ const restoreFocus=doc.activeElement, blocked=[];
+ if(shell.dataset.cwnMode==='desktop'){
+   panel.setAttribute('aria-modal','true');panel.setAttribute('role','dialog');panel.setAttribute('aria-label','预设');
+   for(const node of [doc.querySelector('#cwn-rail'),doc.querySelector('.cwn-header')]){
+     if(node&&!node.inert){node.inert=true;blocked.push(node);}
+   }
+   close.focus({preventScroll:true});
+ }
+ const backdrop=button('cwn-preset-backdrop','',onClose);backdrop.setAttribute('aria-label','关闭预设');for(const event of ['mousedown','touchstart'])backdrop.addEventListener(event,e=>e.stopPropagation(),{signal:active,passive:true});
+ const menu=makeMenu(doc);
+ const chooser=button('c89-choose','',()=>menu.open(chooser,'切换设置面板',()=>drawerChoices('presets',onRoute)));
+ chooser.setAttribute('aria-label','切换设置面板');chooser.setAttribute('aria-haspopup','menu');
+ chooser.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.5 7.5h13m-13 4.5h13m-13 4.5h6.5"/></svg>';
+ header.prepend(chooser);
+ const sidebar=drawerNavigation(doc,'presets',onRoute,active,{mountIn:null});
+ // These two surfaces are desktop-only. A hidden direct body child still
+ // invalidates the host's relational rules when removed on a long mobile chat.
+ const desktopChrome=[backdrop,sidebar];
+ const syncDesktopChrome=()=>{
+   const desktop=shell.dataset.cwnMode==='desktop';
+   for(const node of desktopChrome){
+     if(desktop){if(node.parentNode!==doc.body)doc.body.append(node);}
+     else if(node.parentNode===doc.body)node.remove();
+   }
+ };
+ const chromeMode=new win.MutationObserver(syncDesktopChrome);
+ chromeMode.observe(shell,{attributes:true,attributeFilter:['data-cwn-mode']});
+ syncDesktopChrome();
+ const query=s=>panel.querySelector(s);
+ const invoke=(icon,label,selector,warn=false)=>({icon,label,warn,disabled:!query(selector)||query(selector).matches('[disabled],.disabled'),run:()=>query(selector)?.click()});
+ const select=()=>query('#settings_preset_openai');
+ const manage=()=>[
+   invoke('edit','重命名当前预设','[data-preset-manager-rename="openai"]'),
+   invoke('clone','另存为','#new_oai_preset'),
+   invoke('download','导入预设','#import_oai_preset'),
+   invoke('paper','导出预设','#export_oai_preset'),
+   invoke('plug','绑定到连接','#bind_preset_to_connection'),null,
+   {...invoke('erase','删除预设','#delete_oai_preset',true),disabled:!query('#delete_oai_preset')||select()?.options.length<2}
+ ];
+ const call=button('cwn-presets-more','',()=>menu.open(call,'预设操作',()=>[
+  {icon:'list',label:'切换预设',menu:options},
+  ...(query('.tt-request-preview-button')?[invoke('paper','预览请求','.tt-request-preview-button')]:[]),
+  invoke('check','保存当前预设','#update_oai_preset'),
+  {icon:'gear',label:'管理预设',menu:manage}
+ ]));
+ call.setAttribute('aria-label','预设操作');call.innerHTML=icons.more;
+ function options(){return Array.from(select()?.options||[],o=>({label:o.textContent.trim(),icon:'',checked:o.selected,disabled:o.disabled,run:()=>{
+  const s=select();if(s&&s.contains(o)&&!o.selected){s.value=o.value;s.dispatchEvent(new win.Event('change',{bubbles:true}))}
+ }}))}
+ const pick=button('cwn-preset-pick','',()=>menu.open(pick,'切换预设',options));pick.setAttribute('aria-label','切换预设');
+ function reflect(){
+   const s=select(),name=s?.selectedOptions[0]?.textContent?.trim()||'当前预设';
+   if(pick.textContent!==name){pick.replaceChildren(make('span','c89-current',name));pick.title=name;pick.insertAdjacentHTML('beforeend',icons.v)}
+   const visible=!!s&&!panel.classList.contains('ap-panel-covering');
+   call.hidden=pick.hidden=!visible;
+   if(panel.hasAttribute('data-cwn-pick')!==visible)panel.toggleAttribute('data-cwn-pick',visible);
+ }
+ const save=button('cwn-preset-save','保存预设',()=>query('#update_oai_preset')?.click());save.hidden=!query('#update_oai_preset');
+ header.insertBefore(save,close);
+ header.insertBefore(pick,save);header.insertBefore(call,save);
+ panel.addEventListener('change',reflect,{signal:active});reflect();
+ const bar=make('div','cwn-query-bar'), status=make('div','cwn-filter-status'), count=make('span','');
+ let mode=0;
+ const toggle=button('cwn-query-toggle','',()=>{
+   const counts=filter();
+   menu.open(toggle,'按启用状态筛选',()=>['全部','已启用','已停用'].map((label,n)=>({label,checked:n===mode,detail:counts[n],run:()=>{mode=n;filter();toggle.focus({preventScroll:true})}})));
+ });toggle.innerHTML=icons.adjust;toggle.setAttribute('aria-label','按启用状态筛选');
+ const clear=button('cwn-filter-reset','清除筛选',()=>{mode=0;composing=false;search.value='';filter();search.focus({preventScroll:true})});
+ const add=button('cwn-query-add','',()=>query('.completion_prompt_manager_footer .fa-plus-square')?.click());add.innerHTML=icons.plus;add.setAttribute('aria-label','新建提示词');
+ const more=button('cwn-query-more','',()=>menu.open(more,'提示词操作',()=>[
+   {icon:'list',label:'整理与插入已有提示词',run:()=>panel.toggleAttribute('data-cwn-arrange')},
+   invoke('download','导入列表','#prompt-manager-import'),invoke('paper','导出列表','#prompt-manager-export'),
+   invoke('reset','重置列表','#prompt-manager-reset-character',true)
+ ]));more.innerHTML=icons.more;more.setAttribute('aria-label','提示词操作');
+ const label=make('span','cwn-preset-amount');promptTab.append(label);
+ const read=()=>{const list=target?.querySelectorAll('li[data-pm-identifier]')||[];const value='  '+(target?.querySelectorAll('li[data-pm-identifier] .fa-toggle-on').length||0)+' / '+list.length;if(label.textContent!==value)label.textContent=value};
+ const live=()=>panel.toggleAttribute('data-cwn-compact-list',!!target?.querySelector('.completion_prompt_manager_footer .fa-plus-square'));
+ live();read();
+ target?.addEventListener('click',e=>{
+   const name=e.target.closest('.prompt-manager-inspect-action');if(!name||panel.hasAttribute('data-cwn-arrange')||e.altKey)return;
+   const row=name.closest('[data-pm-identifier]'),edit=row?.querySelector('.prompt-manager-edit-action');
+   if(!edit)return;
+   e.stopPropagation();e.preventDefault();edit.click();
+ },{signal:active,capture:true});
+ panel.addEventListener('click',e=>{
+   if(!e.target.closest?.('.prompt-manager-edit-action,.prompt-manager-inspect-action'))return;
+   const row=e.target.closest('[data-pm-identifier]');if(!row)return;
+   for(const n of panel.querySelectorAll('[data-cwn-active-prompt]'))n.removeAttribute('data-cwn-active-prompt');row.setAttribute('data-cwn-active-prompt','')
+ },{signal:active,capture:true});
+ status.append(count,clear);status.hidden=true;bar.append(search,toggle,add,more);head.append(bar,status);
+
+ let frame=0,openedEditor=false;
+ function closeNativeEditor(){
+   if(!editor||(!editor.classList.contains('openDrawer')&&editor.style.display==='none'))return;
+   const live=win.jQuery?.(editor);live?.stop(true,true);
+   // Both stock close controls clear both native forms. Use the same action
+   // even if the host's outside click already hid the editor before this lease exits.
+   const candidate=editor.querySelector('#completion_prompt_manager_popup_entry_form_close,#completion_prompt_manager_popup_close_button');
+   candidate?.click();
+   if(!editor.classList.contains('openDrawer'))live?.stop(true,true);
+ }
+ function openNativeEditor(){
+   if(frame||openedEditor||shell.dataset.cwnMode!=='desktop'||!editor||panel.classList.contains('ap-panel-covering'))return;
+   frame=win.requestAnimationFrame(()=>{
+     frame=0;if(active.aborted||shell.dataset.cwnMode!=='desktop')return;
+     const trigger=target?.querySelector('.prompt-manager-edit-action');if(!trigger)return;
+     openedEditor=true;trigger.click();win.jQuery?.(editor).stop(true,true);
+   });
+ }
+ const path=new Set();
+ function clearPath(){path.forEach(n=>{n.removeAttribute('data-cwn-preset-path');n.removeAttribute('data-cwn-preset-keep');});path.clear();}
+ function bindPath(){
+   clearPath();
+   for(const root of [target,panel.querySelector('#openai_api-presets'),advanced]){
+     if(!root)continue;
+     for(let n=root;n&&n!==panel;n=n.parentElement)path.add(n);
+     root.setAttribute('data-cwn-preset-keep','');
+   }
+   path.forEach(n=>n.setAttribute('data-cwn-preset-path',''));
+ }
+ bindPath();panel.classList.add('cwn-preset');
+ function change(mode){
+   panel.dataset.cwnPreset=mode;
+   if(editor)editor.toggleAttribute('data-cwn-inline-editor',mode==='prompts'&&shell.dataset.cwnMode==='desktop');
+   if(mode==='parameters'){closeNativeEditor();openedEditor=false;}
+   else openNativeEditor();
+   search.hidden=mode!=='prompts';
+   promptTab.setAttribute('aria-selected',String(mode==='prompts'));configTab.setAttribute('aria-selected',String(mode==='parameters'));
+   panel.scrollTop=0;
+ }
+ let flagged=[],composing=false,committed='';
+ const applyQuery=()=>{
+   if(composing||committed===search.value)return;
+   committed=search.value;filter();
+ };
+ function filter(){
+   if(!composing)committed=search.value;
+   const needle=committed.trim().toLocaleLowerCase();
+   const totals=[0,0,0];flagged=[];
+   const rows=target?.querySelectorAll('li[data-pm-identifier]')||[];
+   for(const row of rows){
+    const on=!!row.querySelector('.prompt-manager-toggle-action.fa-toggle-on');
+    const state=on?1:2;
+    const found=!needle||(row.querySelector('[data-pm-name]')?.dataset.pmName||row.textContent).toLocaleLowerCase().includes(needle);
+    if(found){totals[0]++;totals[state]++}
+    const hide=!found||!!mode&&mode!==state;
+    if(row.hasAttribute('data-cwn-preset-filtered')!==hide)row.toggleAttribute('data-cwn-preset-filtered',hide);
+    if(hide)flagged.push(row);
+   }
+   const value=(totals[mode]||'没有')+' 项匹配'+['',' · 已启用',' · 已停用'][mode];
+   if(count.textContent!==value)count.textContent=value;
+   status.hidden=!(mode||needle);toggle.setAttribute('aria-pressed',String(!!mode));return totals
+ }
+
+ // Mutation observers may refresh rows during IME conversion. Keep the last
+ // committed query until compositionend, even if blur or input follows it.
+ search.addEventListener('compositionstart',()=>{composing=true;},{signal:active});
+ search.addEventListener('compositionend',()=>{composing=false;applyQuery();},{signal:active});
+ search.addEventListener('input',e=>{if(!e.isComposing)applyQuery();},{signal:active});
+ const changeList=new doc.defaultView.MutationObserver(records=>{
+   const next=panel.querySelector('#completion_prompt_manager'), nextAdvanced=panel.querySelector(':scope > ap-panel');
+   if(next!==target||nextAdvanced!==advanced){target=next;advanced=nextAdvanced;bindPath();filter();live();read();return;}
+   if(records.some(r=>target?.contains(r.target))){live();read();filter();}if(records.some(r=>r.target.closest?.('#openai_api-presets')))reflect();if(panel.dataset.cwnPreset==='prompts')openNativeEditor();
+ });
+ changeList.observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ doc.addEventListener('keydown',e=>{
+   if(composing||e.isComposing||e.keyCode===229||e.key!=='Escape'||e.defaultPrevented||panel.classList.contains('ap-panel-covering')||doc.querySelector('dialog[open]'))return;
+   if(editor?.classList.contains('openDrawer')){closeNativeEditor();search.focus({preventScroll:true});}
+   else onClose();
+   e.preventDefault();
+ },{signal:active});
+ change('prompts');
+ return ()=>{chromeMode.disconnect();changeList.disconnect();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor?.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
+   for(const node of blocked)node.inert=false;
+   if(blocked.length){panel.removeAttribute('aria-modal');panel.removeAttribute('role');panel.removeAttribute('aria-label');}
+   if(blocked.length&&restoreFocus?.isConnected&&!restoreFocus.closest('[hidden]'))restoreFocus.focus({preventScroll:true});panel.classList.remove('cwn-preset');delete panel.dataset.cwnPreset;
+   clearPath();panel.removeAttribute('data-cwn-compact-list');panel.removeAttribute('data-cwn-arrange');panel.querySelector('[data-cwn-active-prompt]')?.removeAttribute('data-cwn-active-prompt');
+   flagged.forEach(n=>n.removeAttribute('data-cwn-preset-filtered'));
+ };
+}
