@@ -17,9 +17,9 @@ export function mountCharacter(kit,{showList,remount,autoRender=true}={}){
   const job=++groupJob;
   reset();panel.scrollTop=0;heading('角色卡','正在载入角色…');
   try{
-   const host=await import(new URL('script.js',doc.baseURI).href);
+   const host=await port.importHostModule('script.js');
    if(job!==groupJob||life.signal.aborted||!isVisible())return;
-   const ctx=win.SillyTavern?.getContext?.(),rawId=ctx?.characterId,id=Number(rawId);
+   const ctx=port.context(),rawId=ctx?.characterId,id=Number(rawId);
    if(rawId==null||rawId===''||!Number.isInteger(id)||!ctx?.characters?.[id]||ctx?.groupId){showList?.();return}
    if(typeof host.select_selected_character==='function')await host.select_selected_character(rawId);
    else if(port.isBusy()){
@@ -43,7 +43,7 @@ export function mountCharacter(kit,{showList,remount,autoRender=true}={}){
  }
 
  function renderCharacter(reloaded=false){
-  const c=win.SillyTavern.getContext(),current=c.characters?.[c.characterId];
+  const c=port.context(),current=c?.characters?.[c?.characterId];
   if(!current||c.groupId||!$('description_textarea')||!$('firstmessage_textarea'))return false;
   if(!reloaded&&characterFormStale(current)){void reloadCurrentCharacter();return true}
   registerCleanup(()=>{stopAdvanced?.(false);stopAdvanced=null});
@@ -138,25 +138,25 @@ export function mountCharacter(kit,{showList,remount,autoRender=true}={}){
   const backTo={query:$('character_search_bar')?.value||'',scroll:panel.scrollTop};
   openNative();groupReturn=backTo;const job=++groupJob;
   try{
-   const hostGroups=await import(new URL('scripts/group-chats.js',doc.baseURI).href);
+   const hostGroups=await port.importHostModule('scripts/group-chats.js');
    if(job!==groupJob||life.signal.aborted)return;
    await hostGroups.openGroupById(String(id));
    if(job!==groupJob||life.signal.aborted)return;
-   if(String(win.SillyTavern?.getContext()?.groupId??'')!==String(id)){kit.back();return}
+   if(String(port.context()?.groupId??'')!==String(id)){kit.back();return}
    stopGroup=presentGroupManager(doc,win,panel,kit.nativeBack);
   }catch(e){if(job===groupJob&&!life.signal.aborted)kit.back();console.error('CW3 group manager',e)}
  }
 
  async function openCharacterCard(id){
-  if(!Number.isInteger(id)||!win.SillyTavern?.getContext()?.characters?.[id]||port.isBusy())return;
+  if(!Number.isInteger(id)||!port.context()?.characters?.[id]||port.isBusy())return;
   const job=++groupJob;
   reset();panel.scrollTop=0;heading('角色卡','正在载入角色…');
   try{
-   const host=await import(new URL('script.js',doc.baseURI).href);
+   const host=await port.importHostModule('script.js');
    if(job!==groupJob||life.signal.aborted||!isVisible())return;
    await host.selectCharacterById(id);
    if(job!==groupJob||life.signal.aborted||!isVisible())return;
-   reset();if(Number(win.SillyTavern.getContext().characterId)!==id||!renderCharacter())showList?.();
+   reset();if(Number(port.context()?.characterId)!==id||!renderCharacter())showList?.();
   }catch(e){
    if(job===groupJob&&!life.signal.aborted&&isVisible())showList?.();
    console.error('CW3 select character',e);

@@ -11,13 +11,49 @@ export function createNativePort(doc, context) {
     world: 'WI-SP-button', formatting: 'advanced-formatting-button', background: 'backgrounds-button',
     persona: 'persona-management-button',
   });
-  function invoke(node) {
-    if (!node?.isConnected || node.disabled) return false;
+  const nativeDrawerIds = new Set(Object.values(endpoint));
+  const warnedMissing = new Set();
+  function warnMissing(label) {
+    if (!label || warnedMissing.has(label)) return;
+    warnedMissing.add(label);
+    console.warn('[CW] missing host element:', label);
+  }
+  function invoke(node, label = '') {
+    if (!node?.isConnected) {
+      if (label) warnMissing(label);
+      return false;
+    }
+    if (node.disabled) return false;
     node.click();
     return true;
   }
   function drawer(section) {
-    return invoke(by(endpoint[section])?.querySelector(':scope > .drawer-toggle'));
+    const id = endpoint[section];
+    return invoke(by(id)?.querySelector(':scope > .drawer-toggle'), id ? `#${id} > .drawer-toggle` : `drawer:${section}`);
+  }
+  function extraDrawers() {
+    const holder = by('top-settings-holder');
+    if (!holder) return [];
+    const out = [];
+    for (const node of holder.querySelectorAll(':scope > .drawer')) {
+      if (!node.isConnected || node.hidden || node.classList.contains('displayNone') || node.style.display === 'none') continue;
+      const id = node.id || '';
+      if (id && nativeDrawerIds.has(id)) continue;
+      const toggle = node.querySelector(':scope > .drawer-toggle');
+      if (!toggle?.isConnected || toggle.hidden || toggle.style.display === 'none') continue;
+      const panel = node.querySelector(':scope > .drawer-content') || null;
+      const iconEl = toggle.querySelector('.drawer-icon,[title],[aria-label]');
+      const rawLabel = toggle.getAttribute('title') || toggle.getAttribute('aria-label')
+        || iconEl?.getAttribute('title') || iconEl?.getAttribute('aria-label')
+        || toggle.textContent?.trim() || id;
+      const label = String(rawLabel || '').replace(/\s+/g, ' ').trim();
+      if (!label) continue;
+      out.push({ id: id || label, label, toggle, panel, drawer: node });
+    }
+    return out;
+  }
+  function importHostModule(relPath) {
+    return import(new URL(relPath, doc.baseURI).href);
   }
   function subscribe(names, callback) {
     const {eventSource, eventTypes} = context() ?? {};
@@ -455,7 +491,7 @@ export function createNativePort(doc, context) {
       return {before:i,items};
     },
     swipe,swipeProjection:projection,swipeAvailable:()=>!swipePending&&(!context()?.swipe?.state||context().swipe.state()==='none'),
-    regenerate:row=>!busy()&&!swipePending&&!!messageData(row)&&invoke(by('option_regenerate')),
+    regenerate:row=>!busy()&&!swipePending&&!!messageData(row)&&invoke(by('option_regenerate'),'#option_regenerate'),
     fontState:()=>{
       const ctl=by('font_scale');return {ok:Boolean(ctl&&!ctl.disabled&&doc.defaultView.jQuery),value:Number(ctl?.value||1),min:Number(ctl?.min||.5),max:Number(ctl?.max||1.5)};
     },
@@ -465,12 +501,27 @@ export function createNativePort(doc, context) {
       ctl.value=String(next);doc.defaultView.jQuery(ctl).trigger('input',{forced:true});
       ctl.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));return true;
     },
-    recentReady,readRecents,activeRecent,followRecent,closeArchiveHint,isPinned,pinnedSnapshot:()=>{const view=pinStore();return record=>Object.hasOwn(view,pinKey(record));},togglePinned,syncPinnedRename,syncPinnedDelete,nodes, closeOtherDrawers: keep => {for(const [key,id] of Object.entries(endpoint))if(key!==keep&&by(id)?.querySelector(':scope > .drawer-content.openDrawer'))drawer(key);}, drawer, subscribe, info, drawerPanel: key => by(endpoint[key])?.querySelector(':scope > .drawer-content'),
+    recentReady,readRecents,activeRecent,followRecent,closeArchiveHint,isPinned,pinnedSnapshot:()=>{const view=pinStore();return record=>Object.hasOwn(view,pinKey(record));},togglePinned,syncPinnedRename,syncPinnedDelete,nodes,
+    context: () => context(),
+    autoScroll: () => {
+      const pu = context()?.powerUserSettings;
+      return { enabled: Boolean(pu?.auto_scroll_chat_to_bottom), waifuMode: Boolean(pu?.waifuMode) };
+    },
+    importHostModule, warnMissing, invoke, extraDrawers,
+    closeOtherDrawers: keep => {
+      for (const [key, id] of Object.entries(endpoint)) {
+        if (key !== keep && by(id)?.querySelector(':scope > .drawer-content.openDrawer')) drawer(key);
+      }
+      for (const extra of extraDrawers()) {
+        if (extra.id !== keep && extra.panel?.classList.contains('openDrawer')) invoke(extra.toggle);
+      }
+    },
+    drawer, subscribe, info, drawerPanel: key => by(endpoint[key])?.querySelector(':scope > .drawer-content'),
     ready: () => Boolean(context() && nodes().chat && nodes().textarea && nodes().holder),
     isBusy: () => doc.body?.dataset.generating === 'true' || context()?.isGenerating?.() === true,
-    nativeHistory: () => invoke(by('option_select_chat')),
-    nativeNew: () => invoke(by('option_start_new_chat')),
-    attachment: () => invoke(by('extensionsMenuButton')),
+    nativeHistory: () => invoke(by('option_select_chat'), '#option_select_chat'),
+    nativeNew: () => invoke(by('option_start_new_chat'), '#option_start_new_chat'),
+    attachment: () => invoke(by('extensionsMenuButton'), '#extensionsMenuButton'),
     atLast: () => by('chat')?.querySelector(':scope > .mes.last_mes'),
   };
 }

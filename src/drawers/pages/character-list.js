@@ -88,7 +88,7 @@ export function mountCharacterList(kit,{openCharacter,openGroup,showCurrentChara
   const isFiltered=()=>Boolean(search?.value?.trim()||tags?.querySelector('.selected,.excluded,.is-selected,[aria-pressed="true"],[data-state="SELECTED"],[data-state="EXCLUDED"]'));
   const isPaginated=()=>Boolean(pagination?.querySelector('li.paginationjs-next:not(.disabled),li.paginationjs-prev:not(.disabled)'));
   const updateCount=pageCount=>{
-   const ctx=win.SillyTavern?.getContext?.();
+   const ctx=port.context();
    const total=(Array.isArray(ctx?.characters)?ctx.characters.filter(Boolean).length:0)+(Array.isArray(ctx?.groups)?ctx.groups.filter(Boolean).length:0);
    if(!isFiltered())count.textContent='全部角色   '+(total||pageCount);
    else if(isPaginated())count.textContent=total?'本页 '+pageCount+'（共 '+total+'）':'本页 '+pageCount;

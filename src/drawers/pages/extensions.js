@@ -1,8 +1,8 @@
-import * as hostExtensions from '/scripts/extensions.js';
+import {hostExtensions} from '../../host/version-gate.js';
 import {resolveExtensionSource,nativeStandaloneComponents,nativeExtensionLabels} from '../../host/extension-sources.js';
 
 export function mountExtensions(kit,{remount,initial={}}={}){
- const {$,by,many,doc,win,panel,phone,menu,root,go,bridge,reset,registerCleanup,D,el,svg,btn,section,borrow,native,switcher,row,heading,filter,cols,checkbox,tab,simpleAction,on}=kit;
+ const {$,by,many,doc,win,panel,phone,menu,root,port,go,bridge,reset,registerCleanup,D,el,svg,btn,section,borrow,native,switcher,row,heading,filter,cols,checkbox,tab,simpleAction,on}=kit;
  let extensionReturn=null,launchExtension=null;
 
  function reopenExtensionList(){
@@ -134,7 +134,7 @@ export function mountExtensions(kit,{remount,initial={}}={}){
  async function changeExtension(item,enabled,input){
   input.checked=!extensionDisabled(item);
   try{
-   const {Popup,POPUP_RESULT}=await import('/scripts/popup.js');
+   const {Popup,POPUP_RESULT}=await port.importHostModule('scripts/popup.js');
    const action=enabled?'启用':'停用';
    if(await Popup.show.confirm(action+'扩展','「'+item.label+'」将在酒馆重新加载后'+action+'。',{okButton:action})!==POPUP_RESULT.AFFIRMATIVE)return;
   }catch{win.toastr?.warning?.('无法打开扩展确认窗。未修改扩展。');return}

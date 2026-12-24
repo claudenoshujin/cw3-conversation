@@ -26,11 +26,11 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    const enter=(title,fn)=>{menu.replaceChildren();const back=row('‹  '+title,home);back.classList.add('c87-subhead');back.focus();fn()};
    const people=async()=>{const label=row('读取中…',()=>{});label.disabled=true;
     try{
-     const api=await import(new URL('scripts/personas.js',doc.baseURI).href);
+     const api=await port.importHostModule('scripts/personas.js');
      const data=await api.getUserAvatars(false);
      if(scope.aborted||!label.isConnected)return;label.remove();
      for(const item of data){
-      const user=win.SillyTavern.getContext().powerUserSettings?.personas?.[item]||item.replace(/\.[^/.]+$/,'');
+      const user=port.context()?.powerUserSettings?.personas?.[item]||item.replace(/\.[^/.]+$/,'');
       const b=row(user,async()=>{if(item===api.user_avatar){close();return}b.disabled=true;
         try{await api.setUserAvatar(item);close();refreshPersona();paintHeader()}
         catch{b.disabled=false;win.toastr?.warning?.('无法切换，请在用户角色设置中重试。')}

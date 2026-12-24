@@ -56,7 +56,20 @@ export function createPageKit({doc,win,key,panel,head,nav,chooser,close,port,go,
   return b;
  }
  function simpleAction(p,iconKey,label,fn,cl=''){return glyph(btn(p,'',fn,cl),iconKey,label)}
- function native(id){const n=typeof id==='string'?$(id):id;return n&&!n.disabled&&n.isConnected&&n.click()}
+ const missing=new Set();
+ function warnMissing(label){
+  if(port?.warnMissing){port.warnMissing(label);return}
+  if(!label||missing.has(label))return;
+  missing.add(label);
+  console.warn('[CW] missing host element:',label);
+ }
+ function native(id){
+  const n=typeof id==='string'?$(id):id;
+  if(!n?.isConnected){if(typeof id==='string')warnMissing('#'+id);return false}
+  if(n.disabled)return false;
+  n.click();
+  return true;
+ }
  function registerCleanup(fn){if(typeof fn==='function')forget.push(fn)}
  function trackLocal(node){if(node)localNodes.push(node);return node}
  function reset(){

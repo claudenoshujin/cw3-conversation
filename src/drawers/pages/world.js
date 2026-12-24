@@ -1,7 +1,7 @@
 import {presentWorldEditor} from '../world-editor.js';
 
 export function mountWorld(kit,{remount}={}){
- const {$,doc,win,panel,root,bridge,openNative,isVisible,reset,registerCleanup,heading,D,el,section,row,on,watch,btn,defer,svg,native,filter,borrow}=kit;
+ const {$,doc,win,panel,root,port,bridge,openNative,isVisible,reset,registerCleanup,heading,D,el,section,row,on,watch,btn,defer,svg,native,filter,borrow}=kit;
  let stopWorld=null,worldReturn=null;
 
  function render(){
@@ -12,10 +12,10 @@ export function mountWorld(kit,{remount}={}){
    const details=el('details','c113-world-activation',null,root);
    el('summary','','激活设置',details);borrow(D(details,'r6card'),activation);
   }
-  const context=win.SillyTavern.getContext(),scope=section(root,'','r6worldscopes');
+  const context=port.context(),scope=section(root,'','r6worldscopes');
   const primary=$('world_info'),pick=$('world_editor_select');
   const values=()=>[...primary?.selectedOptions||[]].map(x=>x.textContent.trim()).filter(Boolean);
-  const title=context.characters[context.characterId]?.name;
+  const title=context?.characters?.[context?.characterId]?.name;
   const first=row(scope,'全局');
   const listbox=el('details','c113-world-picker',null,first);
   const summary=el('summary','',values().join('、')||'未绑定',listbox);
@@ -34,8 +34,8 @@ export function mountWorld(kit,{remount}={}){
   };
   on(listbox,'toggle',()=>{if(listbox.open)selectWorlds()});
   watch(primary,()=>{if(listbox.open)selectWorlds();else summary.textContent=values().join('、')||'未绑定'});
-  btn(row(scope,'当前角色'+(title?' · '+title:'')),(context.characters[context.characterId]?.data?.extensions?.world||'未绑定')+'   ›',()=>bridge.scope('character'),'r6flat');
-  btn(row(scope,'当前聊天'),(context.chatMetadata?.world_info||'未绑定')+'   ›',()=>bridge.scope('chat'),'r6flat');
+  btn(row(scope,'当前角色'+(title?' · '+title:'')),(context?.characters?.[context?.characterId]?.data?.extensions?.world||'未绑定')+'   ›',()=>bridge.scope('character'),'r6flat');
+  btn(row(scope,'当前聊天'),(context?.chatMetadata?.world_info||'未绑定')+'   ›',()=>bridge.scope('chat'),'r6flat');
   const settle=()=>{if(isVisible()&&root.isConnected&&panel.dataset.cwnLive==='world'){
    const state={filter:f.value,pos:panel.scrollTop};reset();worldReturn=state;render();panel.scrollTop=state.pos;
   }};

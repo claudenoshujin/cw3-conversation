@@ -1,4 +1,5 @@
 import * as hostExtensions from '/scripts/extensions.js';
+export { hostExtensions };
 
 const formalRepo = /^(?:https?:\/\/github\.com\/|git@github\.com:)claudenoshujin\/claude-web(?:\.git)?\/?$/i;
 

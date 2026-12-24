@@ -2,7 +2,7 @@ import {resolveExtensionSource} from '../host/extension-sources.js';
 // Companion commands for host panels. Never reimplement persistence or
 // duplicate the form control. An anchor resolves the live node on each visit.
 export function hostActions({doc,win,port,key,panel,go,showNative=()=>{},close=()=>{},presentPlugin}){
- const ctx=()=>win.SillyTavern.getContext();
+ const ctx=()=>port.context();
  const id=x=>doc.getElementById(x),find=s=>doc.querySelector(s);
  const when=fn=>win.requestAnimationFrame(()=>{if(panel.isConnected&&panel.classList.contains('openDrawer'))fn()});
  function reveal(node,action='focus'){
@@ -34,7 +34,7 @@ export function hostActions({doc,win,port,key,panel,go,showNative=()=>{},close=(
  function scope(kind){
    if(kind==='global')return reveal(id('world_info'),'picker');
    if(kind==='activation')return reveal(id('world_info_depth'));
-   if(kind==='character'&&ctx().groupId){go('characters');return true}
+   if(kind==='character'&&ctx()?.groupId){go('characters');return true}
    const n=kind==='character'?id('world_button'):find('#rightNavHolder .chat_lorebook_button')||find('.chat_lorebook_button');
    if(!n)return false;
    // A plain click jumps to a currently attached book. Shift is the host
