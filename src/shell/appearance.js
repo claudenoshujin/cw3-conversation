@@ -24,7 +24,7 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
     const next = night ? '切换日间' : '切换夜间';
     themeShortcut.title = next;
     themeShortcut.setAttribute('aria-label', next);
-    themeShortcut.firstElementChild?.firstElementChild?.setAttribute('d', night ? GLYPHS.sun : GLYPHS.moon);
+    themeShortcut.querySelector('path').setAttribute('d', night ? GLYPHS.sun : GLYPHS.moon);
   }
 
   function apply() {
@@ -37,10 +37,6 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
       syncThemeShortcut();
       if (prefs.get('halloween')) renderPile?.();
     }
-  }
-
-  function syncMotion() {
-    root.dataset.cwnMotion = prefs.get('motion') && prefs.get('clawd') && (!prefs.get('halloween') || prefs.get('halloweenMotion')) ? 'on' : 'off';
   }
 
   function paintCostume() {
@@ -61,14 +57,7 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
     renderPile?.();
   }
 
-  root.dataset.cwnFont = prefs.get('reading-face');
-  root.dataset.cwnPaper = prefs.get('surface');
-  root.dataset.cwnQuoteTone = prefs.get('quote-tone') ? 'on' : 'off';
-  // 550 会被描粗发糊，按 600 显示，和 account.js 一致
-  const weight = prefs.get('reading-weight').replace('550', '600');
-  if (prefs.hasStored('reading-weight') && /^[3-7][05]0$/.test(weight)) root.style.setProperty('--cwn-weight', weight);
   apply();
-  syncMotion();
   paintCostume();
 
   dark.addEventListener('change', apply, { signal });
@@ -77,9 +66,7 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
   return {
     small,
     apply,
-    syncMotion,
     paintCostume,
-    syncThemeShortcut,
     setThemeShortcut(node) {
       themeShortcut = node;
       syncThemeShortcut();
@@ -93,17 +80,12 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
       renderClawdMotion?.();
       renderPile?.();
     },
-    renderPile() {
-      renderPile?.();
-    },
     dispose() {
       costumeLink?.remove();
-      costumeLink = null;
       delete root.dataset.cwnTheme;
       delete root.dataset.cwnMode;
       delete root.dataset.cwn;
       delete root.dataset.cwnRail;
-      delete root.dataset.cwnVis;
       delete root.dataset.cwnMotion;
       delete root.dataset.cwnHalloween;
     },

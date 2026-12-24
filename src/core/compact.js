@@ -2,7 +2,7 @@ import { icons } from './ui-icons.js';
 import { leave } from './motion.js';
 /** 放在触发控件下方，下面不够再往上；cap 是最大高度。 */
 export function placePanel(panel,trigger,cap=Infinity){
- const win=panel.ownerDocument.defaultView,t=trigger.getBoundingClientRect(),vv=win.visualViewport,x=vv?.offsetLeft??0,y=vv?.offsetTop??0,w=vv?.width??win.innerWidth,h=vv?.height??win.innerHeight;
+ const t=trigger.getBoundingClientRect(),{offsetLeft:x,offsetTop:y,width:w,height:h}=panel.ownerDocument.defaultView.visualViewport;
  const pad=9,down=y+h-t.bottom-pad-5,up=t.top-y-pad-5;
  const above=down<Math.min(panel.scrollHeight,cap)&&up>down;
  panel.style.maxHeight=Math.min(h-2*pad,cap,Math.max(138,above?up:down))+'px';
@@ -15,22 +15,22 @@ export function placePanel(panel,trigger,cap=Infinity){
 export function floatPanel(panel,anchor){
  (anchor.closest('dialog[open]')||anchor.ownerDocument.body).append(panel);
  panel.classList.add('cwn-options');panel.style.minWidth=anchor.offsetWidth+'px';
- panel.popover='manual';panel.showPopover?.();
+ panel.popover='manual';panel.showPopover();
 }
 // A short-lived popup shared by composer, title and active drawer. The root
 // anchor survives submenu changes, and no button IDs from the host are cloned.
 export function makeMenu(doc){
  const win=doc.defaultView;
- let scope=null,panel,trigger,history=[],raf=0,typed='',typedAt=0;
+ let scope,panel,trigger,history=[],raf=0,typed='',typedAt=0;
  const focusable=()=>[...panel.querySelectorAll('button:not(:disabled)')];
  function close(restore=false){
-  scope?.abort();scope=null;win.cancelAnimationFrame(raf);raf=0;
-  if(panel)leave(panel);panel=null;history=[];
-  if(trigger){trigger.setAttribute('aria-expanded','false');if(restore&&trigger.isConnected)trigger.focus({preventScroll:true})}
-  trigger=null;
+  if(!panel)return;
+  scope.abort();win.cancelAnimationFrame(raf);raf=0;
+  leave(panel);panel=null;history=[];
+  trigger.setAttribute('aria-expanded','false');if(restore)trigger.focus({preventScroll:true});
  }
  function place(){
-  if(!trigger?.isConnected||!panel)return close();
+  if(!trigger.isConnected)return close();
   placePanel(panel,trigger,trigger.tagName==='SELECT'?360:Infinity);
  }
  function draw(){
@@ -76,14 +76,14 @@ export function makeMenu(doc){
   history.push({title,items});draw();
   const reflow=()=>{if(!raf)raf=win.requestAnimationFrame(()=>{raf=0;place()})};
   doc.addEventListener('scroll',e=>{if(!panel.contains(e.target))reflow()},{capture:true,passive:true,signal});
-  win.addEventListener('resize',reflow,{signal});win.visualViewport?.addEventListener('resize',reflow,{signal});
+  win.addEventListener('resize',reflow,{signal});win.visualViewport.addEventListener('resize',reflow,{signal});
   doc.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!trigger.contains(e.target))close()},{capture:true,signal});
   doc.addEventListener('keydown',e=>{
    if(e.key==='Escape'||e.key==='ArrowLeft'){e.preventDefault();e.stopImmediatePropagation();back();return}
    if(e.key==='Tab'){close(true);return}
    if(!panel.contains(e.target))return;
    panel.dataset.cwnKeys='';
-   if(e.key==='ArrowRight'){e.preventDefault();e.stopImmediatePropagation();if(e.target.hasAttribute?.('aria-haspopup'))e.target.click();return}
+   if(e.key==='ArrowRight'){e.preventDefault();e.stopImmediatePropagation();if(e.target.hasAttribute('aria-haspopup'))e.target.click();return}
    const nodes=focusable(),i=nodes.indexOf(doc.activeElement),j=({ArrowDown:i+1,ArrowUp:i-1,Home:0,End:nodes.length-1})[e.key];
    if(j!=null&&nodes.length){e.preventDefault();nodes[(j+nodes.length)%nodes.length].focus();return}
    // 敲字母跳到开头匹配的一项，和系统下拉框一致。

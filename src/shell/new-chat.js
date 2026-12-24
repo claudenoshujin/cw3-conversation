@@ -1,52 +1,36 @@
 // Orchestrates native "start new chat" confirmation dialog with busy/pending/draft guards.
-export function createNewChat({ doc, win, port, getTextarea, runNative }) {
+export function createNewChat({ doc, win, port, canLeaveChat }) {
   let releaseNew = null;
 
   function openNewChat() {
-    if (port.isBusy()) { win.toastr?.info?.('正在生成回复，请稍后再试。'); return false; }
-    if (doc.querySelector('dialog[open]')) return false;
-    if (releaseNew) { win.toastr?.info?.('正在打开新建对话确认，请稍候。'); return false; }
-    const textarea = getTextarea?.();
-    const draft = textarea?.value?.trim() || doc.getElementById('curEditTextarea') || doc.querySelector('#file_form input[type=file]')?.files?.length;
-    if (draft) { win.toastr?.info?.('请先处理草稿、附件或正在编辑的消息。'); return false; }
-    let modalAbort, timer;
-    const watcher = new win.MutationObserver(records => {
-      for (const record of records) for (const node of record.addedNodes) {
-        if (node.nodeType !== 1) continue;
-        const d = node.matches('dialog') ? node : node.querySelector('dialog');
-        if (!d?.querySelector('#del_chat_checkbox')) continue;
-        watcher.disconnect();
-        win.clearTimeout(timer);
-        d.setAttribute('data-cwn-new-dialog', '');
-        const label = d.querySelector('label[for=del_chat_checkbox]');
-        const cancel = d.querySelector('.popup-button-cancel');
-        const ok = d.querySelector('.popup-button-ok');
-        if (cancel) cancel.textContent = '取消';
-        if (ok) ok.textContent = '新建';
-        const choice = d.querySelector('#del_chat_checkbox');
-        choice?.addEventListener('change', () => {
-          if (!ok) return;
-          ok.textContent = choice.checked ? '新建并删除旧对话' : '新建';
-          ok.toggleAttribute('data-cwn-destructive', choice.checked);
-        });
-        if (label) label.classList.add('c110-delete-choice');
-        modalAbort = new AbortController();
-        d.addEventListener('close', closeNew, { once: true, signal: modalAbort.signal });
-        return;
-      }
+    if (!canLeaveChat()) return false;
+    if (releaseNew) { win.toastr.info('正在打开新建对话确认，请稍候。'); return false; }
+    // 欢迎页没有旧对话，酒馆直接新建，不弹确认。
+    if (port.canTemporary()) { port.nativeNew(); return true; }
+    const watcher = new win.MutationObserver(() => {
+      const choice = doc.getElementById('del_chat_checkbox');
+      if (!choice) return;
+      releaseNew();
+      const d = choice.closest('dialog');
+      d.setAttribute('data-cwn-new-dialog', '');
+      d.querySelector('.popup-button-cancel').textContent = '取消';
+      const ok = d.querySelector('.popup-button-ok');
+      ok.textContent = '新建';
+      choice.addEventListener('change', () => {
+        ok.textContent = choice.checked ? '新建并删除旧对话' : '新建';
+        ok.toggleAttribute('data-cwn-destructive', choice.checked);
+      });
+      d.querySelector('label[for=del_chat_checkbox]').classList.add('c110-delete-choice');
     });
-    function closeNew() {
-      modalAbort?.abort();
+    watcher.observe(doc.body, { childList: true });
+    const timer = win.setTimeout(() => releaseNew(), 6000);
+    releaseNew = () => {
       watcher.disconnect();
       win.clearTimeout(timer);
       releaseNew = null;
-    }
-    watcher.observe(doc.body, { childList: true });
-    timer = win.setTimeout(closeNew, 6000);
-    releaseNew = closeNew;
-    if (runNative(port.nativeNew)) return true;
-    closeNew();
-    return false;
+    };
+    port.nativeNew();
+    return true;
   }
 
   return {

@@ -3,30 +3,25 @@ import {icons as menuGlyphs} from '../core/ui-icons.js';
 import {routeIcon} from '../core/route-icons.js';
 import {leave} from '../core/motion.js';
 const PAGE_ROWS=[['persona','用户角色设置'],['preferences','偏好设置'],['extensions','扩展'],['formatting','格式化'],['background','背景']];
-// All browser listeners are passive or scoped to the active interaction.
-// No document-wide mutation observer, no interval, no 2.x runtime.
-export function scheduleDay(s,now=new Date()) {
- const get=k=>typeof s?.get==='function'?s.get(k):s[k];
- const stamp=n=>n.getHours()*60+n.getMinutes(),minutes=v=>Number(v.slice(0,2))*60+Number(v.slice(3));
- const a=minutes(get('dawn')),b=minutes(get('dusk')),t=stamp(now);
+export function scheduleDay(prefs) {
+ const now=new Date(),t=now.toTimeString().slice(0,5),a=prefs.get('dawn'),b=prefs.get('dusk');
  return a<=b?t>=a&&t<b:t>=a||t<b
 }
-export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port,prefs,go,setRail,appearance,refreshPersona,paintHeader,refreshClawd,signal}){
- const $=q=>doc.querySelector(q),Life=()=>new AbortController();
- const on=(n,event,call,cfg={})=>n?.addEventListener(event,call,{signal,...cfg});
- const option=(p,label,fn,scope,icon='')=>{let b=doc.createElement('button');b.type='button';b.className='c87-opt';b.textContent=label;
-   if(icon){let span=doc.createElement('small');span.textContent=icon;b.append(span)}
-   b.addEventListener('click',fn,{signal:scope});p.append(b);return b};
+export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port,prefs,go,setRail,appearance,refreshClawd,signal}){
+ const $=q=>doc.querySelector(q);
+ const on=(n,event,call,cfg={})=>n.addEventListener(event,call,{signal,...cfg});
  let menu=null,lease=null,alarm=0;
- function close(focus=false){lease?.abort();if(menu)leave(menu);lease=null;menu=null;persona.setAttribute('aria-expanded','false');if(focus&&!rail.hidden)persona.focus({preventScroll:true})}
+ function close(focus=false){if(!menu)return;lease.abort();leave(menu);menu=null;persona.setAttribute('aria-expanded','false');if(focus&&!rail.hidden)persona.focus({preventScroll:true})}
  function show(){
    if(menu){close();return}
-   lease=Life();const scope=lease.signal;
+   lease=new AbortController();const scope=lease.signal;
    menu=doc.createElement('div');menu.className='c87-account';menu.setAttribute('role','group');menu.setAttribute('aria-label','个人菜单');rail.append(menu);
    persona.setAttribute('aria-expanded','true');
    const r=persona.getBoundingClientRect();
-   menu.style.bottom='auto';menu.style.left=Math.max(8,Math.min(r.left,win.innerWidth-260))+'px';menu.style.top='0px';const align=()=>{if(!menu)return;const n=menu.getBoundingClientRect();menu.style.top=(parseFloat(menu.style.top)-n.top+Math.max(8,r.top-8-n.height))+'px'};const resize=new ResizeObserver(align);resize.observe(menu);scope.addEventListener('abort',()=>resize.disconnect(),{once:true});
-   const row=(title,fn,desc)=>option(menu,title,fn,scope,desc);
+   menu.style.bottom='auto';menu.style.left=Math.max(8,Math.min(r.left,win.innerWidth-260))+'px';menu.style.top='0px';const align=()=>{const n=menu.getBoundingClientRect();menu.style.top=(parseFloat(menu.style.top)-n.top+Math.max(8,r.top-8-n.height))+'px'};const resize=new ResizeObserver(align);resize.observe(menu);scope.addEventListener('abort',()=>resize.disconnect(),{once:true});
+   const row=(title,fn,desc)=>{const b=doc.createElement('button');b.type='button';b.className='c87-opt';b.textContent=title;
+     if(desc){const mark=doc.createElement('small');mark.textContent=desc;b.append(mark)}
+     b.addEventListener('click',fn,{signal:scope});menu.append(b);return b};
    const glyphRow=(glyph,title,fn,desc)=>{const mark=doc.createElement('span');mark.className='cwn-svg';mark.innerHTML=menuGlyphs[glyph];row(title,fn,desc).prepend(mark)};
    const pageRow=([key,title])=>row(title,()=>{close(true);go(key)}).prepend(routeIcon(doc,key));
    const enter=(title,fn)=>{menu.replaceChildren();const back=row('‹  '+title,home);back.classList.add('c87-subhead');back.focus();fn()};
@@ -36,11 +31,8 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
      const data=await api.getUserAvatars(false);
      if(scope.aborted||!label.isConnected)return;label.remove();
      for(const item of data){
-      const user=port.context()?.powerUserSettings?.personas?.[item]||item.replace(/\.[^/.]+$/,'');
-      const b=row(user,async()=>{if(item===api.user_avatar){close(true);return}b.disabled=true;
-        try{await api.setUserAvatar(item);close(true);refreshPersona();paintHeader()}
-        catch{b.disabled=false;win.toastr?.warning?.('无法切换，请在用户角色设置中重试。')}
-      },item===api.user_avatar?'✓':'');
+      const user=port.context().powerUserSettings.personas[item]||item.replace(/\.[^/.]+$/,'');
+      const b=row(user,()=>{close(true);void api.setUserAvatar(item)},item===api.user_avatar?'✓':'');
       const image=doc.createElement('img');image.alt='';image.src=api.getUserAvatar(item);b.prepend(image)
      }
      row('管理用户角色',()=>{close();go('persona')})
@@ -51,7 +43,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
      glyphRow('users','切换用户角色',()=>enter('切换用户角色',people),'›');
      PAGE_ROWS.forEach(pageRow);
      glyphRow('edit','编辑侧栏',()=>{close();void editRail()});
-     menu.querySelector('button')?.focus({preventScroll:true})
+     menu.querySelector('button').focus({preventScroll:true})
    }
    home();align();
    on(doc,'pointerdown',e=>{if(!menu.contains(e.target)&&!persona.contains(e.target))close()},{capture:true,signal:scope});
@@ -62,7 +54,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
  let begin=null;
  on(doc,'touchstart',e=>{
    const t=e.touches[0];begin=null;
-   if(!prefs.get('sideSwipe')||e.touches.length!==1||root.dataset.cwnMode!=='mobile'||!rail.hidden||!t||t.clientX>21||e.target.closest('textarea,input,dialog,[contenteditable=true],.drawer-content,.cwn-compact')||$('#top-settings-holder[data-cwn-native-open]'))return;
+   if(!prefs.get('sideSwipe')||e.touches.length!==1||root.dataset.cwnMode!=='mobile'||!rail.hidden||t.clientX>21||e.target.closest('textarea,input,dialog,[contenteditable=true],.drawer-content,.cwn-compact')||$('#top-settings-holder[data-cwn-native-open]'))return;
    begin={x:t.clientX,y:t.clientY}
  },{passive:true});
  on(doc,'touchend',e=>{if(!begin)return;const t=e.changedTouches[0],dx=t.clientX-begin.x,dy=t.clientY-begin.y;begin=null;if(dx>58&&Math.abs(dy)<dx*.5&&rail.hidden)setRail(true)},{passive:true});
@@ -81,7 +73,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
      root.dataset.cwnMotion=prefs.get('motion')&&prefs.get('clawd')&&(!prefs.get('halloween')||prefs.get('halloweenMotion'))?'on':'off';if(key!=='all')refreshClawd()
    }
    if(key==='all'||key==='recentSize')rail.dataset.c87Size=prefs.get('recentSize');
-   if(key==='all'||key==='lines'){root.style.setProperty('--c87-lines',String(prefs.get('lines')));$('#send_textarea')?.classList.toggle('c87-lines',Number(prefs.get('lines'))>1)}
+   if(key==='all'||key==='lines'){root.style.setProperty('--c87-lines',String(prefs.get('lines')));$('#send_textarea').classList.toggle('c87-lines',Number(prefs.get('lines'))>1)}
    root.dataset.cwnFont=prefs.get('reading-face');root.dataset.cwnPaper=prefs.get('surface');root.dataset.cwnQuoteTone=prefs.get('quote-tone')?'on':'off';
    // 中文字体没有 550 这一档，浏览器会强行描粗，笔画糊在一起，按 600 显示。
    const weight=prefs.get('reading-weight').replace('550','600');
@@ -103,7 +95,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
  const watched=['theme','dawn','dusk','layout','clawd','pile','motion','decorations','halloween','halloweenMotion','recentSize','lines','reading-face','surface','quote-tone','reading-weight','weightScope','fontFamily','transparent','blur','opacity','dim','imageBlur','radius','effect',...COLOR_LIST.map(([k])=>'tint-'+k)];
  const offPrefs=prefs.subscribe(watched,key=>apply(key));
  apply();
- return {apply,close,dispose(){offPrefs();close();clearTimeout(alarm);$('#send_textarea')?.classList.remove('c87-lines');for(const key of ['cwnNoPet','cwnNoDecoration','cwnFont','cwnPaper','cwnQuoteTone','c87WeightAll','c87Image','c87Veil'])delete root.dataset[key];
+ return {close,dispose(){offPrefs();close();clearTimeout(alarm);$('#send_textarea').classList.remove('c87-lines');for(const key of ['cwnNoPet','cwnNoDecoration','cwnFont','cwnPaper','cwnQuoteTone','c87WeightAll','c87Image','c87Veil'])delete root.dataset[key];
    for(const s of ['--c87-lines','--c87-family','--c87-opacity','--c87-dim','--c87-radius','--c87-effect','--r90-weight','--cwn-weight',...COLOR_LIST.map(([k])=>'--user-'+k)])root.style.removeProperty(s)
  }}
 }

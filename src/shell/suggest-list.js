@@ -56,8 +56,8 @@ export function mountSuggestList({doc,signal}){
   for(const type of ['pointerdown','touchstart','click'])panel.addEventListener(type,e=>e.stopPropagation(),{...life,passive:true});
   let frame=0;
   const reflow=()=>{frame||=win.requestAnimationFrame(()=>{frame=0;if(!panel)return;if(input.isConnected)placePanel(panel,input,360);else hide()})};
-  doc.addEventListener('scroll',e=>{if(!panel?.contains(e.target))reflow()},{...life,capture:true,passive:true});
-  win.addEventListener('resize',reflow,life);win.visualViewport?.addEventListener('resize',reflow,life);
+  doc.addEventListener('scroll',e=>{if(!panel.contains(e.target))reflow()},{...life,capture:true,passive:true});
+  win.addEventListener('resize',reflow,life);win.visualViewport.addEventListener('resize',reflow,life);
   input.setAttribute('aria-expanded','true');input.setAttribute('aria-controls',panel.id);
  }
  function show(query){

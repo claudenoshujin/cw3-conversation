@@ -6,7 +6,7 @@ export function createRailMotion({ root, rail, header, chatShell }) {
 
   /** 当前开到几成（0 关，1 开）；动画被打断时从这里接着走。 */
   function position() {
-    const progress = playing[0]?.effect?.getComputedTiming().progress;
+    const progress = playing[0]?.effect.getComputedTiming().progress;
     if (progress == null) return open ? 1 : 0;
     return open ? progress : 1 - progress;
   }
@@ -24,7 +24,7 @@ export function createRailMotion({ root, rail, header, chatShell }) {
 
     const width = wasWide || rail.offsetWidth, to = next ? 1 : 0;
     const mobile = root.dataset.cwnMode === 'mobile';
-    const run = (node, frame) => { const a = node && motion(node, [frame(from), frame(to)]); if (a) playing.push(a); };
+    const run = (node, frame) => { const a = motion(node, [frame(from), frame(to)]); if (a) playing.push(a); };
     run(rail, p => ({ transform: `translateX(${(p - 1) * 100}%)` }));
     if (mobile) {
       const push = p => ({ transform: `translateX(${p * width}px)`, clipPath: `inset(0 ${p * width}px 0 0)` });
@@ -34,7 +34,7 @@ export function createRailMotion({ root, rail, header, chatShell }) {
       // 正文居中，宽度变化时中线只移动半个侧栏；顶栏的位移走 CSS 的 left 过渡。
       run(chatShell, p => ({ transform: `translateX(${(p - to) * width / 2}px)` }));
     }
-    const done = () => { if (!playing.length || playing[0] === slide) { rail.removeAttribute('data-cwn-leaving'); playing = []; } };
+    const done = () => { rail.removeAttribute('data-cwn-leaving'); playing = []; };
     const slide = playing[0];
     if (slide) slide.finished.then(done, () => {}); else done();
   };
