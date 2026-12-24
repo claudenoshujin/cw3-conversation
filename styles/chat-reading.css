@@ -244,6 +244,7 @@ html[data-cwn][data-c90][data-cwn-mode] {
        &>.c91-title-actor{display:block;font:650 17px/1.12 var(--p2-serif);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--p2-head-ink)}
        &>.c91-title-line{color:var(--p2-quiet);font:400 12px/1.25 var(--p2-ui)}
        &>.c91-title-line svg{width:10px;height:10px}
+       &>.c91-title-line .cwn-svg{display:grid;align-content:center}
     }
     &>.cwn-reading-trigger{margin-inline-start:auto;font:600 18px/1 Georgia,serif;color:var(--cwn-muted)}
     &>.cwn-toggle{min-height:34px}

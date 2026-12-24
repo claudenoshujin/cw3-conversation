@@ -124,6 +124,7 @@ export function mountMessageActions({doc, chat, lane, port}) {
        clear();run();
      });strip.append(b);
    }
+   function reveal(){strip.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}
    function native(sel){return ()=>row.querySelector(sel)?.click()}
    function edit(sel,finish=false){
      if(port.isBusy()||doc.getElementById('curEditTextarea'))return;
@@ -153,11 +154,11 @@ export function mountMessageActions({doc, chat, lane, port}) {
    add('down','下移',()=>edit('.mes_edit_down',true),mutable&&!!row.nextElementSibling?.matches('.mes'));
    add('erase','删除',()=>edit('.mes_edit_delete'),mutable&&!!row.querySelector('.mes_edit_delete'));
    const more=doc.createElement('button');more.className='cwn-expand-inline';more.type='button';more.innerHTML=icons.more;more.setAttribute('aria-label','其他原生操作');
-   more.addEventListener('click',()=>{strip.toggleAttribute('data-expanded');more.setAttribute('aria-expanded',String(strip.hasAttribute('data-expanded')))});strip.append(more);
+   more.addEventListener('click',()=>{const open=strip.toggleAttribute('data-expanded');more.setAttribute('aria-expanded',String(open));if(open)reveal();});strip.append(more);
    for(const n of row.querySelectorAll('.extraMesButtons > .mes_button:not(.mes_create_branch,.mes_copy)')){
      if(n.title&&win.getComputedStyle(n).display!=='none')add(n.matches('.mes_embed')?'paper':n.matches('.mes_narrate')?'speaker':'more',n.title,()=>n.click(),!n.matches('.disabled,[disabled]'));
    }
-   if(!more.nextElementSibling)more.remove();host.append(strip);
+   if(!more.nextElementSibling)more.remove();host.append(strip);reveal();
    if(!reduce)strip.animate([{clipPath:'inset(0 0 100% 0)',opacity:0,transform:'translateY(-4px)'},{clipPath:'inset(0)',opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.7,.25,1)'});
    doc.addEventListener('pointerdown',e=>{if(!strip.contains(e.target)&&!anchor.contains(e.target))clear(true)},{signal,capture:true});
    doc.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();clear(true);anchor.focus({preventScroll:true})}},{signal,capture:true});

@@ -221,7 +221,8 @@ html[data-cwn] .mes_buttons>.mes_narrate{--cwn-action-glyph:url("data:image/svg+
 html[data-cwn] .mes_buttons>.mes_edit{--cwn-action-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='m4.5 16-1 4.5 4.5-1L20 7.5 16.5 4 4.5 16Zm9-9 3.5 3.5'/%3E%3C/svg%3E");}
 html[data-cwn] .mes_buttons>.extraMesButtonsHint{--cwn-action-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='6' cy='12' r='1.2'/%3E%3Ccircle cx='12' cy='12' r='1.2'/%3E%3Ccircle cx='18' cy='12' r='1.2'/%3E%3C/svg%3E");}
 html[data-cwn] #chat>.mes .mes_text>.cwn-code-head{background:transparent;min-height:35px;padding:0 10px 3px;border:none;color:var(--cwn-muted);font:400 12px/1.3 var(--cwn-sans);}
-html[data-cwn] .cwn-code-copy::after{content:'copy';font:400 12px/1.3 var(--cwn-sans);color:var(--cwn-muted);}
+html[data-cwn] .cwn-code-copy{font:inherit;padding:4px 6px;}
+html[data-cwn] .cwn-code-copy::after{content:'复制';color:var(--cwn-muted);}
 html[data-cwn] .cwn-code-copy>.cwn-svg{display:none;}
 html[data-cwn] #chat>.mes .mes_text>pre:has(>.cwn-code-head){border:1px solid var(--cwn-line);border-radius:12px;background:var(--cwn-quote)!important;padding:8px 13px;}
 html[data-cwn] #chat>.mes .mes_text>pre:has(>.cwn-code-head)>code{background:transparent!important;color:var(--cwn-ink);padding:0;font-size:16px;}
@@ -238,7 +239,8 @@ html[data-cwn-mode=desktop] #form_sheld #send_form{max-width:min(100%,847px);mar
 html[data-cwn-mode=desktop] #form_sheld #send_form #nonQRFormItems{grid-template-rows:auto;grid-template-columns:1fr auto;padding-block:0;}
 html[data-cwn-mode=desktop] #form_sheld #send_textarea{grid-column:1;grid-row:1;min-height:34px;resize:none;}
 html[data-cwn-mode=desktop] #form_sheld #rightSendForm{grid-column:2;grid-row:1;}
-html[data-cwn-mode=desktop] #form_sheld #leftSendForm{position:absolute;top:100%;inset-inline-start:calc(-1px - 10px);}
+/* 定位基准是内层 #nonQRFormItems，要补上外框的内边距和边框，按钮才会落在边框外。 */
+html[data-cwn-mode=desktop] #form_sheld #leftSendForm{position:absolute;top:calc(100% + 13.5px);inset-inline-start:calc(-1px - 10px);}
 html[data-cwn-mode=desktop] #form_sheld #leftSendForm :is(#extensionsMenuButton,#options_button){height:27px;width:29px;border:0;background:transparent;}
 html[data-cwn-mode=desktop] #form_sheld #send_form #send_but{background:transparent;color:var(--cwn-ink);}
 html[data-cwn-mode=desktop] #form_sheld #send_form[data-cwn-draft] #send_but{--cwn-composer-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 5v6.5a3 3 0 0 1-3 3H5.5m4-4-4 4 4 4'/%3E%3C/svg%3E");}
@@ -259,7 +261,8 @@ html[data-cwn-mode=mobile] .cwn-rail,.cwn-header{padding-inline:14px;}
 .cwn-rail-sort-row button:disabled{opacity:.35;}
 .cwn-rail-sort-handle{touch-action:none;cursor:grab;color:var(--cwn-muted);}
 .cwn-rail-sort-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cwn-rail-sort-position{font:inherit;min-width:0;max-width:100%;margin:0;}
+/* 只换底色，保留酒馆 select 背景图里的灰色箭头。 */
+.cwn-rail-sort-position{font:inherit;min-width:0;max-width:100%;margin:0;color:var(--cwn-ink);background-color:var(--cwn-card);border-color:var(--cwn-line);}
 .cwn-search svg{width:18px;height:18px;}
 .cwn-rail-search-pane{position:absolute;z-index:3;inset:51px 0 0;background:var(--cwn-rail);color:var(--cwn-ink);padding:8px 12px;display:flex;flex-direction:column;}
 .cwn-rail-search-head{display:flex;gap:6px;align-items:center;}
@@ -289,6 +292,8 @@ html[data-cwn] #chat>.mes .mes_text>pre>.cwn-code-head{height:34px;margin-bottom
 html[data-cwn] #chat>.mes .mes_text>pre:has(>.cwn-code-head)>code{display:block;box-sizing:border-box;border:1px solid #d9d7ca;border-radius:12px;background:#efede2!important;color:var(--cwn-ink);min-height:45px;padding:8px 12px;font-size:16px;}
 html[data-cwn-theme=night] #form_sheld #send_form{border-color:var(--cwn-line)!important;}
 html[data-cwn-theme=night] #chat>.mes .mes_text>pre:has(>.cwn-code-head)>code{background:var(--cwn-quote)!important;border-color:var(--cwn-line);}
+/* 酒馆把 code 的行高写死成正文字号，多行代码会挤在一起。 */
+html[data-cwn] #chat>.mes .mes_text pre:not([id],[style],[data-component])>code{line-height:1.5;}
 html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre:not([id],[style],[data-component]):has(>code){background:transparent!important;border:0;}
 html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre:not([id],[style],[data-component])>code{background:#efede2!important;border:1px solid #d9d7ca;border-radius:12px;color:#1f1e1d;}
 html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code.hljs,html[data-cwn]:not([data-cwn-theme=night]) #chat>.mes .mes_text pre>code :is(.hljs,.hljs-subst,.hljs-code,.hljs-formula){color:#1f1e1d;}
@@ -434,8 +439,8 @@ html[data-cwn] body.hideChatAvatars #chat[data-cwn-group]>.mes[is_user=false] .n
 html[data-cwn] body.documentstyle #chat>.mes[is_user=true] .mes_text{width:auto;max-width:100%;margin-inline-start:0;padding:6px 16px;background:none;border:0;border-left:2px solid #b7896d;border-radius:0;}
 html[data-cwn] body.documentstyle #chat>.mes[is_user=false] .mes_text{font-family:Georgia,"Songti SC",serif;background:none;}
 html[data-cwn] body.bubblechat #chat>.mes[is_user=false] .mes_text{background:var(--cwn-card);border-radius:16px;padding:16px 18px;}
-html[data-cwn] .cwn-code-copy[data-cwn-copy=ok]::after{content:'copied';}
-html[data-cwn] .cwn-code-copy[data-cwn-copy=failed]::after{content:'copy failed';}
+html[data-cwn] .cwn-code-copy[data-cwn-copy=ok]::after{content:'已复制';}
+html[data-cwn] .cwn-code-copy[data-cwn-copy=failed]::after{content:'复制失败';}
 .cwn-welcome-hero{font:400 34px/1.3 var(--cwn-reading);text-align:center;margin:0;padding:10px 8px;color:var(--cwn-ink);}
 .cwn-welcome-hero[hidden]{display:none;}
 html[data-cwn] #sheld[data-cwn-welcome]{justify-content:center;}
@@ -456,7 +461,7 @@ html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.mes_text>p:not([class],[id]
 html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.mes_text>:is(ul,ol):not([class],[id],[style]){margin:.55em 0 .88em;padding-inline-start:1.45em;}
 html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.mes_text>:is(ul,ol):not([class],[id],[style])>li:not([class],[id],[style]){margin:.24em 0;padding-inline-start:.08em;}
 html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.mes_text>blockquote:not([class],[id],[style]){padding:10px 14px;}
-html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.mes_text>blockquote:not([class],[id],[style])>p:only-child:not([class],[id],[style]){margin:0 0 1em!important;}
+html[data-cwn] #chat>.mes .mes_text>blockquote:not([class],[id],[style],:last-child){margin-bottom:var(--r90-para,1em);}
 html[data-cwn-mode=mobile] #form_sheld #send_form{align-items:flex-start;}
 html[data-cwn-mode=mobile] #form_sheld #send_form #nonQRFormItems{min-height:90px;align-content:space-between;}
 
@@ -656,7 +661,8 @@ html[data-cwn] .cwn-compact hr{flex:none;margin:4px;border:0;height:1px;backgrou
 html[data-cwn] :is(.cwn-compact,.cwn-inline,.cwn-preset-sidebar,.cwn-page-head,.cwn-preset-top) svg{width:17px;height:17px;flex:none;display:block}
 html[data-cwn] :is(.cwn-compact,.cwn-recent-ops)>button:is(:hover,:focus-visible),html[data-cwn] #chat .cwn-inline button:is(:hover,:focus-visible){background:var(--cwn-hover)}
 html[data-cwn] .cwn-compact>button.cwn-warn,html[data-cwn] #chat .cwn-inline>button[data-op=erase]{color:#bd4d44}
-html[data-cwn] #chat .cwn-inline{display:flex;flex-wrap:wrap;overflow:clip;order:12;gap:3px;align-items:center;flex:none;max-width:100%;margin:4px 0 8px;padding:0;color:var(--cwn-ink)}
+/* 滚动外边距让开输入框上沿的 Clawd。 */
+html[data-cwn] #chat .cwn-inline{scroll-margin-bottom:36px;display:flex;flex-wrap:wrap;overflow:clip;order:12;gap:3px;align-items:center;flex:none;max-width:100%;margin:4px 0 8px;padding:0;color:var(--cwn-ink)}
 html[data-cwn] #chat .cwn-inline>button{font-size:13px;min-height:32px;gap:5px;padding:6px 9px;color:var(--cwn-muted);background:color-mix(in srgb,var(--cwn-ink) 4%, transparent)}
 html[data-cwn] #chat .cwn-inline button svg{width:15px;height:15px}
 html[data-cwn] #chat .cwn-inline:not([data-expanded]) .cwn-expand-inline~button{display:none}
