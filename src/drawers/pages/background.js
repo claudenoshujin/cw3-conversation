@@ -9,7 +9,8 @@ export function mountBackground(kit){
  }
  borrow(tools,'bg-filter');
  borrow(tools,'bg-sort');
- for(const [id,label,g] of [['bg_thumb_zoom_out','缩小缩略图','−'],['bg_thumb_zoom_in','放大缩略图','＋']]){
+ // 手机固定两列，缩放按钮用不上。
+ if(!phone)for(const [id,label,g] of [['bg_thumb_zoom_out','缩小缩略图','−'],['bg_thumb_zoom_in','放大缩略图','＋']]){
   const b=resolveButton(tools,id,g,'r6zoom');
   b.title=label;b.setAttribute('aria-label',label);
  }

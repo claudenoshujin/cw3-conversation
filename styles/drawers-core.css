@@ -28,8 +28,8 @@ html[data-cwn] #top-settings-holder{--golden:#b08d3c;
 /* 折叠箭头全站一种：细线尖角，收起朝下，展开朝上。 */
 html[data-cwn] #top-settings-holder .drawer-content .inline-drawer-icon:is(.fa-circle-chevron-down,.fa-circle-chevron-up){
  display:grid;place-items:center;flex:none;box-sizing:border-box;width:20px;height:20px;padding:0;border:0;background:none;color:var(--cwn-muted);font-size:0;
- &::before{content:""!important;box-sizing:border-box;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-1.5px) rotate(45deg)}
- &.up::before{transform:translateY(1.5px) rotate(225deg)}
+ &::before{content:""!important;display:block!important;box-sizing:border-box;width:7px!important;height:7px!important;border:solid currentColor!important;border-width:0 1.5px 1.5px 0!important;transform:translateY(-1.5px) rotate(45deg)!important}
+ &.up::before{transform:translateY(1.5px) rotate(225deg)!important}
 }
 html[data-cwn] #left-nav-panel.cwn-preset{--SmartThemeBodyColor:var(--cwn-ink);--SmartThemeEmColor:var(--cwn-muted);--SmartThemeBorderColor:var(--cwn-line);font-size:var(--cwn-fs-md)}
 html[data-cwn] #left-nav-panel.cwn-preset>.scrollableInner{padding-inline:0}
@@ -267,14 +267,14 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6bgtools{margin-bottom:var(--cwn-sp-lg)}
  .r6bgtools #bg-sort{flex:none;width:auto!important;margin:0}
  .r6bgtools .r6zoom{width:var(--cwn-ctl);padding:0}
- #bg_tabs .BGSampleTitle{border-radius:0 0 calc(var(--cwn-r-md) - 1px) calc(var(--cwn-r-md) - 1px);color:#fff}
+ #bg_tabs .BGSampleTitle{box-sizing:border-box;padding-inline:var(--cwn-sp-sm) var(--cwn-ctl);text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0 0 calc(var(--cwn-r-md) - 1px) calc(var(--cwn-r-md) - 1px);color:#fff}
  .r6seg{gap:0;background:var(--r6hi);padding:var(--cwn-sp-xs);border-radius:var(--cwn-r-sm)}
  .r6seg .r6tab{font-size:var(--cwn-fs-sm);min-height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-md)}
  .r6seg .r6tab.on::before{inset:0;border-radius:6px;background:var(--cwn-seg-face);box-shadow:0 1px 4px #0001}
  #bg_tabs{display:block!important;border:0!important;overflow:visible!important;min-height:0!important;height:auto!important;padding:0!important;background:none!important}
  #bg_tabs>:is(.ui-tabs-nav,[role=tablist]),#bg_tabs>:has(>[role=tablist]){display:none!important}
  #bg_tabs .bg_tab_panel{height:auto!important;overflow:visible!important;padding:0!important}
- #bg_tabs :is(#bg_menu_content,#bg_custom_content){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:var(--cwn-sp-md)!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;align-items:start!important}
+ #bg_tabs :is(#bg_menu_content,#bg_custom_content){display:grid!important;grid-template-columns:repeat(var(--bg-thumb-columns,4),minmax(0,1fr))!important;gap:var(--cwn-sp-md)!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;align-items:start!important}
  #bg_tabs .bg_example{position:relative!important;display:block;box-sizing:border-box;width:100%!important;overflow:visible!important;aspect-ratio:1.6!important;background-size:cover;background-position:center;border-radius:var(--cwn-r-md)!important;height:auto!important;padding:0!important;min-height:0!important;margin:0!important;box-shadow:0 0 0 1px var(--hair)!important}
  #bg_tabs .bg_example.selected-background{outline:2px solid var(--r6accent)!important;outline-offset:2px}
  #bg_tabs .bg_example .jg-menu{display:none!important}
@@ -609,8 +609,8 @@ html[data-cwn-mode=mobile] #top-settings-holder{--c88-search:url("data:image/svg
 
 /* Prevent ST's text_pole width from stealing the tab group's intrinsic width. */
 html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=background] .r6bgtools{
- box-sizing:border-box!important;display:grid!important;grid-template-columns:110px minmax(0,1fr)!important;
- gap:var(--cwn-sp-md)!important;align-items:center!important;width:100%!important;max-width:100%!important;
+ box-sizing:border-box!important;display:grid!important;grid-template-columns:110px minmax(0,1fr) auto!important;
+ gap:var(--cwn-sp-sm)!important;align-items:center!important;width:100%!important;max-width:100%!important;
  margin-block:0 var(--cwn-sp-md)!important;
  & .r6seg{display:grid!important;box-sizing:border-box!important;grid-template-columns:repeat(2,minmax(0,1fr));width:110px!important;align-items:center}
  & .r6seg .r6tab{margin:0!important;padding:0!important;font:430 var(--cwn-fs-sm)/1.25 var(--cwn-sans)!important;min-width:0;min-height:var(--cwn-ctl-sm)!important;height:var(--cwn-ctl-sm)!important;width:100%!important;display:flex;justify-content:center;align-items:center;white-space:nowrap}
@@ -626,7 +626,7 @@ html[data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data
 html[data-cwn] #left-nav-panel .c89-choose{display:none!important}
 html[data-cwn] #left-nav-panel .c89-current{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 html[data-cwn][data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset{
- & .cwn-preset-head{position:relative;z-index:1;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;justify-items:center;box-sizing:border-box;gap:0;height:54px;margin-inline:calc(-1*var(--cwn-sp-lg));padding:0 var(--cwn-sp-sm);background:var(--cwn-bg);border-bottom:1px solid var(--cwn-line);overflow:visible}
+ & .cwn-preset-head{position:relative;z-index:1;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;justify-items:center;box-sizing:border-box;gap:0;height:56px;margin-inline:calc(-1*var(--cwn-sp-lg));padding:0 var(--cwn-sp-sm);background:var(--cwn-bg);border-bottom:1px solid var(--cwn-line);overflow:visible}
  & .cwn-preset-head strong{grid-area:1/2;margin:0;font:600 var(--cwn-fs-lg)/22px var(--cwn-sans)}
  & .cwn-preset-head .c89-choose,& .cwn-preset-head .cwn-preset-close{display:grid!important;place-items:center;grid-area:1/1;position:static!important;height:var(--cwn-ctl)!important;width:var(--cwn-ctl)!important;min-width:0;padding:0!important;margin:0!important;color:var(--cwn-ink);font:400 var(--cwn-fs-xl)/1 var(--cwn-sans);border-radius:var(--cwn-r-sm)}
  & .cwn-preset-head .cwn-preset-close{grid-column:3}

@@ -358,3 +358,14 @@ html[data-cwn] #top-settings-holder #WorldInfo .bai-bai-wi-search-replace-panel{
  & .bai-bai-wi-search-replace-form>label{flex-direction:row-reverse;font-size:var(--cwn-fs-sm)}
  & .menu_button{min-height:var(--cwn-ctl);margin:0;padding:0 var(--cwn-sp-md);background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line)!important;font-size:var(--cwn-fs-sm)}
 }
+html[data-cwn][data-cwn-mode=mobile] #top-settings-holder #WorldInfo{
+ & .bai-bai-wi-search-replace-panel{margin-top:var(--cwn-sp-md)!important}
+ & #world_popup small[data-i18n=or]{display:none}
+ /* 柏宝箱给开关留的列只有 20px，双段开关会被裁掉。 */
+ & .bai-bai-wi-mobile-header-grid{grid-template-columns:minmax(0,1fr) 46px var(--cwn-sw-w)!important}
+}
+/* 正则页的按钮有的有框有的没有，高度也不一，统一成小号按钮。 */
+html[data-cwn] #top-settings-holder [data-extension-detail=regex] #regex_container .menu_button{
+ box-sizing:border-box;align-self:center;margin:var(--cwn-sp-xs) 0!important;min-height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-sm)!important;border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);background:none;
+ &>small{opacity:1;color:inherit}
+}

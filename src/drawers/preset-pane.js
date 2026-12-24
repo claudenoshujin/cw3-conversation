@@ -50,7 +50,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const menu=makeMenu(doc);
  const chooser=button('c89-choose','',()=>menu.open(chooser,'切换设置面板',()=>drawerChoices(doc,'presets',onRoute)));
  chooser.setAttribute('aria-label','切换设置面板');chooser.setAttribute('aria-haspopup','menu');
- chooser.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.5 7.5h13m-13 4.5h13m-13 4.5h6.5"/></svg>';
+ chooser.innerHTML=icons.list;
  header.prepend(chooser);
  const sidebar=drawerNavigation(doc,'presets',onRoute,active);
  // These two surfaces are desktop-only. A hidden direct body child still

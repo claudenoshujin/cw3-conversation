@@ -5,9 +5,11 @@ function templateActions(kit,p,kind){
 }
 
 export function mountFormatting(kit){
- const {by,root,openNative,heading,D,el,resolveButton,btn,native,borrow,tab,cols,section,field,checkbox,row,simpleAction}=kit;
+ const {by,root,phone,openNative,heading,more,D,el,resolveButton,btn,native,borrow,tab,cols,section,field,checkbox,row,simpleAction}=kit;
  const h=heading('格式化');
- for(const [id,label] of [['af_master_import','导入设置'],['af_master_export','导出设置']])resolveButton(h,id,label);
+ const transfer=[['导入设置','af_master_import'],['导出设置','af_master_export']];
+ if(phone)more(h,'全部格式化设置',transfer).classList.add('r6mobile');
+ else for(const [label,id] of transfer)resolveButton(h,id,label);
  if(by(':scope > #tt-assistant')){
   btn(h,'TT 应用助手',()=>{
    openNative();

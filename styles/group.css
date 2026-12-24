@@ -21,6 +21,16 @@ html[data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data
   &>:is(.r6back,.cwn-native-drawer-close):hover {background:var(--cwn-hover)!important;}
  }
 }
+html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-group-manager] {
+ padding-inline:var(--cwn-sp-lg);
+ &>.cwn-page-head {
+  display:grid;grid-template-columns:42px minmax(0,1fr) 42px;justify-items:center;box-sizing:border-box;height:56px;min-height:56px;
+  margin:0 calc(var(--cwn-sp-lg)*-1);padding:0 10px;font:600 var(--cwn-fs-lg)/22px var(--cwn-sans);
+  &>button:not(.r6back,.cwn-native-drawer-close) {display:none!important;}
+  &>:is(.r6back,.cwn-native-drawer-close) {display:grid;place-items:center;width:var(--cwn-ctl);height:var(--cwn-ctl);margin:0;padding:0;border:0;background:none;}
+  &>.r6back svg {width:18px;height:18px;}
+ }
+}
 /* 只让外层面板滚动，否则会并排出现两根滚动条。 */
 html[data-cwn] [data-cwn-group-manager] > .scrollableInner {height:auto!important;max-height:none!important;overflow:visible!important;}
 html[data-cwn] [data-cwn-group-manager] .c100-group-heading {flex:1 0 100%;min-width:0;display:flex;align-items:center;min-height:var(--cwn-ctl);}
@@ -47,9 +57,9 @@ html[data-cwn] [data-cwn-group-manager] #groupControlsToggle:hover {background:v
 html[data-cwn] [data-cwn-group-manager] :is(#groupCurrentMemberListToggle,#groupAddMemberListToggle) {
  justify-content:space-between;cursor:default;
 }
-html[data-cwn] [data-cwn-group-manager] :is(#groupCurrentMemberListToggle,#groupAddMemberListToggle) > .inline-drawer-icon {display:none;}
+html[data-cwn] [data-cwn-group-manager] :is(#groupCurrentMemberListToggle,#groupAddMemberListToggle) > .inline-drawer-icon {display:none!important;}
 html[data-cwn] [data-cwn-group-manager] #groupCurrentMemberPopoutButton {
- margin:0;padding-inline:var(--cwn-sp-sm);min-height:var(--cwn-ctl-sm);
+ margin:0 0 0 auto;padding-inline:var(--cwn-sp-sm);min-height:var(--cwn-ctl-sm);
 }
 html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box]:not([data-cwn-group-box=settings]) > .inline-drawer-content {
  display:block!important;min-width:0;max-width:100%;overflow:visible!important;height:auto!important;
@@ -82,6 +92,7 @@ html[data-cwn] [data-cwn-group-manager] .group_member .ch_name {font:600 var(--c
 html[data-cwn] [data-cwn-group-manager] .group_member .character_version {color:var(--g-muted);}
 html[data-cwn] [data-cwn-group-manager] .group_member .character_name_block {flex-wrap:wrap;}
 html[data-cwn] [data-cwn-group-manager] .group_member .tags_inline {opacity:1;}
+html[data-cwn] [data-cwn-group-manager] .group_member .tags_inline:empty {display:none;}
 /* 标签底色由用户设置，盖一层卡片底色退成淡色，任意颜色上文字都看得清。 */
 html[data-cwn] [data-cwn-group-manager] .group_member .tags_inline .tag {
  color:var(--g-ink)!important;background-image:linear-gradient(color-mix(in srgb,var(--g-card) 75%,transparent) 0 0);
@@ -130,7 +141,7 @@ html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] [data-cwn-group-bo
 html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] [data-cwn-group-page=members] [data-cwn-group-box=candidates],
 html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] [data-cwn-group-page=candidates] [data-cwn-group-box=members] {display:none!important;}
 /* 一行放不下名字和按钮时，按钮换到下一行靠右，名字不会被压没。 */
-html[data-cwn] [data-cwn-group-manager] #rm_group_members .group_member {flex-wrap:wrap;}
+html[data-cwn] [data-cwn-group-manager] #rm_group_members .group_member {flex-wrap:wrap;min-height:var(--cwn-row);}
 html[data-cwn] [data-cwn-group-manager] #rm_group_members .group_member_icon {margin-inline-start:auto;}
 html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] :is(#rm_group_top_bar,#rm_group_buttons,#GroupFavDelOkBack) {flex:1 0 100%;width:100%;}
 html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] #rm_group_buttons > .flex1 {min-width:0;flex:1 0 100%;}
@@ -142,7 +153,8 @@ html[data-cwn] [data-cwn-group-manager] :is(#rm_group_members,#rm_group_add_memb
  background:transparent!important;border:0!important;box-shadow:none!important;
  border-radius:0;gap:0;padding-inline:0;
 }
-html[data-cwn] [data-cwn-group-manager] .group_member > .group_member_name {flex:1 1 9ch;}
+html[data-cwn] [data-cwn-group-manager] .group_member > .group_member_name {flex:1 1 9ch;align-self:center;margin-block:0;}
+html[data-cwn] [data-cwn-group-manager] .group_member .character_name_block {margin-block:0;}
 html[data-cwn] [data-cwn-group-manager] .group_member_icon {
  display:flex!important;flex-direction:row!important;
 }
@@ -164,8 +176,12 @@ html[data-cwn] [data-cwn-group-manager] .group_member .ch_name {
 html[data-cwn] [data-cwn-group-manager] .group_member_icon {
  width:auto!important;flex:0 0 auto!important;max-width:100%;flex-wrap:nowrap!important;
 }
-html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] #rm_group_members .group_member_icon {
- flex:1 0 100%!important;flex-wrap:wrap!important;
+/* 手机上名字一行、按钮一行，都从头像右侧开始。 */
+html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] #rm_group_members .group_member {
+ display:grid!important;grid-template-columns:33px minmax(0,1fr);column-gap:var(--cwn-sp-md);row-gap:0;
+ &>.avatar {grid-row:1/3;}
+ &>.group_member_name {margin:0;}
+ &>.group_member_icon {grid-column:2;justify-content:flex-start;margin:0 0 0 calc(var(--cwn-sp-sm)*-1);}
 }
 html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] .group_pagination .paginationjs-nav {white-space:nowrap;}
 html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] #rm_group_add_members .group_member_name {
@@ -246,12 +262,6 @@ html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_add_memb
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_add_members .group_member_name {
  min-inline-size:0;
 }
-
-html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #groupControlsToggle > .inline-drawer-icon {
- box-sizing:border-box;display:grid;place-items:center;inline-size:var(--cwn-ctl-sm);block-size:var(--cwn-ctl-sm);flex:none;
- padding:0;border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);
-}
-html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #groupControlsToggle > .inline-drawer-icon.up {transform:rotate(180deg);}
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #group-metadata-controls {
  display:flex;flex-flow:column;align-items:stretch;gap:var(--cwn-sp-md);min-inline-size:0;max-inline-size:100%;margin:0;
 }
@@ -320,7 +330,6 @@ html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block .group_pagination 
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block .group_pagination .paginationjs-next a::before,
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block .group_pagination .paginationjs-first a::before,
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block .group_pagination .paginationjs-last a::before,
-html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #groupControlsToggle > .inline-drawer-icon::before,
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_add_members [data-action=add]::before,
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_add_members [data-action=view]::before,
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #group-metadata-controls .chat_lorebook_button::before,
@@ -337,7 +346,6 @@ html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block .group_pagination 
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block .group_pagination .paginationjs-next a::before {--c101-vector:var(--c101-next);}
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block .group_pagination .paginationjs-first a::before {--c101-vector:var(--c101-first);}
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block .group_pagination .paginationjs-last a::before {--c101-vector:var(--c101-last);}
-html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #groupControlsToggle > .inline-drawer-icon::before {--c101-vector:var(--c101-down);}
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_add_members [data-action=add]::before {--c101-vector:var(--c101-add);}
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_add_members [data-action=view]::before {--c101-vector:var(--c101-user);}
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #group-metadata-controls .chat_lorebook_button::before {--c101-vector:var(--c101-book);}
@@ -434,15 +442,13 @@ html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block {
  --c103-small-action-ink:var(--cwn-ink);
  --c103-small-action-edge:var(--cwn-line);
 }
-html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_add_members .group_member_icon [data-action=add],
-html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #groupControlsToggle > .inline-drawer-icon {
+html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_add_members .group_member_icon [data-action=add] {
  background:var(--c103-small-action-fill)!important;
  color:var(--c103-small-action-ink)!important;
  border-color:var(--c103-small-action-edge)!important;
  filter:none!important;
 }
-html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_add_members .group_member_icon [data-action=add]:is(:hover,:focus-visible),
-html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #groupControlsToggle > .inline-drawer-icon:is(:hover,:focus-visible) {
+html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_add_members .group_member_icon [data-action=add]:is(:hover,:focus-visible) {
  background:var(--c103-small-action-hover)!important;
 }
 
