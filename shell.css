@@ -1,10 +1,11 @@
-@import url("./styles/01-base-shell.css");
-@import url("./styles/02-drawers-core.css");
-@import url("./styles/03-chat-reading.css");
-@import url("./styles/04-world.css");
-@import url("./styles/05-character.css");
-@import url("./styles/06-group.css");
-@import url("./styles/07-popups-menus.css");
-@import url("./styles/08-settings-api.css");
-@import url("./styles/09-extensions.css");
-@import url("./styles/10-late-fixes.css");
+/* 顺序就是优先级：后面的覆盖前面的，不要调换。 */
+@import url("./styles/base-shell.css");
+@import url("./styles/drawers-core.css");
+@import url("./styles/chat-reading.css");
+@import url("./styles/world.css");
+@import url("./styles/character.css");
+@import url("./styles/group.css");
+@import url("./styles/popups-menus.css");
+@import url("./styles/settings-api.css");
+@import url("./styles/extensions.css");
+@import url("./styles/late-fixes.css");
