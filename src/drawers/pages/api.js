@@ -7,6 +7,12 @@ export function mountApi(kit){
  heading('API 连接','选择服务、模型与连接配置');
  const [L,R]=cols(root,'c113-api-grid');
  const connection=section(L,'接口与模型','c113-api-source');
+ // 节点一挪动，酒馆的 i18n 就会把状态文字重译回“未连接”；等它译完（两轮微任务后）写回原文。
+ const keepStatus=()=>{
+  const saved=[...stock.querySelectorAll('.online_status_text')].map(n=>[n,n.textContent]);
+  queueMicrotask(()=>queueMicrotask(()=>{for(const [n,text] of saved)n.textContent=text}));
+ };
+ keepStatus();registerCleanup(keepStatus);
  const lease=borrow(connection,stock);
  lease.classList.add('c113-api-host');registerCleanup(()=>lease.classList.remove('c113-api-host'));
  function currentLabel(){

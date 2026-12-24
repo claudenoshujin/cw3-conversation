@@ -1,5 +1,5 @@
 /* R5: one active native panel with its own short-lived navigation. */
-html[data-cwn-mode=desktop] body>.cwn-preset-sidebar{display:flex;position:fixed;z-index:66;flex-direction:column;gap:3px;box-sizing:border-box;inset:var(--cwn-preset-bound-y) auto var(--cwn-preset-bound-y) var(--cwn-preset-bound-x);width:var(--cwn-preset-nav-w);padding:16px 12px;background:var(--cwn-rail);border-right:1px solid var(--cwn-line);border-radius:16px 0 0 16px;overflow:auto;pointer-events:auto}
+html[data-cwn-mode=desktop] body>.cwn-preset-sidebar{display:flex;position:fixed;z-index:66;flex-direction:column;gap:3px;box-sizing:border-box;inset:var(--cwn-preset-bound-y) auto var(--cwn-preset-bound-y) var(--cwn-preset-bound-x);width:var(--cwn-preset-nav-w);padding:16px 12px;background:var(--cwn-rail);border-right:1px solid var(--cwn-line);border-radius:16px 0 0 16px;overflow:auto;scrollbar-width:thin;scrollbar-color:color-mix(in oklab,var(--cwn-ink) 22%,transparent) transparent;pointer-events:auto}
 html[data-cwn] .cwn-preset-sidebar .cwn-preset-side-link:not([hidden]){display:flex;gap:9px;align-items:center;min-height:34px}
 html[data-cwn] .cwn-preset-sidebar small{padding:6px 9px 3px}
 html[data-cwn] .cwn-preset-sidebar .cwn-preset-side-search{padding:6px 11px;margin-bottom:8px;min-height:33px}
@@ -9,7 +9,13 @@ html[data-cwn] #top-settings-holder [data-cwn-drawer].drawer-content.openDrawer{
 html[data-cwn] .cwn-page-head{position:sticky;top:0;z-index:22;display:flex;align-items:center;background:var(--cwn-bg);gap:6px;min-height:58px;margin-bottom:14px;color:var(--cwn-ink);font:600 18px/1.3 var(--cwn-sans);border-bottom:1px solid var(--cwn-line)}
 html[data-cwn] #top-settings-holder [data-cwn-drawer] .cwn-page-head .cwn-native-drawer-close{position:static;margin:0 0 0 auto;background:none;color:var(--cwn-ink);font-size:21px}
 html[data-cwn] [data-cwn-heading-duplicate],html[data-cwn] #top-settings-holder #left-nav-panel.openDrawer[data-cwn-pick] #openai_api-presets:not(:has(ap-preset-banner)){display:none!important}
-html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) :is(select,input.text_pole,textarea,.select2-selection,.menu_button){background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line);border-radius:8px;box-shadow:none;text-shadow:none}
+html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) :is(select,input.text_pole,textarea:not(.select2-search__field),.select2-selection,.menu_button){background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line);border-radius:8px;box-shadow:none;text-shadow:none}
+/* 统一底色时的 background 简写清掉了原生下拉箭头，这里跟主题色重画；第三方扩展的下拉框保持原样。 */
+html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),[data-cwn-live=extensions],.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) select:not([multiple],[size],[name=entryStateSelector],.select2-hidden-accessible,[data-extension-detail^="third-party/"]:not([data-extension-detail$="/cw3-conversation"]) *),
+html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] select:not([multiple],[size],.select2-hidden-accessible){
+ background-image:linear-gradient(45deg,transparent 41%,var(--cwn-muted) 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,var(--cwn-muted) 41% 59%,transparent 59%)!important;
+ background-position:right 14px center,right 10px center!important;background-size:5px 5px!important;background-repeat:no-repeat!important;padding-right:26px!important
+}
 html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset) :is(fieldset,.inline-drawer){background:var(--cwn-card);border:1px solid var(--cwn-line);border-radius:12px;padding:10px 13px;margin-block:8px}
 html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset) :is(.inline-drawer-toggle,.inline-drawer-header){box-shadow:none;background:none;text-shadow:none;color:var(--cwn-ink);border:0}
 html[data-cwn] #left-nav-panel.cwn-preset{--SmartThemeBodyColor:var(--cwn-ink);--SmartThemeEmColor:var(--cwn-muted);--SmartThemeBorderColor:var(--cwn-line);--SmartThemeShadowColor:transparent}
@@ -21,7 +27,8 @@ html[data-cwn] :is(.cwn-preset-head,.cwn-query-bar,.cwn-page-head)>button:is(:ho
 html[data-cwn] .cwn-query-bar,html[data-cwn] .cwn-filter-status{display:flex;gap:5px;align-items:center}
 html[data-cwn-mode=desktop] .cwn-query-bar,html[data-cwn-mode=desktop] .cwn-filter-status{max-width:var(--cwn-preset-list-w)}
 html[data-cwn] .cwn-query-bar .cwn-preset-filter{min-width:0;flex:auto}
-html[data-cwn] .cwn-preset[data-cwn-preset=parameters] :is(.cwn-query-bar,.cwn-filter-status),html[data-cwn] .cwn-filter-status[hidden]{display:none}
+html[data-cwn] .cwn-preset[data-cwn-preset=parameters] :is(.cwn-query-bar,.cwn-filter-status,.cwn-preset-empty),html[data-cwn] :is(.cwn-query-bar,.cwn-filter-status)[hidden]{display:none}
+html[data-cwn] .cwn-preset-empty{margin:28px 0;text-align:center;font:400 14px/1.5 var(--cwn-sans);color:var(--cwn-muted)}
 html[data-cwn] .cwn-filter-status{justify-content:space-between;padding:7px 4px;font:400 13px/1.3 var(--cwn-sans);color:var(--cwn-muted)}
 .cwn-filter-reset{border:0;background:none;color:var(--cwn-ink);cursor:pointer;font:inherit}
 html[data-cwn] .cwn-preset #completion_prompt_manager :is(.completion_prompt_manager_header,.prompt-manager-inspect-action,[data-pm-name],.completion_prompt_manager_prompt,.prompt_manager_prompt_tokens,.prompt-manager-edit-action,.prompt-manager-toggle-action,.completion_prompt_manager_header div,.drag-handle){color:var(--cwn-ink)!important;opacity:1!important;filter:none!important;text-shadow:none!important}
@@ -136,9 +143,12 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6control{width:55%;justify-content:flex-end;line-height:1.45}
  .r6check .r6control,.r6control:has(>input[type=checkbox]),.r6control:has(>.r6btn:only-child){width:auto}
  .r6check{cursor:pointer}
- .cwn-r86-page :is(select,input[type=text],input[type=search],input[type=password],input[type=number],textarea):not(.select2-hidden-accessible){
+ .cwn-r86-page :is(select,input[type=text],input[type=search],input[type=password],input[type=number],textarea):not(.select2-hidden-accessible,.select2-search__field){
    background:var(--field)!important;border:1px solid var(--edge)!important;box-shadow:none!important;color:var(--r6ink)!important;font:400 13.5px/1.4 var(--cwn-sans)!important;max-width:100%!important;min-width:0!important;width:100%;padding:7px 10px!important;margin:0!important;border-radius:8px!important;box-sizing:border-box!important;height:36px;min-height:36px;outline-offset:1px;text-overflow:ellipsis
  }
+ .cwn-r86-page select[multiple]:not(.select2-hidden-accessible){height:auto;max-height:none}
+ .cwn-r86-page select[multiple]>option{background:none;color:inherit}
+ .cwn-r86-page select[multiple]>option:checked{background:var(--r6hi)}
  .cwn-r86-page :is(input,select,button,textarea):focus-visible{outline:2px solid var(--r6accent)!important}
  .cwn-r86-page input[type=checkbox]{display:inline-block!important;flex:0 0 35px;position:relative!important;appearance:none!important;min-height:20px!important;max-height:20px!important;height:20px!important;width:35px!important;min-width:35px!important;border-radius:16px!important;border:none!important;padding:0!important;margin:0!important;box-shadow:none!important;background:#c9c7bf!important;transform:none!important;cursor:pointer;opacity:1}
  .cwn-r86-page input[type=checkbox]:checked{background:#2674ee!important}
@@ -161,7 +171,9 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6padded>small{flex:1}
  .cwn-r86-page #tagList:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 16px 12px;margin:0;min-height:0;max-height:none;overflow:visible}
  .cwn-r86-page #tagList:empty{display:none!important;padding:0}
- .cwn-r86-page #tagList .tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--edge);background:var(--r6hi);color:var(--r6ink);font:450 12.5px/1.35 var(--cwn-sans);margin:0;max-width:100%;box-sizing:border-box}
+ .cwn-r86-page #tagList .tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--edge);background:var(--r6hi);color:var(--r6ink)!important;opacity:1;font:450 12.5px/1.35 var(--cwn-sans);margin:0;max-width:100%;box-sizing:border-box;
+  /* 标签底色由用户在酒馆里设置（行内样式），盖一层卡片底色退成淡色，任意颜色上文字都看得清。 */
+  background-image:linear-gradient(color-mix(in srgb,var(--r6base) 75%,transparent) 0 0)}
  .cwn-r86-page #tagList .tag .tag_name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .cwn-r86-page #tagList .tag .tag_remove{display:inline-flex;align-items:center;cursor:pointer;opacity:.75;flex:none}
  .cwn-r86-page #tagList .tag .tag_remove:hover{opacity:1}
@@ -227,7 +239,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6bgoptions .r6row{min-height:74px;padding:12px 17px}
  .r6bgoptions .r6row+.r6row{position:relative}
  .r6bgoptions .r6row+.r6row:before{content:'';position:absolute;left:0;top:20%;height:60%;width:1px;background:var(--edge)}
- .r6bgoptions #background_fitting{width:auto!important;text-align:end;padding:0!important;background:transparent!important;border:0!important}
+ .r6bgoptions #background_fitting{width:auto!important;text-align:end;padding:0 26px 0 0!important;background-color:transparent!important;border:0!important}
  .r6bgoptions .r6btn{color:#9a5335!important}
  .r6bgtools{margin-bottom:18px}
  .r6seg{gap:1px;background:var(--r6hi);padding:2px;border-radius:8px}
@@ -493,6 +505,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  & .c87-hero-actions{gap:8px}
  & .c87-hero-actions #favorite_button{margin:0!important;min-width:34px;height:34px;color:var(--r6ink);box-shadow:none!important;border-radius:9px!important;background:var(--cwn-hover)}
  & .c87-excerpt{white-space:pre-wrap;text-align:start;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;width:100%;font-size:15px;max-height:96px;padding:12px 16px;cursor:text}
+ & .c87-card-columns .r6sect>.r6card:first-child{margin-top:20px}
  & .c87-story .r6label{display:flex;align-items:center;justify-content:space-between}
  & .c87-sort{display:flex;flex-direction:column}
  & .c87-sort .r6row{justify-content:space-between}

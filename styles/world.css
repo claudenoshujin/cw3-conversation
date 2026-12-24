@@ -211,7 +211,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c115-world] .c115-wi-picker:
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c115-world] .c115-wi-picker:has(.select2-container)::after{display:none}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c115-world] .c115-wi-filter :is(#world_info_search,#world_info_sort_order){
- border:0!important;background:transparent!important;box-shadow:none!important;min-width:0!important;
+ border:0!important;background-color:transparent!important;box-shadow:none!important;min-width:0!important;
  flex:1 1 0!important;width:auto!important;margin:0!important;max-width:100%!important
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c115-world] .c115-wi-filter .c115-wi-search{flex:0 0 15px;width:15px}
@@ -285,6 +285,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head
  border-radius:6px!important;font:480 12px/1.2 var(--cwn-sans);box-shadow:none;text-shadow:none
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head .WIEnteryHeaderControls input[type=number]{text-align:center}
+html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head .WIEnteryHeaderControls select{padding-right:22px!important}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head>.c116-card-more{position:absolute;top:0;right:0;width:28px;height:32px}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head>:is(.move_entry_button,.duplicate_entry_button,.delete_entry_button){display:none!important}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head>.world_entry_thin_controls>.inline-drawer-toggle{
@@ -349,8 +350,8 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter 
  padding-inline:0;outline:none
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter .c115-wi-order #world_info_sort_order{
- box-sizing:border-box;background:var(--cwn-card)!important;border:1px solid var(--cwn-line)!important;
- border-radius:8px!important;padding:3px 7px!important;color:var(--cwn-muted)!important
+ box-sizing:border-box;background-color:var(--cwn-card)!important;border:1px solid var(--cwn-line)!important;
+ border-radius:8px!important;padding:3px 26px 3px 7px!important;color:var(--cwn-muted)!important
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter #world_info_search::placeholder{
  color:var(--cwn-muted);opacity:1

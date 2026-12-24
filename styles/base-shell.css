@@ -69,6 +69,8 @@ html[data-cwn] .drawer-content.openDrawer{z-index:30}
 /* Interaction/surface corrections from the first paired capture. */
 html[data-cwn] #top-settings-holder{z-index:35!important;pointer-events:none!important;}
 html[data-cwn] #top-settings-holder>.drawer>.drawer-toggle{visibility:hidden!important;pointer-events:none!important;}
+/* 酒馆图标带 transition:all，隐藏也会走过渡，刷新后的第一帧会露出残影。 */
+html[data-cwn] #top-settings-holder>.drawer>.drawer-toggle>.drawer-icon{transition:none;}
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer{pointer-events:auto!important;visibility:visible!important;}
 html[data-cwn] .cwn-header{z-index:45;border-bottom:1px solid var(--cwn-line);height:55px;}
 html[data-cwn] .cwn-rail{z-index:48;}
@@ -125,7 +127,9 @@ html[data-cwn-mode=mobile] #left-nav-panel.cwn-preset{position:fixed!important;i
 html[data-cwn-mode=mobile] .cwn-header[data-cwn-preset-overlay]{visibility:hidden;}
 .cwn-preset-top{position:sticky;top:0;z-index:5;background:var(--cwn-bg);color:var(--cwn-ink);padding-bottom:8px;}
 .cwn-preset-head{height:54px;display:flex;align-items:center;justify-content:center;font:700 18px/1 var(--cwn-sans);}
-.cwn-preset-close{position:absolute;right:0;top:11px;border:0!important;box-shadow:none!important;background:transparent!important;color:inherit;font-size:24px;line-height:28px;width:34px;cursor:pointer;}
+.cwn-preset-close{position:absolute;right:-19px;top:16px;border:0!important;box-shadow:none!important;background:transparent!important;color:var(--cwn-muted);font-size:19px;line-height:28px;width:34px;height:34px;padding:0;cursor:pointer;}
+/* 酒馆自带的帮助链接会被裁成半个问号，还挨着关闭按钮。 */
+html[data-cwn] .cwn-preset .topRightInset{display:none;}
 .cwn-preset-tabs{height:35px;display:flex;align-items:stretch;gap:8px;}
 .cwn-preset-tab{border:0;border-bottom:1px solid transparent;background:transparent;color:var(--cwn-muted);font:500 14px/1 var(--cwn-sans);padding:0 16px;}
 .cwn-preset-tab[aria-selected=true]{color:var(--cwn-ink);border-bottom-color:currentColor;}
@@ -408,13 +412,18 @@ html[data-cwn-mode=mobile] .cwn-persona-avatar,html[data-cwn-mode=mobile] .cwn-r
 html[data-cwn-mode=mobile] .cwn-persona:has(.cwn-persona-avatar:not([hidden])) .cwn-persona-label{display:none;}
 html[data-cwn-mode=mobile] .cwn-recent-more{color:var(--cwn-muted);opacity:.65;}
 /* Only the surrounding frame may catch clicks, irrespective of host stacking contexts. */
+/* 洞口四角切掉 16px：面板是圆角，直角洞口会在角外露出没变暗的页面。 */
 html[data-cwn-mode=desktop] .cwn-preset-backdrop{
  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
- var(--cwn-preset-bound-x) var(--cwn-preset-bound-y),
- var(--cwn-preset-bound-x) calc(100% - var(--cwn-preset-bound-y)),
- calc(100% - var(--cwn-preset-bound-x)) calc(100% - var(--cwn-preset-bound-y)),
- calc(100% - var(--cwn-preset-bound-x)) var(--cwn-preset-bound-y),
- var(--cwn-preset-bound-x) var(--cwn-preset-bound-y));
+ var(--cwn-preset-bound-x) calc(var(--cwn-preset-bound-y) + 16px),
+ var(--cwn-preset-bound-x) calc(100% - var(--cwn-preset-bound-y) - 16px),
+ calc(var(--cwn-preset-bound-x) + 16px) calc(100% - var(--cwn-preset-bound-y)),
+ calc(100% - var(--cwn-preset-bound-x) - 16px) calc(100% - var(--cwn-preset-bound-y)),
+ calc(100% - var(--cwn-preset-bound-x)) calc(100% - var(--cwn-preset-bound-y) - 16px),
+ calc(100% - var(--cwn-preset-bound-x)) calc(var(--cwn-preset-bound-y) + 16px),
+ calc(100% - var(--cwn-preset-bound-x) - 16px) var(--cwn-preset-bound-y),
+ calc(var(--cwn-preset-bound-x) + 16px) var(--cwn-preset-bound-y),
+ var(--cwn-preset-bound-x) calc(var(--cwn-preset-bound-y) + 16px));
 }
 html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset>.cwn-preset-sidebar{position:absolute;inset:0 auto 0 0;pointer-events:auto;}
 html[data-cwn-mode=desktop] #completion_prompt_manager_popup[data-cwn-inline-editor] :is(input,select,textarea){background:var(--cwn-bg)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line)!important;box-shadow:none;text-shadow:none;font:400 14px/1.4 var(--cwn-sans);}

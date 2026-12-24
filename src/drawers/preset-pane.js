@@ -115,8 +115,12 @@ export function mountPresetPane({doc,panel,onClose,onRoute}){
  ]));more.innerHTML=icons.more;more.setAttribute('aria-label','提示词操作');
  const label=make('span','cwn-preset-amount');promptTab.append(label);
  const read=()=>{const list=target?.querySelectorAll('li[data-pm-identifier]')||[];const value='  '+(target?.querySelectorAll('li[data-pm-identifier] .fa-toggle-on').length||0)+' / '+list.length;if(label.textContent!==value)label.textContent=value};
+ // 酒馆只在聊天补全接口下显示提示词列表，其他接口时列表留空或被隐藏。
+ const mainApi=doc.getElementById('main_api'),noPrompts=()=>mainApi?.value!=='openai';
+ const empty=make('p','cwn-preset-empty','当前接口没有提示词列表，可在「参数」中调整。');
  const live=()=>panel.toggleAttribute('data-cwn-compact-list',!!target?.querySelector('.completion_prompt_manager_footer .fa-plus-square'));
- live();read();
+ const syncSupport=()=>{const none=noPrompts();empty.hidden=!none;bar.hidden=label.hidden=none;};
+ live();read();syncSupport();mainApi?.addEventListener('change',syncSupport,{signal:active});
  target?.addEventListener('click',e=>{
    const name=e.target.closest('.prompt-manager-inspect-action');if(!name||panel.hasAttribute('data-cwn-arrange')||e.altKey)return;
    const row=name.closest('[data-pm-identifier]'),edit=row?.querySelector('.prompt-manager-edit-action');
@@ -128,7 +132,7 @@ export function mountPresetPane({doc,panel,onClose,onRoute}){
    const row=e.target.closest('[data-pm-identifier]');if(!row)return;
    for(const n of panel.querySelectorAll('[data-cwn-active-prompt]'))n.removeAttribute('data-cwn-active-prompt');row.setAttribute('data-cwn-active-prompt','')
  },{signal:active,capture:true});
- status.append(count,clear);status.hidden=true;bar.append(search,toggle,add,more);head.append(bar,status);
+ status.append(count,clear);status.hidden=true;bar.append(search,toggle,add,more);head.append(bar,status,empty);
 
  let frame=0,openedEditor=false;
  function closeNativeEditor(){
@@ -141,7 +145,7 @@ export function mountPresetPane({doc,panel,onClose,onRoute}){
    if(!editor.classList.contains('openDrawer'))live?.stop(true,true);
  }
  function openNativeEditor(){
-   if(frame||openedEditor||shell.dataset.cwnMode!=='desktop'||!editor||panel.classList.contains('ap-panel-covering'))return;
+   if(noPrompts()||frame||openedEditor||shell.dataset.cwnMode!=='desktop'||!editor||panel.classList.contains('ap-panel-covering'))return;
    frame=win.requestAnimationFrame(()=>{
      frame=0;if(active.aborted||shell.dataset.cwnMode!=='desktop')return;
      const trigger=target?.querySelector('.prompt-manager-edit-action');if(!trigger)return;
@@ -201,7 +205,7 @@ export function mountPresetPane({doc,panel,onClose,onRoute}){
  const changeList=new doc.defaultView.MutationObserver(records=>{
    const next=panel.querySelector('#completion_prompt_manager'), nextAdvanced=panel.querySelector(':scope > ap-panel');
    if(next!==target||nextAdvanced!==advanced){target=next;advanced=nextAdvanced;bindPath();filter();live();read();return;}
-   if(records.some(r=>target?.contains(r.target))){live();read();filter();}if(records.some(r=>r.target.closest?.('#openai_api-presets')))reflect();if(panel.dataset.cwnPreset==='prompts')openNativeEditor();
+   if(records.some(r=>target?.contains(r.target))){live();read();syncSupport();filter();}if(records.some(r=>r.target.closest?.('#openai_api-presets')))reflect();if(panel.dataset.cwnPreset==='prompts')openNativeEditor();
  });
  changeList.observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  doc.addEventListener('keydown',e=>{
