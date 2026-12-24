@@ -16,13 +16,6 @@ const MAIN_ROUTES = [
   ['characters', '角色卡', 'character-card.svg'],
 ];
 
-const MORE_ROUTES = [
-  ['preferences', '偏好设置', 'preferences.svg'],
-  ['extensions', '扩展', 'extensions.svg'],
-  ['formatting', '格式化', 'format.svg'],
-  ['background', '背景', 'background.svg'],
-];
-
 // Owns sidebar rail DOM, navigation, third-party topbar extension entries, search, recents, and footer.
 export function mountRail({
   doc, win, root, holder, header, chatShell, toggle, small, port, lane, signal,
@@ -90,7 +83,7 @@ export function mountRail({
   extra.append(extraBuiltins, extraDrawersHost);
 
   const actionNodes = new Map();
-  for (const [key, label, asset] of [...MAIN_ROUTES, ...MORE_ROUTES]) {
+  for (const [key, label, asset] of MAIN_ROUTES) {
     const item = button(label, 'cwn-navitem', () => go(key));
     item.dataset.cwnAction = key;
     const im = make('img', 'cwn-icon');
@@ -137,10 +130,7 @@ export function mountRail({
 
   const order = mountRailOrdering({
     doc, win, rail, primary: visibleActions, secondary: extraBuiltins, port, actionNodes,
-    defaults: [
-      ...MAIN_ROUTES.map(([k, label]) => [k, label, 'main']),
-      ...MORE_ROUTES.map(([k, label]) => [k, label, 'more']),
-    ],
+    defaults: MAIN_ROUTES.map(([k, label]) => [k, label, 'main']),
   });
 
   const history = button('最近对话', 'cwn-history', () => {

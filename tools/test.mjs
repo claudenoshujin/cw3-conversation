@@ -9,6 +9,7 @@ import { createPageKit } from '../src/drawers/pages/page-kit.js';
 import { mountCharacter } from '../src/drawers/pages/character.js';
 import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
+import { mountRailOrdering } from '../src/shell/rail-order.js';
 
 // ---------------------------------------------------------------------------
 // Minimal zero-dependency DOM & Storage harness (real event/selector behavior)
@@ -261,7 +262,10 @@ class FakeNode {
   }
 
   append(...nodes) {
-    for (const n of nodes) if (n instanceof FakeNode) this._insertAt(this.children.length, n);
+    for (const n of nodes) {
+      if (n?.nodeType === 11) this.append(...n.children);
+      else if (n instanceof FakeNode) this._insertAt(this.children.length, n);
+    }
   }
   prepend(...nodes) {
     let i = 0;
@@ -403,6 +407,7 @@ function createFakeDom({ mode = 'desktop', storage = createStorage() } = {}) {
     getElementById(id) { return idIndex.get(id) || null; },
     createElement(tag) { return new FakeNode(tag, { doc }); },
     createComment(text = '') { const n = new FakeNode('#comment', { doc, nodeType: 8 }); n.textContent = text; return n; },
+    createDocumentFragment() { return new FakeNode('#fragment', { doc, nodeType: 11 }); },
     createTextNode(text = '') { const n = new FakeNode('#text', { doc, nodeType: 3 }); n.textContent = text; return n; },
     querySelector(sel) { return doc.documentElement.querySelector(sel); },
     querySelectorAll(sel) { return doc.documentElement.querySelectorAll(sel); },
@@ -1125,4 +1130,29 @@ test('routes: exports only hostActions returning { plugin, scope, reveal } witho
   assert.equal('entries' in actions, false);
   assert.equal(actions.scope('character'), true);
   assert.equal(wentTo, 'characters');
+});
+
+test('rail-order: saved order drops retired entries and keeps the rest', async () => {
+  const saved = [
+    { key: 'extensions', section: 'main' },
+    { key: 'world', section: 'main' },
+    { key: 'preferences', section: 'more' },
+    { key: 'api', section: 'hidden' },
+  ];
+  const { doc, win } = createFakeDom({ storage: createStorage({ 'cw3:rail-order:me': JSON.stringify(saved) }) });
+  const [rail, primary, secondary] = ['aside', 'div', 'div'].map(tag => doc.createElement(tag));
+  const actionNodes = new Map(['presets', 'api', 'world'].map(key => {
+    const node = doc.createElement('button'); node.id = key;
+    return [key, node];
+  }));
+  const order = mountRailOrdering({
+    doc, win, rail, primary, secondary, actionNodes,
+    port: { currentAccount: async () => 'me' },
+    defaults: [['presets', '预设', 'main'], ['api', 'API 连接', 'main'], ['world', '世界书', 'main']],
+  });
+  order.show(true);
+  await new Promise(resolve => setTimeout(resolve));
+  assert.deepEqual(primary.children.map(node => node.id), ['world', 'presets']);
+  assert.equal(secondary.children.length, 0);
+  order.dispose();
 });

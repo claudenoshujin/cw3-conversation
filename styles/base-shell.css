@@ -255,6 +255,8 @@ html[data-cwn-mode=mobile] .cwn-rail,.cwn-header{padding-inline:14px;}
 .cwn-clawd[data-clawd-clip=drag]{z-index:10;cursor:grabbing;}
 .cwn-main-list{display:flex;flex-direction:column;gap:2px;}
 .cwn-order-bar{display:flex;align-items:center;justify-content:space-between;}
+/* 「更多」只装用户移进来的入口和第三方扩展的抽屉，里面没东西就不显示。 */
+.cwn-order-bar:not(:has(+.cwn-more-list .cwn-navitem)){display:none;}
 .cwn-order-bar .cwn-rail-edit{color:var(--cwn-muted);font:500 13px/1.3 var(--cwn-sans);padding:8px;}
 .cwn-rail-editor{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;overflow:auto;background:var(--cwn-rail);color:var(--cwn-ink);padding:12px 10px;font:400 14px/1.4 var(--cwn-sans);}
 .cwn-rail-editor :is(.cwn-rail-edit-top,.cwn-rail-edit-foot){display:flex;align-items:center;justify-content:space-between;flex:none;gap:8px;padding:8px 0;}

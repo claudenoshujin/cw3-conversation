@@ -45,7 +45,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
      const small=doc.createElement('small');small.textContent=port.info().persona;menu.append(small);
      row('切换用户角色',()=>enter('切换用户角色',people),'›');
      row('用户角色设置',()=>{close();go('persona')});
-     row('设置',()=>{close();go('preferences')});
+     for(const [key,label] of [['preferences','偏好设置'],['extensions','扩展'],['formatting','格式化'],['background','背景']])row(label,()=>{close();go(key)});
      row('编辑侧栏',()=>{close();void editRail()});
      row('主题',()=>enter('主题',()=>{for(const [k,label] of Object.entries(themes)) row(label,()=>{prefs.set('theme',k);close(true)},prefs.get('theme')===k?'✓':'')}),themes[prefs.get('theme')]);
      menu.querySelector('button')?.focus({preventScroll:true})
