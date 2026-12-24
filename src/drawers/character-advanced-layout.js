@@ -1,3 +1,5 @@
+import {slideMark} from '../core/motion.js';
+
 // A temporary editorial view: leases whole native sections, never fields.
 export function mountAdvancedLayout(doc,popup,prompt,metadata){
  const z=id=>doc.getElementById(id);
@@ -25,12 +27,14 @@ export function mountAdvancedLayout(doc,popup,prompt,metadata){
  });
  let selected=null;
  function choose(choice,focus=false){
+  const old=selected;
   if(selected)selected.scroll=body.scrollTop;
   selected=choice;
   for(const x of choices){
    const show=x===choice;x.t.setAttribute('aria-selected',String(show));x.t.tabIndex=show?0:-1;x.p.hidden=!show;
   }
   body.scrollTop=choice.scroll;
+  slideMark(old?.t,choice.t);
   if(focus)choice.t.focus({preventScroll:true})
  }
  for(const [i,x] of choices.entries()){

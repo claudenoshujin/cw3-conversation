@@ -34,7 +34,7 @@ export function mountCharacter(kit){
   if(!current||c.groupId)return false;
   if(!reloaded&&characterFormStale(current)){reloadCurrentCharacter();return true}
   registerCleanup(()=>stopAdvanced?.(false));
-  const h=heading('角色卡');btn(h,'‹ 全部角色',showList,'r6flat c87-return');
+  const h=heading('角色卡');btn(h,'全部角色',showList,'c87-return');
   const project=section(root,'','c87-hero'),line=D(project,'r6flex c87-main');
   const photo=el('img','c87-picture',null,line);photo.alt='';
   photo.src=port.avatarUrl(current.avatar)||'img/ai4.png';

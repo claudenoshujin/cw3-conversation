@@ -2,31 +2,41 @@
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block {
  --g-ink:var(--cwn-ink);--g-line:var(--cwn-line);--g-muted:var(--cwn-muted);
  --g-card:var(--cwn-card);--g-hover:var(--cwn-hover);
- flex-flow:row wrap!important;align-content:start;align-items:start;gap:var(--cwn-sp-md)!important;
- box-sizing:border-box;min-inline-size:0;max-inline-size:100%;padding-block:var(--cwn-sp-sm) var(--cwn-sp-xl);
+ flex-flow:row wrap!important;align-content:start;align-items:start;gap:var(--cwn-sp-lg)!important;
+ box-sizing:border-box;min-inline-size:0;max-inline-size:100%;padding:var(--cwn-sp-xl) 0 0;
 }
-html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-group-manager] .r6back {
- display:grid;place-items:center;flex:none;margin-inline:0 var(--cwn-sp-sm);inline-size:var(--cwn-ctl);block-size:var(--cwn-ctl);
- padding:0!important;border:0!important;border-radius:var(--cwn-r-sm);background:transparent!important;box-shadow:none!important;font-size:var(--cwn-fs-2xl);line-height:1;
+/* 桌面页头和其他设置页同一套：标题在最上面，返回和关闭各占一侧页边距。 */
+html[data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-group-manager] {
+ background:var(--cwn-card)!important;padding:0 var(--cwn-sp-2xl) var(--cwn-sp-2xl);
+ &>.cwn-page-head {
+  height:0;min-height:0;margin:0;border:0;background:none;font-size:0;
+  &>button:not(.r6back,.cwn-native-drawer-close) {display:none!important;}
+  &>:is(.r6back,.cwn-native-drawer-close) {
+   position:absolute!important;display:grid!important;place-items:center;width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);min-height:0;margin:0!important;padding:0!important;
+   inset:calc(var(--cwn-sp-xl) + (var(--cwn-ctl) - var(--cwn-ctl-sm))/2) calc((var(--cwn-sp-2xl) + var(--cwn-ctl-sm))/-2) auto auto!important;
+   border:0;border-radius:var(--cwn-r-sm);background:none;color:var(--cwn-muted);font-size:var(--cwn-fs-xl);
+  }
+  &>.r6back {inset-inline:calc((var(--cwn-sp-2xl) + var(--cwn-ctl-sm))/-2) auto!important;}
+  &>.r6back svg {width:16px;height:16px;}
+  &>:is(.r6back,.cwn-native-drawer-close):hover {background:var(--cwn-hover)!important;}
+ }
 }
-html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-group-manager] .r6back:hover {background:var(--cwn-hover)!important;}
 /* 只让外层面板滚动，否则会并排出现两根滚动条。 */
 html[data-cwn] [data-cwn-group-manager] > .scrollableInner {height:auto!important;max-height:none!important;overflow:visible!important;}
-html[data-cwn] [data-cwn-group-manager] .c100-group-heading {flex:1 0 100%;min-width:0;padding-block:var(--cwn-sp-xs);}
-html[data-cwn] [data-cwn-group-manager] .c100-group-heading small {font:500 var(--cwn-fs-xs)/1.4 var(--cwn-sans);color:var(--g-muted);}
+html[data-cwn] [data-cwn-group-manager] .c100-group-heading {flex:1 0 100%;min-width:0;display:flex;align-items:center;min-height:var(--cwn-ctl);}
 html[data-cwn] [data-cwn-group-manager] .c100-group-heading h2 {
- margin:var(--cwn-sp-xs) 0 0;font:600 var(--cwn-fs-xl)/1.22 var(--cwn-sans);color:var(--g-ink);overflow-wrap:anywhere;
+ margin:0;font:600 var(--cwn-fs-xl)/1.22 var(--cwn-sans);color:var(--g-ink);overflow-wrap:anywhere;
 }
 html[data-cwn] [data-cwn-group-manager] .c100-group-tabs {display:none;}
 html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box] {
- box-sizing:border-box;min-inline-size:0;max-inline-size:100%;box-shadow:none;
+ box-sizing:border-box;min-inline-size:0;max-inline-size:100%;box-shadow:none;background:var(--cwn-bg)!important;margin:0!important;
  /* 标题和内容各自带内边距，这里去掉公共折叠卡片的那份，免得叠成两层。 */
  padding:0!important;
 }
 html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box=settings] {flex:1 0 100%;order:5;}
 html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box=members],
 html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box=candidates] {
- flex:1 1 calc((100% - var(--cwn-sp-md))/2);align-self:start;
+ flex:1 1 calc((100% - var(--cwn-sp-lg))/2);align-self:start;
 }
 html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box] > .inline-drawer-header {
  display:flex;gap:var(--cwn-sp-sm);align-items:center;box-sizing:border-box;min-block-size:var(--cwn-row);
@@ -64,7 +74,7 @@ html[data-cwn] [data-cwn-group-manager] :is(#rm_group_members,#rm_group_add_memb
  gap:var(--cwn-sp-sm);margin:0;padding:var(--cwn-sp-sm) 0;border:0;border-top:1px solid var(--g-line);
  border-radius:0;background:none;box-shadow:none;color:var(--g-ink);
 }
-html[data-cwn] [data-cwn-group-manager] .group_member > .avatar {flex:0 0 33px;width:33px;height:33px;margin:0;}
+html[data-cwn] [data-cwn-group-manager] .group_member > .avatar {flex:0 0 33px;width:33px;height:33px;margin:0;border-radius:8px;transition:none!important;}
 html[data-cwn] [data-cwn-group-manager] .group_member > .avatar > img {
  width:33px;height:33px;border-radius:8px;object-fit:cover;
 }
@@ -127,13 +137,7 @@ html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] #rm_group_buttons 
 
 
 /* Suppress duplicated native chrome only inside this manager. */
-html[data-cwn] [data-cwn-group-manager] #rm_button_selected_ch,
-html[data-cwn] [data-cwn-group-manager] #CharListButtonAndHotSwaps #rm_button_characters {display:none!important;}
-html[data-cwn] [data-cwn-group-manager] #CharListButtonAndHotSwaps:not(:has(.hotswap img)) {display:none!important;}
-html[data-cwn] [data-cwn-group-manager] .c100-group-heading {position:relative;padding-inline-end:var(--cwn-ctl);}
-html[data-cwn] [data-cwn-group-manager] .c100-group-heading #rm_button_panel_pin_div {
- position:absolute;top:var(--cwn-sp-sm);right:1px;
-}
+html[data-cwn] [data-cwn-group-manager] :is(#CharListButtonAndHotSwaps,#rm_PinAndTabs) {display:none!important;}
 html[data-cwn] [data-cwn-group-manager] :is(#rm_group_members,#rm_group_add_members) {
  background:transparent!important;border:0!important;box-shadow:none!important;
  border-radius:0;gap:0;padding-inline:0;
@@ -444,3 +448,9 @@ html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #groupControlsTogg
 
 
 
+
+/* 筛选按钮的底色由酒馆写在行内（黄、粉），统一成中性描边。 */
+html[data-cwn] [data-cwn-group-manager] .rm_tag_filter .tag {
+ background:none!important;color:var(--g-muted)!important;border:1px solid var(--g-line);box-shadow:none;filter:none;opacity:1;
+}
+html[data-cwn] [data-cwn-group-manager] .rm_tag_filter .tag:is(.selected,.excluded) {background:var(--g-hover)!important;color:var(--g-ink)!important;}

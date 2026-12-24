@@ -44,7 +44,7 @@ html[data-cwn] [data-cwn-world-editor] #world_popup:not(:has(.world_entry)) [dat
 html[data-cwn] [data-cwn-world-editor] [data-c115-wi-pages] {order:1;}
 html[data-cwn] [data-cwn-world-editor] #world_info_pagination .paginationjs {display:flex;align-items:center;justify-content:flex-end;gap:var(--cwn-sp-sm);}
 html[data-cwn] [data-cwn-world-editor] #world_info_pagination .paginationjs-nav {margin-inline-end:auto;color:var(--wi-mute);font:400 var(--cwn-fs-xs)/1.4 var(--cwn-sans);}
-html[data-cwn] [data-cwn-world-editor] #world_info_pagination .paginationjs-pages:not(:has(li:not(.disabled))) {display:none;}
+html[data-cwn] #top-settings-holder .paginationjs-pages:not(:has(li:not(.disabled))) {display:none!important;}
 html[data-cwn] [data-cwn-world-editor] .wi-card-entry > .inline-drawer > .inline-drawer-header > .world_entry_thin_controls,
 html[data-cwn] [data-cwn-world-editor] .wi-card-entry .WIEntryTitleAndStatus {min-inline-size:0;}
 html[data-cwn] [data-cwn-world-editor] .wi-card-entry textarea[name=comment] {min-inline-size:0;min-block-size:var(--cwn-ctl);resize:none;white-space:nowrap;overflow:hidden;
@@ -163,13 +163,11 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c115-world] .c115-wi-filter 
 html[data-cwn] #top-settings-holder #WorldInfo[data-c115-world] .c115-wi-filter .c115-wi-search{flex:0 0 15px;width:15px}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c115-world] .c115-wi-filter .c115-wi-search svg{display:block;width:14px;height:14px}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c115-world] .c114-world-toolbar{justify-content:flex-start!important}
-html[data-cwn] #top-settings-holder #WorldInfo[data-c115-world] .c114-world-toolbar>.c114-world-back{margin-inline:0!important;padding-inline:0!important}
 
 
 /* R116: let book/content be primary; secondary operations share one overflow. */
 html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-toolbar{gap:var(--cwn-sp-md);padding:0 0 var(--cwn-sp-lg)}
 html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-book{padding-bottom:0;border-bottom:0;gap:var(--cwn-sp-sm)}
-html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-mark{background:transparent;color:var(--cwn-muted)}
 html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-filter{grid-template-columns:minmax(0,1fr) 144px var(--cwn-ctl);gap:var(--cwn-sp-sm)}
 html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-order{background:none;border-color:transparent}
 html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-order > span{color:var(--cwn-muted);font-weight:450}
@@ -237,16 +235,13 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-book{
  grid-template-rows:var(--cwn-ctl);column-gap:var(--cwn-sp-sm);
 }
-html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-book>.c115-wi-mark{
- grid-column:1;grid-row:1;align-self:center
-}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-book .c115-wi-picker{
  grid-column:2;grid-row:1;height:100%;min-width:0;max-width:100%;justify-self:start;display:flex;align-items:center
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-picker::after{content:none}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-picker #world_editor_select:not(.select2-hidden-accessible){
  appearance:none;field-sizing:content;height:100%;box-sizing:border-box;margin:0!important;padding:0 28px 0 0!important;
- font:600 var(--cwn-fs-lg)/1.25 var(--cwn-sans)!important;
+ font:600 var(--cwn-fs-xl)/1.25 var(--cwn-sans)!important;
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-picker .select2-selection{
@@ -325,7 +320,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter>
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] :is(.r6worldscopes>.r6card,.r6books:has(>.r6book:not([hidden]))){border:1px solid var(--edge);border-radius:var(--cwn-r-md);background:var(--r6base);overflow:clip}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] :is(.r6worldscopes>.r6card>*+*,.r6books>.r6book:not([hidden])~.r6book){border-block-start:1px solid var(--hair)!important}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] :is(.c113-world-line,.r6book){
- display:flex;align-items:center;justify-content:start;box-sizing:border-box;width:100%;min-height:52px;margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-lg);
+ display:flex;align-items:center;justify-content:start;box-sizing:border-box;width:100%;min-height:var(--cwn-row);margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-lg);
  border-radius:0;list-style:none;cursor:pointer;color:var(--r6ink)!important;font:400 var(--cwn-fs-md)/1.4 var(--cwn-sans);text-align:start
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6book[hidden]{display:none}
@@ -469,7 +464,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-sect
  padding:0;border:0;gap:0;
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-label{
- margin:0;font:600 var(--cwn-fs-sm)/1.35 var(--cwn-sans);color:var(--wi-fg);
+ margin:0;font:500 var(--cwn-fs-sm)/1.35 var(--cwn-sans);color:var(--wi-mute);
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section textarea[name=content] {
  min-height:145px;margin-top:var(--cwn-sp-xs)!important;
@@ -478,10 +473,10 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-sect
  margin:0;padding:0!important;min-width:0;
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section [data-i18n=Content] {
- font:600 var(--cwn-fs-sm)/1.35 var(--cwn-sans);color:var(--wi-fg);
+ font:500 var(--cwn-fs-sm)/1.35 var(--cwn-sans);color:var(--wi-mute);
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=strategy] > .flex-container {
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cwn-sp-sm) var(--cwn-sp-xl);
+ display:grid;grid-template-columns:minmax(0,1fr);gap:var(--cwn-sp-sm);
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=strategy] .flexFlowColumn {gap:var(--cwn-sp-sm);}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=strategy] label.checkbox {

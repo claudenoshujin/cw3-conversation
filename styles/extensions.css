@@ -7,11 +7,6 @@ html[data-cwn] .c130-ext-heading {display:flex;align-items:center;gap:var(--cwn-
 html[data-cwn] .c130-ext-heading h2 {min-width:0;}
 html[data-cwn] .c130-ext-heading-text {min-width:0;}
 html[data-cwn] .c130-ext-note {display:block;margin-top:var(--cwn-sp-xs);font-size:var(--cwn-fs-sm);line-height:1.4;color:var(--x-muted);}
-html[data-cwn] :is(.c130-ext-back,.c130-ext-action,.c130-ext-badge)>.r6svg {flex:none;
-}
-html[data-cwn] :is(.c130-ext-back,.c130-ext-action,.c130-ext-badge)>.r6svg>svg {
- display:block;
-}
 html[data-cwn] .c130-ext-layout {display:grid;grid-template-columns:var(--cwn-cols-aside);gap:var(--cwn-sp-2xl);align-items:start;}
 html[data-cwn] .c130-ext-aside {min-width:0;}
 html[data-cwn] .c130-ext-badge {
@@ -27,7 +22,6 @@ html[data-cwn] .c130-ext-action {width:100%;text-align:start;
 html[data-cwn] .c130-ext-action+.c130-ext-action,.c130-ext-options .r6row+.c130-ext-action {border-top:1px solid var(--x-line);}
 html[data-cwn] .c130-ext-action>.r6svg {color:var(--x-muted);}
 html[data-cwn] .c130-ext-action>.r6svg:last-child {margin-inline-start:auto;}
-html[data-cwn] .c130-ext-backline {margin-bottom:var(--cwn-sp-sm);}
 html[data-cwn] .c130-ext-subpage>.c130-ext-heading {margin:0 0 var(--cwn-sp-lg);}
 html[data-cwn] .c130-ext-detail-grid {display:grid;grid-template-columns:var(--cwn-cols-aside);gap:var(--cwn-sp-2xl);align-items:start;}
 html[data-cwn] .c130-ext-detail-grid>* {min-width:0;}
@@ -35,7 +29,6 @@ html[data-cwn] .c130-ext-detail-main .c114-plugin-pane>.r6card>.inline-drawer>.i
  background:transparent!important;box-shadow:none!important;filter:none!important;border:0;color:var(--x-ink);
 }
 html[data-cwn] .c130-ext-detail-main .cwn-local-settings {min-width:0;max-width:100%;margin:0;border:0;background:transparent;}
-html[data-cwn] .c130-ext-subpage :is(.c130-ext-action,.c130-ext-back):focus-visible,
 html[data-cwn] .c130-ext-list :is(button,input):focus-visible {outline-offset:-2px;
 }
 @media(max-width:700px){
@@ -182,12 +175,10 @@ html[data-cwn] .r6-extensions .r6app .c153-identity>span{max-width:100%;white-sp
 html[data-cwn] .r6-extensions .r6app .c153-go{width:var(--cwn-ctl-sm);text-align:center;}
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .r6app{gap:var(--cwn-sp-xs);padding:var(--cwn-sp-sm) var(--cwn-sp-sm) var(--cwn-sp-sm) var(--cwn-sp-lg);}
 html[data-cwn] .r6-extensions .r6app .c153-go .r6svg,html[data-cwn] .r6-extensions .r6app .c153-go svg{width:13px;height:13px;display:block;}
-html[data-cwn] .r6-extensions .c153-detail h2{outline:none;}
-html[data-cwn] .r6-extensions .c153-detail .c153-detail-header{display:grid;gap:var(--cwn-sp-sm);min-width:0;margin-bottom:var(--cwn-sp-xl);}
+html[data-cwn] .r6-extensions .c153-detail .c153-detail-header{position:relative;display:grid;align-items:center;gap:var(--cwn-sp-sm);min-width:0;margin-bottom:var(--cwn-sp-xl);}
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading{min-width:0;flex-wrap:wrap;}
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading-text{flex:1 1 160px;}
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading h2{white-space:normal;overflow-wrap:anywhere;}
-html[data-cwn] .r6-extensions .c153-detail .c130-ext-back{justify-self:start;}
 html[data-cwn] .r6-extensions .c153-detail .c153-note{color:var(--muted);}
 html[data-cwn] .r6-extensions .c153-settings{-webkit-text-size-adjust:100%;}
 @media(max-width:600px){
@@ -197,8 +188,6 @@ html[data-cwn] .r6-extensions .c153-settings{-webkit-text-size-adjust:100%;}
  html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading-text{flex-basis:100%;}
  html[data-cwn] .r6-extensions .c153-detail .c130-ext-detail-main{grid-row:1;}
  html[data-cwn] .r6-extensions .c153-detail .c130-ext-detail-actions{grid-row:2;}
- html[data-cwn] .r6-extensions .c153-detail-back-label{display:none;}
- html[data-cwn] .r6-extensions .c153-detail .c130-ext-back{width:var(--cwn-ctl);}
 }
 
 html[data-cwn] dialog.popup[data-cwn-ext-manager] .extensions_info .extension_modules :is(.optional,.failure){opacity:1;color:var(--ext-muted);}

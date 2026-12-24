@@ -13,8 +13,9 @@ html[data-cwn] #top-settings-holder .drawer-content[data-cwn-live=api]{
  .c113-api-host :is(form,h4,small,p,ul,ol,[data-i18n=Connect],.menu_button,.online_status_text){overflow-wrap:anywhere}
  .c113-api-host :is(small,.toggle-description,.online_status_text){color:var(--muted);font-size:var(--cwn-fs-xs);line-height:1.45}
  .c113-api-host :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),textarea:not(.select2-search__field),select,.select2-selection){
-  border:1px solid var(--edge);margin-block:0;padding:var(--cwn-sp-sm) var(--cwn-sp-md);font:inherit;min-height:var(--cwn-ctl)
+  border:1px solid var(--edge);margin-block:0;padding:0 var(--cwn-sp-md);font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans);min-height:var(--cwn-ctl)
  }
+ .c113-api-host textarea:not(.select2-search__field){padding-block:var(--cwn-sp-sm)}
  .c113-api-host :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),textarea,select){width:100%;min-width:0}
  .c113-api-host .menu_button{margin-block:0}
  .c113-api-host .flex-container:has(>.api_button){margin-block-start:var(--cwn-sp-lg)}
@@ -25,9 +26,10 @@ html[data-cwn] #top-settings-holder .drawer-content[data-cwn-live=api]{
  .c113-api-host .flexFlowColumn>input.flex1{flex:none}
  .c113-api-host :is(.menu_button:not([style*="display: none"]),.menu_button_icon){min-height:var(--cwn-ctl);padding:var(--cwn-sp-xs) var(--cwn-sp-md);font-size:var(--cwn-fs-sm)}
  .c113-api-host :is(.api_button:not([style*="display: none"]),#horde_api_key_button){background:var(--r6ink)!important;color:var(--r6base)!important;border:1px solid transparent!important;font-weight:600}
- .c113-api-host .inline-drawer{margin:var(--cwn-sp-md) 0;border:1px solid var(--edge);border-radius:var(--cwn-r-sm);background:var(--field)}
- .c113-api-host .inline-drawer-header{min-height:var(--cwn-ctl);padding:var(--cwn-sp-xs) var(--cwn-sp-md);background:none;color:inherit}
- .c113-api-host .inline-drawer-content{padding:var(--cwn-sp-xs) var(--cwn-sp-md) var(--cwn-sp-md)}
+ /* 折叠组不再套一层卡片，只用细线隔开，里面的输入框才和上面的对齐。 */
+ .c113-api-host .inline-drawer{margin:var(--cwn-sp-md) 0;padding:var(--cwn-sp-xs) 0;border:solid var(--hair);border-width:1px 0;border-radius:0;background:none}
+ .c113-api-host .inline-drawer-header{min-height:var(--cwn-ctl);padding:0;background:none;color:inherit;font-size:var(--cwn-fs-sm)}
+ .c113-api-host .inline-drawer-content{padding:0 0 var(--cwn-sp-md)}
  .c113-api-host .online_status{border-top:1px solid var(--hair);margin-block:var(--cwn-sp-md) 0;padding-top:var(--cwn-sp-md)}
  .c113-api-profiles{flex-wrap:wrap}
  .c113-api-secret-row .r6control a{font-size:var(--cwn-fs-xs)}
@@ -48,6 +50,7 @@ html[data-cwn] .c113-extras>.r6card>*{max-width:100%;min-width:0;}
    分隔线画在每行上方，首行那条由卡片裁掉。 */
 html[data-cwn] #top-settings-holder .c113-stock-prefs>.r6card{overflow:clip!important;font-size:var(--cwn-fs-md);
  & :is(input,textarea,select,.flex-container){max-width:100%;min-width:0}
+ & :is(label,div)>small:first-child{color:var(--r6ink);opacity:1}
  /* 只负责并排的容器改成上下排，里面的每一项各占一行。 */
  & :is(.flex-container:has(>div>input[type=range],>div.flex1),.checkbox-container,.auto_continue_settings_block,.inline-drawer-content>.flex-container:has(>label)){display:block;padding:0}
  & [name=AvatarAndChatDisplay]{gap:0}
@@ -166,25 +169,6 @@ html[data-cwn] .cwn-r86-page .c114-creation-surface #rm_group_chats_block{margin
 html[data-cwn] .cwn-r86-page .c114-world-edit #world_popup textarea{min-width:0}
 
 /* R129: finish the five intentional drawer fallbacks without moving host ownership. */
-html[data-cwn] .cwn-r86-page :is(.c129-format-tools,.c129-bg-display) {
- min-width:0;border:1px solid var(--edge,var(--cwn-line));border-radius:var(--cwn-r-md);background:var(--r6base,var(--cwn-card));
-}
-html[data-cwn] .cwn-r86-page :is(.c129-format-actions,.c129-bg-display) {
- display:flex;align-items:center;flex-wrap:wrap;gap:var(--cwn-sp-sm);padding:var(--cwn-sp-sm) var(--cwn-sp-lg);
-}
-html[data-cwn] .cwn-r86-page .c129-tools-title {font-weight:500;color:var(--r6ink,var(--cwn-ink));font-size:var(--cwn-fs-sm);line-height:1.4;}
-html[data-cwn] .cwn-r86-page .c129-tools-title:first-child {margin-inline-end:auto;}
-html[data-cwn] .cwn-r86-page .c129-format-tools {margin:0;}
-html[data-cwn] .cwn-r86-page .c129-format-tools #advanced-formatting-cc-notice {
- margin:0;padding:var(--cwn-sp-md) var(--cwn-sp-lg);background:none;box-shadow:none;border:0;border-top:1px solid var(--hair,var(--cwn-line));
- border-radius:0;font-size:var(--cwn-fs-xs);line-height:1.5;color:var(--muted,var(--cwn-muted));
-}
-html[data-cwn] .cwn-r86-page .c129-format-tools #advanced-formatting-cc-notice span {white-space:normal;}
-html[data-cwn] .cwn-r86-page .c129-bg-display {margin:0 0 var(--cwn-sp-lg);column-gap:var(--cwn-sp-lg);}
-html[data-cwn] .cwn-r86-page :is(.c129-bg-sort,.c129-bg-zoom) {display:flex;align-items:center;gap:var(--cwn-sp-sm);min-width:0;}
-html[data-cwn] .cwn-r86-page .c129-bg-sort select {width:auto!important;}
-html[data-cwn] .cwn-r86-page .c129-bg-zoom>.r6btn {width:var(--cwn-ctl);}
-html[data-cwn] .cwn-r86-page .c129-bg-zoom>.r6btn:disabled {opacity:.38;}
 html[data-cwn] .cwn-r86-page .c129-persona-pagination {margin:var(--cwn-sp-sm) 0;min-width:0;}
 html[data-cwn] .cwn-r86-page .c129-persona-pagination #persona_pagination_container {width:100%;min-width:0;}
 html[data-cwn] .cwn-r86-page .c129-persona-pagination .paginationjs {
@@ -272,11 +256,6 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=per
 }
 
 /* R164 — three scoped settings surfaces and earlier access to installed native tools. */
-html[data-cwn] .r6-background .r6bgoptions .c164-bg-surrogate-source{display:none!important}
-html[data-cwn] .r6-background .r6bgoptions .c164-bg-fit [class=r6svg]{width:14px;color:var(--muted)}
-html[data-cwn] .r6-background .r6bgoptions .c164-bg-row #background_fitting:not(.c164-bg-surrogate-source){
- min-inline-size:112px;min-block-size:var(--cwn-ctl);
-}
 html[data-cwn] .c113-extras>.r6card{gap:0}
 html[data-cwn] .c113-extras>.r6card>.c164-extras-fields{
  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content;
@@ -337,9 +316,6 @@ html[data-cwn] .c153-detail[data-extension-detail="quick-reply"] #qr--settings{
 }
 
 /* R164 final responsive refinement */
-html[data-cwn] .r6-background .r6bgoptions .c164-bg-row .r6control>button.c164-bg-fit{
- min-width:102px!important;min-height:var(--cwn-ctl)!important;
-}
 @media(min-width:1151px){
  html[data-cwn] .c153-detail[data-extension-detail="quick-reply"] #qr--editor>.qr--head{
   display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;
@@ -376,24 +352,23 @@ html[data-cwn] #completion_prompt_manager_popup:not(.openDrawer){display:none!im
 /* R164: advanced definitions are a role-card tab, not an elevated dialog. */
 html[data-cwn] #right-nav-panel .cwn-r86-page > [role=tabpanel][hidden]{display:none!important}
 html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor]{
- position:static;inset:auto;z-index:auto;width:100%!important;max-width:100%;min-width:0;height:auto;max-height:none;
+ position:relative;inset:auto;z-index:auto;width:100%!important;max-width:100%;min-width:0;height:auto;max-height:none;
  margin:0;padding:0;border:0;border-radius:0;box-shadow:none;overflow:visible;opacity:1!important;
- background:var(--c97-bg);transition:none!important;
+ background:none;transition:none!important;
 }
-html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] #character_popup_text{
- position:relative;top:auto;padding:var(--cwn-sp-sm) 88px var(--cwn-sp-md) 0;background:var(--c97-bg);min-height:var(--cwn-row);justify-content:center;
-}
+/* 分区切换靠左，保存靠右，同在一行；内容和“基本”页左右对齐。 */
+html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] #character_popup_text{position:absolute;inset:0 0 auto auto;padding:0;border:0;background:none}
 html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] #character_cross{display:none}
-html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] #character_popup_ok{
- inset:50% 0 auto auto;transform:translateY(-50%);min-width:64px;min-height:var(--cwn-ctl);
+html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] #character_popup_ok{position:static;min-width:64px}
+html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .c99-advanced-layout{grid-template:none/minmax(0,1fr)}
+html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .c99-advanced-nav{flex-direction:row;gap:0;width:max-content;padding:var(--cwn-sp-xs);border:0;border-radius:var(--cwn-r-sm);background:var(--cwn-hover)}
+html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .c99-advanced-tab{position:relative;isolation:isolate;flex:none;min-height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-md);background:none;
+ &[aria-selected=true]::before{content:'';position:absolute;inset:0;z-index:-1;transform-origin:0 0;border-radius:6px;background:var(--cwn-seg-face);box-shadow:0 1px 4px #0001}
 }
-html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .c99-advanced-layout{flex:auto;min-height:0}
-html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .c99-advanced-main{overflow:visible;padding-block-start:var(--cwn-sp-lg)}
-@media (max-width: 700px){
- html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .c99-advanced-nav{background:var(--c97-bg);padding-inline:0}
- html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .c99-advanced-tab{min-height:44px}
- html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .c99-advanced-main{padding-inline:0}
-}
+html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .c99-advanced-main{overflow:visible;padding:var(--cwn-sp-xl) 0 0}
+html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .c99-advanced-pane{max-width:none;gap:var(--cwn-sp-xl) var(--cwn-sp-2xl)}
+html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .c99-advanced-pane h4{font:500 var(--cwn-fs-sm)/1.45 var(--cwn-sans);color:var(--c97-sub)}
+html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] .editor_maximize{font-size:var(--cwn-fs-xs);color:var(--c97-sub);background:none}
 
 html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] #character_popup-button-h3{display:none}
 html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] :is(#personality_textarea,#scenario_pole){min-block-size:84px!important}

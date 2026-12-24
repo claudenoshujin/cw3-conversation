@@ -3,6 +3,8 @@ import {drawerNavigation,drawerChoices,slideNavigation} from './drawers.js';
 import {icons} from '../core/ui-icons.js';
 import {slideMark} from '../core/motion.js';
 /** Short-lived presentation lease: the native preset list stays in place. */
+// 柏宝箱会重画列表并换掉按钮类名，只有铅笔图标两边都有。
+const EDIT='#completion_prompt_manager_list .fa-pencil';
 export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const target=doc.getElementById('completion_prompt_manager'),select=doc.getElementById('settings_preset_openai');
  let advanced=panel.querySelector(':scope > ap-panel');
@@ -118,12 +120,12 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  live();read();syncSupport();mainApi.addEventListener('change',syncSupport,{signal:active});
  target.addEventListener('click',e=>{
    const name=e.target.closest('.prompt-manager-inspect-action');if(!name||panel.hasAttribute('data-cwn-arrange')||e.altKey)return;
-   const edit=name.closest('[data-pm-identifier]').querySelector('.prompt-manager-edit-action');
+   const edit=name.closest('[data-pm-identifier]').querySelector(EDIT);
    if(!edit)return;
    e.stopPropagation();e.preventDefault();edit.click();
  },{signal:active,capture:true});
  panel.addEventListener('click',e=>{
-   if(!e.target.closest('.prompt-manager-edit-action,.prompt-manager-inspect-action'))return;
+   if(!e.target.closest(EDIT+',.prompt-manager-inspect-action'))return;
    panel.querySelector('[data-cwn-active-prompt]')?.removeAttribute('data-cwn-active-prompt');
    e.target.closest('[data-pm-identifier]').setAttribute('data-cwn-active-prompt','')
  },{signal:active,capture:true});
@@ -143,7 +145,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    frame=win.requestAnimationFrame(()=>{
      // 等这一帧时可能已经切到「参数」，不再打开，否则原生编辑窗会盖住页面。
      frame=0;if(panel.dataset.cwnPreset!=='prompts')return;
-     const trigger=target.querySelector('.prompt-manager-edit-action');if(!trigger)return;
+     const trigger=target.querySelector(EDIT);if(!trigger)return;
      openedEditor=true;trigger.click();win.jQuery(editor).stop(true,true);
    });
  }

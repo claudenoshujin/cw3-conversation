@@ -58,14 +58,19 @@ html[data-cwn] :is(
  #left-nav-panel.cwn-preset .range-block,
  #top-settings-holder #WorldInfo .world_entry_edit,
  #top-settings-holder .c113-extras,
+ #top-settings-holder .c113-api-host,
  dialog.popup #regex_editor_template,
  #floatingPrompt[data-c154-author-note],
+ #completion_prompt_manager_popup[data-cwn-inline-editor],
  [data-cwn-group-manager] #rm_group_chats_block #GroupFavDelOkBack
 ) label:has(>input[type=checkbox]:not([style*=none])){
  display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:var(--cwn-sp-sm);font-size:var(--cwn-fs-md);cursor:pointer;
  &>input[type=checkbox]{order:1;margin-inline-start:auto!important}
  &>:is(small,span){font-size:inherit!important;color:inherit!important}
 }
+
+/* 扩展里常常一连十几个开关，行高取控件高加一档，不挤也不散。 */
+html[data-cwn] #top-settings-holder [data-extension-detail]:not([data-extension-detail^="third-party/"],[data-extension-detail=regex]) .c153-settings label:has(>input[type=checkbox]:not([style*=none])){min-height:calc(var(--cwn-ctl) + var(--cwn-sp-sm))}
 
 /* 手机上轨道大小不变，四周留透明边框，凑够点按面积。 */
 html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off){

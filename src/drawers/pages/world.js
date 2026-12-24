@@ -1,7 +1,7 @@
 import {presentWorldEditor} from '../world-editor.js';
 
 export function mountWorld(kit){
- const {$,doc,win,panel,root,port,bridge,reset,registerCleanup,heading,D,el,section,on,watch,btn,defer,svg,native,filter,borrow}=kit;
+ const {$,doc,win,panel,root,port,bridge,reset,registerCleanup,heading,D,el,section,on,watch,btn,defer,svg,native,filter,borrow,backward}=kit;
 
  function render(query=''){
   heading('世界书');
@@ -55,7 +55,7 @@ export function mountWorld(kit){
    const toolbar=D(root,'r6flex c114-world-toolbar');
    const leave=()=>{reset();render(f.value);panel.scrollTop=pos;
     ([...root.querySelectorAll('[data-cwn-wi-id]')].find(n=>n.dataset.cwnWiId===value)||root.querySelector('.r6filter')).focus({preventScroll:true})};
-   const back=btn(toolbar,'‹ 全部世界书',leave,'r6flat c114-world-back');
+   const back=backward(toolbar,'全部世界书',leave);
    borrow(root,'wi-holder');panel.scrollTop=0;
    registerCleanup(presentWorldEditor(doc,win,panel,pick,back));
    pick.value=value;pick.dispatchEvent(new win.Event('change',{bubbles:true}));

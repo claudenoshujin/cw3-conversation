@@ -1,5 +1,6 @@
 import {labelGroupPagination} from './group-pagination.js';
 import {slideMark} from '../core/motion.js';
+import {icons} from '../core/ui-icons.js';
 
 // Style the real right-menu group editor. No member list is duplicated,
 // replaced or serialized by CW. The group module owns every action and file.
@@ -17,11 +18,8 @@ export function presentGroupManager(doc,win,panel,back){
  tag(meta,'data-cwn-group-box','settings');
  const oldBack=back.textContent;
  tag(back,'aria-label','返回全部角色');tag(back,'title','返回全部角色');
- back.textContent='‹';restore.push(()=>back.textContent=oldBack);
- const hero=make('div','c100-group-heading','');make('small','','群聊 / 成员管理',hero);
- const pin=panel.querySelector('#rm_button_panel_pin_div');
- const mark=doc.createComment('CW group drawer pin');pin.before(mark);hero.append(pin);
- restore.push(()=>mark.replaceWith(pin));
+ back.innerHTML=icons.l;restore.push(()=>back.textContent=oldBack);
+ const hero=make('div','c100-group-heading','');
  const title=make('h2','','',hero);
  const paint=()=>{title.textContent=name.value.trim()||'未命名群聊'};
  paint();name.addEventListener('input',paint,{signal});

@@ -46,6 +46,12 @@ export function createPageKit(view){
  }
  /* 行尾的“值 + 箭头”，点了会打开下一层。 */
  function forward(p,label,fn){const b=btn(p,label,fn,'r6flat r6go');svg(b,'r');return b}
+ /* 返回上一层：桌面只留箭头，放在标题左边的页边距里；手机在标题行里带文字。 */
+ function backward(p,label,fn,cl=''){
+  const b=btn(p,'',fn,'r6flat r6return '+cl);
+  svg(b,'l');el('span','',label,b);b.title=label;b.setAttribute('aria-label',label);
+  return b;
+ }
  function glyph(b,iconKey,label){
   b.replaceChildren();
   b.classList.add('c125-simple-action');
@@ -145,6 +151,6 @@ export function createPageKit(view){
  return {
   ...view,host,
   $,by,many,el,D,on,watch,borrow,defer,reset,registerCleanup,trackLocal,
-  btn,svg,forward,glyph,simpleAction,native,section,cols,row,field,more,tab,heading,checkbox,choice,switcher,filter,resolveButton,
+  btn,svg,forward,backward,glyph,simpleAction,native,section,cols,row,field,more,tab,heading,checkbox,choice,switcher,filter,resolveButton,
  };
 }

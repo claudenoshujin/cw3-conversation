@@ -10,13 +10,12 @@ export function mountPersona(kit){
  borrow(D(L,'c129-persona-pagination'),'persona_pagination_container');
  borrow(L,list);
  const head=D(R,'r6flex r6persona-head');btn(head,'‹',()=>root.classList.remove('editing'),'r6mob r6flat');const portrait=el('img','',null,head);portrait.alt='';
- const meta=D(head,'r6left');borrow(meta,'your_name');el('small','','当前用户角色',meta);simpleAction(head,'edit','改名',()=>native('persona_rename_button'));more(head,'编辑用户角色',[['更换头像','persona_set_image_button'],['复制','persona_duplicate_button'],['人设世界书','persona_lore_button'],['同步用户名','sync_name_button'],['删除用户角色','persona_delete_button']]);
+ const meta=D(head,'r6left');borrow(meta,'your_name');el('small','','当前用户角色',meta);simpleAction(head,'edit','改名',()=>native('persona_rename_button'));more(head,'编辑用户角色',[['更换头像','persona_set_image_button'],['复制','persona_duplicate_button'],['人设世界书','persona_lore_button'],['更换人设世界书',()=>{const more=$('persona-management-dropdown');more.selectedIndex=1;more.dispatchEvent(new Event('change',{bubbles:true}))}],['同步用户名','sync_name_button'],['删除用户角色','persona_delete_button']]);
  const update=()=>{const n=list.querySelector('.selected img')||list.querySelector('img');if(n)avatar.src=portrait.src=n.src;title.textContent=$('your_name').textContent.trim()};
  update();watch(list,update,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});watch($('your_name'),update,{childList:true,subtree:true});
  on(list,'click',e=>{if(e.target.closest('.avatar-container')){root.classList.add('editing');defer(update,260)}});
  const desc=section(R,'','r6person-desc');const label=D(desc,'r6flex');el('span','','描述',label);borrow(label,'persona_description_token_count');borrow(desc,'persona_description');
  field(desc,'插入位置','persona_description_position');borrow(desc,'persona_depth_position_settings');
- borrow(row(desc,'更多人设操作','','c129-persona-tools'),'persona-management-dropdown');
  const connections=section(R,'绑定情况','c113-connections');
  borrow(connections,'persona_connections_info_block');borrow(connections,'persona_connections_list');
  const rules=D(R,'r6persona-options');

@@ -6,20 +6,16 @@ function templateActions(kit,p,kind){
 
 export function mountFormatting(kit){
  const {by,root,openNative,heading,D,el,resolveButton,btn,native,borrow,tab,cols,section,field,checkbox,row,simpleAction}=kit;
- heading('格式化');
- const toolbar=D(root,'c129-format-tools');
- const actions=D(toolbar,'c129-format-actions');
- el('span','c129-tools-title','全部格式化设置',actions);
- for(const [id,label] of [['af_master_import','导入设置'],['af_master_export','导出设置']])resolveButton(actions,id,label,'r6flat');
+ const h=heading('格式化');
+ for(const [id,label] of [['af_master_import','导入设置'],['af_master_export','导出设置']])resolveButton(h,id,label);
  if(by(':scope > #tt-assistant')){
-  btn(toolbar,'TT 应用助手',()=>{
+  btn(h,'TT 应用助手',()=>{
    openNative();
    const back=by('#tt-assistant .ttia-return');
    if(back&&!back.hidden)native(back);
-  },'r6flat');
+  });
  }
- borrow(toolbar,'advanced-formatting-cc-notice');
- const tabs=D(root,'r6tabs'),pages=[];const showAt=i=>pages.forEach((e,num)=>{e.hidden=num!==i});
+ const tabs=D(root,'r6tabs'),pages=[];borrow(root,'advanced-formatting-cc-notice');const showAt=i=>pages.forEach((e,num)=>{e.hidden=num!==i});
  for(const [i,title] of ['上下文','格式指引','系统提示词','推理与其他'].entries()){
   const b=tab(tabs,title,()=>showAt(i));if(!i)b.classList.add('on');const x=D(root);pages.push(x);x.hidden=!!i;
  }

@@ -23,11 +23,9 @@ export function presentWorldEditor(doc,win,panel,picker,back){
  };
  tag(panel,'data-cwn-world-editor');tag(panel,'data-c115-world');tag(panel,'data-c116-world');
  tag(pickRow,'data-c115-wi-stock');tag(entryRow,'data-c115-wi-pages');
- tag(back,'aria-label','返回全部世界书');tag(back,'title','返回全部世界书');
  tag(picker,'aria-label','切换世界书');tag(sort,'aria-label','排序方式');tag(search,'aria-label','搜索条目');
  const bar=doc.createElement('section');bar.className='c115-wi-toolbar';
- const hero=el(bar,'div','c115-wi-book'),mark=el(hero,'span','c115-wi-mark');
- mark.setAttribute('aria-hidden','true');mark.innerHTML=icons.book;
+ const hero=el(bar,'div','c115-wi-book');
  const slot=el(hero,'div','c115-wi-picker');
  loan(picker,slot);
  // 宿主只在桌面端把这个下拉框换成 Select2；样式只认它自己的弹层。

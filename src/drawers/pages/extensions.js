@@ -2,7 +2,7 @@ import {hostExtensions} from '../../host/version-gate.js';
 import {resolveExtensionSource,nativeStandaloneComponents,nativeExtensionLabels} from '../../host/extension-sources.js';
 
 export function mountExtensions(kit){
- const {$,by,many,doc,win,panel,phone,menu,root,port,go,bridge,reset,registerCleanup,D,el,svg,btn,section,borrow,native,switcher,row,heading,filter,cols,checkbox,tab,simpleAction,on,watch}=kit;
+ const {$,by,many,doc,win,panel,phone,menu,root,port,go,bridge,reset,registerCleanup,D,el,svg,btn,section,borrow,native,switcher,row,heading,filter,cols,checkbox,tab,simpleAction,backward,on,watch}=kit;
  let listState;
 
  function reopenExtensionList(){reset();extensions(listState)}
@@ -67,8 +67,7 @@ export function mountExtensions(kit){
   reset();
   const stage=D(root,'c130-ext-subpage c153-detail');stage.dataset.extensionDetail=item.id;
   const header=D(stage,'c153-detail-header');
-  const backBtn=btn(header,'',reopenExtensionList,'r6flat c130-ext-back');
-  backBtn.setAttribute('aria-label','返回扩展');svg(backBtn,'l');el('span','c153-detail-back-label','返回扩展',backBtn);
+  backward(header,'返回扩展',reopenExtensionList);
   const origin=item.component?'酒馆宿主组件':item.third?'第三方扩展':'酒馆原生扩展组件';
   const title=extHeading(header,item.label,origin,item);
   const grid=D(stage,'c130-ext-detail-grid'),main=D(grid,'c130-ext-detail-main');
@@ -171,9 +170,9 @@ export function mountExtensions(kit){
   function snapshot(focus){listState={query:search.value,mode,pos:panel.scrollTop,focus}}
   function extras(){
    snapshot('.c131-old-extras');reset();
-   const frame=D(root,'c130-ext-subpage'),backBtn=btn(D(frame,'c130-ext-backline'),'',reopenExtensionList,'r6flat c130-ext-back');
-   svg(backBtn,'l');el('span','','返回扩展',backBtn);
-   const title=extHeading(frame,'Extras API','酒馆内置的旧版扩展服务连接。');
+   const frame=D(root,'c130-ext-subpage c153-detail'),header=D(frame,'c153-detail-header');
+   backward(header,'返回扩展',reopenExtensionList);
+   const title=extHeading(header,'Extras API','酒馆内置的旧版扩展服务连接。');
    const fields=section(frame,'连接参数','c113-extras');
    for(const [id,cl] of [['extensions_url','c164-extras-fields'],['extensions_status','c164-extras-status']]){
     const n=borrow(fields,$(id).parentElement);n.classList.add(cl);registerCleanup(()=>n.classList.remove(cl));

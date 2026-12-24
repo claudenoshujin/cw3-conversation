@@ -15,7 +15,7 @@ export function mountPreferences(kit){
   const mob=D(root,'r6mob r6prefsel');choice(mob,'偏好设置',names.map((s,i)=>[String(i),s]),String(active),v=>hop(+v));
   const prefAnchors=[
    ['主题、颜色、字体、显示、尺寸、动效','#UI-Theme-Block'],
-   ['界面与窗口布局','[name="themeToggles"]'],
+   ['界面与显示','[name="themeToggles"]'],
    ['角色处理、标签、模糊搜索','[name="CharacterHandlingToggles"]'],
    ['聊天、消息、续写、自动滑动','[name="ChatMessageHandlingToggles"]'],
    ['生成、流式、帧率','div:has(>#streaming_fps)'],
@@ -45,7 +45,6 @@ export function mountPreferences(kit){
    }
    if(active===1){
     group(left,'界面与显示',['[name="themeToggles"]','[name="AvatarAndChatDisplay"]']);
-    group(right,'窗口布局',['[name="FontBlurChatWidthBlock"]']);
    }else if(active===2){
     group(left,'角色处理',['[name="CharacterHandlingToggles"]']);
    }else if(active===3){
@@ -110,7 +109,6 @@ export function mountPreferences(kit){
   }
   const av=section(R,'动效');checkbox(av,'减少动态效果','reduced_motion');checkbox(av,'快速界面','fast_ui_mode');checkbox(av,'关闭阴影','noShadowsmode');
   forward(row(av,'更多 CW 设置'),'扩展',()=>go('extensions'));
-  btn(row(av,'更多界面设置'),'查看',()=>hop(1),'r6flat');
  }
  render(0);
 }
