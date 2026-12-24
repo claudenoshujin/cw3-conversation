@@ -158,7 +158,10 @@ html[data-cwn] #select_chat_popup .select_chat_block :is(.select_chat_block_file
 html[data-cwn] #dialogue_del_mes{
  color:var(--c112-ink);background:var(--c112-face);border:1px solid var(--c112-line);
  border-radius:var(--cwn-r-md);gap:var(--cwn-sp-sm);padding:var(--cwn-sp-sm);
+ box-sizing:border-box;max-width:var(--cwn-col);text-align:end;
 }
+/* 酒馆给按钮的宽度是 min-content，中文会一个字一行。 */
+html[data-cwn] #dialogue_del_mes .menu_button{display:inline-flex;align-items:center;justify-content:center;width:auto;margin-inline-start:var(--cwn-sp-sm);white-space:nowrap;filter:none;}
 @media(max-width:700px){
  html[data-cwn] #select_chat_popup #select_chat_search{grid-column:1/-1;grid-row:2;}
 }
