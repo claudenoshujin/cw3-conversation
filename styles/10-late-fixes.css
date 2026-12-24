@@ -277,7 +277,7 @@ html[data-cwn][data-cwn-theme=night] #top-settings-holder .drawer-content.openDr
   & .popup-controls .menu_button:not(.popup-button-ok,.popup-button-cancel) {grid-column:1/-1}
   & .popup-content tt {overflow-wrap:anywhere}
  }
-}
+}
 
 /* At tablet widths the host can establish a zero-height containing block
    for fixed descendants. Match the explicit viewport size of the drawers. */
@@ -294,7 +294,7 @@ html[data-cwn][data-cwn-theme=night] #top-settings-holder .drawer-content.openDr
    & .c132-ext-management {padding-top:0}
   }
  }
-}
+}
 @media(max-width:1050px){
  html[data-cwn][data-cwn-mode=desktop] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer {
   height:calc(100dvh - 2 * var(--cwn-preset-bound-y) - 152px)!important;
@@ -306,7 +306,7 @@ html[data-cwn][data-cwn-theme=night] #top-settings-holder .drawer-content.openDr
    & :is(select,input,.select2-container) {max-width:100%;min-width:0}
   }
  }
-}
+}
 
 /* R189. The host applies its theme shadow to every element, even on light paper. */
 html[data-cwn] :is(#sheld,.cwn-header,#cwn-rail,.cwn-r86-page,.cwn-preset,.cwn-local-settings,.cwn-floor-pane,#completion_prompt_manager_popup.openDrawer){
