@@ -34,7 +34,8 @@ export function makeMenu(doc){
    if(row.checked!=null)b.setAttribute('aria-checked',String(row.checked));
    if(row.menu)b.setAttribute('aria-haspopup','menu');
    if(row.warn)b.className='cwn-warn';
-   const mark=doc.createElement('span');mark.className='cwn-symbol';mark.innerHTML=icons[row.checked?'check':row.icon]||'';
+   const mark=doc.createElement('span');mark.className='cwn-symbol';
+   if(!row.checked&&row.icon?.nodeType)mark.append(row.icon);else mark.innerHTML=icons[row.checked?'check':row.icon]||'';
    const caption=doc.createElement('span');caption.textContent=row.label;
    b.append(mark,caption);
    if(row.menu||row.detail!=null){const end=doc.createElement('small');if(row.menu)end.innerHTML=icons.r;else end.textContent=row.detail;b.append(end)}

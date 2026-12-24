@@ -1,4 +1,5 @@
 import { icons as menuGlyphs } from '../core/ui-icons.js';
+import { routeIcon } from '../core/route-icons.js';
 import { mountRailSearch } from './rail-search.js';
 import { mountRailOrdering } from './rail-order.js';
 import { mountRecents } from './recents.js';
@@ -10,10 +11,10 @@ const SVG_ICONS = {
 };
 
 const MAIN_ROUTES = [
-  ['presets', '预设', 'presets.svg'],
-  ['api', 'API 连接', 'api-connections.svg'],
-  ['world', '世界书', 'world-book.svg'],
-  ['characters', '角色卡', 'character-card.svg'],
+  ['presets', '预设'],
+  ['api', 'API 连接'],
+  ['world', '世界书'],
+  ['characters', '角色卡'],
 ];
 
 // Owns sidebar rail DOM, navigation, third-party topbar extension entries, search, recents, and footer.
@@ -83,13 +84,10 @@ export function mountRail({
   extra.append(extraBuiltins, extraDrawersHost);
 
   const actionNodes = new Map();
-  for (const [key, label, asset] of MAIN_ROUTES) {
+  for (const [key, label] of MAIN_ROUTES) {
     const item = button(label, 'cwn-navitem', () => go(key));
     item.dataset.cwnAction = key;
-    const im = make('img', 'cwn-icon');
-    im.alt = '';
-    im.src = new URL('../../icons/' + asset, import.meta.url);
-    item.prepend(im);
+    item.prepend(routeIcon(doc, key));
     actionNodes.set(key, item);
   }
 

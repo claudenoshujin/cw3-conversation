@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 import { createPrefs, COLOR_LIST } from '../src/core/prefs.js';
 import { createNativePort } from '../src/host/native-port.js';
@@ -10,6 +11,7 @@ import { mountCharacter } from '../src/drawers/pages/character.js';
 import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
+import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
 
 // ---------------------------------------------------------------------------
 // Minimal zero-dependency DOM & Storage harness (real event/selector behavior)
@@ -1155,4 +1157,14 @@ test('rail-order: saved order drops retired entries and keeps the rest', async (
   assert.deepEqual(primary.children.map(node => node.id), ['world', 'presets']);
   assert.equal(secondary.children.length, 0);
   order.dispose();
+});
+
+test('route-icons: every route icon file exists and routes without a file fall back to a glyph', () => {
+  const { doc } = createFakeDom();
+  for (const key of Object.keys(ROUTE_FILES)) {
+    const icon = routeIcon(doc, key);
+    assert.equal(icon.dataset.cwnRoute, key);
+    assert.ok(fs.existsSync(new URL(icon.src)), key);
+  }
+  assert.match(routeIcon(doc, 'persona').innerHTML, /^<svg/);
 });

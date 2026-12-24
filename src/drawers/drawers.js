@@ -1,19 +1,20 @@
 import {dress} from './views.js';
 import {icons} from '../core/ui-icons.js';
+import {routeIcon} from '../core/route-icons.js';
 import {makeMenu} from '../core/compact.js';
 const entries=[
- ['','对话'],['presets','预设','adjust'],['api','API 连接','plug'],['formatting','格式化','type'],
- ['','内容'],['world','世界书','book'],['characters','角色卡','card'],['persona','用户角色','user'],
- ['','界面'],['background','背景','sun'],['extensions','扩展','gear'],['preferences','偏好设置','adjust']
+ ['','对话'],['presets','预设'],['api','API 连接'],['formatting','格式化'],
+ ['','内容'],['world','世界书'],['characters','角色卡'],['persona','用户角色'],
+ ['','界面'],['background','背景'],['extensions','扩展'],['preferences','偏好设置']
 ];
-export function drawerChoices(key,go){return entries.filter(r=>r[0]).map(([id,label,icon])=>({label,icon,checked:id===key,run:()=>{if(id!==key)go(id)}}))}
+export function drawerChoices(doc,key,go){return entries.filter(r=>r[0]).map(([id,label])=>({label,icon:routeIcon(doc,id),checked:id===key,run:()=>{if(id!==key)go(id)}}))}
 export function drawerNavigation(doc,active,go,signal,{mountIn=doc.body}={}){
  const nav=doc.createElement('nav');nav.className='cwn-preset-sidebar';nav.setAttribute('aria-label','设置导航');
  const q=doc.createElement('input');q.type='search';q.className='cwn-preset-side-search';q.placeholder='搜索设置';q.setAttribute('aria-label','搜索设置');nav.append(q);
- for(const [key,label,ico] of entries){
+ for(const [key,label] of entries){
    const n=doc.createElement(key?'button':'small');n.className=key?'cwn-preset-side-link':'cwn-preset-side-label';
    if(key){
-    n.type='button';n.dataset.path=key;n.innerHTML=icons[ico]||'';
+    n.type='button';n.dataset.path=key;n.append(routeIcon(doc,key));
     if(active===key)n.setAttribute('aria-current','page');
     else n.addEventListener('click',()=>go(key),{signal});
    }
@@ -46,7 +47,7 @@ export function mountDrawerSurface({doc,win,port,panel,key,go,prefs,changePref,i
  const head=doc.createElement('div');head.className='cwn-page-head';
  const label=entries.find(r=>r[0]===key)?.[1]||'设置';head.textContent=label;
  const chooser=doc.createElement('button');chooser.type='button';chooser.className='cwn-section-chooser';chooser.innerHTML=icons.v;chooser.setAttribute('aria-label','切换设置面板');
- chooser.addEventListener('click',()=>menu.open(chooser,'切换设置面板',()=>drawerChoices(key,go)),{signal});head.append(chooser);
+ chooser.addEventListener('click',()=>menu.open(chooser,'切换设置面板',()=>drawerChoices(doc,key,go)),{signal});head.append(chooser);
  const close=panel.querySelector(':scope>.cwn-native-drawer-close');if(close)head.append(close);
  const duplicate=[...panel.querySelectorAll('h2,h3,strong')].find(n=>n.textContent.trim()===label&&!n.querySelector('input,button,select,[role=button]'));
  if(duplicate&&!duplicate.hidden)duplicate.setAttribute('data-cwn-heading-duplicate','');

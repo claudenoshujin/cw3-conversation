@@ -49,7 +49,7 @@ export function mountPresetPane({doc,panel,onClose,onRoute}){
  }
  const backdrop=button('cwn-preset-backdrop','',onClose);backdrop.setAttribute('aria-label','关闭预设');for(const event of ['mousedown','touchstart'])backdrop.addEventListener(event,e=>e.stopPropagation(),{signal:active,passive:true});
  const menu=makeMenu(doc);
- const chooser=button('c89-choose','',()=>menu.open(chooser,'切换设置面板',()=>drawerChoices('presets',onRoute)));
+ const chooser=button('c89-choose','',()=>menu.open(chooser,'切换设置面板',()=>drawerChoices(doc,'presets',onRoute)));
  chooser.setAttribute('aria-label','切换设置面板');chooser.setAttribute('aria-haspopup','menu');
  chooser.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.5 7.5h13m-13 4.5h13m-13 4.5h6.5"/></svg>';
  header.prepend(chooser);

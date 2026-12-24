@@ -225,7 +225,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6persona .r6smallcols{gap:22px}
  .r6persona .r6smallcols .r6row{padding-inline:12px;gap:8px;min-height:62px}
  .r6persona .r6smallcols .r6left{font-size:13px}
- #user_avatar_block{display:grid!important;gap:9px;margin:0!important;min-width:0;width:100%;max-width:100%;overflow:visible}
+ #user_avatar_block{display:grid!important;gap:9px;padding-inline:0;margin:0!important;min-width:0;width:100%;max-width:100%;overflow:visible}
  #user_avatar_block .avatar-container{min-height:65px!important;padding-block:9px!important}
  #user_avatar_block .avatar-container.selected:after{content:'✓';color:var(--r6accent);justify-self:center}
  .r6persona-head{margin-bottom:20px;gap:14px}
@@ -280,7 +280,13 @@ html[data-cwn][data-cwn-theme=night] #top-settings-holder .drawer-content[data-c
   .r6cols,.r6sources>.r6card{grid-template-columns:minmax(0,1fr);gap:0}
   #rm_print_characters_block{grid-template-columns:minmax(0,1fr)}
   #bg_tabs :is(#bg_menu_content,#bg_custom_content){grid-template-columns:repeat(2,minmax(0,1fr))!important}
- }}
+ }
+ /* 单列时当前角色排在列表下面：拉开间距，头像和名字与列表里的对齐。 */
+ html[data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .r6persona{
+  .r6persona-head{margin-top:20px;padding-inline:17px;gap:13px}
+  .r6persona-head img{width:42px;height:42px}
+ }
+}
 html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  border-radius:0!important;width:100vw!important;max-width:100vw!important;inset:0!important;
  .r6head{pointer-events:auto;display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;justify-items:center;box-sizing:border-box;padding:0 10px;min-height:56px;height:56px;background:var(--r6paper);font:600 17px/22px var(--cwn-sans);border-bottom:1px solid var(--hair);color:var(--r6ink)}
@@ -471,7 +477,7 @@ html[data-cwn-mode=mobile] #cwn-rail .cwn-brand .cwn-desktop-search-label{displa
 html[data-cwn-mode=mobile] #cwn-rail .cwn-brand .cwn-rail-close{display:grid!important;place-items:center;width:33px;height:33px;align-self:center}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-brand .cwn-rail-close svg{width:17px;height:17px}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-nav .cwn-foot-new{background:transparent!important;color:var(--cwn-ink)!important;border-radius:9px!important}
-html[data-cwn-mode=mobile] #cwn-rail .cwn-nav .cwn-foot-new .cwn-svg{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--cwn-hover)}
+html[data-cwn-mode=mobile] #cwn-rail .cwn-nav .cwn-foot-new .cwn-svg{display:grid;place-items:center;width:21px;height:21px;margin-inline:-.5px;border-radius:50%;background:var(--cwn-hover)}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-nav{min-height:60px;max-height:calc(100dvh - 330px);padding-top:5px;overflow-y:auto;flex-shrink:1}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recents{min-height:60px;display:flex;flex-direction:column;overflow:hidden}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recents .cwn-recent-filter{flex:none}
@@ -539,7 +545,10 @@ html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-
 .c87-account>small{padding:6px 12px;color:var(--cwn-muted)}
 .c87-account .c87-opt,.c87-tools .c87-button{background:transparent;color:inherit;font:inherit;min-width:0;padding:8px 11px;border:0;border-radius:9px;text-align:start;display:flex;align-items:center;gap:9px;cursor:pointer;overflow-wrap:anywhere}
 .c87-account .c87-opt small{color:var(--cwn-muted);margin-inline-start:auto}
-.c87-account .cwn-svg,.c87-account .cwn-svg svg{width:20px;height:20px;stroke-width:1.2}
+.c87-account .cwn-svg,.c87-account .cwn-svg svg{width:20px;height:20px}
+:is(.c87-account .cwn-svg,.cwn-svg[data-cwn-route]) svg{stroke-width:1.2}
+html[data-cwn] .cwn-preset-sidebar :is(.cwn-icon,.cwn-svg,.cwn-svg svg){width:18px;height:18px}
+html[data-cwn] .cwn-symbol :is(.cwn-icon,.cwn-svg){width:17px;height:17px;color:var(--cwn-ink)}
 .c87-opt img:not(.cwn-icon){width:26px;height:26px;border-radius:50%;object-fit:cover}
 .c87-account .c87-opt:hover,.c87-tools .c87-button:hover{background:var(--cwn-hover)}
 .c87-opt:last-child:not(:only-child),.c87-subhead{border-top:1px solid var(--cwn-line);margin-top:4px}
