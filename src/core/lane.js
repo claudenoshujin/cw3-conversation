@@ -9,7 +9,8 @@ export function createLane(win) {
       frame = 0;
       const work = Array.from(tasks.values());
       tasks.clear();
-      for (const render of work) render();
+      // 一块界面出错不能让同一帧的其他更新落空。
+      for (const render of work) try { render(); } catch (error) { win.reportError(error); }
     });
   }
   return {

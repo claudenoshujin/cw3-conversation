@@ -75,8 +75,7 @@ html[data-cwn][data-cwn-mode=desktop] #sheld #chat>.mes.reasoning[is_user=false]
 /* R90 | 雨后的旧栈道. The host retains message, avatar, details and action nodes. */
 .c90-floor{display:none}
 html[data-cwn][data-c90][data-cwn-mode] {
- --r90-ui:"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
- --r90-book:Georgia,"Noto Serif SC","Songti SC","Source Han Serif SC",serif;--r90-voice:490;--cwn-col:648px;
+ --r90-ui:"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--r90-voice:490;--cwn-col:648px;
  --r90-gutter:var(--cwn-gutter);
  &[data-cwn-mode=mobile]{--r90-voice:500;--r90-lead:8px;--r90-prose:16px;--r90-user:15px;--r90-bubble:10px 15px;--r90-multi:11px 15px}
  &[data-cwn-theme=day][data-cwn-paper=classic]:not([data-c87-image]){

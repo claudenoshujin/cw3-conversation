@@ -344,7 +344,7 @@ export function createNativePort(doc, context) {
   const nativeHistory=()=>invoke(by('option_select_chat'),'#option_select_chat');
   return {
     personaImage:async()=>{const p=await importHostModule('scripts/personas.js');return p.getUserAvatar(p.user_avatar);},
-    searchLibrary,chatToken:()=>context().chat,avatarUrl,
+    searchLibrary,avatarUrl,
     speakerPortraits(){
       const {groupId,characters}=context(), actor=currentActor();
       const records=groupId?actor.members.slice(0,2).map(name=>characters.find(c=>c.avatar===name)):[actor];

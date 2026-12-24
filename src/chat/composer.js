@@ -49,7 +49,6 @@ export function mountComposer({ doc, win, root, chat, port, lane, go, scrollEpoc
   paintComposer();
 
   return {
-    current: () => ({ form, textarea, nativePlaceholder: textarea.getAttribute('connected_text') }),
     dispose() {
       offGen();
       life.abort();

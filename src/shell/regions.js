@@ -151,7 +151,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   });
   off.push(kit.dispose);
 
-  const story = mountStory({ chat, doc, win, port, root, people, prefs, signal });
+  const story = mountStory({ chat, root, people, prefs, signal });
   off.push(story.dispose);
 
   const empty = make('p', 'c110-empty-chat', '还没有消息，从一条新消息开始。');
@@ -221,10 +221,9 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   off.push(scroll.dispose);
 
   const composer = mountComposer({
-    doc, win, root, chat, port, lane, prefs,
+    doc, win, root, chat, port, lane,
     go: drawerHost.go,
     scrollEpoch: scroll.epoch,
-    onRebind: paintHeader,
     mountCompanion: ({ form, textarea, listen: composerListen, owned }) => {
       const clawd = mountClawd({ doc, win, form, textarea, port, listen: composerListen, owned, root, chat, header, rail: rail.rail });
       let pile = null, pileGeneration = 0;
