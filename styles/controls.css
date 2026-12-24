@@ -14,7 +14,7 @@ html[data-cwn] :is(
  display:inline-block;appearance:none!important;box-sizing:border-box!important;position:relative!important;overflow:hidden;
  --sw-step:calc(var(--cwn-sw-w)/2 - 2px);
  flex:0 0 var(--cwn-sw-w)!important;width:var(--cwn-sw-w)!important;min-width:var(--cwn-sw-w)!important;height:var(--cwn-sw-h)!important;min-height:var(--cwn-sw-h)!important;max-height:var(--cwn-sw-h)!important;
- margin:0;padding:0!important;border:0!important;border-radius:8px!important;outline:0;box-shadow:none!important;
+ margin:0;padding:0!important;border:0!important;border-radius:var(--cwn-r-sm)!important;outline:0;box-shadow:none!important;
  background:var(--sw-track)!important;filter:none!important;transform:none!important;opacity:1;cursor:pointer;
 
  &::before{
@@ -45,8 +45,8 @@ html[data-cwn] [data-extension-detail=regex] #regex_container .regex_settings :i
 ){display:none!important}
 /* 借到设置行里的勾选框，原生可能是藏起来的，这里要露出来。 */
 html[data-cwn] .cwn-r86-page :is(.r6control,.r6toolbar label)>input[type=checkbox]{display:inline-block!important}
-html[data-cwn] :is(.cwn-r86-page,#left-nav-panel.cwn-preset,#completion_prompt_manager_popup) label:has(>input[type=checkbox]:not([style*=none])){align-items:center;gap:10px;min-height:36px}
-html[data-cwn] dialog.popup #regex_editor_template label:has(>input[type=checkbox]){align-items:center;gap:8px;min-height:32px}
+html[data-cwn] :is(.cwn-r86-page,#left-nav-panel.cwn-preset,#completion_prompt_manager_popup) label:has(>input[type=checkbox]:not([style*=none])){align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl)}
+html[data-cwn] dialog.popup #regex_editor_template label:has(>input[type=checkbox]){align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl)}
 
 /* 手机上轨道大小不变，四周留透明边框，凑够点按面积。 */
 html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off){
