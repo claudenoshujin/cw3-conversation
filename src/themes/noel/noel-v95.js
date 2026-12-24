@@ -26,7 +26,7 @@ export function mountNoel(doc,{prefs}){
   if(!prefs.noel){clear();stopLink();return;}
   if(!link){
    const pending=doc.createElement('link');link=pending;pending.rel='stylesheet';
-   pending.href=new URL('./noel-v95.css?v=r190-r9i',import.meta.url).href;
+   pending.href=new URL('./noel-v95.css',import.meta.url).href;
    pending.addEventListener('load',()=>{if(link!==pending)return;ready=true;apply();},{once:true});
    pending.addEventListener('error',()=>{if(link===pending){stopLink();clear();win.toastr?.warning?.('圣诞主题未能加载。');}},{once:true});
    doc.head.append(pending);

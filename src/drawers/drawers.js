@@ -1,6 +1,6 @@
-import {dress} from './views.js?v=r189';
-import {icons} from './ui-icons.js';
-import {makeMenu} from './compact.js?v=r111';
+import {dress} from './views.js';
+import {icons} from '../core/ui-icons.js';
+import {makeMenu} from '../core/compact.js';
 const entries=[
  ['','对话'],['presets','预设','adjust'],['api','API 连接','plug'],['formatting','格式化','type'],
  ['','内容'],['world','世界书','book'],['characters','角色卡','card'],['persona','用户角色','user'],

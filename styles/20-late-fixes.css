@@ -1,0 +1,312 @@
+/* Common native extensions: one calm list with three direct, non-duplicated routes. */
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card{
+ display:block;border:1px solid var(--cwn-line)!important;background:var(--cwn-card)!important;border-radius:11px
+}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app{
+ display:flex!important;align-items:center;justify-content:initial;gap:0!important;
+ min-height:49px!important;padding:2px 6px 2px 4px!important;margin:0;border:0;border-radius:0;background:transparent
+}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app:first-child{border-radius:10px 10px 0 0}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app:last-child{border-radius:0 0 10px 10px}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app:only-child{border-radius:10px}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app+.r6app{border-top:1px solid var(--cwn-line)}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app:hover{background:transparent}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6app>.r6apptitle.c178-native-open{
+ display:flex!important;flex:1 1 auto;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;
+ min-height:44px!important;min-width:0;padding:0 9px!important;border-radius:8px;color:var(--cwn-ink);filter:none
+}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-open:is(:hover,:focus-visible){background:var(--cwn-hover)!important}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-mark{
+ flex:0 0 26px;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;
+ background:var(--cwn-hover);color:var(--cwn-ink)
+}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-mark :is(.r6svg,svg){display:block;width:16px;height:16px}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-name{
+ font-size:14px;font-weight:550;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-version{
+ flex:0 0 auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap
+}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-cue{
+ margin-inline-start:auto;flex:0 0 14px;display:block;width:14px;height:14px;color:var(--muted)
+}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-cue svg{display:block;width:14px;height:14px}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6app>.r6more{
+ flex:0 0 44px;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;color:var(--muted)
+}
+html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-switch{
+ flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;box-sizing:border-box;margin:0;cursor:pointer
+}
+@media(max-width:360px){
+ html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6app>.r6apptitle.c178-native-open{gap:6px!important;padding-inline:6px!important}
+}
+
+/* R178: Regex owns its label icons and the batch selection visibility in its native detail. */
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings :is(input.disable_regex,input.enable_scoped,input[name="regex_expand"],#regex_bulk_edit) {
+    display:none!important;
+}
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings input.regex_bulk_checkbox {
+    display:none!important;
+    appearance:auto!important;
+    flex:0 0 17px;
+    width:17px!important;min-width:17px!important;height:17px!important;min-height:17px!important;max-height:17px!important;
+    background:revert!important;border:revert!important;border-radius:revert!important;
+    accent-color:var(--r6accent);margin-inline:3px!important;
+}
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings:has(#regex_bulk_edit:checked) input.regex_bulk_checkbox {
+    display:inline-block!important;
+}
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings input.regex_bulk_checkbox::before {
+    display:none!important;content:none!important;
+}
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex-script-label {align-items:center;min-width:0;}
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_script_name {
+    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex-script-label > .flex-container:last-child {
+    flex:0 0 auto;align-items:center;gap:4px;
+}
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings :is(.regex-toggle-on,.regex-toggle-off) {
+    min-inline-size:26px;min-block-size:24px;text-align:center;line-height:24px;
+}
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex-script-label > .flex-container:last-child :is(.regex_script_expand,.regex_script_buttons .menu_button,.edit_existing_regex,.delete_regex) {
+    box-sizing:border-box;min-inline-size:28px;min-block-size:28px;
+    align-items:center;justify-content:center;padding:0!important;
+}
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings :is([data-c178-regex-key],.regex_bulk_checkbox):focus-visible {
+    outline:2px solid var(--r6accent)!important;outline-offset:1px;
+}
+@media(max-width:700px){
+    html[data-cwn-mode="mobile"] [data-extension-detail="regex"] #regex_container .regex-script-label:has(input[name="regex_expand"]:checked) {flex-wrap:wrap;}
+    html[data-cwn-mode="mobile"] [data-extension-detail="regex"] #regex_container .regex-script-label:has(input[name="regex_expand"]:checked) > .flex-container:last-child {
+        flex:0 0 100%;justify-content:flex-end;
+    }
+    html[data-cwn-mode="mobile"] [data-extension-detail="regex"] #regex_container .regex_script_buttons {min-width:0;gap:4px;flex-wrap:nowrap;}
+}
+
+
+.nv95-cover-bow,.nv95-cover-issue,.nv95-cover-caption,.nv95-cover-greeting{display:none}
+
+/* Mobile action targets stay inside their own row. */
+html[data-cwn-mode=mobile] #cwn-rail .cwn-recent-wrap .cwn-recent-more{min-width:40px;flex-basis:40px;min-height:40px;align-items:center}
+html[data-cwn-mode=mobile] #cwn-rail .cwn-recents .cwn-recent-filter{min-height:36px;align-items:center}
+html[data-cwn-mode=mobile] #top-settings-holder [data-cwn-live=extensions] .r6app :is(.r6more,.c153-go){width:34px!important;min-width:34px!important;min-height:36px!important;flex-shrink:0}
+html[data-cwn-mode=mobile] .r6-extensions .r6app{column-gap:5px}
+
+html[data-cwn] #top-settings-holder [data-cwn-live=extensions] .cwn-local-settings .c87-field:has(>input[type=checkbox]):not([hidden]){
+ display:flex!important;justify-content:space-between!important;align-items:center!important;min-height:42px;gap:8px;
+}
+html[data-cwn] #top-settings-holder [data-cwn-live=extensions] .cwn-local-settings .c87-field>input[type=checkbox]{margin-inline-start:auto!important;flex-shrink:0}
+html[data-cwn-mode=mobile] #top-settings-holder [data-cwn-live=api] label:is([for=openai_bypass_status_check],[for=openai_show_external_models]){min-height:40px!important;align-items:center;gap:9px}
+html[data-cwn-mode=mobile] #top-settings-holder [data-cwn-live=api] label:is([for=openai_bypass_status_check],[for=openai_show_external_models]) input{flex-shrink:0}
+
+html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6heading button.c187-install{
+ display:inline-grid!important;place-items:center;flex:0 0 36px;width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:9px!important
+}
+html[data-cwn][data-cwn-theme=day] body:has(#WorldInfo.openDrawer[data-cwn-live=world])>.cwn-preset-sidebar{background:#f4f8fb!important;--cwn-hover:#e7eff7}
+
+/* Keep the plugin's drag position. Restore its own visibility and hit testing
+   as soon as the full-screen CW surface goes away. */
+html[data-cwn] body:has(> #top-settings-holder[data-cwn-native-open]) #st-chatu8-fab,
+html[data-cwn-mode=mobile] body:has(> #cwn-rail:not([hidden])) #st-chatu8-fab {
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+
+/* Leave creation, text, scroll-following and removal to Typing Indicator.
+   The native sticky label overlapped the line being read in older messages. */
+html[data-cwn] #sheld #chat > #typing_indicator.typing_indicator {
+ position:relative;bottom:0;flex:none;align-self:center;box-sizing:border-box;
+ width:min(100%,648px);margin:6px auto 10px;padding:0 6px;
+ font:500 13px/1.6 var(--cwn-sans);color:var(--cwn-muted);text-shadow:none;
+ overflow-wrap:anywhere;opacity:1;pointer-events:none;
+}
+html[data-cwn] #typing_indicator.typing_indicator .svg_dots {margin-left:0}
+html[data-cwn] #typing_indicator.typing_indicator .svg_dots svg {fill:currentColor}
+html[data-cwn-motion=off] #typing_indicator .svg_dots circle {animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ html[data-cwn] #typing_indicator .svg_dots circle {animation:none!important}
+}
+
+html[data-cwn] #top-settings-holder [data-extension-detail="third-party/Extension-TypingIndicator"] #typing_indicator_container {
+ & .inline-drawer-toggle {display:none!important}
+ & label.checkbox_label {display:flex!important;align-items:center;gap:12px;min-height:44px;cursor:pointer;margin:0}
+ & label.checkbox_label + label {border-top:1px solid var(--cwn-line)}
+ & label.checkbox_label input {order:2;flex:none;margin-inline-start:auto!important}
+}
+
+/* Match the letterhead on the seasonal controls, including compact layouts. */
+html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .cwn-local-settings {
+ & .c87-group > summary {list-style:none;display:flex;gap:9px;align-items:center;min-height:44px;box-sizing:border-box}
+ & .c87-group > summary::-webkit-details-marker {display:none}
+ & .c87-group > summary::before {
+  content:"";width:6px;height:6px;border:solid var(--cwn-muted);border-width:0 1.5px 1.5px 0;
+  transform:rotate(-45deg);margin-inline:1px 3px;flex:none;
+ }
+ & .c87-group[open] > summary::before {transform:translateY(-2px) rotate(45deg)}
+ & .c87-group {container-type:inline-size}
+ & .c87-field:not([hidden]):has(> select) {
+  display:grid!important;grid-template-columns:minmax(114px,1fr) minmax(0,1.25fr)!important;
+  gap:8px;padding-block:7px!important;
+ }
+ & .c87-field > select {text-overflow:ellipsis;min-height:36px;width:100%!important;max-width:100%!important}
+ & .c87-field[hidden] {display:none!important}
+}
+html[data-cw-noel=r9i] #top-settings-holder [data-cwn-live=extensions] .cwn-noel-options {
+ background:var(--cwn-rail);border-color:var(--cwn-line);
+ & > summary::after {content:"";margin-left:auto;width:30px;height:21px;background:var(--nv95-holly) center/contain no-repeat}
+}
+@media(max-width:420px){
+ html[data-cwn-mode=mobile] #top-settings-holder [data-cwn-live=extensions] .cwn-local-settings {padding-inline:0}
+}
+@container (max-width:280px){
+ html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .cwn-local-settings
+ .c87-field:not([hidden]):has(>select) {grid-template-columns:minmax(0,1fr)!important;gap:5px;justify-items:stretch}
+}
+html[data-cwn][data-cw-noel=r9i] body > .cwn-preset-sidebar {background:var(--cwn-rail)!important}
+
+/* Mobile day surfaces should use snow and paper instead of the normal warm rail. */
+html[data-cwn][data-cwn-mode=mobile][data-cwn-theme=day][data-cw-noel=r9i] #top-settings-holder {
+ & .drawer-content.openDrawer[data-cwn-live] {--r6paper:var(--cwn-bg);--r6base:var(--cwn-card)}
+ & #left-nav-panel.cwn-preset .cwn-preset-head {background:var(--cwn-bg);border-color:var(--cwn-line)}
+}
+html[data-cwn][data-cwn-theme=night] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=preferences] .r6-preferences input[type=range] {
+ background:var(--cwn-muted)!important;
+ &::-webkit-slider-thumb {background:var(--cwn-ink)!important;border:1px solid var(--cwn-bg)!important}
+ &::-moz-range-thumb {background:var(--cwn-ink)!important;border:1px solid var(--cwn-bg)!important}
+}
+@media(max-width:375px){
+ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup):has(#extension_branch_name) {
+  & .popup-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  & .popup-controls .menu_button {width:100%;min-height:40px;padding-inline:6px;justify-content:center}
+  & .popup-controls .menu_button:not(.popup-button-ok,.popup-button-cancel) {grid-column:1/-1}
+  & .popup-content tt {overflow-wrap:anywhere}
+ }
+}
+
+/* At tablet widths the host can establish a zero-height containing block
+   for fixed descendants. Match the explicit viewport size of the drawers. */
+@media(max-width:1050px){
+ html[data-cwn][data-cwn-mode=desktop] {
+  --cwn-preset-bound-x:clamp(12px,2vw,21px);--cwn-preset-nav-w:clamp(152px,20vw,186px);
+  & body > #cwn-rail, & body > .cwn-preset-backdrop {height:100dvh;bottom:auto}
+  & body > .cwn-preset-sidebar,
+  & #top-settings-holder #left-nav-panel.cwn-preset.openDrawer {
+   height:calc(100dvh - 2 * var(--cwn-preset-bound-y))!important;bottom:auto!important;
+  }
+  & #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] {
+   & .c132-ext-layout, & .c130-ext-detail-grid {grid-template-columns:minmax(0,1fr);gap:12px}
+   & .c132-ext-management {padding-top:0}
+  }
+ }
+}
+@media(max-width:1050px){
+ html[data-cwn][data-cwn-mode=desktop] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer {
+  height:calc(100dvh - 2 * var(--cwn-preset-bound-y) - 152px)!important;
+  bottom:auto!important;right:calc(var(--cwn-preset-bound-x) + 18px)!important;
+  padding:6px 10px 10px 14px;overflow:auto!important;
+  & .completion_prompt_manager_popup_entry_form > .flex-container.gap10px {
+   flex-wrap:wrap;gap:12px;
+   & > .completion_prompt_manager_popup_entry_form_control {flex:1 1 108px;min-width:0}
+   & :is(select,input,.select2-container) {max-width:100%;min-width:0}
+  }
+ }
+}
+
+/* R189. The host applies its theme shadow to every element, even on light paper. */
+html[data-cwn] :is(#sheld,.cwn-header,#cwn-rail,.cwn-r86-page,.cwn-preset,.cwn-local-settings,.cwn-floor-pane,#completion_prompt_manager_popup.openDrawer){
+ --SmartThemeShadowColor:transparent;
+}
+html[data-cwn] #chat .mes_text{
+ --SmartThemeBodyColor:var(--cwn-ink);
+ --SmartThemeEmColor:color-mix(in srgb,var(--cwn-ink) 75%,var(--cwn-muted));
+ --SmartThemeUnderlineColor:var(--cwn-ink);
+}
+/* The native mobile stylesheet pins both tool groups to a single icon width. */
+html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #nonQRFormItems{
+ grid-template-columns:minmax(0,1fr) 0 minmax(0,1fr);
+ & :is(#leftSendForm,#rightSendForm){
+   width:auto;min-width:0;max-width:100%;flex-flow:row wrap;align-self:end;gap:4px;
+ }
+ & #leftSendForm{justify-content:flex-start}
+ & #rightSendForm{justify-content:flex-end}
+}
+html[data-cwn][data-cwn-mode=mobile] .cwn-header>.cwn-toggle,
+html[data-cwn][data-cwn-mode=mobile] .cwn-header>.cwn-temp{
+ min-width:40px;min-height:40px!important;justify-content:center;
+}
+/* Keep floor actions above roaming companions, leaving gaps available for dragging. */
+html[data-cwn][data-c90][data-cwn-mode=mobile] body #sheld:not([data-cwn-welcome]) .cwn-floor-nav{
+ position:relative;inset:auto;pointer-events:none;z-index:8;
+ &>button:not([hidden]){pointer-events:auto;background:var(--cwn-bg)}
+ &>button:hover{background:var(--cwn-hover)}
+}
+html[data-cwn] #sheld #send_form #rightSendForm>#quick-reply-rocket-button{
+ color:var(--cwn-ink)!important;background-color:var(--cwn-quote);border-radius:50%;
+}
+html[data-cwn] #left-nav-panel.cwn-preset .bai-bai-preset-global-library-header{
+ color:var(--cwn-ink);background:var(--cwn-quote)!important;
+}
+html[data-cwn][data-cwn-mode=mobile] #completion_prompt_manager_popup.openDrawer{
+ inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:100dvh!important;
+ box-sizing:border-box;overflow:auto;overscroll-behavior:contain;border-radius:0;
+ background:var(--cwn-bg)!important;color:var(--cwn-ink);padding:12px 14px;
+ --SmartThemeBodyColor:var(--cwn-ink);
+ & .completion_prompt_manager_popup_entry_form{padding:0;gap:12px}
+ & .completion_prompt_manager_popup_entry_form>.flex-container.gap10px{
+   flex-wrap:wrap;
+   &>.completion_prompt_manager_popup_entry_form_control{flex:1 1 105px;min-width:0}
+ }
+ & .text_muted{font-size:12px;color:var(--cwn-muted)}
+ & :is(input:not([type=checkbox],[type=radio]),select,textarea,.tt-codemirror-editor,.select2-selection,.menu_button){
+   color:var(--cwn-ink)!important;background-color:var(--cwn-card)!important;
+   border:1px solid var(--cwn-line);border-radius:9px;box-shadow:none;
+ }
+ & :is(select,input:not([type=checkbox],[type=radio])){min-height:36px}
+ & :is(select,option){color:var(--cwn-ink);background-color:var(--cwn-card)}
+ & :is(.tt-codemirror-editor,textarea):focus-within{outline:1px solid var(--cwn-muted)}
+ & .completion_prompt_manager_popup_entry_form_footer .menu_button{width:auto!important;min-width:44px;min-height:42px;gap:6px}
+ & #completion_prompt_manager_popup_entry_form_save::after{content:"保存";font:500 14px/1.4 var(--cwn-sans)}
+}
+/* BaiBai's compact world book rows are 28px tall, including padding. */
+html[data-cwn][data-cwn-mode=mobile] #top-settings-holder #WorldInfo[data-c116-world] .wi-card-entry .wi-enter-footer-text :is(select[name=position],input[name=order],input[name=probability],input[name=depth]){
+ padding-block:3px!important;min-height:30px;line-height:1.35;
+}
+/* TT puts Assistant and Advanced Formatting in the same drawer and hides all
+   siblings of #tt-assistant. Expose only CW's header and current page. */
+html[data-cwn] #top-settings-holder #AdvancedFormatting[data-cwn-drawer=formatting][data-tt-assistant].openDrawer{
+ &>.cwn-page-head{display:flex!important;flex-shrink:0}
+ &[data-cwn-live=formatting]{
+   display:block!important;
+   &>.r6head{display:block!important}
+   &>.cwn-r86-page.r6-formatting{display:block!important}
+ }
+ &[data-cwn-original]>.cwn-page-head{margin-bottom:0}
+}
+html[data-cwn][data-cwn-mode=mobile] #top-settings-holder #AdvancedFormatting[data-tt-assistant][data-cwn-live=formatting].openDrawer>.cwn-page-head.r6head{
+ display:grid!important;
+}
+html[data-cwn][data-cwn-mode=mobile] #top-settings-holder #AdvancedFormatting[data-cwn-original][data-tt-assistant].openDrawer{
+ &>.cwn-page-head>.r6back{flex:none;width:auto;min-width:60px;min-height:40px;white-space:nowrap}
+ &>.cwn-page-head>.cwn-native-drawer-close{width:40px;min-height:40px}
+ &[data-tt-assistant=assistant] #tt-assistant .ttia-header{
+   height:auto;flex-wrap:wrap;gap:4px;
+   &>.ttia-heading{flex:1 1 100%}
+   &>.ttia-header-actions{width:100%;max-width:100%;justify-content:flex-end}
+   & .ttia-advanced{flex:1;max-width:none;width:auto;white-space:normal;line-height:1.2;min-height:36px}
+ }
+}
+/* QR Assistant mounts the quick menu beside the shell. Keep its chosen theme. */
+html[data-cwn][data-cwn-mode=mobile] #qr-assistant[role=dialog]{
+ --SmartThemeShadowColor:transparent;
+ & .action-list button.action-item[data-label]{
+   min-height:46px;height:auto;flex-shrink:0;padding-block:8px;
+   &>span:only-child{
+     display:-webkit-box;white-space:normal;overflow-wrap:anywhere;
+     -webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35;
+   }
+ }
+}
+html[data-cwn][data-cwn-mode=mobile] #AdvancedFormatting[data-cwn-original] #tt-assistant .ttia-composer textarea:placeholder-shown{
+ min-height:3.2em;
+}

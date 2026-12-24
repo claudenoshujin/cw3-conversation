@@ -1,0 +1,115 @@
+/* CW3 R113: native connection controls, within the CW drawer only. */
+html[data-cwn] #top-settings-holder .drawer-content[data-cwn-live=api]{
+ .c113-api-grid{grid-template-columns:minmax(0,3fr) minmax(235px,2fr);align-items:start;column-gap:20px}
+ .c113-api-source>.r6label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .c113-api-provider{font-size:11px;font-weight:550;color:var(--muted);line-height:1.3;overflow-wrap:anywhere;text-align:right}
+ .c113-api-source>.r6card{padding:2px 17px 15px}
+ .c113-api-host{width:100%;max-width:100%;min-width:0;gap:0;color:var(--r6ink)}
+ .c113-api-host :is(form,input,select,textarea,.select2,.select2-container,.flex-container,.inline-drawer,.inline-drawer-content,.toggle-description,[data-source],[data-type]){min-width:0;max-width:100%;box-sizing:border-box}
+ .c113-api-host>#main-API-selector-block{margin:0;padding:10px 0 14px;border-bottom:1px solid var(--hair);width:100%}
+ .c113-api-host>div[id]:not(#main-API-selector-block){margin:0;padding:10px 0 0;width:100%}
+ .c113-api-host #main-API-selector-block::before{content:"接口类型";display:block;margin:3px 0 6px;font-weight:550;font-size:13px}
+ .c113-api-host :is(h4,.range-block-title){font-weight:550;font-size:13px;line-height:1.5;color:var(--r6ink);text-shadow:none;margin:9px 0 5px;text-align:left}
+ .c113-api-host :is(form,h4,small,p,ul,ol,[data-i18n=Connect],.menu_button,.online_status_text){overflow-wrap:anywhere}
+ .c113-api-host :is(small,.toggle-description,.online_status_text){color:var(--muted);font-size:12px;line-height:1.45;text-shadow:none}
+ .c113-api-host :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),textarea,select,.select2-selection){
+  border:1px solid var(--edge);border-radius:8px;background:var(--field);color:var(--r6ink);padding:7px 9px;font:inherit;box-shadow:none;text-shadow:none;min-height:34px
+ }
+ .c113-api-host :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),textarea,select){width:100%;min-width:0}
+ .c113-api-host input.flex1{width:auto;flex:1 1 100px}
+ .c113-api-host :is(.menu_button:not([style*="display: none"]),.menu_button_icon){border-radius:8px;box-shadow:none;text-shadow:none;min-height:34px;padding:6px 10px;font-size:13px}
+ .c113-api-host :is(.api_button:not([style*="display: none"]),#horde_api_key_button){background:var(--r6ink)!important;color:var(--r6base)!important;border:1px solid transparent!important;font-weight:600}
+ .c113-api-host .inline-drawer{margin:9px 0;border:1px solid var(--edge);border-radius:9px;background:var(--field)}
+ .c113-api-host .inline-drawer-header{min-height:36px;padding:6px 9px;background:none;color:inherit}
+ .c113-api-host .inline-drawer-content{padding:6px 10px 10px}
+ .c113-api-host .online_status{border-top:1px solid var(--hair);margin-top:11px;padding-top:9px}
+ .c113-api-profiles{flex-wrap:wrap}
+ .c113-api-profiles #connection_profiles{flex:1 1 100px;width:100%;min-width:0}
+ .c113-api-secret-row .r6control a{font-size:12px}
+ &[data-cwn-live=api] :is(button,input,select,textarea,.menu_button):focus-visible{outline:2px solid var(--c112-focus,#a06e50);outline-offset:2px}
+}
+html[data-cwn-mode=mobile] #top-settings-holder .drawer-content[data-cwn-live=api]{
+ .c113-api-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ .c113-api-source>.r6card{padding:1px 12px 12px}
+ .c113-api-host :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range]),select,textarea){font-size:16px}
+ .c113-api-provider{max-width:57%}
+}
+
+.cwn-r86-page .c113-world-activation,.cwn-r86-page .c113-world-picker{min-width:0}
+.cwn-r86-page .c113-world-activation{margin:0 0 12px}
+.cwn-r86-page .c113-world-activation summary,.cwn-r86-page .c113-world-picker summary{color:inherit;cursor:pointer;padding:7px 10px;overflow-wrap:anywhere}
+.cwn-r86-page .c113-world-activation #wiActivationSettings{padding:12px;gap:14px;min-width:0}
+.cwn-r86-page .c113-world-activation #wiSliders{min-width:0}
+.cwn-r86-page .c113-world-activation #wiSliders input{max-width:100%}
+.cwn-r86-page .c113-world-options{display:grid;max-height:240px;overflow:auto;gap:3px;text-align:start}
+.cwn-r86-page .c113-world-options label{display:flex;align-items:center;gap:8px;min-height:35px;margin:0;padding:4px 8px;font-weight:400;white-space:normal;overflow-wrap:anywhere}
+.cwn-r86-page .c113-world-options input{flex:none}
+.cwn-r86-page .c113-connections .r6card{padding:10px;overflow-wrap:anywhere}
+@media(max-width:520px){.cwn-r86-page .c113-world-activation #wiActivationSettings{flex-direction:column}}
+
+
+/* R113: native ST preferences / Extras / extension manager configuration. */
+html[data-cwn] .c113-stock-prefs>.r6card,html[data-cwn] .c113-extras>.r6card{display:grid;gap:9px;min-width:0}
+html[data-cwn] .c113-stock-prefs>.r6card>*,html[data-cwn] .c113-extras>.r6card>*{max-width:100%;min-width:0;}
+html[data-cwn] .c113-stock-prefs :is(.flex-container,.checkbox_label){flex-wrap:wrap;gap:6px;min-width:0;}
+html[data-cwn] .c113-stock-prefs h4{margin:8px 0 4px;color:var(--cwn-ink);}
+html[data-cwn] .c113-stock-prefs :is(input,textarea,select){max-width:100%;min-width:0;}
+html[data-cwn] .c113-stock-prefs .menu_button,html[data-cwn] .c113-extras .menu_button{color:var(--cwn-ink);background:var(--cwn-card);border:1px solid var(--cwn-line);border-radius:8px;text-shadow:none;box-shadow:none;}
+html[data-cwn] .c113-extras>.r6card>.flex-container{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px;}
+html[data-cwn] .c113-extras .extensions_url_block{grid-column:1/-1;}
+html[data-cwn] .c113-extras :is(#extensions_url,#extensions_api_key){display:block;width:100%;min-width:0;color:var(--cwn-ink);background:var(--cwn-card);}
+html[data-cwn] dialog.popup .extensions_info :is(.extensions_toolbar,.third_party_toolbar){display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+html[data-cwn] dialog.popup .extensions_info .extension_block{padding:8px 9px;margin:3px 0;border:1px solid var(--cwn-line);border-radius:9px;flex-wrap:wrap;gap:6px;min-width:0;color:var(--cwn-ink)}
+html[data-cwn] dialog.popup .extensions_info .extension_name{overflow-wrap:anywhere;min-width:0}
+html[data-cwn] dialog.popup .extensions_info .menu_button{text-shadow:none;box-shadow:none}
+@media(max-width:565px){html[data-cwn] .c113-extras>.r6card>.flex-container{grid-template-columns:minmax(0,1fr)}
+html[data-cwn] dialog.popup .extensions_info .flexnowrap{flex-wrap:wrap}}
+/* R114: keep stock extension forms inside the 3.0 drawer. */
+html[data-cwn] .cwn-r86-page .c114-plugin-pane>.r6card{min-width:0;padding:8px 12px}
+html[data-cwn] .cwn-r86-page .c114-plugin-pane>.r6card>.inline-drawer{max-width:100%;min-width:0}
+html[data-cwn] .cwn-r86-page .c114-plugin-pane>.r6card>.inline-drawer>.inline-drawer-toggle{
+ color:var(--r6ink);background:transparent;border-radius:8px;padding:7px 6px
+}
+html[data-cwn] .cwn-r86-page .c114-plugin-pane>.r6card>.inline-drawer>.inline-drawer-content{min-width:0;max-width:100%}
+
+
+/* R114 native creation surfaces; selectors are limited to the leased mode. */
+html[data-cwn] #right-nav-panel[data-c114-creation][data-cwn-original]{
+ --SmartThemeBodyColor:var(--cwn-ink);--SmartThemeBlurTintColor:var(--cwn-card);
+}
+html[data-cwn] #right-nav-panel[data-c114-creation] :is(#rm_ch_create_block,#rm_group_chats_block){
+ box-sizing:border-box;max-width:100%;min-width:0;color:var(--cwn-ink);
+ padding:10px clamp(10px,2vw,22px) 20px;gap:12px
+}
+html[data-cwn] #right-nav-panel[data-c114-creation] :is(#form_create,#rm_group_chats_block) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select,.menu_button){
+ color:var(--cwn-ink);background:var(--cwn-card);border:1px solid var(--cwn-line);border-radius:8px;box-shadow:none;text-shadow:none;max-width:100%;min-width:0
+}
+html[data-cwn] #right-nav-panel[data-c114-creation] :is(#create_button_label,#rm_group_submit){color:var(--cwn-card);background:var(--cwn-ink)}
+html[data-cwn] #right-nav-panel[data-c114-creation] :is(#create_button_label,#rm_group_submit):hover{filter:brightness(.88)}
+html[data-cwn] #right-nav-panel[data-c114-creation] :is(#avatar-and-name-block,#rm_group_chats_block>.inline-drawer,#rm_group_members,#rm_group_candidates){
+ min-width:0;max-width:100%;box-sizing:border-box
+}
+html[data-cwn] #right-nav-panel[data-c114-creation] #rm_group_chats_block>.inline-drawer{
+ border:1px solid var(--cwn-line);border-radius:10px;background:var(--cwn-card);padding:8px
+}
+html[data-cwn] #right-nav-panel[data-c114-creation] :is(#form_create,#rm_group_chats_block) label{color:var(--cwn-ink)}
+@media(max-width:530px){html[data-cwn] #right-nav-panel[data-c114-creation] :is(#avatar-and-name-block,#group-metadata-controls,#rm_group_chats_block .inline-drawer-content>.flex-container){flex-wrap:wrap;min-width:0}}
+.cwn-r86-page .c114-bulk-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px;margin:0 0 9px;border:1px solid var(--r6line,var(--line,#ddd));border-radius:12px}
+.cwn-r86-page .c114-bulk-toolbar[hidden],.cwn-r86-page .c114-bulk-toolbar [hidden]{display:none!important}
+.cwn-r86-page .c114-bulk-toolbar strong{font-weight:600;padding:3px 5px}
+.cwn-r86-page .c114-bulk-toolbar .r6btn{font-size:13px;min-height:32px}
+.cwn-r86-page #rm_print_characters_block.bulk_select .r6charactions,.cwn-r86-page.c114-bg-bulk .r6photo{display:none!important}
+.cwn-r86-page #rm_print_characters_block.bulk_select .bulk_select_checkbox{grid-column:3;grid-row:1;justify-self:center;align-self:center;position:static!important;width:18px!important;height:18px!important;pointer-events:none}
+.cwn-r86-page #rm_print_characters_block.bulk_select .character_select:has(.bulk_select_checkbox:checked),.cwn-r86-page.c114-bg-bulk .folder-group-selected{outline:2px solid currentColor;outline-offset:-2px}
+body.charListGrid .r6-characters #rm_print_characters_block{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))!important}
+body.charListGrid .r6-characters #rm_print_characters_block>:is(.character_select,.group_select){grid-template-columns:minmax(0,1fr) 30px!important;grid-template-rows:46px auto;gap:6px!important;justify-items:start;align-items:center}
+body.charListGrid .r6-characters #rm_print_characters_block>:is(.character_select,.group_select)>:is(.avatar,.group_avatar){grid-area:1/1}
+body.charListGrid .r6-characters #rm_print_characters_block :is(.character_select_container,.group_select_container,.group_select>:nth-child(2)){grid-area:2/1/3/3}
+body.charListGrid .r6-characters #rm_print_characters_block :is(.r6charactions,.bulk_select_checkbox){grid-area:1/2!important}
+
+html[data-cwn] .cwn-r86-page .c114-creation-surface>.r6card{padding:12px;min-width:0}
+html[data-cwn] .cwn-r86-page .c114-creation-surface #rm_ch_create_block{margin:0}
+html[data-cwn] .cwn-r86-page .c114-creation-surface #rm_group_chats_block{margin:0}
+html[data-cwn] .cwn-r86-page .c114-world-back{margin-left:auto}
+html[data-cwn] .cwn-r86-page .c114-world-edit #world_popup textarea{min-width:0}
+

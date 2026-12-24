@@ -1,6 +1,6 @@
-import {makeMenu} from './compact.js';
-import {drawerNavigation,drawerChoices} from './drawers.js?v=r190';
-import {icons} from './ui-icons.js';
+import {makeMenu} from '../core/compact.js';
+import {drawerNavigation,drawerChoices} from './drawers.js';
+import {icons} from '../core/ui-icons.js';
 /** Short-lived presentation lease: the native preset list stays in place. */
 export function mountPresetPane({doc,panel,onClose,onRoute}){
  let target=panel.querySelector('#completion_prompt_manager'), advanced=panel.querySelector(':scope > ap-panel');

@@ -1,4 +1,4 @@
-import {icons} from './ui-icons.js';
+import {icons} from '../core/ui-icons.js';
 /** Native message controls stay in their native row. Own only the opted-in visual lane. */
 export function mountMessageActions({doc, chat, lane, port}) {
  const life=new AbortController(), mounted=new Map(), active=life.signal, win=doc.defaultView;

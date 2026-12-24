@@ -1,4 +1,4 @@
-import {resolveExtensionSource} from './extension-sources.js?v=r189';
+import {resolveExtensionSource} from '../host/extension-sources.js';
 // Companion commands for host panels. Never reimplement persistence or
 // duplicate the form control. An anchor resolves the live node on each visit.
 export function hostActions({doc,win,port,key,panel,go,showNative=()=>{},close=()=>{},presentPlugin}){

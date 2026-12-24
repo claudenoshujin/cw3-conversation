@@ -1,27 +1,27 @@
-import { icons as menuGlyphs } from './ui-icons.js';
-import { readMore } from './local-settings.js?v=r188';
+import { icons as menuGlyphs } from '../core/ui-icons.js';
+import { readMore } from '../drawers/local-settings.js';
 import { attachCapabilities, scheduleDay } from './account.js';
-import { mountCompactMenus } from './compact.js?v=r111';
-import { mountDrawerSurface } from './drawers.js?v=r190';
-import { mountWelcome } from './welcome.js?v=r179';
-import { copyPlainText } from './clipboard.js';
-import { makeGenerationClock } from './generation-clock.js';
-import { mountLocalSettings } from './local-settings.js?v=r188';
-import { createTailLease } from './tail-lease.js?v=r188';
+import { mountCompactMenus } from '../core/compact.js';
+import { mountDrawerSurface } from '../drawers/drawers.js';
+import { mountWelcome } from './welcome.js';
+import { copyPlainText } from '../core/clipboard.js';
+import { makeGenerationClock } from '../chat/generation-clock.js';
+import { mountLocalSettings } from '../drawers/local-settings.js';
+import { createTailLease } from '../chat/tail-lease.js';
 import { mountQuickPeople } from './quick-people.js';
-import { mountRailSearch } from './rail-search.js?v=r190';
-import { mountRailOrdering } from './rail-order.js?v=r111';
-import { mountFloorNavigation } from './floor-navigation.js?v=r136';
-import { mountQuotes } from './quotes.js';
-import { mountMessageActions } from './message-actions.js?v=r139';
-import { mountStory } from './story.js?v=noel-v95-r7';
-import { mountReading } from './reading.js';
-import { mountPresetPane } from './preset-pane.js?v=r190';
-import { mountRecents } from './recents.js?v=r184';
-import { attachQrSlot } from './qr-slot.js';
-import { mountClawd } from './clawd.js?v=r190-2';
-import { createClawdScroll } from './clawd-scroll.js';
-import { mountComposerViewport } from './composer-viewport.js';
+import { mountRailSearch } from './rail-search.js';
+import { mountRailOrdering } from './rail-order.js';
+import { mountFloorNavigation } from '../chat/floor-navigation.js';
+import { mountQuotes } from '../chat/quotes.js';
+import { mountMessageActions } from '../chat/message-actions.js';
+import { mountStory } from '../chat/story.js';
+import { mountReading } from '../chat/reading.js';
+import { mountPresetPane } from '../drawers/preset-pane.js';
+import { mountRecents } from './recents.js';
+import { attachQrSlot } from '../chat/qr-slot.js';
+import { mountClawd } from '../clawd/clawd.js';
+import { createClawdScroll } from '../clawd/clawd-scroll.js';
+import { mountComposerViewport } from '../chat/composer-viewport.js';
 const ICON = {
   menu: '<path d="M5 7h14M5 12h14M5 17h14"/>',
   panel: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 5v14"/>',
@@ -81,7 +81,7 @@ export function mountRegions({ doc, window:win, port, lane }) {
   function paintCostume(){
     if(!prefs.halloween){delete root.dataset.cwnHalloween;renderClawdCostume?.(false);renderPile?.();return;}
     if(!costumeLink){
-      costumeLink=doc.createElement('link');costumeLink.rel='stylesheet';costumeLink.href=new URL('clawd-halloween-art.css',import.meta.url);
+      costumeLink=doc.createElement('link');costumeLink.rel='stylesheet';costumeLink.href=new URL('../clawd/clawd-halloween-art.css',import.meta.url);
       doc.head.append(costumeLink);owned.add(costumeLink);
     }
     root.dataset.cwnHalloween='on';renderClawdCostume?.(true);renderPile?.();
@@ -253,7 +253,7 @@ export function mountRegions({ doc, window:win, port, lane }) {
   const actionNodes=new Map();
   for (const [key,label,asset] of [...routes,...moreRoutes]) {
     const item=navItem(key,label);
-    const im=make('img','cwn-icon');im.alt='';im.src=new URL('icons/'+asset,import.meta.url);item.prepend(im);actionNodes.set(key,item);
+    const im=make('img','cwn-icon');im.alt='';im.src=new URL('../../icons/'+asset,import.meta.url);item.prepend(im);actionNodes.set(key,item);
   }
   const sub=button('更多','cwn-navitem cwn-more',()=>{extra.hidden=!extra.hidden;set(sub,'aria-expanded',String(!extra.hidden));},'down');
   const orderBar=make('div','cwn-order-bar');orderBar.append(sub);
@@ -462,7 +462,7 @@ export function mountRegions({ doc, window:win, port, lane }) {
       const ticket=++pileGeneration;
       if(!prefs.pile||!prefs.clawd){clawd.setPile(null);pile?.dispose();pile=null;return;}
       if(pile){pile.setMotion(root.dataset.cwnMotion==='on');pile.setAppearance(prefs.halloween,root.dataset.cwnTheme==='night');return;}
-      void import('./clawd-pile.js?v=r189').then(({mountClawdPile})=>{
+      void import('../clawd/clawd-pile.js').then(({mountClawdPile})=>{
         if(composerLife.signal.aborted||ticket!==pileGeneration||!prefs.pile||!prefs.clawd)return;
         pile=mountClawdPile({doc,win,form:nextForm,lane,large:clawd.button,motion:root.dataset.cwnMotion==='on',halloween:prefs.halloween,night:root.dataset.cwnTheme==='night',suspended:petScroll.state().hidden,onSupportLost:clawd.supportLost});clawd.setPile(pile.ride);
       }).catch(()=>win.toastr?.warning?.('Clawd companions could not load.'));

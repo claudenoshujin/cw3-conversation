@@ -1,4 +1,4 @@
-import {nativeExtensionLabels} from './extension-sources.js?v=r189';
+import {nativeExtensionLabels} from '../host/extension-sources.js';
 // Style only the real host Popup, including the host's replace-on-sort cycles.
 export function mountExtensionManager(doc) {
  const tag='data-cwn-ext-manager',root=doc.documentElement;

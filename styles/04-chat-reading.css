@@ -1,0 +1,310 @@
+/* R11 mobile rhythm. Scope overrides to real message nodes only, not cards or editors.
+   The native time, disclosure, controls and per-user font/spacing survive intact. */
+html[data-cwn][data-cwn-mode=mobile] #sheld #chat{
+ --read-face:"Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+ --turn-spacing:10px;--target-size:36px;--tool-gap:4px;
+ &>.mes[is_system=false]{padding-block:var(--turn-spacing)!important}
+ &>.mes[is_system=false]>.mes_block>.mes_text{font-size:calc(16px * var(--fontScale,1))!important;letter-spacing:.003em;overflow-wrap:anywhere;word-break:normal}
+ &>.mes[is_system=false]>.mes_block>.mes_text>p{word-break:normal;overflow-wrap:anywhere;line-height:var(--cwn-reading-spacing,inherit)!important}
+ &>.mes[is_user=true][is_system=false]:not(:has(.edit_textarea)){
+    &>.mesAvatarWrapper{margin-inline:8px 0;margin-top:6px}
+    &>.mesAvatarWrapper,&>.mesAvatarWrapper :is(.avatar,img){width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important}
+    &>.mes_block{min-width:0;margin-inline:0!important;gap:2px!important}
+    &>.mes_block>.mes_text{box-sizing:border-box;max-width:95%!important;line-height:1.65!important;border-radius:24px;padding:10px 17px!important}
+    &>.mes_block>.ch_name{gap:4px!important;height:31px;padding:0;margin:0}
+    &>.mes_block>.ch_name .timestamp{font:400 11.5px/15px var(--read-face)!important;color:var(--cwn-muted)}
+    &>.mes_block>.ch_name>.mes_buttons{padding:0;margin:0;gap:4px;align-items:center}
+    &>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint){font-size:0!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:33px!important;height:31px!important;margin:0;padding:0;color:var(--cwn-muted);filter:none;opacity:1}
+    &>.mes_block>.ch_name>.mes_buttons>.mes_edit{order:-1}
+    &>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint)::before{content:"";width:15px;height:15px;background:currentColor;mask:var(--cwn-action-glyph) center/contain no-repeat}
+ }
+ &>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block{
+    box-sizing:border-box;min-width:0;padding-inline-start:1px!important;
+    &>.ch_name>.flex1{min-height:26px;min-width:0;margin:0 0 8px;align-items:center;gap:0}
+    &>.ch_name>.flex1 .alignItemsBaseline{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+    &>.ch_name>.flex1 .name_text{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 14px/1.55 var(--read-face)!important}
+    &>.ch_name>.flex1 .timestamp{flex:none;font:400 12px/16px var(--read-face)!important;color:var(--cwn-muted);margin:0}
+    &>.mes_text{line-height:1.72!important;padding:0!important;margin:0!important;min-width:0;width:100%;max-width:100%}
+    &>.mes_text>p:not(:last-child){margin:0 0 .65em!important}
+    &>.mes_text>p:last-child{margin:0!important}
+    &>.ch_name>.mes_buttons{box-sizing:border-box;width:calc(100% + 6px)!important;max-width:calc(100% + 6px)!important;margin:6px 0 0 -6px!important;padding:0!important;min-height:36px!important;height:36px!important;gap:var(--tool-gap)!important;overflow:clip!important}
+    &>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.cwn-row-roll,.cwn-save-row){box-sizing:border-box;flex:0 1 var(--target-size);min-width:0;width:var(--target-size)!important;height:36px!important;margin:0!important;padding:0!important}
+    &>.ch_name>.mes_buttons>.cwn-row-variants{gap:0;height:36px;flex:none;align-items:center}
+    &>.ch_name>.mes_buttons>.cwn-row-variants button{display:grid;place-items:center;width:32px;height:36px;padding:0}
+    &>.ch_name>.mes_buttons>.cwn-row-variants output{font:400 12px/16px var(--read-face)}
+ }
+ /* Real <details> is a sibling. Place both pieces on the same grid row,
+    size the first column from the real name/time, let open reasoning flow normally. */
+ &>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block:has(>.mes_reasoning_details:not([open])):not(:has(>.edit_textarea)){
+    display:grid!important;grid-template-columns:fit-content(calc(100% - 112px)) minmax(106px,1fr);grid-auto-rows:max-content;align-items:start;gap:0;
+    &>:not(.ch_name),&>.ch_name>*{grid-column:1/-1;min-width:0}
+    &>.ch_name>.flex1{grid-area:1/1;height:33px;min-width:0;align-items:center}
+    &>.mes_reasoning_details:not([open]){grid-area:1/2;position:static;width:max-content;min-inline-size:100px;max-width:calc(100% - 8px);min-width:100px;margin:0 0 8px 8px!important;align-self:start}
+    &>.mes_reasoning_details:not([open]) :is(.mes_reasoning_summary,.mes_reasoning_header_block,.mes_reasoning_header){height:33px!important;min-width:100px!important;gap:5px;max-width:100%}
+    &>.mes_reasoning_details:not([open]) .mes_reasoning_header{font:400 12px/16px var(--read-face)!important;padding-inline:10px 4px!important;position:relative;border:none!important;justify-content:flex-start;width:auto;padding-right:21px!important}
+    &>.mes_reasoning_details:not([open]) .mes_reasoning_header::before{content:"";position:absolute;left:0;top:10px;height:13px;width:1px;background:var(--cwn-line)}
+    &>.mes_reasoning_details:not([open]) .mes_reasoning_header_title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    &>.mes_reasoning_details:not([open]) .mes_reasoning_arrow{font-size:9px!important;flex:none;right:4px!important;transform:translateY(-50%) rotate(90deg)!important}
+ }
+}
+html[data-cwn-mode=mobile][data-cwn-font=system] #sheld #chat>.mes[is_system=false]>.mes_block>.mes_text{font-family:var(--read-face)!important}
+html[data-cwn-mode=mobile][data-cwn-theme=day][data-cwn-paper=classic] #sheld #chat>.mes[is_user=true][is_system=false]>.mes_block>.mes_text{background-color:#f0efeb}
+@media(max-width:360px){
+ html[data-cwn][data-cwn-mode=mobile] #sheld #chat{--target-size:32px;--tool-gap:1px}
+ html[data-cwn][data-cwn-mode=mobile] #sheld #chat>.mes[is_system=false]{margin-inline:-2px;width:calc(100% + 4px)!important;max-width:calc(100% + 4px)!important}
+ html[data-cwn][data-cwn-mode=mobile] #sheld #chat>.mes[is_system=false]>.mes_block>.ch_name>.mes_buttons>.cwn-row-variants button{width:26px}
+}
+
+/* The expanded native reasoning tools remain separate from the disclosure. */
+html[data-cwn][data-cwn-mode=mobile] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_block>.mes_reasoning_details[open]{
+ margin:0 0 12px!important;padding:0!important;min-width:0;width:100%;
+ & .mes_reasoning_summary{margin:0 0 6px!important;min-height:33px;align-items:center;gap:6px}
+ & .mes_reasoning_header{background:var(--cwn-hover)!important;border:0!important;box-shadow:none!important;border-radius:9px!important;padding:6px 22px 6px 9px!important;min-height:33px;color:var(--cwn-ink)!important;font:500 12px/20px var(--read-face)!important}
+ & .mes_reasoning_header_title{color:var(--cwn-ink)!important}
+ & .mes_reasoning_arrow{right:5px!important;font-size:9px!important;color:var(--cwn-muted)}
+ & .mes_reasoning{margin:0 0 4px 3px!important;padding:0 12px!important;border-left:2px solid var(--cwn-line)!important;color:var(--cwn-muted)!important;font-family:inherit;font-size:calc(14px * var(--fontScale,1));line-height:var(--cwn-reading-spacing,1.7)}
+ & .mes_reasoning p{margin:0!important;white-space:normal;overflow-wrap:anywhere}
+}
+html[data-cwn-mode=mobile][data-cwn-font=system] #sheld #chat>.mes[is_system=false]>.mes_block>.mes_text>p>strong{font:650 1em/1.5 var(--read-face)}
+html[data-cwn-mode=mobile] .cwn-header[data-portrait]::after{height:20px;background:linear-gradient(var(--cwn-bg) 18%,transparent)}
+/* During a desktop edit the host inserts its own toolbar before details.
+   Never let the compact negative-offset disclosure capture Cancel or Delete. */
+html[data-cwn][data-cwn-mode=desktop] #sheld #chat>.mes.reasoning[is_user=false]>.mes_block:has(#curEditTextarea)>.mes_reasoning_details:not([open]){
+ position:static;margin:4px 0 8px!important;max-width:100%;align-self:flex-start
+}
+
+/* R90 | 雨后的旧栈道. The host retains message, avatar, details and action nodes. */
+.c90-floor,.c90-lead{display:none}
+html[data-cwn][data-c90][data-cwn-mode] {
+ --r90-ui:"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+ --r90-book:Georgia,"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+ --r90-head:54px;--r90-voice:490;--r90-gap:11.5px;--r90-face:28px;--r90-author:30px;--r90-lead:9px;
+ --r90-gutter:22px;--r90-prose:17px;--r90-line:1.81;--r90-para:.76em;--r90-user:16px;
+ --r90-bubble:11px 17px;--r90-multi:13px 19px;--r90-max:91%;
+ &[data-cwn-mode=mobile]{--r90-head:52px;--r90-voice:500;--r90-thickness:525;--r90-gap:5px;--r90-face:27px;--r90-author:34px;--r90-lead:8px;--r90-gutter:20px;--r90-prose:16px;--r90-line:1.83;--r90-para:.73em;--r90-user:15.5px;--r90-bubble:10px 15px;--r90-multi:11px 15px;--r90-max:94%}
+ @media(max-width:370px){&[data-cwn-mode=mobile]{--r90-gutter:16px;--r90-multi:9px 12px;--r90-bubble:9px 12px}}
+ @media(max-height:510px){&[data-cwn-mode]{--r90-head:42px}}
+ &[data-cwn-theme=day][data-cwn-paper=classic]:not([data-c87-image]){
+    --cwn-bg:#fcfcfb;--r90-ink:#282823;--r90-muted:#696963;--r90-card:#f1f0ec;
+    &[data-cwn-mode=mobile]{--cwn-bg:#f9f9f7}
+ }
+ & body .cwn-header:not([data-cwn-welcome-head]){
+   height:var(--r90-head)!important;align-items:center;padding-block:0;gap:6px;
+   &>.cwn-toggle{margin-inline-end:0!important}
+   &>.cwn-face{display:none!important}
+   &>.cwn-title{display:flex!important;position:static;justify-content:flex-start;transform:none;min-width:0;max-width:58%;height:36px;margin:0;padding:0 7px;gap:6px;font:500 15px/1.35 var(--r90-ui)}
+   &>.cwn-title .cwn-title-text{font:inherit;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+   &>.cwn-title svg{flex:none;width:12px;height:12px;opacity:.68}
+   &>.cwn-reading-trigger,&>.cwn-quotes-trigger{background:transparent!important}
+   &>.cwn-reading-trigger{font:500 19px/1.1 Georgia,serif}
+   &::after{height:12px}
+ }
+ & body #sheld:not([data-cwn-welcome]){
+    top:var(--r90-head)!important;height:calc(100dvh - var(--r90-head) - var(--cwn-ime-inset,0px))!important;max-height:calc(100dvh - var(--r90-head) - var(--cwn-ime-inset,0px))!important;
+    &>#chat{padding-inline:var(--r90-gutter)!important;padding-block:8px 9px!important}
+    & #form_sheld{padding-bottom:max(7px,env(safe-area-inset-bottom))!important}
+    & #send_form{max-width:680px!important;margin-inline:auto!important}
+    & #send_textarea{font-family:var(--r90-ui)}
+    & .cwn-floor-nav{
+      position:static;inset:auto;display:flex;align-items:center;justify-content:center;width:100%;height:37px;gap:4px;
+      &>button:not([hidden]){position:static;display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:0;padding:0 5px;width:max-content;height:33px;color:var(--r90-muted,var(--cwn-muted));border:0;border-radius:8px;background:none;box-shadow:none;font:400 12px/1.2 var(--r90-ui)}
+      &>button:hover{background:var(--cwn-hover)}
+      &>button svg{width:14px;height:14px}
+      &>.cwn-bottom-jump::after{content:'回到底部'}
+      &>.cwn-floor-previous:not([hidden]){min-width:29px}
+    }
+
+ }
+ &[data-cwn-mode=mobile] body .cwn-header:not([data-cwn-welcome-head])>.cwn-title{margin-inline-end:auto!important;font-size:14px}
+ &[data-cwn-mode=mobile] body #sheld:not([data-cwn-welcome]) #form_sheld{padding-inline:13px}
+ &[data-cwn-mode=desktop] {--cwn-rail-width:242px}
+ &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome]) #form_sheld{
+   padding-bottom:46px!important;
+   & .cwn-floor-nav{position:absolute;inset:auto auto 8px 50%;transform:translateX(-50%);width:max-content}
+ }
+ &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome])>#chat{padding-bottom:40px!important}
+ &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome]) #send_form{max-width:648px!important}
+ &[data-cwn-font=system] #sheld #chat>.mes[is_system=false]:not(:has(.edit_textarea))>.mes_block>.mes_text{
+    font-family:var(--r90-text)!important;
+    &>p[data-c90-voice]{font-family:var(--r90-ui)!important}
+ }
+ & body #sheld #chat>.mes[is_system=false]{
+   box-sizing:border-box;width:min(648px,100%)!important;max-width:100%!important;margin-inline:auto!important;padding:var(--r90-gap) 0!important;
+   &>.mes_block{box-sizing:border-box;position:relative;padding:0!important;margin:0!important;min-width:0;max-width:100%;width:100%}
+   &:not(:has(.edit_textarea))>.mes_block>.mes_text{
+      color:var(--r90-ink,var(--cwn-ink));line-break:strict;overflow-wrap:anywhere;word-break:normal;letter-spacing:.013em;
+      &>p{white-space:normal;line-height:var(--cwn-reading-spacing,inherit)!important;overflow-wrap:anywhere;word-break:normal;text-wrap:pretty}
+      &>p:last-child{margin-bottom:0!important}
+      &>p[data-c90-voice]{text-indent:-.32em;font-weight:var(--r90-weight,var(--r90-voice));font-size:.98em;letter-spacing:.006em}
+   }
+   &[is_user=true]:not(:has(.edit_textarea)){
+     --r90-text:var(--r90-ui);
+     &>.mesAvatarWrapper{display:none!important}
+     &>.mes_block{gap:2px!important;align-items:flex-end!important}
+     &>.mes_block>.mes_text{width:fit-content!important;max-width:85%!important;box-sizing:border-box;font-size:calc(var(--r90-user) * var(--fontScale,1))!important;line-height:1.69!important;background-color:var(--r90-card,var(--cwn-hover));border-radius:19px!important;letter-spacing:.01em;padding:var(--r90-bubble)!important}
+     &[data-c90-wide]>.mes_block>.mes_text{max-width:var(--r90-max)!important;line-height:1.73!important;padding:var(--r90-multi)!important}
+     &>.mes_block>.mes_text>p:not(:last-child){margin:0 0 .51em!important}
+   }
+   &[is_user=false][data-cwn-actions]:not(:has(.edit_textarea)){
+     --r90-text:var(--r90-book);--r90-pad:calc(var(--r90-face) + 8px);
+     &>.mesAvatarWrapper{position:absolute;inset:calc(var(--r90-gap) + (var(--r90-author) - var(--r90-face))/2) auto auto 0;z-index:1;margin:0;padding:0}
+     &>.mesAvatarWrapper,&>.mesAvatarWrapper :is(.avatar,.avatar img){width:var(--r90-face)!important;height:var(--r90-face)!important;min-width:var(--r90-face)!important;min-height:var(--r90-face)!important;border-radius:29%!important;object-fit:cover;margin:0!important;cursor:pointer}
+     &>.mesAvatarWrapper>:not(.avatar){display:none!important}
+     &>.mes_block{
+       padding-inline-start:0!important;
+       &>.ch_name>.flex1{box-sizing:border-box;height:var(--r90-author)!important;min-height:var(--r90-author);padding-inline-start:var(--r90-pad)!important;margin:0 0 var(--r90-lead)!important;align-items:center;min-width:0;gap:0}
+       &>.ch_name>.flex1 .alignItemsBaseline{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%}
+       &>.ch_name>.flex1 .name_text{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:570 14px/1.4 var(--r90-ui)!important;color:var(--r90-ink,var(--cwn-ink));min-width:0}
+       &>.ch_name>.flex1 .timestamp{flex:none;font:400 12px/16px var(--r90-ui)!important;color:var(--r90-muted,var(--cwn-muted));margin:0}
+       &>.c90-lead{position:absolute;inset:0 0 auto auto;display:grid;place-items:center;width:34px;height:var(--r90-author);border:0;border-radius:8px;color:var(--r90-muted,var(--cwn-muted));background:none;padding:0;box-shadow:none}
+       &>.c90-lead:hover{background:var(--cwn-hover)}
+       &>.c90-lead svg{width:15px;height:15px}
+       &:has(>.c90-lead)>.ch_name>.flex1{max-width:calc(100% - 36px)}
+       &>.mes_text{padding:0!important;margin:0!important;font-size:calc(var(--r90-prose) * var(--fontScale,1))!important;line-height:var(--r90-line)!important;font-weight:var(--r90-weight,var(--r90-thickness,510))!important}
+       &>.mes_text>p:not(:last-child){margin:0 0 var(--r90-para)!important}
+       
+     }
+     &.reasoning>.mes_block:has(>.mes_reasoning_details:not([open])){
+        display:grid;grid-template-columns:fit-content(58%) minmax(0,1fr);grid-auto-rows:max-content;align-items:start;gap:0;
+        &>:not(.ch_name),&>.ch_name>*{grid-column:1/-1;min-width:0}
+        &>.ch_name>.flex1{grid-area:1/1;max-width:100%}
+        &>.mes_reasoning_details:not([open]){grid-area:1/2;position:static;min-inline-size:0!important;min-width:0!important;width:max-content;max-width:calc(100% - 44px);margin:0 0 var(--r90-lead) 8px!important;align-self:start}
+        &>.mes_reasoning_details:not([open]) :is(.mes_reasoning_summary,.mes_reasoning_header_block,.mes_reasoning_header){height:var(--r90-author)!important;min-width:0!important;gap:4px;max-width:100%;color:var(--r90-muted,var(--cwn-muted))!important}
+        &>.mes_reasoning_details:not([open]) .mes_reasoning_header{font:400 12px/16px var(--r90-ui)!important;padding-inline:2px 20px!important;position:relative;border:none!important;justify-content:flex-start;width:auto}
+        &>.mes_reasoning_details:not([open]) .mes_reasoning_header::before{content:none}
+        &>.mes_reasoning_details:not([open]) .mes_reasoning_header_title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit!important;min-width:0}
+        &>.mes_reasoning_details:not([open]) .mes_reasoning_arrow{font-size:9px!important;right:4px!important;transform:translateY(-50%) rotate(90deg)!important}
+     }
+   }
+ }
+ & body:not(.hideChatAvatars) #sheld #chat:not([data-cwn-avatars=off])>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea))>.mesAvatarWrapper,
+ & body #sheld #chat[data-cwn-avatars=on]>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea))>.mesAvatarWrapper{display:block!important}
+ & body.hideChatAvatars #sheld #chat:not([data-cwn-avatars=on])>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea)),
+ & body #sheld #chat[data-cwn-avatars=off]>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea)){--r90-pad:0px}
+}
+/* The host's invisible 9 drawer handles still reserve 329px at a 320px
+   viewport. Shrink only the handles, never clip the panels or the page. */
+@media(max-width:370px){
+ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder>.drawer{min-width:0;flex-shrink:1}
+ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder>.drawer>.drawer-toggle,
+ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder>.drawer>.drawer-toggle>.drawer-icon{min-width:0!important;width:8.5vw!important;max-width:8.5vw!important;font-size:19px!important}
+}
+html[data-c90][data-cwn] body #sheld #chat>.mes[is_system=false]>.mes_block:has(#curEditTextarea){
+ & #curEditTextarea{
+   font:400 calc(var(--r90-prose) * var(--fontScale,1))/var(--cwn-reading-spacing,1.72) var(--r90-ui)!important;
+   color:var(--cwn-ink)!important;background:var(--cwn-card)!important;box-shadow:none!important;
+   border:1px solid var(--cwn-line)!important;border-radius:14px;padding:12px!important;box-sizing:border-box;
+   max-width:100%;letter-spacing:.01em;text-shadow:none!important
+ }
+ & #curEditTextarea:focus{outline:1px solid var(--cwn-muted);outline-offset:-1px}
+ & .mes_edit_buttons{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:0 0 5px}
+ & .mes_edit_buttons>.menu_button{
+   color:var(--cwn-muted)!important;background:var(--cwn-card)!important;
+   width:33px;height:33px;box-shadow:none!important;border:1px solid var(--cwn-line)!important;
+   border-radius:9px!important;font-size:13px!important;margin:0!important;padding:4px!important;text-shadow:none!important
+ }
+ & .mes_edit_buttons>.menu_button.mes_edit_done{background:var(--cwn-ink)!important;color:var(--cwn-card)!important}
+ & .mes_edit_buttons>.menu_button:hover{color:var(--cwn-ink)!important;background:var(--cwn-hover)!important}
+ & .mes_edit_buttons>.disabled{opacity:.38}
+}
+html[data-c90][data-cwn] .cwn-reading-pane>.cwn-reading-avatars{min-height:34px}
+html[data-c90][data-cwn] .cwn-reading-pane>.cwn-reading-avatars>input{accent-color:var(--cwn-ink);margin:0 5px 0 0;width:17px;height:17px}
+
+/* R91 | P2 composition. New chat palette is local to the chat and its header.
+   Never apply a gold-tinted fill to the page, rail or user's backgrounds. */
+.c91-title-actor{display:none}
+.c91-title-line{display:flex;gap:5px;align-items:center;min-width:0;max-width:100%}
+html[data-cwn][data-c90][data-cwn-mode] {
+ --p2-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;
+ --p2-ui:"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+ --p2-accent:#c96442;--p2-bubble:rgba(201,100,66,.072);--p2-bubble-border:rgba(201,100,66,.18);
+ --p2-line:#e5e1dd;--p2-head-ink:var(--r90-ink,var(--cwn-ink));--p2-quiet:#787671;
+ --r90-head:68px;--r90-gap:13px;--r90-face:38px;--r90-author:38px;--r90-lead:12px;
+ --r90-bubble:10px 16px;--r90-multi:11px 16px;--r90-max:88%;--r90-user:15px;
+ --r90-prose:16px;--r90-line:1.8;--r90-para:.75em;
+ &[data-cwn-mode=mobile]{--r90-head:65px;--r90-gap:8px;--r90-face:36px;--r90-author:36px;--r90-lead:12px;--r90-max:90%;--r90-line:1.76;--r90-para:.65em;--r90-gutter:20px}
+ @media(max-width:370px){&[data-cwn-mode=mobile]{--r90-gutter:16px;--r90-bubble:9px 13px;--r90-multi:10px 13px;--r90-face:33px;--r90-author:34px}}
+ @media(max-height:510px){&[data-cwn-mode]{--r90-head:54px;--r90-gap:5px}}
+ &[data-cwn-theme=night]{
+   --p2-accent:#df8261;--p2-bubble:rgba(223,130,97,.12);--p2-bubble-border:rgba(223,130,97,.20);
+   --p2-line:#32302e;--p2-quiet:#a49f98
+ }
+ & body .cwn-header:not([data-cwn-welcome-head]){
+    align-items:flex-start;padding-top:10px!important;isolation:isolate;border-bottom-color:transparent;
+    &>.cwn-title{
+       z-index:1;position:absolute;display:flex!important;inset:8px auto auto 50%;left:50%;transform:translateX(-50%);height:auto!important;
+       margin:0!important;padding:2px 9px 4px;gap:3px;align-items:center;justify-content:center;flex-direction:column;
+       width:max-content;min-width:74px;max-width:45%;background:transparent;
+       &:hover{background:var(--cwn-hover)}
+       &::after{content:"";height:2px;width:22px;background:var(--p2-accent);opacity:.62;border-radius:2px;margin-top:2px}
+       &>.c91-title-actor{display:block;font:650 17px/1.12 var(--p2-serif);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--p2-head-ink)}
+       &>.c91-title-line{color:var(--p2-quiet);font:400 12px/1.25 var(--p2-ui)}
+       &>.c91-title-line svg{width:10px;height:10px}
+    }
+    &>.cwn-reading-trigger{margin-inline-start:auto;font:600 18px/1 Georgia,serif;color:var(--cwn-muted)}
+    &>.cwn-toggle{min-height:34px}
+    &::after{content:"";position:absolute;top:100%;inset-inline:0;height:16px;pointer-events:none;background:linear-gradient(var(--cwn-bg) 8%,transparent)}
+ }
+ &[data-cwn-mode=desktop] body .cwn-header:not([data-cwn-welcome-head])>.cwn-reading-trigger{margin-inline-start:0}
+ &[data-cwn-mode=mobile] body .cwn-header:not([data-cwn-welcome-head])>.cwn-title{margin-inline-end:0!important}
+ /* One active role title, neutral paper, blush user bubble. Default body
+    follows the P2 sample without overriding explicit user font/weight. */
+ &[data-cwn-font=system] #sheld #chat>.mes[is_system=false]:not(:has(.edit_textarea))>.mes_block>.mes_text{
+    font-family:var(--p2-ui)!important;
+    &>p[data-c90-voice]{font-family:inherit!important;font-size:1em;text-indent:0;letter-spacing:inherit;font-weight:var(--r90-weight,600)}
+ }
+ & body #sheld #chat>.mes[is_system=false]:not(:has(.edit_textarea)){
+    &>.mes_block>.mes_text{letter-spacing:0}
+    &[is_user=true]>.mes_block>.mes_text{
+       max-width:78%!important;background:var(--p2-bubble);border:1px solid var(--p2-bubble-border);border-radius:18px 18px 6px 18px!important;
+       font-weight:var(--r90-weight,400)!important;line-height:1.68!important
+    }
+    &[is_user=true][data-c90-wide]>.mes_block>.mes_text{max-width:var(--r90-max)!important;line-height:1.71!important}
+    &[is_user=false][data-cwn-actions]{
+       &>.mes_block>.mes_text{font-weight:var(--r90-weight,400)!important}
+       &>.mesAvatarWrapper,&>.mesAvatarWrapper :is(.avatar,.avatar img){border-radius:11px!important}
+       &>.mesAvatarWrapper .avatar img{outline:1px solid rgb(110 105 100 / .11);outline-offset:-1px}
+       &>.mes_block>.ch_name>.flex1 .name_text{font:600 13px/1.36 var(--p2-ui)!important}
+       &>.mes_block>.ch_name>.flex1 .timestamp{color:var(--p2-quiet);font-size:12px!important;font-variant-numeric:tabular-nums}
+       &>.mes_block>.c90-lead{inset-inline-end:0}
+       &.reasoning>.mes_block:has(>.mes_reasoning_details:not([open])){
+          grid-template-columns:fit-content(57%) minmax(0,1fr) minmax(0,max-content);
+          &>.mes_reasoning_details:not([open]){grid-area:1/3;max-width:100%;margin:0 32px var(--r90-lead) 8px!important}
+          &>.mes_reasoning_details:not([open]) .mes_reasoning_header{padding-inline:12px 16px!important}
+          &>.mes_reasoning_details:not([open]) .mes_reasoning_header::before{content:"";width:5px;height:5px;border-radius:50%;position:absolute;inset:calc(50% - 2.5px) auto auto 2px;background:var(--p2-accent)}
+          &:not(:has(>.c90-lead))>.mes_reasoning_details:not([open]){margin-inline-end:0!important}
+       }
+    }
+ }
+ /* The role lives in the centered title for a solo thread. Keep it next to the
+    real avatar in groups and in the native edit state. */
+ & #sheld #chat:not([data-cwn-group])>.mes[is_user=false][data-cwn-actions]:not(:has(.edit_textarea))>.mes_block>.ch_name .name_text{
+   position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;clip-path:inset(50%);overflow:hidden
+ }
+ &[data-cwn-mode=mobile] body #sheld #chat>.mes.reasoning[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea))>.mes_block:has(>.mes_reasoning_details:not([open]))::before{
+   content:"";height:1px;background:var(--p2-line);grid-area:1/2;align-self:center;margin:0 3px var(--r90-lead) 12px;min-width:0
+ }
+ /* Edit mode styles the original six/seven controls. No replacement click proxy. */
+ & body #sheld #chat>.mes[is_system=false]>.mes_block:has(#curEditTextarea){
+   & .mes_edit_buttons{
+      gap:5px;align-items:center;margin:0 0 8px;padding:2px 0;border:0;background:transparent;box-shadow:none;filter:none!important;transition:none;
+      &>.menu_button{
+         display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:28px;width:30px;height:31px;border:1px solid transparent!important;background:none!important;color:var(--cwn-muted)!important;
+         opacity:1;filter:none!important;box-shadow:none!important;text-shadow:none!important;font-size:13px!important;line-height:1;
+         border-radius:8px!important;padding:0 4px!important;
+         &:is(:hover,:focus-visible){background:var(--cwn-hover)!important;color:var(--cwn-ink)!important}
+         &.disabled{opacity:.32}
+      }
+      &>.mes_edit_done{font-size:0!important;min-width:31px;width:31px;height:31px;padding:0!important;background:var(--p2-accent)!important;color:white!important}
+      &>.mes_edit_cancel{font-size:0!important;min-width:31px;width:31px;height:31px;padding:0!important;border-color:var(--p2-line)!important}
+      &>.menu_button::before{filter:none!important;text-shadow:none!important}
+      &>.mes_edit_done::before,&>.mes_edit_cancel::before{display:none!important}
+      &>.mes_edit_done,&>.mes_edit_cancel{flex:none;white-space:nowrap;letter-spacing:.03em}
+      &>.mes_edit_done:hover{background:#ae5135!important;color:white!important}
+      &>.mes_edit_done::after{content:'';display:block;width:17px;height:17px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 18 18%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m3.6 9.4 3.5 3.4 7.1-7.7%27/%3E%3C/svg%3E") center/contain no-repeat}
+      &>.mes_edit_cancel::after{content:'';display:block;width:16px;height:16px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 18 18%27 fill=%27none%27 stroke=%27black%27 stroke-width=%271.7%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m5 5 8 8m0-8-8 8%27/%3E%3C/svg%3E") center/contain no-repeat}
+      &>.mes_edit_delete:hover{color:var(--p2-accent)!important}
+   }
+   & #curEditTextarea{border-color:var(--p2-line)!important;background:var(--cwn-card)!important;box-shadow:none!important}
+ }
+}

@@ -1,5 +1,5 @@
-import {icons} from './ui-icons.js';
-import { parseRecentTime } from './recent-time.js';
+import {icons} from '../core/ui-icons.js';
+import { parseRecentTime } from '../core/recent-time.js';
 /** Rail data and pin/filter render are inactive when closed. Host owns shared pin writes. */
 export function mountRecents({doc,win,container,port,onNativeChoice}){
  const life=new AbortController(),signal=life.signal;

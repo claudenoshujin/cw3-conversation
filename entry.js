@@ -1,12 +1,12 @@
-import { formalOwnsInterface, explainFormalPriority } from './version-gate.js';
-import { disabledEntry } from './local-settings.js?v=r188';
-import { mountRegions } from './regions.js?v=r191e';
-import { mountSecondaryUI } from './secondary-ui.js?v=r154';
-import { mountExtensionManager } from './extension-manager.js?v=r189';
-import { mountScopedDrawerStack } from './drawer-stack-scope.js?v=r134';
-import {mountNoel} from './noel-v95.js?v=r190';
-import { createNativePort } from './native-port.js?v=r109';
-import { createLane } from './lane.js';
+import { formalOwnsInterface, explainFormalPriority } from './src/host/version-gate.js';
+import { disabledEntry } from './src/drawers/local-settings.js';
+import { mountRegions } from './src/shell/regions.js';
+import { mountSecondaryUI } from './src/drawers/secondary-ui.js';
+import { mountExtensionManager } from './src/drawers/extension-manager.js';
+import { mountScopedDrawerStack } from './src/host/drawer-stack-scope.js';
+import {mountNoel} from './src/themes/noel/noel-v95.js';
+import { createNativePort } from './src/host/native-port.js';
+import { createLane } from './src/core/lane.js';
 
 const doc = document;
 const root = doc.documentElement;

@@ -1,9 +1,9 @@
 import * as hostExtensions from '/scripts/extensions.js';
-import {hostActions} from './routes.js?v=r189';
-import {resolveExtensionSource,nativeStandaloneComponents,nativeExtensionLabels} from './extension-sources.js?v=r189';
-import {icons} from './ui-icons.js?v=r125';
-import {makeMenu} from './compact.js';
-import {presentWorldEditor} from './world-editor.js?v=r154';
+import {hostActions} from './routes.js';
+import {resolveExtensionSource,nativeStandaloneComponents,nativeExtensionLabels} from '../host/extension-sources.js';
+import {icons} from '../core/ui-icons.js';
+import {makeMenu} from '../core/compact.js';
+import {presentWorldEditor} from './world-editor.js';
 import {openCharacterAdvanced} from './character-advanced.js';
 import {presentGroupManager} from './group-manager.js';
 

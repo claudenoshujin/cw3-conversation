@@ -1,5 +1,5 @@
-import {icons} from './ui-icons.js';
-import {makeMenu} from './compact.js?v=r111';
+import {icons} from '../core/ui-icons.js';
+import {makeMenu} from '../core/compact.js';
 
 // The native select remains single-select. Tag only Select2's own open dropdown.
 function worldSingleChrome(doc,win,picker){

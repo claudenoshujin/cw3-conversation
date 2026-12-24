@@ -1,8 +1,8 @@
-import { installClawdPointer } from './clawd-pointer.js?v=r155';
+import { installClawdPointer } from './clawd-pointer.js';
 import ambientTimes from './clawd-ambient-times.js';
 import { createIdleBlink } from './clawd-idle-blink.js';
 export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,header,rail}){
- const style=doc.createElement('link');style.rel='stylesheet';style.href=new URL('clawd-art.css?v=r190',import.meta.url);doc.head.append(style);owned.add(style);
+ const style=doc.createElement('link');style.rel='stylesheet';style.href=new URL('./clawd-art.css',import.meta.url);doc.head.append(style);owned.add(style);
  const button=doc.createElement('button');button.type='button';button.className='cwn-clawd';button.title='Clawd';button.setAttribute('aria-label','Clawd');
  const rig=doc.createElement('span'),atom=doc.createElement('span'),flex=doc.createElement('span');
  rig.className='clawd-rig';rig.setAttribute('aria-hidden','true');atom.className='clr-root';flex.className='clr-flex';
