@@ -30,6 +30,8 @@ export function groundX(bounds,x){
  for(const [a,b] of bounds.ground){const v=clamp(x,a,b),d=Math.abs(x-v);if(d<gap){pick=v;gap=d;}}
  return pick;
 }
+// 大小 Clawd 共用的下落时长，单位毫秒。
+export const fallTime=(height,distance=0,extra=0)=>clamp(115+Math.sqrt(Math.max(0,height))*13+distance*.66+extra,135,580);
 export function flightPath(p,velocity,bounds,clock,quiet=false,target=null){
  const vx=quiet?0:clamp(velocity.x,-1.2,1.2),vy=quiet?0:clamp(velocity.y,-1.15,1.15);
  const drift=Math.abs(vx)<.16?0:vx*110;
@@ -38,7 +40,7 @@ export function flightPath(p,velocity,bounds,clock,quiet=false,target=null){
  const carries=target===null&&Math.abs(peak-p.x)>.5;
  const distance=carries?Math.abs(peak-p.x)+Math.abs(end-peak):Math.abs(end-p.x);
  const arch=quiet?0:clamp(Math.max(0,-vy)*51+(Math.abs(vx)>.22?9:0),0,58);
- const duration=clamp(115+Math.sqrt(Math.max(0,height))*13+distance*.66+arch*1.3,135,580);
+ const duration=fallTime(height,distance,arch*1.3);
  return {end,clock,duration,at(now){
    const t=clamp((now-clock)/duration,0,1);
    const phase=.49,u=clamp((t-phase)/(1-phase),0,1);

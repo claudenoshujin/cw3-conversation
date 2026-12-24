@@ -10,6 +10,7 @@ import { createPageKit } from '../src/drawers/pages/page-kit.js';
 import { mountCharacter } from '../src/drawers/pages/character.js';
 import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
+import { mountClawdPile } from '../src/clawd/clawd-pile.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
 import { mountRecents } from '../src/shell/recents.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
@@ -171,6 +172,7 @@ class FakeNode {
       get: (_, prop) => {
         if (prop === 'setProperty') return (k, v) => styleMap.set(k, String(v));
         if (prop === 'removeProperty') return k => styleMap.delete(k);
+        if (prop === 'getPropertyValue') return k => styleMap.get(k) ?? '';
         return styleMap.get(prop) ?? '';
       },
       set: (_, prop, val) => { styleMap.set(prop, String(val)); return true; },
@@ -1246,4 +1248,50 @@ test('recents: favorites follow chat rename and delete even before the rail is o
   await settle();
   assert.deepEqual(saved(), [star('Bob.png', 'B')]);
   recents.dispose();
+});
+
+test('clawd-pile: a released piece and the piece it was holding fall instead of jumping', () => {
+  const setup = motion => {
+    const { doc, win } = createFakeDom({ storage: createStorage() });
+    win.matchMedia = () => ({ matches: false, addEventListener() {} });
+    win.addEventListener = () => {};
+    win.performance = { now: () => 0 };
+    win.setTimeout = () => 1;
+    win.clearTimeout = () => {};
+    const falls = [];
+    const create = doc.createElement.bind(doc);
+    doc.createElement = tag => {
+      const node = create(tag);
+      if (tag === 'div') node.getBoundingClientRect = () => ({ left: 0, top: 0, right: 600, bottom: 0, width: 600, height: 0 });
+      if (tag === 'img') node.animate = (frames, options) => { falls.push({ id: node.parentElement.dataset.clawdId, frames, options }); return { cancel() {} }; };
+      return node;
+    };
+    const form = doc.createElement('form');
+    doc.body.append(form);
+    const pile = mountClawdPile({ doc, win, form, lane: createImmediateLane(), large: null, motion });
+    const grip = id => [...form.querySelectorAll('.cwn-pile-piece')].find(n => n.dataset.clawdId === id).querySelector('button');
+    const send = (id, type, x, y) => grip(id).dispatchEvent({ type, bubbles: false, button: 0, pointerId: 1, clientX: x, clientY: y });
+    return { pile, falls, send };
+  };
+
+  const { pile, falls, send } = setup(true);
+  // 默认布局里 wizard 坐在另外两只身上，两只都被拿走才会掉下来。
+  send('cowboy', 'pointerdown', 500, 0);
+  send('cowboy', 'pointermove', 300, -100);
+  assert.equal(falls.length, 0, 'still supported by the other piece');
+  send('cowboy', 'pointerup', 300, -100);
+  assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate, f.frames[1].translate]), [['cowboy', '0px -100px', '0 0']]);
+  assert.ok(falls[0].options.duration >= 135 && falls[0].options.duration <= 580);
+  falls.length = 0;
+  send('shades', 'pointerdown', 550, 0);
+  send('shades', 'pointermove', 450, -60);
+  assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate]), [['wizard', '0px -14px']], 'losing its last support drops the rider');
+  pile.dispose();
+
+  const still = setup(false);
+  still.send('cowboy', 'pointerdown', 500, 0);
+  still.send('cowboy', 'pointermove', 300, -100);
+  still.send('cowboy', 'pointerup', 300, -100);
+  assert.equal(still.falls.length, 0, 'motion off places it directly');
+  still.pile.dispose();
 });

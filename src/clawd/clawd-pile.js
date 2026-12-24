@@ -1,6 +1,7 @@
 import {ids,home,clamp,loadPile,savePile,depth,unseat,dropPile} from './pile-layout.js';
 import {pileArt} from './pile-sprites.js';
 import {createPileIdle} from './pile-idle.js';
+import {fallTime} from './clawd-kinetics.js';
 
 /** Local companion stack. Only an enabled stack observes its own width/QR edge. */
 export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=false,night=false,suspended=false,onSupportLost}){
@@ -87,13 +88,17 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=fa
    dismount(){
      if(!state)return;
      if(seat){seat=null;onSupportLost?.();}
-     for(const id of ids)if(state[id].on.includes('big'))dropPile(state,id,state[id].x,0,size);
-     queuePaint();
+     fall(()=>{for(const id of ids)if(state[id].on.includes('big'))dropPile(state,id,state[id].x,0,size);});
    },
  };
+ function place(id){
+   if(drag?.id===id&&drag.live)return {held:true,x:drag.x,y:drag.y};
+   const onBig=rides(id);
+   return {held:false,x:state[id].x+(onBig&&largeStart?largeX-largeStart.x:0),y:depth(state,id)+(onBig?-largeY:0)};
+ }
  function paint(id){
    if(suspended||!state)return;
-   const node=cache.get(id),held=drag?.id===id&&drag.live, onBig=!held&&rides(id), x=held?drag.x:state[id].x+(onBig&&largeStart?largeX-largeStart.x:0), y=held?drag.y:depth(state,id)+(onBig?-largeY:0);
+   const node=cache.get(id),{held,x,y}=place(id);
    set(node.shell,'--cwn-pile-x',x+'px');set(node.shell,'--cwn-pile-y',(-y)+'px');
    set(node.shell,'z-index',String(held?8:Math.round(y/14)+1));
    if(node.shell.hasAttribute('data-held')!==held)node.shell.toggleAttribute('data-held',held);
@@ -148,42 +153,56 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=fa
    const effect=cache.get(id)?.art.animate?.(keyframes,options);if(!effect)return;
    effects.set(id,effect);effect.onfinish=()=>{if(effects.get(id)===effect)effects.delete(id);};
  }
+ function dangle(id,ms){
+   if(temporary.has(id))win.clearTimeout(temporary.get(id));
+   temporary.set(id,win.setTimeout(()=>{temporary.delete(id);paint(id);},ms));
+   paint(id);
+ }
+ /** 执行 change，位置变了的小 Clawd 从原处加速落到新位置，不直接跳过去。 */
+ function fall(change){
+   const from=new Map(ids.map(id=>[id,place(id)]));
+   change();all();
+   if(reduced())return;
+   for(const id of ids){
+     const a=from.get(id),b=place(id),dx=a.x-b.x,drop=a.y-b.y;
+     if(b.held||!dx&&!drop)continue;
+     const duration=fallTime(Math.abs(drop),Math.abs(dx));
+     dangle(id,duration);
+     // 这条曲线等于 t²，也就是匀加速，和大 Clawd 的下落一致。
+     animate(id,[{translate:dx+'px '+(-drop)+'px',easing:drop>0?'cubic-bezier(.333,0,.667,.333)':'ease-out'},{translate:'0 0'}],{duration});
+   }
+ }
  function tap(id){
    if(wild.poke(id))animate(id,[{translate:'0 0'},{offset:.25,translate:'0 -6px'},{translate:'0 0'}],{duration:460});
-   else {
-     if(temporary.has(id))win.clearTimeout(temporary.get(id));
-     const timer=win.setTimeout(()=>{temporary.delete(id);paint(id);},460);
-     temporary.set(id,timer);paint(id);
-   }
+   else dangle(id,460);
  }
  function begin(e,id){
    if(e.button!==0||!state||drag)return;
    const snapshot=Object.fromEntries(ids.map(x=>[x,{x:state[x].x,on:[...state[x].on]}]));
    drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:state[id].x,lift:depth(state,id),x:state[id].x,y:depth(state,id),live:false};
-   wild.stop();cache.get(id).grip.setPointerCapture?.(e.pointerId);
+   wild.stop();effects.get(id)?.cancel();cache.get(id).grip.setPointerCapture?.(e.pointerId);
  }
  function move(e,id){
    if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
    const dx=e.clientX-drag.cx,dy=e.clientY-drag.cy;
    if(!drag.live&&Math.abs(dx)+Math.abs(dy)<5)return;
-   if(!drag.live){drag.live=true;if(seat&&descends(seat,id)){seat=null;onSupportLost?.();}unseat(state,id);}
+   if(!drag.live)fall(()=>{drag.live=true;if(seat&&descends(seat,id)){seat=null;onSupportLost?.();}unseat(state,id);});
    drag.x=clamp(drag.base+dx,size);drag.y=Math.max(0,Math.min(130,drag.lift-dy));
    queuePaint();
  }
  function end(e,id,aborted=false){
    if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
-   const hand=drag;drag=null;
-   if(hand.live){
-     if(aborted)state=hand.snapshot;
-     else{
-       const pileRect=root.getBoundingClientRect(),big=large?.getBoundingClientRect();
-       const spot=big&&Math.abs(hand.x-(big.left-pileRect.left))<25&&hand.y>18&&(!seat||!descends(seat,id));
-       if(spot){unseat(state,id);state[id].x=clamp(hand.x,size);state[id].on=['big'];}
-       else dropPile(state,id,besideFloor(hand.x),hand.y,size);
-       customized=true;save();
-     }
-     queuePaint();
-   }
+   const hand=drag;
+   fall(()=>{
+     drag=null;
+     if(!hand.live)return;
+     if(aborted){state=hand.snapshot;return;}
+     const pileRect=root.getBoundingClientRect(),big=large?.getBoundingClientRect();
+     const spot=big&&Math.abs(hand.x-(big.left-pileRect.left))<25&&hand.y>18&&(!seat||!descends(seat,id));
+     if(spot){unseat(state,id);state[id].x=clamp(hand.x,size);state[id].on=['big'];}
+     else dropPile(state,id,besideFloor(hand.x),hand.y,size);
+     customized=true;save();
+   });
    refreshIdle();if(!hand.live&&!aborted)tap(id);
  }
  for(const id of ids){
