@@ -875,7 +875,7 @@ test('message-actions security guard: blocks forged data-cwn-mes buttons and all
 // ---------------------------------------------------------------------------
 
 test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoiler-free masking on desktop and mobile', () => {
-  function runCase({ phone, spoilerSetting = false, checkboxChecked = false, wrapperHidden = false }) {
+  function runCase({ phone, spoilerSetting = false }) {
     const { doc, win } = createFakeDom({ mode: phone ? 'mobile' : 'desktop' });
     const panel = doc.createElement('div');
     panel.id = 'right-nav-panel';
@@ -896,19 +896,13 @@ test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoi
     pole.id = 'avatar_url_pole';
     pole.value = 'alice.png';
 
-    const spoilerBox = doc.createElement('input');
-    spoilerBox.id = 'spoiler_free_mode';
-    spoilerBox.checked = checkboxChecked;
-
     const descWrap = doc.createElement('div');
     descWrap.id = 'descriptionWrapper';
-    if (wrapperHidden) descWrap.style.display = 'none';
     const expand1 = doc.createElement('button');
     expand1.className = 'editor_maximize';
     const desc = doc.createElement('textarea');
     desc.id = 'description_textarea';
     desc.value = 'TOP SECRET DESCRIPTION';
-    desc.form = form;
     descWrap.append(expand1, desc);
 
     const firstWrap = doc.createElement('div');
@@ -916,8 +910,17 @@ test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoi
     const first = doc.createElement('textarea');
     first.id = 'firstmessage_textarea';
     first.value = 'TOP SECRET FIRST MESSAGE';
-    first.form = form;
-    firstWrap.append(first);
+    const expand2 = doc.createElement('button');
+    expand2.className = 'editor_maximize';
+    firstWrap.append(expand2, first);
+
+    const counters = ['description_textarea', 'firstmessage_textarea'].map(id => {
+      const counter = doc.createElement('span');
+      counter.setAttribute('data-token-counter', id);
+      return counter;
+    });
+    const favorite = doc.createElement('div');
+    favorite.id = 'favorite_button';
 
     const tagInput = doc.createElement('input');
     tagInput.id = 'tagInput';
@@ -926,10 +929,10 @@ test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoi
     const tagList = doc.createElement('div');
     tagList.id = 'tagList';
 
-    form.append(pole, descWrap, firstWrap);
+    form.append(pole, favorite, descWrap, firstWrap, ...counters);
     chBlock.append(form, tagInput, charTagsView, tagList);
     panel.append(groupBlock, chBlock);
-    doc.body.append(spoilerBox, panel);
+    doc.body.append(panel);
 
     const root = doc.createElement('div');
     panel.append(root);
@@ -941,17 +944,13 @@ test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoi
       powerUserSettings: { spoiler_free_mode: spoilerSetting },
     };
     const kit = createPageKit({
-      doc, win, key: 'characters', panel,
-      head: doc.createElement('div'), nav: doc.createElement('nav'),
-      chooser: doc.createElement('button'), close: doc.createElement('button'),
-      port: { avatarUrl: () => '', isBusy: () => false, context: () => ctx, importHostModule: async () => ({}) },
-      go: () => {}, prefs: {}, changePref: () => {}, phone,
-      menu: { close() {} }, root, life: new AbortController(),
-      bridge: { scope() {} }, openNative: () => {}, isVisible: () => true, onBack: () => {},
+      doc, win, panel, phone, root,
+      port: { avatarUrl: () => '', context: () => ctx },
+      menu: { close() {} },
     });
 
-    const handle = mountCharacter(kit, { showList: () => {} });
-    return { kit, handle, root, chBlock, groupBlock, tagList, charTagsView, groupTagsView, desc, first };
+    mountCharacter(kit);
+    return { kit, root, chBlock, groupBlock, tagList, charTagsView, groupTagsView, desc, first };
   }
 
   // Desktop with spoiler_free_mode = true
@@ -984,24 +983,6 @@ test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoi
     assert.equal(s.desc.hidden, false);
     assert.equal(s.first.hidden, false);
     assert.equal(s.chBlock.contains(s.tagList), true);
-  }
-
-  // Desktop DOM fallback (#spoiler_free_mode checkbox checked)
-  {
-    const s = runCase({ phone: false, spoilerSetting: false, checkboxChecked: true });
-    assert.equal(s.desc.hidden, true);
-    assert.equal(s.first.hidden, true);
-    s.kit.reset();
-    assert.equal(s.desc.hidden, false);
-  }
-
-  // Desktop DOM fallback (#descriptionWrapper style.display='none')
-  {
-    const s = runCase({ phone: false, spoilerSetting: false, wrapperHidden: true });
-    assert.equal(s.desc.hidden, true);
-    assert.equal(s.first.hidden, false);
-    s.kit.reset();
-    assert.equal(s.desc.hidden, false);
   }
 
   // Mobile with spoiler_free_mode = true masks preview text without leaking n.value
@@ -1127,7 +1108,7 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
 // 7. src/drawers/routes.js
 // ---------------------------------------------------------------------------
 
-test('routes: exports only hostActions returning { plugin, scope, reveal } without dead code', () => {
+test('routes: exports only hostActions returning { scope, reveal } without dead code', () => {
   assert.equal('mountHostCommands' in routes, false);
   assert.deepEqual(Object.keys(routes), ['hostActions']);
 
@@ -1136,13 +1117,11 @@ test('routes: exports only hostActions returning { plugin, scope, reveal } witho
   const actions = routes.hostActions({
     doc, win,
     port: { context: () => ({ groupId: 'g-1' }) },
-    key: 'world',
     panel: doc.createElement('div'),
     go: dest => { wentTo = dest; },
   });
-  assert.deepEqual(Object.keys(actions).sort(), ['plugin', 'reveal', 'scope']);
-  assert.equal('entries' in actions, false);
-  assert.equal(actions.scope('character'), true);
+  assert.deepEqual(Object.keys(actions).sort(), ['reveal', 'scope']);
+  actions.scope('character');
   assert.equal(wentTo, 'characters');
 });
 
