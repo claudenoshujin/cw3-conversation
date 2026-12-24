@@ -10,17 +10,17 @@ const SVG_ICONS = {
 };
 
 const MAIN_ROUTES = [
-  ['presets', '预设', '01-presets.svg'],
-  ['api', 'API 连接', '02-api-connections.svg'],
-  ['world', '世界书', '04-world-book.svg'],
-  ['characters', '角色卡', '08-character-card.svg'],
+  ['presets', '预设', 'presets.svg'],
+  ['api', 'API 连接', 'api-connections.svg'],
+  ['world', '世界书', 'world-book.svg'],
+  ['characters', '角色卡', 'character-card.svg'],
 ];
 
 const MORE_ROUTES = [
-  ['preferences', '偏好设置', '05-preferences.svg'],
-  ['extensions', '扩展', '07-extensions.svg'],
-  ['formatting', '格式化', '03-format.svg'],
-  ['background', '背景', '06-background.svg'],
+  ['preferences', '偏好设置', 'preferences.svg'],
+  ['extensions', '扩展', 'extensions.svg'],
+  ['formatting', '格式化', 'format.svg'],
+  ['background', '背景', 'background.svg'],
 ];
 
 // Owns sidebar rail DOM, navigation, third-party topbar extension entries, search, recents, and footer.
