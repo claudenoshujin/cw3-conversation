@@ -1031,7 +1031,7 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
     const chat = doc.createElement('div'); chat.id = 'chat';
     doc.body.append(header, sheld, chat);
     const prefs = createPrefs(win);
-    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs });
+    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs, welcome: { onPaint: () => () => {} } });
     assert.equal(prefs.hasStored('noel'), false);
     assert.equal(prefs.get('noel'), isChristmasSeason());
     assert.deepEqual(prefs.groups().flatMap(g => g.theme || []), [{ key: 'noel', label: '圣诞' }], 'theme packs are listed for the preferences page');
@@ -1046,7 +1046,7 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
     const chat = doc.createElement('div'); chat.id = 'chat';
     doc.body.append(header, sheld, chat);
     const prefs = createPrefs(win);
-    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs });
+    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs, welcome: { onPaint: () => () => {} } });
     assert.equal(prefs.get('noel'), expected);
     dispose();
   }

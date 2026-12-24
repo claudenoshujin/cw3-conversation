@@ -81,7 +81,7 @@ export function mountNoel({doc,port,lane,prefs,welcome}){
    const pending=doc.createElement('link');link=pending;pending.rel='stylesheet';
    pending.href=new URL('./noel-v95.css',import.meta.url).href;
    pending.addEventListener('load',()=>{if(link!==pending)return;ready=true;apply();},{once:true});
-   pending.addEventListener('error',()=>{if(link===pending){stopLink();clear();win?.toastr?.warning?.('圣诞主题未能加载。');}},{once:true});
+   pending.addEventListener('error',()=>{if(link===pending){stopLink();clear();win.toastr.warning('圣诞主题未能加载。');}},{once:true});
    doc.head.append(pending);
   }
   if(!ready)return;
@@ -97,9 +97,9 @@ export function mountNoel({doc,port,lane,prefs,welcome}){
   paintWelcome();
   syncFolio();
  }
- const offWelcome=welcome?.onPaint?.(state=>{welcomeState=state;paintWelcome();});
- const offPort=port?.subscribe?.(['CHAT_CHANGED','MORE_MESSAGES_LOADED','MESSAGE_DELETED','CHARACTER_MESSAGE_RENDERED'],()=>{if(active)lane?.request?.('noel-folio',syncFolio);});
+ const offWelcome=welcome.onPaint(state=>{welcomeState=state;paintWelcome();});
+ const offPort=port.subscribe(['CHAT_CHANGED','MORE_MESSAGES_LOADED','MESSAGE_DELETED','CHARACTER_MESSAGE_RENDERED'],()=>{if(active)lane.request('noel-folio',syncFolio);});
  const offPrefs=prefs.subscribe(NOEL_KEYS,apply);
  apply();
- return ()=>{offPrefs();offPort?.();offWelcome?.();unregisterPrefs();clear();stopLink();};
+ return ()=>{offPrefs();offPort();offWelcome();unregisterPrefs();clear();stopLink();};
 }

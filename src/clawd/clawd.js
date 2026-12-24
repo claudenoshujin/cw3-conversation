@@ -90,14 +90,14 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
  listen(textarea,'compositionend',e=>{if(e.data)typing();else reconcileAmbient();});
  // Geometry is sampled on press or viewport changes, not motion frames.
  function measure(){
-   const body=button.getBoundingClientRect(),frame=chat?.getBoundingClientRect()??form.getBoundingClientRect();
-   const deck=form.getBoundingClientRect(),bar=header?.getBoundingClientRect(),side=rail&&!rail.hidden?rail.getBoundingClientRect():null;
-   const vv=win.visualViewport,l=Math.max(0,vv?.offsetLeft??0),t=Math.max(0,vv?.offsetTop??0);
-   const viewport={left:l,top:t,right:l+(vv?.width||win.innerWidth)};
+   const body=button.getBoundingClientRect(),frame=chat.getBoundingClientRect();
+   const deck=form.getBoundingClientRect(),bar=header.getBoundingClientRect(),side=!rail.hidden?rail.getBoundingClientRect():null;
+   const vv=win.visualViewport,l=Math.max(0,vv.offsetLeft),t=Math.max(0,vv.offsetTop);
+   const viewport={left:l,top:t,right:l+vv.width};
    const qr=[...form.querySelectorAll('#qr--bar .qr--button,#qr--popoutTrigger,#quick-reply-rocket-button'),
-     ...(form.parentElement?.querySelectorAll('.cwn-floor-nav button')??[])].map(n=>n.getBoundingClientRect());
+     ...form.parentElement.querySelectorAll('.cwn-floor-nav button')].map(n=>n.getBoundingClientRect());
    const companions=pile?.groundBlocks(deck)??[];
-   return {body,frame,form:deck,viewport,header:bar?.height?bar:null,rail:side?.width?side:null,qr,companions};
+   return {body,frame,form:deck,viewport,header:bar.height?bar:null,rail:side?.width?side:null,qr,companions};
  }
  pointer=installClawdPointer({win,button,form,listen,prepare,play,isMotionOff:passive,measure,
    resume:()=>play(port.isBusy()?'write':''),ride:{

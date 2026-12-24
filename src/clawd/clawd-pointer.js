@@ -8,38 +8,38 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
  let hold=0,frame=0,resizeFrame=0,suppress=0,taps=0,lastTap=0,disposed=false,hidden=false,observing=false;
  const now=()=>win.performance.now();
  let resizeKnown=false;
- const sizeObserver=typeof win.ResizeObserver==='function'?new win.ResizeObserver(()=>{if(resizeKnown)reframe();resizeKnown=true;}):null;
+ const sizeObserver=new win.ResizeObserver(()=>{if(resizeKnown)reframe();resizeKnown=true;});
  const physics=()=>!isMotionOff();
  function clearHold(){if(hold)win.clearTimeout(hold);hold=0;}
  function clearFlight(){if(frame)win.cancelAnimationFrame(frame);frame=0;flight=null;}
  function resetSession(){
    clearHold();const s=session;session=null;
-   if(s&&button.hasPointerCapture?.(s.id))try{button.releasePointerCapture(s.id);}catch{}
+   if(s&&button.hasPointerCapture(s.id))button.releasePointerCapture(s.id);
  }
  function trackSize(){
    const active=!hidden&&!disposed&&(!!session||!!flight||!!pose.x||!!pose.y);
    if(active===observing)return;observing=active;
-   if(!active){sizeObserver?.disconnect();return;}
-   resizeKnown=false;if(form)sizeObserver?.observe(form);
+   if(!active){sizeObserver.disconnect();return;}
+   resizeKnown=false;sizeObserver.observe(form);
  }
  function setPoint(x,y){
    x=round(x);y=round(y);
    if(x===pose.x&&y===pose.y)return;
    if(x!==pose.x){if(x)button.style.setProperty('--cwn-clawd-x',x+'px');else button.style.removeProperty('--cwn-clawd-x');}
    if(y!==pose.y){if(y)button.style.setProperty('--cwn-clawd-y',y+'px');else button.style.removeProperty('--cwn-clawd-y');}
-   pose={x,y};ride?.move(x,y);
+   pose={x,y};ride.move(x,y);
  }
  function finish(x,y=0,id=null,animate=true){
    clearFlight();parkedOn=id;button.toggleAttribute('data-c155-seated',Boolean(id));
-   setPoint(x,y);ride?.finish(pose.x,pose.y,id);
+   setPoint(x,y);ride.finish(pose.x,pose.y,id);
    if(animate&&physics())play('land',clipMs.land,resume);
    else resume();
    trackSize();
  }
  function measureNow(){
    const refs=measure(pose);
-   if(!refs?.body.width||!refs.frame.width)return null;
-   ride?.capture(refs.body,refs.form,pose);
+   if(!refs.body.width||!refs.frame.width)return null;
+   ride.capture(refs.body,refs.form,pose);
    return clawdLimits({...refs,pose});
  }
  function tap(){
@@ -51,7 +51,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    if(!bounds){finish(0,0,null,false);return;}
    const start={...pose};
    if(!physics()||hidden){finish(groundX(bounds,start.x),0,null,false);return;}
-   const aim=!cancelled&&Math.abs(velocity.x)<.27?ride?.aim(start.x,start.y):null;
+   const aim=!cancelled&&Math.abs(velocity.x)<.27?ride.aim(start.x,start.y):null;
    const path=flightPath(start,velocity,bounds,now(),cancelled,aim?.x??null);
    if(!start.y&&Math.abs(path.end-start.x)<1&&(cancelled||Math.abs(velocity.x)<.16)){finish(path.end,0,null,!cancelled);return;}
    play('fly',0);flight={path,previousY:start.y,cancelled,aim};
@@ -60,7 +60,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
      if(!current||disposed||hidden)return;
      const p=current.path.at(t);
      if(!current.cancelled&&p.y>=current.previousY){
-       const seat=ride?.contact(p.x,current.previousY,p.y);
+       const seat=ride.contact(p.x,current.previousY,p.y);
        if(seat&&seat.x>=bounds.minX&&seat.x<=bounds.maxX&&seat.y>=bounds.minY){finish(seat.x,seat.y,seat.id);return;}
      }
      if(p.done){
@@ -103,7 +103,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    }else trackSize();
  }
  listen(win,'resize',reframe,{passive:true});
- if(win.visualViewport){listen(win.visualViewport,'resize',reframe,{passive:true});listen(win.visualViewport,'scroll',reframe,{passive:true});}
+ listen(win.visualViewport,'resize',reframe,{passive:true});listen(win.visualViewport,'scroll',reframe,{passive:true});
  listen(button,'pointerenter',()=>{if(physics()&&!hidden)prepare();},{passive:true});
  for(const t of ['swiped-left','swiped-right'])listen(button,t,e=>e.stopPropagation());
  listen(button,'pointerdown',e=>{
@@ -111,9 +111,9 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    const wasAir=!!flight;const b=measureNow();if(!b)return;
    bounds=b;clearFlight();
    session={id:e.pointerId,x:e.clientX,y:e.clientY,from:{...pose},bounds,air:wasAir,drag:false,held:false,samples:[{at:e.timeStamp,x:pose.x,y:pose.y}]};
-   if(wasAir){ride?.start(pose.x,pose.y);parkedOn=null;button.removeAttribute('data-c155-seated');}
+   if(wasAir){ride.start(pose.x,pose.y);parkedOn=null;button.removeAttribute('data-c155-seated');}
    prepare();play('press',0);
-   try{button.setPointerCapture?.(e.pointerId);}catch{}
+   button.setPointerCapture(e.pointerId);
    if(!wasAir)hold=win.setTimeout(()=>{
      hold=0;if(!session||session.drag)return;
      session.held=true;play('pet',clipMs.pet,resume);
@@ -124,7 +124,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    const s=session;if(!s||s.id!==e.pointerId)return;
    const dx=e.clientX-s.x,dy=e.clientY-s.y;
    if(!s.drag&&Math.abs(dx)+Math.abs(dy)<=5)return;
-   if(!s.drag){s.drag=true;clearHold();ride?.start(pose.x,pose.y);parkedOn=null;button.removeAttribute('data-c155-seated');play('drag',0);}
+   if(!s.drag){s.drag=true;clearHold();ride.start(pose.x,pose.y);parkedOn=null;button.removeAttribute('data-c155-seated');play('drag',0);}
    setPoint(clamp(s.from.x+dx,s.bounds.minX,s.bounds.maxX),clamp(s.from.y+dy,s.bounds.minY,0));
    trackPoint(s.samples,{at:e.timeStamp,x:pose.x,y:pose.y});
  });
@@ -144,7 +144,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
  listen(button,'click',e=>{if(!hidden&&(e.detail===0||now()>suppress)){prepare();tap();}});
  return {interrupt,reframe,suspend(next){if(hidden===next)return;hidden=next;if(next)interrupt(true);else reframe();},
    reduce(){if(!physics()&&flight&&bounds)finish(groundX(bounds,pose.x),0,null,false);},
-   supportLost(){if(parkedOn){parkedOn=null;button.removeAttribute('data-c155-seated');ride?.start(pose.x,pose.y);startFall(zero,true);}},
-   dispose(){disposed=true;interrupt();sizeObserver?.disconnect();button.style.removeProperty('--cwn-clawd-x');button.style.removeProperty('--cwn-clawd-y');}};
+   supportLost(){if(parkedOn){parkedOn=null;button.removeAttribute('data-c155-seated');ride.start(pose.x,pose.y);startFall(zero,true);}},
+   dispose(){disposed=true;interrupt();sizeObserver.disconnect();button.style.removeProperty('--cwn-clawd-x');button.style.removeProperty('--cwn-clawd-y');}};
 }
 
