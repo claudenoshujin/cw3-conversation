@@ -331,7 +331,7 @@ html[data-cwn] #right-nav-panel[data-c114-creation=group] .c114-creation-surface
 
 html[data-cwn] [data-c115-world] #world_popup{padding-block:var(--cwn-sp-xs) var(--cwn-sp-xl)}
 html[data-cwn] [data-c115-world] :is([data-c115-wi-stock],[data-c115-wi-pages]>.menu_button){display:none!important}
-html[data-cwn] [data-c115-world] [data-c115-wi-pages]{margin:0!important;padding-bottom:var(--cwn-sp-sm);min-width:0;gap:0;max-width:100%}
+html[data-cwn] [data-c115-world] [data-c115-wi-pages]{margin:0!important;padding-top:var(--cwn-sp-md);min-width:0;gap:0;max-width:100%}
 html[data-cwn] [data-c115-world] .c115-wi-toolbar{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;color:var(--cwn-ink)}
 html[data-cwn] [data-c115-world] .c115-wi-book{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
 html[data-cwn] [data-c115-world] .c115-wi-mark{display:grid;place-items:center}

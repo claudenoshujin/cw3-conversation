@@ -86,9 +86,7 @@ export function presentWorldEditor(doc,win,panel,picker,back){
  const query=el(filters,'div','c115-wi-query');const mag=el(query,'span','c115-wi-search');
  mag.innerHTML=icons.search||'';mag.setAttribute('aria-hidden','true');loan(search,query);
  const order=el(filters,'div','c115-wi-order');el(order,'span','','排序').setAttribute('aria-hidden','true');loan(sort,order);
- const items=el(bar,'div','c115-wi-entries');
- el(items,'span','c116-section-label','条目');
- const addEntry=el(items,'button','c125-wi-add');addEntry.type='button';addEntry.innerHTML=icons.add;
+ const addEntry=el(filters,'button','c125-wi-add');addEntry.type='button';addEntry.innerHTML=icons.add;
  addEntry.setAttribute('aria-label','新建条目');addEntry.title='新建条目';
  addEntry.addEventListener('click',()=>{if(valid(newEntry))newEntry.click()},{signal});
  popup.prepend(bar);

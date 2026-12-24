@@ -393,7 +393,4 @@ html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i][data-cwn-mode] #top-setting
 html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i][data-cwn-mode] #top-settings-holder #WorldInfo.openDrawer[data-cwn-live=world] .c94-drawer-search{
  background:var(--field)
 }
-html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i][data-cwn-mode] #top-settings-holder #WorldInfo.openDrawer[data-cwn-live=world] .r6worldscopes>.r6card{
- background:#f1f6fb!important
-}
 html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i] body:has(#WorldInfo.openDrawer[data-cwn-live=world])>.cwn-preset-sidebar{background:#f4f8fb!important;--cwn-hover:#e7eff7}

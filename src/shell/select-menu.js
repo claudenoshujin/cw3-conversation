@@ -2,7 +2,7 @@ import { makeMenu } from '../core/compact.js';
 
 // 接管全站下拉框的弹出列表：原生 <select> 继续存值、发 change，只把系统菜单换成自己画的菜单，酒馆和第三方扩展的逻辑不受影响。
 
-/** 把原生选项转成菜单行：分组变小标题，没名字的分组只画分隔线，宿主藏起来的选项不列。 */
+/** 把原生选项转成菜单行：分组变小标题，没名字的分组只画分隔线，宿主藏起来的选项不列；只有图标的选项补上提示文字。 */
 export function optionRows(select,pick){
  const view=select.ownerDocument.defaultView,hidden=n=>view.getComputedStyle(n).display==='none';
  const rows=[];let group=select;
@@ -11,7 +11,8 @@ export function optionRows(select,pick){
   if(hidden(option)||parent!==select&&hidden(parent))continue;
   if(parent!==group)rows.push(parent!==select&&parent.label?{heading:parent.label}:null);
   group=parent;
-  rows.push({label:option.label||'—',checked:option.selected,disabled:option.disabled||parent!==select&&parent.disabled,keep:select.multiple,run:()=>pick(option)});
+  const label=option.label&&!/[\p{L}\p{N}]/u.test(option.label)&&option.title?option.label+' '+option.title:option.label;
+  rows.push({label:label||'—',checked:option.selected,disabled:option.disabled||parent!==select&&parent.disabled,keep:select.multiple,run:()=>pick(option)});
  }
  return rows.length?rows:[{label:'没有可选项',disabled:true}];
 }

@@ -1,24 +1,20 @@
 import {presentWorldEditor} from '../world-editor.js';
 
 export function mountWorld(kit,{remount}={}){
- const {$,doc,win,panel,root,port,bridge,openNative,isVisible,reset,registerCleanup,heading,D,el,section,row,on,watch,btn,defer,svg,native,filter,borrow}=kit;
+ const {$,doc,win,panel,root,port,bridge,openNative,isVisible,reset,registerCleanup,heading,D,el,section,on,watch,btn,defer,svg,native,filter,borrow}=kit;
  let stopWorld=null,worldReturn=null;
 
  function render(){
   heading('世界书');
   const top=D(root,'r6flex r6worldtitle');el('h3','','正在生效',top);
-  const activation=$('wiActivationSettings');
-  if(activation){
-   const details=el('details','c113-world-activation',null,root);
-   el('summary','','激活设置',details);borrow(D(details,'r6card'),activation);
-  }
   const context=port.context(),scope=section(root,'','r6worldscopes');
   const primary=$('world_info'),pick=$('world_editor_select');
   const values=()=>[...primary?.selectedOptions||[]].map(x=>x.textContent.trim()).filter(Boolean);
   const title=context?.characters?.[context?.characterId]?.name;
-  const first=row(scope,'全局');
-  const listbox=el('details','c113-world-picker',null,first);
-  const summary=el('summary','',values().join('、')||'未绑定',listbox);
+  /** 一行：名称在左，当前值在右；返回放值的节点。 */
+  const line=(node,name,value='')=>{node.classList.add('c113-world-line');el('span','r6labelText',name,node);return el('span','c113-world-value',value,node)};
+  const listbox=el('details','c113-world-picker',null,scope);
+  const summary=line(el('summary','',null,listbox),'全局',values().join('、')||'未绑定');
   const fields=D(listbox,'c113-world-options');
   const selectWorlds=()=>{
    fields.replaceChildren();
@@ -34,22 +30,30 @@ export function mountWorld(kit,{remount}={}){
   };
   on(listbox,'toggle',()=>{if(listbox.open)selectWorlds()});
   watch(primary,()=>{if(listbox.open)selectWorlds();else summary.textContent=values().join('、')||'未绑定'});
-  btn(row(scope,'当前角色'+(title?' · '+title:'')),(context?.characters?.[context?.characterId]?.data?.extensions?.world||'未绑定')+'   ›',()=>bridge.scope('character'),'r6flat');
-  btn(row(scope,'当前聊天'),(context?.chatMetadata?.world_info||'未绑定')+'   ›',()=>bridge.scope('chat'),'r6flat');
+  /** 打开绑定窗口的一行；没有对象可绑时停用，免得点了弹出宿主的英文报错。 */
+  const bind=(kind,name,value,ready)=>{const button=btn(scope,'',()=>bridge.scope(kind),'r6flat');button.disabled=!ready;line(button,name,value||'未绑定')};
+  const group=context?.groupId;
+  bind('character','当前角色'+(!group&&title?' · '+title:''),group?'按成员设置':title?context.characters[context.characterId].data?.extensions?.world:'未打开角色',group||title);
+  bind('chat','当前聊天',context?.chatId?context.chatMetadata?.world_info:'未打开聊天',context?.chatId);
+  const activation=$('wiActivationSettings');
+  if(activation){
+   const details=el('details','c113-world-activation',null,scope);
+   line(el('summary','',null,details),'激活设置');borrow(details,activation);
+  }
   const settle=()=>{if(isVisible()&&root.isConnected&&panel.dataset.cwnLive==='world'){
    const state={filter:f.value,pos:panel.scrollTop};reset();worldReturn=state;render();panel.scrollTop=state.pos;
   }};
   on(doc,'close',()=>defer(settle,170),{capture:true,once:true});
-  const bar=D(root,'r6flex r6worldtitle all');const label=el('h3','','全部世界书',bar);
+  const label=el('small','',null,el('h3','','全部世界书',D(root,'r6flex r6worldtitle all')));
+  const search=D(root,'r6flex r6search');const list=D(root,'r6books');
+  const box=D(search,'c94-drawer-search');svg(box,'search');
   const bookAction=(icon,text,run)=>{
-   const button=btn(bar,'',run,'c125-book-action');
+   const button=btn(search,'',run,'c125-book-action');
    svg(button,icon);button.title=text;button.setAttribute('aria-label',text);
    return button;
   };
   bookAction('fileImport','导入世界书',()=>native('world_import_button'));
   bookAction('add','新建世界书',createBook);
-  const search=D(root,'r6flex r6search');const list=D(root,'r6books');
-  const box=D(search,'c94-drawer-search');svg(box,'search');
   const f=filter(box,'搜索世界书',q=>{for(const n of list.children)n.hidden=!n.dataset.name.includes(q)});
   if(worldReturn){f.value=worldReturn.filter;worldReturn=null}
   function createBook(){native('world_create_button')}
@@ -60,23 +64,20 @@ export function mountWorld(kit,{remount}={}){
    reset();root.classList.add('c114-world-edit');registerCleanup(()=>root.classList.remove('c114-world-edit'));
    const toolbar=D(root,'r6flex c114-world-toolbar');
    const leave=()=>{stopWorld?.();stopWorld=null;reset();worldReturn=saved;render();panel.scrollTop=saved.pos;
-    const restore=[...root.querySelectorAll('[data-cwn-wi-id]')].find(n=>n.dataset.cwnWiId===saved.id)||root.querySelector('[data-c154-world-open]');
+    const restore=[...root.querySelectorAll('[data-cwn-wi-id]')].find(n=>n.dataset.cwnWiId===saved.id)||root.querySelector('.r6filter');
     restore?.focus({preventScroll:true})};
    const back=btn(toolbar,'‹ 全部世界书',leave,'r6flat c114-world-back');
    borrow(root,editor);panel.scrollTop=0;
    stopWorld=presentWorldEditor(doc,win,panel,pick,back);
    back.textContent='‹ 全部世界书';
-   if(value){pick.value=value;pick.dispatchEvent(new win.Event('change',{bubbles:true}))}
-   else if(win.jQuery?.fn.select2&&pick?.classList.contains('select2-hidden-accessible'))win.jQuery(pick).select2('open');
-   else{pick.focus();try{pick.showPicker?.()}catch{/* browser takes over from the native control */}}
+   pick.value=value;pick.dispatchEvent(new win.Event('change',{bubbles:true}));
   }
-  btn(search,'选书编辑',()=>editBook(''),'r6flat').setAttribute('data-c154-world-open','');
   function paintBooks(){
    const options=[...pick?.options||[]].filter(x=>x.value!==''&&x.value!=='None'&&x.index>=1);
-   label.textContent='全部世界书  '+options.length;list.replaceChildren();
+   label.textContent=options.length;list.replaceChildren();
    for(const opt of options){
     const b=btn(list,'',()=>editBook(opt.value),'r6book');b.dataset.cwnWiId=opt.value;
-    svg(b,'book');el('span','',opt.textContent,b);el('span','r6right','›',b);b.dataset.name=opt.textContent.trim().toLocaleLowerCase();b.hidden=!b.dataset.name.includes(f.value.toLocaleLowerCase());
+    svg(b,'book');el('span','',opt.textContent,b);b.dataset.name=opt.textContent.trim().toLocaleLowerCase();b.hidden=!b.dataset.name.includes(f.value.toLocaleLowerCase());
    }
   }
   paintBooks();watch(pick,paintBooks);

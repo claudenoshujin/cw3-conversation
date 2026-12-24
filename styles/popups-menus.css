@@ -680,8 +680,9 @@ html[data-cwn] body>dialog.popup[data-c154-dialog=library] .attachmentListItemNa
 html[data-cwn] body>dialog.popup[data-c154-dialog=library] :is(.attachmentListItemCreated,.attachmentListItemSize){font-size:var(--cwn-fs-xs);color:var(--s154-muted);min-width:0;}
 html[data-cwn] body>dialog.popup[data-c154-dialog=library] .attachmentBulkActionsContainer{margin:0;}
 html[data-cwn] body>dialog.popup[data-c154-dialog=library] .attachmentBulkActionsContainer .menu_button{max-width:100%;}
+/* 宽度默认跟着书名走，书名短时要保证列表放得下。 */
 html[data-cwn] .select2-dropdown[data-c154-world-single]{
- box-sizing:border-box;border:1px solid var(--s154-rule)!important;border-radius:var(--cwn-r-md)!important;
+ box-sizing:border-box;min-width:min(280px,calc(100vw - 32px));border:1px solid var(--s154-rule)!important;border-radius:var(--cwn-r-md)!important;
  padding:var(--cwn-sp-xs);background:var(--s154-paper)!important;color:var(--s154-ink)!important;box-shadow:0 8px 20px #1112;
  font:var(--cwn-fs-md)/1.4 var(--cwn-sans);
 }
@@ -708,7 +709,7 @@ html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-results__optio
  content:'';position:absolute;top:50%;right:12px;width:5px;height:9px;border:solid var(--s154-ink);border-width:0 1.6px 1.6px 0;transform:translateY(-63%) rotate(45deg);
 }
 html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-results__option--highlighted[aria-selected]{
- background:var(--s154-hover)!important;box-shadow:inset 0 0 0 1px var(--s154-muted);
+ background:var(--s154-hover)!important;
 }
 @media(max-width:600px){
  html[data-cwn] body>dialog.popup[data-c154-dialog=library] [data-c154-library-tools]{grid-template-columns:minmax(0,1fr) auto;}

@@ -212,8 +212,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6search{margin-bottom:var(--cwn-sp-md)}
  .r6worldtitle{margin-block:var(--cwn-sp-xl) var(--cwn-sp-sm)}
  .r6worldtitle h3{flex:1;font-size:var(--cwn-fs-lg)}
- .r6worldscopes .r6btn{max-width:100%;text-overflow:ellipsis;overflow:hidden;color:var(--muted)!important}
- .r6books .r6book{width:100%;min-height:var(--cwn-row);gap:var(--cwn-sp-sm);justify-content:start;font-size:var(--cwn-fs-md);white-space:normal;border-radius:0;border-bottom:1px solid var(--hair)!important}
+ .r6books .r6book{gap:var(--cwn-sp-sm);white-space:normal}
  .r6books .r6book span{overflow-wrap:anywhere;min-width:0;text-align:left}
  .r6right{margin-inline-start:auto;color:var(--muted);font-size:var(--cwn-fs-xl)}
  .r6charbar{flex-wrap:wrap;gap:var(--cwn-sp-sm);border-bottom:1px solid var(--hair);padding-bottom:var(--cwn-sp-lg)}
@@ -668,15 +667,9 @@ html[data-cwn] #top-settings-holder .r6-extensions .c94-drawer-sort{
  &>svg{width:17px;height:17px}
  &[aria-pressed=true]{min-width:51px}
 }
-html[data-cwn] #top-settings-holder .r6-world .r6worldscopes>.r6card{
- background:var(--r6hi);border:1px solid transparent;
-}
 
 /* A single field outline, including the host's more specific drawer inputs. */
 html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .cwn-r86-page .c94-drawer-search>input.r6filter[type=search]{
  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;
-}
-html[data-cwn][data-cwn-theme=day] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=world] .r6worldscopes>.r6card{
- background:var(--cwn-quote)!important;border-color:transparent!important;
 }
 

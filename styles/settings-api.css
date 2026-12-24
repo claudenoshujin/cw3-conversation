@@ -39,21 +39,7 @@ html[data-cwn-mode=mobile] #top-settings-holder .drawer-content[data-cwn-live=ap
  .c113-api-provider{max-width:57%}
 }
 
-.cwn-r86-page .c113-world-activation,.cwn-r86-page .c113-world-picker{min-width:0}
-.cwn-r86-page .c113-world-activation{margin:0 0 var(--cwn-sp-md)}
-.cwn-r86-page .c113-world-activation summary,.cwn-r86-page .c113-world-picker summary{color:inherit;cursor:pointer;padding:var(--cwn-sp-sm) var(--cwn-sp-md);overflow-wrap:anywhere}
-.cwn-r86-page .c113-world-picker summary{list-style:none;padding-inline:var(--cwn-sp-sm)}
-.cwn-r86-page .c113-world-picker summary::-webkit-details-marker{display:none}
-.cwn-r86-page .c113-world-picker summary::after{content:"›";display:inline-block;margin-inline-start:.3em;color:var(--muted)}
-.cwn-r86-page .c113-world-picker[open]>summary::after{transform:rotate(90deg)}
-.cwn-r86-page .c113-world-activation #wiActivationSettings{padding:var(--cwn-sp-md) var(--cwn-sp-lg);gap:var(--cwn-sp-lg);min-width:0}
-.cwn-r86-page .c113-world-activation #wiSliders{min-width:0}
-.cwn-r86-page .c113-world-activation #wiSliders input{max-width:100%}
-.cwn-r86-page .c113-world-options{display:grid;max-height:240px;overflow:auto;gap:var(--cwn-sp-xs);text-align:start}
-.cwn-r86-page .c113-world-options label{display:flex;align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl);margin:0;padding:var(--cwn-sp-xs) var(--cwn-sp-sm);font-weight:400;white-space:normal;overflow-wrap:anywhere}
-.cwn-r86-page .c113-world-options input{flex:none}
 .cwn-r86-page .c113-connections .r6card{padding:var(--cwn-sp-md) var(--cwn-sp-lg);overflow-wrap:anywhere}
-@media(max-width:520px){.cwn-r86-page .c113-world-activation #wiActivationSettings{flex-direction:column}}
 
 
 /* R113: native ST preferences / Extras / extension manager configuration. */

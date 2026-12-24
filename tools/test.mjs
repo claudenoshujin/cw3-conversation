@@ -1277,6 +1277,8 @@ test('select-menu: rows follow option state, groups become headings, hidden opti
   assert.deepEqual(rows.map(r => r ? (r.heading ? '#' + r.heading : r.label) : '—'), ['甲', '乙', '#分组', '丙', '—', '丁']);
   assert.equal(rows[0].checked, true);
   assert.equal(rows[3].disabled, true, '分组停用时组内选项也停用');
+  select.options = [{ label: '🔵', title: '永久', parentElement: select }, { label: '甲', title: '说明', parentElement: select }];
+  assert.deepEqual(optionRows(select, () => {}).map(r => r.label), ['🔵 永久', '甲'], '只有图标的选项补上提示文字');
   select.options = [];
   assert.deepEqual(optionRows(select, () => {}), [{ label: '没有可选项', disabled: true }]);
 });
