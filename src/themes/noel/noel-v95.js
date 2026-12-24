@@ -1,9 +1,10 @@
 // R9-I presentation only: the current CW3 navigation, compose, actions and data remain authoritative.
 export const isChristmasSeason=(now=new Date())=>{const m=now.getMonth()+1,d=now.getDate();return m===12&&d>=20&&d<=26;};
 
-const NOEL_KEYS=['noel','noelMid','noelLights','noelIcons','noelSnow','noelDrift','noelClawd'];
+const NOEL_KEYS=['noel','noelMid','noelLights','noelIcons','noelSnow','noelDrift','noelClawd','decorations'];
+const christmasDress=()=>import('./noel-pile-art.js').then(art=>art.christmasPileCells);
 
-export function mountNoel({doc,port,lane,prefs,welcome}){
+export function mountNoel({doc,port,lane,prefs,welcome,dressPile}){
  const win=doc.defaultView,root=doc.documentElement,header=doc.querySelector('.cwn-header'),sheld=doc.getElementById('sheld'),chat=doc.getElementById('chat');
  if(!header||!sheld||!prefs)return ()=>{};
  const unregisterPrefs=prefs.registerGroup('noel',{
@@ -18,7 +19,7 @@ export function mountNoel({doc,port,lane,prefs,welcome}){
    ['noelIcons','圣诞细线图标',true],
    ['noelSnow','启用微雪',true],
    ['noelDrift','微雪位置','drift',[['drift','扉页与桌面两侧'],['cover','仅扉页飘雪'],['static','扉页静态微雪']]],
-   ['noelClawd','圣诞 Clawd 装饰','santa',[['santa','圣诞帽'],['reindeer','麋鹿'],['tree','小松树'],['off','不换装']]],
+   ['noelClawd','圣诞 Clawd','santa',[['santa','圣诞老人'],['reindeer','麋鹿'],['tree','小松树'],['off','不换装']]],
   ],
   deps:{
    noelMid:s=>s.noel,
@@ -26,7 +27,7 @@ export function mountNoel({doc,port,lane,prefs,welcome}){
    noelIcons:s=>s.noel,
    noelSnow:s=>s.noel,
    noelDrift:s=>s.noel&&s.noelSnow,
-   noelClawd:s=>s.noel&&!s.halloween&&!s.christmas,
+   noelClawd:s=>s.noel,
   },
  });
  const create=(name,cl,text)=>{const n=doc.createElement(name);n.className=cl;if(text)n.textContent=text;return n};
@@ -58,6 +59,7 @@ export function mountNoel({doc,port,lane,prefs,welcome}){
   if(letter.textContent!==greetingText)letter.textContent=greetingText;
  }
  function clear(){
+  dressPile(null);
   setFolio(null);
   if(active){for(const n of Object.values(active))n.remove();active=null}
   delete root.dataset.cwNoelIcons;delete root.dataset.cwNoelMid;delete root.dataset.cwNoel;delete root.dataset.cwNoelClawd;
@@ -89,6 +91,7 @@ export function mountNoel({doc,port,lane,prefs,welcome}){
   if(root.dataset.cwNoel!=='r9i')root.dataset.cwNoel='r9i';
   const clawd=prefs.get('noelClawd'),lights=prefs.get('noelLights'),mid=prefs.get('noelMid');
   if(root.dataset.cwNoelClawd!==clawd)root.dataset.cwNoelClawd=clawd;
+  dressPile(clawd!=='off'&&prefs.get('decorations')?christmasDress:null);
   if(active.led.dataset.noelLights!==lights)active.led.dataset.noelLights=lights;
   if(root.dataset.cwNoelMid!==mid)root.dataset.cwNoelMid=mid;
   root.toggleAttribute('data-cw-noel-icons',prefs.get('noelIcons'));

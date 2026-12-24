@@ -12,8 +12,8 @@ import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
 import { pileArt } from '../src/clawd/pile-sprites.js';
-import { pileCostumes } from '../src/clawd/pile-costume-art.js';
-import { createAppearance } from '../src/shell/appearance.js';
+import { halloweenPileCells } from '../src/clawd/pile-costume-art.js';
+import { christmasPileCells } from '../src/themes/noel/noel-pile-art.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
 import { mountRecents } from '../src/shell/recents.js';
 import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
@@ -1034,7 +1034,7 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
     const chat = doc.createElement('div'); chat.id = 'chat';
     doc.body.append(header, sheld, chat);
     const prefs = createPrefs(win);
-    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs, welcome: { onPaint: () => () => {} } });
+    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs, welcome: { onPaint: () => () => {} }, dressPile() {} });
     assert.equal(prefs.hasStored('noel'), false);
     assert.equal(prefs.get('noel'), isChristmasSeason());
     assert.deepEqual(prefs.groups().flatMap(g => g.theme || []), [{ key: 'noel', label: '圣诞' }], 'theme packs are listed for the preferences page');
@@ -1049,7 +1049,7 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
     const chat = doc.createElement('div'); chat.id = 'chat';
     doc.body.append(header, sheld, chat);
     const prefs = createPrefs(win);
-    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs, welcome: { onPaint: () => () => {} } });
+    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs, welcome: { onPaint: () => () => {} }, dressPile() {} });
     assert.equal(prefs.get('noel'), expected);
     dispose();
   }
@@ -1077,12 +1077,14 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
       return () => { welcomeListener = null; };
     },
   };
+  let dress = null;
   const dispose = mountNoel({
     doc,
     port: { subscribe: () => () => {} },
     lane: createImmediateLane(),
     prefs,
     welcome,
+    dressPile: load => { dress = load; },
   });
 
   // Trigger stylesheet load event to mount Noel DOM
@@ -1097,7 +1099,18 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
   assert.ok(header.querySelector('.nv95-led-host'));
   assert.ok(sheld.querySelector('.nv95-snow'));
 
+  // 小 Clawd 跟着主题换装，选了不换装、关了装饰或关了主题就脱掉。
+  assert.equal(typeof dress, 'function');
+  for (const [key, off, on] of [['noelClawd', 'off', 'santa'], ['decorations', false, true], ['noel', false, true]]) {
+    prefs.set(key, off);
+    assert.equal(dress, null, key + ' 关掉后要脱掉');
+    prefs.set(key, on);
+    if (key === 'noel') doc.head.querySelector('link').dispatchEvent({ type: 'load', bubbles: false });
+    assert.equal(typeof dress, 'function', key + ' 打开后要穿回');
+  }
+
   dispose();
+  assert.equal(dress, null);
   assert.equal(doc.head.querySelector('link'), null, 'dispose removes stylesheet link');
   assert.equal(hero.querySelector('.nv95-cover-issue'), null, 'dispose removes welcome nodes');
   assert.equal(header.querySelector('.nv95-led-host'), null);
@@ -1290,28 +1303,12 @@ test('select-menu: takes over dropdowns only, and leaves card content and list b
   assert.equal(press({ tagName: 'INPUT' }), false);
 });
 
-test('clawd costumes: each one draws its own art and switches its own attribute and stylesheet', () => {
+test('clawd costumes: each companion gets its own art per costume', () => {
   for (const id of ['cowboy', 'wizard', 'shades']) {
-    const looks = [null, pileCostumes.halloween, pileCostumes.christmas].map(costume => pileArt(id, { eyes: 'open', pose: 'stand' }, costume));
+    const looks = [null, halloweenPileCells, christmasPileCells].map(costume => pileArt(id, { eyes: 'open', pose: 'stand' }, costume));
     assert.equal(new Set(looks).size, 3, id + ' 的三种样子不能共用缓存');
     assert.ok(looks.every(look => !look.includes('undefined')), id + ' 用到了没有定义的颜色');
   }
-
-  const { doc, win } = createFakeDom({ storage: createStorage({ 'cw3:christmas': 'on' }) });
-  win.matchMedia = () => ({ matches: false, addEventListener() {} });
-  win.navigator = { userAgent: '' };
-  const root = doc.documentElement, prefs = createPrefs(win);
-  const appearance = createAppearance({ doc, win, root, prefs, signal: new AbortController().signal });
-  const sheets = () => doc.head.querySelectorAll('link').map(link => String(link.href).split('/').at(-1));
-  assert.deepEqual([root.dataset.cwnChristmas, root.dataset.cwnHalloween], ['on', undefined]);
-  assert.deepEqual(sheets(), ['clawd-christmas-art.css']);
-  prefs.set('christmas', false);
-  prefs.set('halloween', true);
-  appearance.paintCostume();
-  assert.deepEqual([root.dataset.cwnChristmas, root.dataset.cwnHalloween], [undefined, 'on']);
-  appearance.dispose();
-  assert.equal(root.dataset.cwnHalloween, undefined);
-  assert.deepEqual(sheets(), []);
 });
 
 test('clawd-pile: a released piece and the piece it was holding fall instead of jumping', () => {

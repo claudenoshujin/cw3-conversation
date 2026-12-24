@@ -49,11 +49,10 @@ const CORE_GROUPS = [
    ['motion', '待机动效', true, null, { legacy: ['motion'] }],
    ['decorations', '显示装饰', true, null, { legacy: ['decorations'] }],
    ['halloween', '万圣节 Clawd', false, null, { legacy: ['halloween'] }],
-   ['christmas', '圣诞 Clawd', false],
    ['halloweenMotion', '节日动画', true],
   ],
   deps: {
-   halloweenMotion: s => s.halloween || s.christmas,
+   halloweenMotion: s => s.halloween === true,
   },
  },
  {

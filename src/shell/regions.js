@@ -21,6 +21,8 @@ import { mountClawd } from '../clawd/clawd.js';
 import { createClawdScroll } from '../clawd/clawd-scroll.js';
 import { retainTavernCards } from '../host/tauritavern.js';
 
+const halloweenDress = () => import('../clawd/pile-costume-art.js').then(art => art.halloweenPileCells);
+
 const ICON = {
   menu: '<path d="M5 7h14M5 12h14M5 17h14"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
@@ -188,13 +190,9 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   placeholderWatch.observe(port.nodes().textarea, { attributes: true, attributeFilter: ['placeholder'] });
   off.push(() => placeholderWatch.disconnect());
 
-  off.push(prefs.subscribe(['genTimer', 'halloween', 'christmas', 'layout', 'story'], (key, value) => {
+  off.push(prefs.subscribe(['genTimer', 'halloween', 'layout', 'story'], (key, value) => {
     if (key === 'genTimer') clock.setting(value);
-    else if (key === 'halloween' || key === 'christmas') {
-      // 两套装扮只穿一套，后打开的算数。
-      if (value) prefs.set(key === 'halloween' ? 'christmas' : 'halloween', false);
-      appearance.paintCostume();
-    }
+    else if (key === 'halloween') appearance.paintCostume();
     else if (key === 'layout') rail.syncMode();
     else {
       paintHeader();
@@ -233,6 +231,10 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   });
   off.push(scroll.dispose);
 
+  // 万圣节是用户自己打开的，优先于主题带的装扮。
+  let themeDress = null;
+  const pileDress = () => prefs.get('halloween') ? halloweenDress : themeDress;
+
   const composer = mountComposer({
     doc, win, root, chat, port, lane,
     go: drawerHost.go,
@@ -243,13 +245,13 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
       const updatePile = () => {
         const ticket = ++pileGeneration;
         if (!prefs.get('pile') || !prefs.get('clawd')) { clawd.setPile(null); pile?.dispose(); pile = null; return; }
-        if (pile) { pile.setMotion(root.dataset.cwnMotion === 'on'); pile.setAppearance(appearance.costume(), root.dataset.cwnTheme === 'night'); return; }
+        if (pile) { pile.setMotion(root.dataset.cwnMotion === 'on'); pile.setAppearance(pileDress(), root.dataset.cwnTheme === 'night'); return; }
         void import('../clawd/clawd-pile.js').then(({ mountClawdPile }) => {
           if (ticket !== pileGeneration) return;
           pile = mountClawdPile({
             doc, win, form, lane, large: clawd.button,
             motion: root.dataset.cwnMotion === 'on',
-            costumeName: appearance.costume(),
+            dress: pileDress(),
             night: root.dataset.cwnTheme === 'night',
             suspended: petScroll.state().hidden,
             onSupportLost: clawd.supportLost,
@@ -285,6 +287,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
 
   return {
     welcome,
+    dressPile(load) { themeDress = load; appearance.refreshClawd(); },
     dispose() {
       lifetime.abort();
       off.forEach(fn => fn());

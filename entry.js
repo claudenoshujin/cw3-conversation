@@ -19,7 +19,7 @@ if (!window.__cwClean) {
     const port = createNativePort(doc, () => window.SillyTavern.getContext());
     const lane = createLane(window);
     const app = mountRegions({ doc, window, port, lane, prefs });
-    const noel = mountNoel({ doc, port, lane, prefs, welcome: app.welcome });
+    const noel = mountNoel({ doc, port, lane, prefs, welcome: app.welcome, dressPile: app.dressPile });
     const extensionManager = mountExtensionManager(doc);
     const secondaryUI = mountSecondaryUI(doc);
     window.__cwClean = {
