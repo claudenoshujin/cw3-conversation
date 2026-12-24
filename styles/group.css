@@ -21,6 +21,8 @@ html[data-cwn] [data-cwn-group-manager] .c100-group-tabs {display:none;}
 html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box] {
  box-sizing:border-box;min-inline-size:0;max-inline-size:100%;border:1px solid var(--g-line);
  border-radius:var(--cwn-r-md);background:var(--g-card);box-shadow:none;
+ /* 标题和内容各自带内边距，这里去掉公共折叠卡片的那份，免得叠成两层。 */
+ padding:0!important;
 }
 html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box=settings] {flex:1 0 100%;order:5;}
 html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box=members],
@@ -170,7 +172,6 @@ html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] #rm_group_members 
  flex:1 0 100%!important;flex-wrap:wrap!important;
 }
 html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] .group_pagination .paginationjs-nav {white-space:nowrap;font-size:var(--cwn-fs-xs);}
-html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] .group_pagination select {max-inline-size:68px;}
 html[data-cwn][data-cwn-mode=mobile] [data-cwn-group-manager] #rm_group_add_members .group_member_name {
  width:auto!important;min-width:0;flex:1 1 auto!important;margin:0!important;padding:0!important;
 }
@@ -191,7 +192,7 @@ html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block .group_pagination 
 }
 html[data-cwn] [data-cwn-group-manager] .group_pagination .paginationjs {
  box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
- gap:var(--cwn-sp-xs);float:none;max-inline-size:100%;padding:var(--cwn-sp-xs) 0;
+ gap:var(--cwn-sp-xs);float:none;inline-size:100%;padding:var(--cwn-sp-xs) 0;
 }
 html[data-cwn] [data-cwn-group-manager] .group_pagination :is(.paginationjs-pages,.paginationjs-nav,.paginationjs-size-changer) {
  display:flex;align-items:center;float:none;margin:0;padding:0;min-inline-size:0;
@@ -219,6 +220,7 @@ html[data-cwn] [data-cwn-group-manager] .group_pagination .paginationjs-pages li
 html[data-cwn] [data-cwn-group-manager] .group_pagination .paginationjs-pages li.disabled a {opacity:.42;cursor:default;}
 html[data-cwn] [data-cwn-group-manager] .group_pagination .paginationjs-size-changer select {
  box-sizing:border-box;min-block-size:var(--cwn-ctl-sm);margin:0;padding:0 var(--cwn-sp-sm);min-inline-size:4.2em;
+ field-sizing:content;
  color:var(--cwn-ink);background:var(--cwn-card);border:1px solid var(--cwn-line);
  border-radius:var(--cwn-r-sm);font:500 var(--cwn-fs-xs)/1.15 var(--cwn-sans);box-shadow:none!important;
 }
@@ -391,16 +393,7 @@ html[data-cwn] [data-cwn-group-manager] #rm_group_add_members_pagination .pagina
  display:flex;align-items:center;justify-content:center;inline-size:var(--c102-page-btn);block-size:var(--cwn-ctl-sm);
 }
 html[data-cwn] [data-cwn-group-manager] #rm_group_add_members_pagination .paginationjs-size-changer {
- grid-area:size;justify-self:end;position:relative;min-block-size:var(--cwn-ctl-sm);
-}
-html[data-cwn] [data-cwn-group-manager] #rm_group_add_members_pagination .paginationjs-size-changer::after {
- content:"";position:absolute;inline-size:11px;block-size:11px;inset-inline-end:6px;
- top:50%;transform:translateY(-50%);color:var(--cwn-muted);background:currentColor;
- mask:var(--c101-down) center / contain no-repeat;pointer-events:none;
-}
-html[data-cwn] [data-cwn-group-manager] #rm_group_add_members_pagination .paginationjs-size-changer select {
- appearance:none;-webkit-appearance:none;block-size:var(--cwn-ctl-sm);min-block-size:var(--cwn-ctl-sm);
- inline-size:62px;min-inline-size:0;max-inline-size:none;padding:0 17px 0 var(--cwn-sp-sm);
+ grid-area:size;justify-self:end;min-block-size:var(--cwn-ctl-sm);
 }
 html[data-cwn] [data-cwn-group-manager] #rm_group_members .group_member_icon {
  --c102-control:var(--cwn-ctl-sm); --c102-control-gap:var(--cwn-sp-xs);
@@ -428,11 +421,9 @@ html[data-cwn] [data-cwn-group-manager] #rm_group_members .group_member_icon [da
 html[data-cwn] [data-cwn-group-manager] #rm_group_members .group_member_icon [data-action=remove]::before {--c102-member-glyph:var(--c102-close);}
 @media(max-width:355px) {
  html[data-cwn] [data-cwn-group-manager] #rm_group_add_members_pagination > .paginationjs {
-  --c102-page-btn:28px;--c102-page-gap:1px;
+  --c102-page-btn:24px;--c102-page-gap:1px;
   grid-template-columns:max-content minmax(0,1fr) max-content;column-gap:var(--cwn-sp-xs);
  }
- html[data-cwn] [data-cwn-group-manager] #rm_group_add_members_pagination .paginationjs-size-changer select {inline-size:53px;padding-inline:5px 16px;}
- html[data-cwn] [data-cwn-group-manager] #rm_group_add_members_pagination .paginationjs-size-changer::after {inset-inline-end:4px;}
  html[data-cwn] [data-cwn-group-manager] #rm_group_members .group_member_icon {--c102-control:30px;--c102-control-gap:3px;}
 }
 
