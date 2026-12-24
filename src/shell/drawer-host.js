@@ -10,6 +10,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   let extensionLease = null, settingsOff = null, nativeClose = null, nativeCloseLife = null;
   let extraWatch = null, extraToggle = null, extraClose = null, extraCloseLife = null;
   let finishClosing = null, closingKey = null;
+  let opener = null;
 
   // The preset overlay changes only its host/header/rail. Avoid marking the body or chat subtree.
   function paintPresetSurface(open) {
@@ -77,8 +78,16 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
     route(key, initialPlugin);
   }
 
+  // 关闭设置后把键盘焦点还给打开它的按钮；用户已经点到别处就不抢。手机上还焦点可能弹出键盘，所以跳过。
+  function returnFocus(panel) {
+    const lost = doc.activeElement === doc.body || panel.contains(doc.activeElement);
+    if (lost && opener?.isConnected && root.dataset.cwnMode !== 'mobile') opener.focus({ preventScroll: true });
+    opener = null;
+  }
+
   function route(key, initialPlugin = '') {
     const from = panelKey;
+    if (!from) opener = doc.activeElement;
     if (presetOff && panelKey === 'presets') { presetOff(); presetOff = null; paintPresetSurface(false); }
     clearExtra();
     port.closeOtherDrawers(key);
@@ -117,6 +126,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
         if (!from) fadeDialog(panel, 'in');
       }
       if (panelKey !== 'presets' && presetOff) { presetOff(); presetOff = null; paintPresetSurface(false); }
+      if (!panelKey) returnFocus(panel);
     }
 
     if (panel) {

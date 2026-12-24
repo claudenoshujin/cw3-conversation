@@ -37,7 +37,7 @@ export function drawerNavigation(doc,active,go,signal,{mountIn=doc.body}={}){
  q.addEventListener('input',e=>{if(!composing&&!e.isComposing)filterLinks();},{signal});
  q.addEventListener('keydown',e=>{if(!composing&&!e.isComposing&&e.keyCode!==229&&e.key==='Enter')nav.querySelector('button:not([hidden])')?.click()},{signal});
  doc.addEventListener('keydown',e=>{
-  if(e.ctrlKey&&e.key.toLowerCase()==='k'&&nav.clientWidth&&!doc.querySelector('dialog[open]')){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&nav.clientWidth&&!doc.querySelector('dialog[open]')){
     e.preventDefault();e.stopImmediatePropagation();q.focus();q.select()
   }
  },{signal,capture:true});

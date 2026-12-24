@@ -114,7 +114,8 @@ export function createNativePort(doc, context) {
     }
     return saveCwPinStore(cw);
   }
-  function syncPinnedRename(first,second){
+  /** 读出改名事件涉及的聊天；置顶和收藏都靠它跟着改名。 */
+  function renamedChat(first,second){
     let oldFile='',newFile='',group='',avatar='';
     if(first&&typeof first==='object'){
       oldFile=String(first.oldFileName??first.oldName??first.old??'');
@@ -128,9 +129,19 @@ export function createNativePort(doc, context) {
     }
     oldFile=oldFile.replace(/\.jsonl$/i,'');
     newFile=newFile.replace(/\.jsonl$/i,'');
-    if(!oldFile||!newFile||oldFile===newFile)return false;
+    if(!oldFile||!newFile||oldFile===newFile)return null;
     if(!group&&!avatar){const owner=chatIdentity();group=owner.group;avatar=owner.avatar;}
-    if(!group&&!avatar)return false;
+    return group||avatar?{group,avatar,file:oldFile,newFile}:null;
+  }
+  /** 删除事件只带文件名，归属按当前聊天算。 */
+  function deletedChat(target,isGroup=false){
+    const file=String(typeof target==='string'?target:(target?.file_name??target?.file??target?.id??'')).replace(/\.jsonl$/i,'');
+    const owner=chatIdentity(), group=isGroup?owner.group:'', avatar=isGroup?'':owner.avatar;
+    return file&&(group||avatar)?{group,avatar,file}:null;
+  }
+  function syncPinnedRename(first,second){
+    const moved=renamedChat(first,second);if(!moved)return false;
+    const {group,avatar,file:oldFile,newFile}=moved;
     const oldKey=pinKey({group,avatar,file:oldFile}), newKey=pinKey({group,avatar,file:newFile});
     const cw=cwPinStore();
     let changed=false;
@@ -147,11 +158,8 @@ export function createNativePort(doc, context) {
     return changed?saveCwPinStore(cw):false;
   }
   function syncPinnedDelete(target,isGroup=false){
-    const file=String(typeof target==='string'?target:(target?.file_name??target?.file??target?.id??'')).replace(/\.jsonl$/i,'');
-    if(!file)return false;
-    const owner=chatIdentity(), group=isGroup?owner.group:'', avatar=isGroup?'':owner.avatar;
-    if(!group&&!avatar)return false;
-    const key=pinKey({group,avatar,file}), cw=cwPinStore();
+    const gone=deletedChat(target,isGroup);if(!gone)return false;
+    const key=pinKey(gone), cw=cwPinStore();
     let changed=false;
     if(Object.hasOwn(cw.pinned,key)){delete cw.pinned[key];changed=true;}
     if(Object.hasOwn(cw.unpinned,key)){delete cw.unpinned[key];changed=true;}
@@ -502,7 +510,7 @@ export function createNativePort(doc, context) {
       ctl.value=String(next);doc.defaultView.jQuery(ctl).trigger('input',{forced:true});
       ctl.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));return true;
     },
-    recentReady,readRecents,activeRecent,followRecent,closeArchiveHint,isPinned,pinnedSnapshot:()=>{const view=pinStore();return record=>Object.hasOwn(view,pinKey(record));},togglePinned,syncPinnedRename,syncPinnedDelete,nodes,
+    recentReady,readRecents,activeRecent,followRecent,closeArchiveHint,isPinned,pinnedSnapshot:()=>{const view=pinStore();return record=>Object.hasOwn(view,pinKey(record));},togglePinned,syncPinnedRename,syncPinnedDelete,renamedChat,deletedChat,nodes,
     context: () => context(),
     autoScroll: () => {
       const pu = context()?.powerUserSettings;

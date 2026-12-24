@@ -16,6 +16,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const head=make('div','cwn-preset-top');header.append(title,close);
  const promptTab=button('cwn-preset-tab','提示词',()=>{change('prompts');slideMark(configTab,promptTab)});
  const configTab=button('cwn-preset-tab','参数',()=>{change('parameters');slideMark(promptTab,configTab)});tabs.append(promptTab,configTab);
+ tabs.setAttribute('role','tablist');for(const tab of [promptTab,configTab])tab.setAttribute('role','tab');
  head.append(header,tabs,search);panel.prepend(head);
  const win=doc.defaultView, shell=doc.documentElement, editor=doc.getElementById('completion_prompt_manager_popup');
  // TT shrinks its WebView when the IME opens. Scroll only the native prompt drawer.
@@ -71,6 +72,8 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const query=s=>panel.querySelector(s);
  const invoke=(icon,label,selector,warn=false)=>({icon,label,warn,disabled:!query(selector)||query(selector).matches('[disabled],.disabled'),run:()=>query(selector)?.click()});
  const select=()=>query('#settings_preset_openai');
+ // 酒馆只在聊天补全接口下显示提示词列表，其他接口时列表留空或被隐藏。
+ const mainApi=doc.getElementById('main_api'),noPrompts=()=>mainApi?.value!=='openai';
  const manage=()=>[
    invoke('edit','重命名当前预设','[data-preset-manager-rename="openai"]'),
    invoke('clone','另存为','#new_oai_preset'),
@@ -93,11 +96,13 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  function reflect(){
    const s=select(),name=s?.selectedOptions[0]?.textContent?.trim()||'当前预设';
    if(pick.textContent!==name){pick.replaceChildren(make('span','c89-current',name));pick.title=name;pick.insertAdjacentHTML('beforeend',icons.v)}
-   const visible=!!s&&!panel.classList.contains('ap-panel-covering');
+   // 顶栏的预设名和保存只管聊天补全预设，其他接口的预设在「参数」里。
+   save.hidden=noPrompts()||!query('#update_oai_preset');
+   const visible=!!s&&!noPrompts()&&!panel.classList.contains('ap-panel-covering');
    call.hidden=pick.hidden=!visible;
    if(panel.hasAttribute('data-cwn-pick')!==visible)panel.toggleAttribute('data-cwn-pick',visible);
  }
- const save=button('cwn-preset-save','保存预设',()=>query('#update_oai_preset')?.click());save.hidden=!query('#update_oai_preset');
+ const save=button('cwn-preset-save','保存预设',()=>query('#update_oai_preset')?.click());
  header.insertBefore(save,close);
  header.insertBefore(pick,save);header.insertBefore(call,save);
  panel.addEventListener('change',reflect,{signal:active});reflect();
@@ -116,11 +121,9 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  ]));more.innerHTML=icons.more;more.setAttribute('aria-label','提示词操作');
  const label=make('span','cwn-preset-amount');promptTab.append(label);
  const read=()=>{const list=target?.querySelectorAll('li[data-pm-identifier]')||[];const value='  '+(target?.querySelectorAll('li[data-pm-identifier] .fa-toggle-on').length||0)+' / '+list.length;if(label.textContent!==value)label.textContent=value};
- // 酒馆只在聊天补全接口下显示提示词列表，其他接口时列表留空或被隐藏。
- const mainApi=doc.getElementById('main_api'),noPrompts=()=>mainApi?.value!=='openai';
  const empty=make('p','cwn-preset-empty','当前接口没有提示词列表，可在「参数」中调整。');
  const live=()=>panel.toggleAttribute('data-cwn-compact-list',!!target?.querySelector('.completion_prompt_manager_footer .fa-plus-square'));
- const syncSupport=()=>{const none=noPrompts();empty.hidden=!none;bar.hidden=label.hidden=none;};
+ const syncSupport=()=>{const none=noPrompts();empty.hidden=!none;bar.hidden=label.hidden=none;reflect();};
  live();read();syncSupport();mainApi?.addEventListener('change',syncSupport,{signal:active});
  target?.addEventListener('click',e=>{
    const name=e.target.closest('.prompt-manager-inspect-action');if(!name||panel.hasAttribute('data-cwn-arrange')||e.altKey)return;
@@ -215,7 +218,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    else onClose();
    e.preventDefault();
  },{signal:active});
- change('prompts');
+ change(noPrompts()?'parameters':'prompts');
  return ()=>{chromeMode.disconnect();changeList.disconnect();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor?.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
    for(const node of blocked)node.inert=false;
    if(blocked.length){panel.removeAttribute('aria-modal');panel.removeAttribute('role');panel.removeAttribute('aria-label');}

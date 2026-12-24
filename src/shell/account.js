@@ -28,7 +28,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    menu.style.bottom='auto';menu.style.left=Math.max(8,Math.min(r.left,win.innerWidth-260))+'px';menu.style.top='0px';const align=()=>{if(!menu)return;const n=menu.getBoundingClientRect();menu.style.top=(parseFloat(menu.style.top)-n.top+Math.max(8,r.top-8-n.height))+'px'};const resize=new ResizeObserver(align);resize.observe(menu);scope.addEventListener('abort',()=>resize.disconnect(),{once:true});
    const row=(title,fn,desc)=>option(menu,title,fn,scope,desc);
    const glyphRow=(glyph,title,fn,desc)=>{const mark=doc.createElement('span');mark.className='cwn-svg';mark.innerHTML=menuGlyphs[glyph];row(title,fn,desc).prepend(mark)};
-   const pageRow=([key,title])=>row(title,()=>{close();go(key)}).prepend(routeIcon(doc,key));
+   const pageRow=([key,title])=>row(title,()=>{close(true);go(key)}).prepend(routeIcon(doc,key));
    const enter=(title,fn)=>{menu.replaceChildren();const back=row('‹  '+title,home);back.classList.add('c87-subhead');back.focus();fn()};
    const people=async()=>{const label=row('读取中…',()=>{});label.disabled=true;
     try{
@@ -37,8 +37,8 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
      if(scope.aborted||!label.isConnected)return;label.remove();
      for(const item of data){
       const user=port.context()?.powerUserSettings?.personas?.[item]||item.replace(/\.[^/.]+$/,'');
-      const b=row(user,async()=>{if(item===api.user_avatar){close();return}b.disabled=true;
-        try{await api.setUserAvatar(item);close();refreshPersona();paintHeader()}
+      const b=row(user,async()=>{if(item===api.user_avatar){close(true);return}b.disabled=true;
+        try{await api.setUserAvatar(item);close(true);refreshPersona();paintHeader()}
         catch{b.disabled=false;win.toastr?.warning?.('无法切换，请在用户角色设置中重试。')}
       },item===api.user_avatar?'✓':'');
       const image=doc.createElement('img');image.alt='';image.src=api.getUserAvatar(item);b.prepend(image)

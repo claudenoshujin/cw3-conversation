@@ -68,7 +68,9 @@ export function mountRailSearch({doc,win,port,rail,brand,lane,onChoose}){
    }
    function update(){
      cancelWork();query=input.value.trim();items=new Map();list.replaceChildren();
-     note.textContent=query?'正在准备搜索…':'输入要找的文字';if(!query)return;
+     // 单个字会命中大量聊天，等用户按回车再搜。
+     const short=[...query].length<2;
+     note.textContent=!query?'输入要找的文字':short?'继续输入，或按回车搜索':'正在准备搜索…';if(short)return;
      const ticket=generation;timer=win.setTimeout(()=>{timer=0;void run(ticket);},350);
    }
    // Only committed text should start a search across all characters.
@@ -76,7 +78,7 @@ export function mountRailSearch({doc,win,port,rail,brand,lane,onChoose}){
    input.addEventListener('compositionstart',()=>{composing=true;cancelWork();},{signal});
    input.addEventListener('compositionend',()=>{composing=false;update();},{signal});
    input.addEventListener('input',e=>{if(!composing&&!e.isComposing)update();},{signal});
-   input.addEventListener('keydown',e=>{if(!composing&&!e.isComposing&&e.keyCode!==229&&e.key==='Enter'&&timer){e.preventDefault();win.clearTimeout(timer);timer=0;void run(generation);}},{signal});
+   input.addEventListener('keydown',e=>{if(!composing&&!e.isComposing&&e.keyCode!==229&&e.key==='Enter'&&query&&!queryController&&!items.size){e.preventDefault();win.clearTimeout(timer);timer=0;void run(generation);}},{signal});
    dismiss.addEventListener('click',()=>close(true),{signal});
    for(const part of [box,panel])part.addEventListener('keydown',e=>{if(!composing&&!e.isComposing&&e.keyCode!==229&&e.key==='Escape'){e.stopPropagation();close(true);}},{signal});
    list.addEventListener('click',e=>{const k=e.target.closest('[data-cwn-result]')?.dataset.cwnResult;

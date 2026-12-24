@@ -441,7 +441,7 @@ html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] :is
 
 html[data-cwn] .r6-preferences .c173-quote-control{width:auto}
 
-html[data-cwn] .r6-preferences .c173-quote-preview[data-c173-preview-muted]{color:var(--muted)}
+html[data-cwn] .r6-preferences .c173-quote-preview[data-c173-preview-muted]{color:var(--SmartThemeQuoteColor)}
 
 /* 格式指引、系统提示词是整块借来的原生页面，这里把它排成和其他页一样的间距。 */
 html[data-cwn] #AdvancedFormatting .cwn-r86-page div:has(>#instruct_names_behavior){margin-top:8px}

@@ -99,7 +99,8 @@ export function mountQuotes({doc,win,chat,header,port,lane,onNavigate}){
    const source=port.findUniqueMessage(q);
    if(!source){notify('warning','找不到唯一的原消息，收藏本身仍保留。');return;}
    const row=await port.revealMessage(source);
-   if(!row||ticket!==epoch||signal.aborted)return;
+   if(ticket!==epoch||signal.aborted)return;
+   if(!row){notify('warning','原消息没有加载出来，请稍后再试。');return;}
    if(!clean(row.querySelector('.mes_text')?.textContent).includes(clean(q.text))){notify('warning','原消息中找不到这句话。');return;}
    onNavigate?.();close(false);chat.scrollTop+=row.getBoundingClientRect().top-chat.getBoundingClientRect().top-20;
    if(highlight)highlight.classList.remove('cwn-quote-highlight');

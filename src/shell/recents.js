@@ -20,13 +20,25 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
      for(const v of Array.isArray(data)?data:[])if(v?.file_name&&(v?.avatar||v?.group))stars.set(recordKey(v),v);
    }catch{}
  }
+ function saveStars(next){
+   try{win.localStorage.setItem(storage(),JSON.stringify([...next.values()]));stars=next;return true;}
+   catch{win.toastr?.warning?.('收藏状态未保存。');return false;}
+ }
  function setStar(item){
    if(!storage())return;
    const k=recordKey(item), next=new Map(stars);
    if(next.has(k))next.delete(k);else next.set(k,ref(item));
-   try{win.localStorage.setItem(storage(),JSON.stringify([...next.values()]));stars=next;}
-   catch{win.toastr?.warning?.('收藏状态未保存。');return;}
+   if(!saveStars(next))return;
    if(starOnly&&dirty)void load();else paint();
+ }
+ /** 收藏按文件名记录，聊天改名或删除后跟着更新；侧栏没打开过时先读出收藏。 */
+ async function followStar(chat){
+   if(!chat)return;
+   if(!account){account=await port.currentAccount();readStars();}
+   const key=recordKey(chat);if(!stars.has(key))return;
+   const next=new Map(stars);next.delete(key);
+   if(chat.newFile){const moved=ref({...chat,file:chat.newFile});next.set(recordKey(moved),moved);}
+   saveStars(next);
  }
  function prettyDate(date){
    const ms=parseRecentTime(date);if(ms===null)return '更早';
@@ -58,7 +70,7 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    menu.style.left=Math.min(win.innerWidth-b.width-8,Math.max(8,a.right-b.width))+'px';
    menu.style.top=(a.bottom+b.height+8>win.innerHeight?Math.max(8,a.top-b.height-4):a.bottom+4)+'px';
    doc.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!anchor.contains(e.target))closeMenu();},{capture:true,signal:scope});
-   doc.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeMenu();anchor.focus();}},{signal:scope});
+   doc.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeMenu();anchor.focus();}},{capture:true,signal:scope});
    container.addEventListener('scroll',closeMenu,{signal:scope,passive:true});menu.firstElementChild?.focus();
  }
  function create(item){
@@ -79,11 +91,9 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
  }
  function buildErrorNotice(compact){
    const box=make('div','cwn-recent-error');box.setAttribute('role','status');
-   box.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:'+(compact?'6px 10px':'10px')+';margin:0 6px;border:1px solid var(--cwn-line);border-radius:9px;background:var(--cwn-card);color:var(--cwn-muted);font:400 12.5px/1.4 var(--cwn-sans)';
+   box.toggleAttribute('data-compact',compact);
    const text=make('span','',compact?'刷新失败，显示上次缓存':'最近对话加载失败');
-   text.style.cssText='min-width:0;flex:1;overflow-wrap:anywhere';
    const retry=make('button','cwn-recent-retry','重试');retry.type='button';
-   retry.style.cssText='flex:none;padding:4px 9px;border:1px solid var(--cwn-line);border-radius:7px;color:var(--cwn-ink);font:500 12px/1.2 var(--cwn-sans)';
    retry.addEventListener('click',()=>{dirty=true;void load();});
    box.append(text,retry);
    return box;
@@ -167,9 +177,9 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
  filter.addEventListener('click',()=>{starOnly=!starOnly;filter.setAttribute('aria-pressed',String(starOnly));filter.textContent=starOnly?'收藏 ▾':'全部 ▾';paint();},{signal});
  const reload=()=>{terminalPending=false;dirty=true;if(visible)void load();};
  const off=port.subscribe(['APP_READY','CHAT_CHANGED'],reload);
- const offRenamed=port.subscribe(['CHAT_RENAMED'],(a,b)=>{port.syncPinnedRename?.(a,b);reload();});
- const offDeleted=port.subscribe(['CHAT_DELETED'],a=>{port.syncPinnedDelete?.(a,false);reload();});
- const offGroupDeleted=port.subscribe(['GROUP_CHAT_DELETED'],a=>{port.syncPinnedDelete?.(a,true);reload();});
+ const offRenamed=port.subscribe(['CHAT_RENAMED'],(a,b)=>{port.syncPinnedRename(a,b);void followStar(port.renamedChat(a,b)).then(reload);});
+ const offDeleted=port.subscribe(['CHAT_DELETED'],a=>{port.syncPinnedDelete(a,false);void followStar(port.deletedChat(a,false)).then(reload);});
+ const offGroupDeleted=port.subscribe(['GROUP_CHAT_DELETED'],a=>{port.syncPinnedDelete(a,true);void followStar(port.deletedChat(a,true)).then(reload);});
  const offTerminal=port.subscribe(['GENERATION_ENDED'],()=>{terminalPending=true;refreshCurrent();});
  return {show,dispose(){show(false);life.abort();off();offRenamed();offDeleted();offGroupDeleted();offTerminal();rows.clear();list.remove();filter.remove();}};
 }

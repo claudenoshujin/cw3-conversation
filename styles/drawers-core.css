@@ -397,7 +397,7 @@ html[data-cwn-font=serif] #chat .mes_text{font-family:"Songti SC",SimSun,serif!i
 html[data-cwn-font=sans] #chat .mes_text{font-family:var(--cwn-sans)!important}
 html[data-cwn-quote-tone=off] #chat .mes_text q{color:inherit!important}
 html[data-cwn-mode=mobile] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{gap:clamp(0px,1vw,4px)!important}
-html[data-cwn-mode=mobile] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.cwn-row-roll){height:35px!important;width:clamp(27px,8.8vw,36px)!important}
+html[data-cwn-mode=mobile] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.cwn-row-roll){height:35px!important;width:clamp(27px,8.8vw,36px)!important;flex-shrink:1!important}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recent-wrap .cwn-recent-row{min-height:47px}
 
 /* R86  /  second pass: mounted ST against the R5/R11 reference, not a reskin of the native drawer. */
@@ -469,6 +469,10 @@ html[data-cwn] #sheld #chat>.mes .mes_buttons :is(.mes_copy,.mes_narrate,.mes_ed
 html[data-cwn] #cwn-rail .cwn-history{font-size:var(--cwn-fs-sm)}
 html[data-cwn] #cwn-rail .cwn-recents .cwn-recent-filter{margin-left:auto;display:flex;padding:2px 8px;margin-top:-29px;margin-bottom:8px;position:relative}
 html[data-cwn] #cwn-rail .cwn-recent-empty-note{margin:0;padding:6px 8px;color:var(--cwn-muted);font:400 var(--cwn-fs-sm)/1.5 var(--cwn-sans)}
+html[data-cwn] #cwn-rail .cwn-recent-error{display:flex;align-items:center;gap:8px;padding:10px;margin:0 6px;border:1px solid var(--cwn-line);border-radius:9px;background:var(--cwn-card);color:var(--cwn-muted);font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)}
+html[data-cwn] #cwn-rail .cwn-recent-error[data-compact]{padding-block:6px}
+html[data-cwn] #cwn-rail .cwn-recent-error>span{flex:1;min-width:0;overflow-wrap:anywhere}
+html[data-cwn] #cwn-rail .cwn-recent-retry{flex:none;padding:4px 9px;border:1px solid var(--cwn-line);border-radius:7px;color:var(--cwn-ink);font:500 var(--cwn-fs-xs)/1.2 var(--cwn-sans)}
 html[data-cwn] #cwn-rail .cwn-recents{overflow:visible}
 html[data-cwn] #cwn-rail .cwn-recents .cwn-recent-items{min-height:0;max-height:100%;overflow-y:auto;scrollbar-width:thin}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recents .cwn-recent-filter{margin-top:1px}
@@ -477,7 +481,7 @@ html[data-cwn-mode=mobile] #sheld #chat>.mes[is_user=true]>.mes_block>.mes_text{
 
 /* Mobile actions are kept clear of the native QR/voice slot. */
 html[data-cwn-mode=mobile] #cwn-rail .cwn-brand .cwn-desktop-search-label{display:inline!important;color:var(--cwn-muted);font-size:var(--cwn-fs-md)}
-html[data-cwn-mode=mobile] #cwn-rail .cwn-brand .cwn-rail-close{display:grid!important;place-items:center;width:33px;height:33px;align-self:center}
+html[data-cwn-mode=mobile] #cwn-rail .cwn-brand .cwn-rail-close{display:grid!important;place-items:center;width:40px;height:40px;margin:-3.5px;align-self:center}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-brand .cwn-rail-close svg{width:17px;height:17px}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-nav .cwn-foot-new .cwn-svg{display:grid;place-items:center;width:21px;height:21px;margin-inline:-.5px;border-radius:50%;background:var(--cwn-hover)}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-nav{min-height:60px;max-height:calc(100dvh - 330px);padding-top:5px;overflow-y:auto;flex-shrink:1}

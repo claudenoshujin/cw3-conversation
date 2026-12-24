@@ -11,6 +11,7 @@ import { mountCharacter } from '../src/drawers/pages/character.js';
 import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
+import { mountRecents } from '../src/shell/recents.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
 import { leave, slideMark } from '../src/core/motion.js';
 
@@ -1214,4 +1215,34 @@ test('motion: leave and slideMark respect the shared duration and never strand a
   assert.equal(tab.calls.length, 0, '首次显示和点当前项不播放');
   slideMark(make('200ms'), tab);
   assert.equal(tab.calls[0].pseudoElement, '::before');
+});
+
+test('recents: favorites follow chat rename and delete even before the rail is opened', async () => {
+  const key = 'cw3:chat-tools:me:favorites';
+  const star = (avatar, file) => ({ group: '', avatar, file_name: file + '.jsonl' });
+  const { doc, win, storage } = createFakeDom({
+    storage: createStorage({ [key]: JSON.stringify([star('Alice.png', 'A'), star('Bob.png', 'A')]) }),
+  });
+  const handlers = {};
+  const context = () => ({ characterId: 0, characters: [{ name: 'Alice', avatar: 'Alice.png' }], chatId: 'A' });
+  const native = createNativePort(doc, context);
+  const recents = mountRecents({
+    doc, win, container: doc.createElement('div'), onNativeChoice() {},
+    port: {
+      ...native,
+      currentAccount: async () => 'me',
+      subscribe(types, fn) { for (const type of types) handlers[type] = fn; return () => {}; },
+    },
+  });
+  const settle = () => new Promise(resolve => setTimeout(resolve));
+  const saved = () => JSON.parse(storage.getItem(key));
+
+  handlers.CHAT_RENAMED({ avatarId: 'Bob.png', oldFileName: 'A.jsonl', newFileName: 'B.jsonl' });
+  await settle();
+  assert.deepEqual(saved(), [star('Alice.png', 'A'), star('Bob.png', 'B')], '只改对应角色的收藏');
+
+  handlers.CHAT_DELETED('A');
+  await settle();
+  assert.deepEqual(saved(), [star('Bob.png', 'B')]);
+  recents.dispose();
 });
