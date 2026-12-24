@@ -2,11 +2,12 @@ import {icons} from '../../core/ui-icons.js';
 import {slideMark} from '../../core/motion.js';
 
 // Shared drawer DOM/lifecycle kit for pages under src/drawers/pages/.
-export function createPageKit({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,changePref,phone,menu,root,life,bridge,openNative,isVisible,onBack}){
+export function createPageKit(view){
+ const {doc,win,panel,menu,root}=view;
  const $=id=>doc.getElementById(id),host=doc.documentElement;
  const localNodes=[],loan=[],mobs=[],forget=[];
  const by=s=>panel.querySelector(s),many=(n,s)=>[...n.querySelectorAll(s)];
- let inner=new AbortController(),nativeBack=null;
+ let inner=new AbortController();
 
  function el(tag,cl='',text=null,parent=root){
   const n=doc.createElement(tag);
@@ -17,17 +18,15 @@ export function createPageKit({doc,win,key,panel,head,nav,chooser,close,port,go,
  }
  const D=(p,c='')=>el('div',c,null,p);
  function on(n,k,f,opt={}){
-  if(n)n.addEventListener(k,f,{signal:n.classList?.contains('r6back')?life.signal:inner.signal,...opt});
+  n.addEventListener(k,f,{signal:inner.signal,...opt});
  }
  function watch(n,fn,opts={childList:true}){
-  if(!n)return;
   const m=new win.MutationObserver(fn);
   m.observe(n,opts);
   mobs.push(m);
  }
  function borrow(parent,id){
   const n=typeof id==='string'?$(id):id;
-  if(!n?.parentNode||root.contains(n))return n;
   const stub=doc.createComment('cw3 mount');
   n.before(stub);
   loan.push([n,stub]);
@@ -37,11 +36,10 @@ export function createPageKit({doc,win,key,panel,head,nav,chooser,close,port,go,
  function btn(p,text,fn,cl=''){
   const b=el('button','r6btn '+cl,text,p);
   b.type='button';
-  on(b,'click',e=>{e.preventDefault();e.stopPropagation();fn?.(b,e)});
+  on(b,'click',e=>{e.preventDefault();e.stopPropagation();fn(b,e)});
   return b;
  }
  function svg(p,iconKey){
-  if(!icons[iconKey])return;
   const n=el('span','r6svg',null,p);
   n.innerHTML=icons[iconKey];
   return n;
@@ -57,22 +55,9 @@ export function createPageKit({doc,win,key,panel,head,nav,chooser,close,port,go,
   return b;
  }
  function simpleAction(p,iconKey,label,fn,cl=''){return glyph(btn(p,'',fn,cl),iconKey,label)}
- const missing=new Set();
- function warnMissing(label){
-  if(port?.warnMissing){port.warnMissing(label);return}
-  if(!label||missing.has(label))return;
-  missing.add(label);
-  console.warn('[CW] missing host element:',label);
- }
- function native(id){
-  const n=typeof id==='string'?$(id):id;
-  if(!n?.isConnected){if(typeof id==='string')warnMissing('#'+id);return false}
-  if(n.disabled)return false;
-  n.click();
-  return true;
- }
- function registerCleanup(fn){if(typeof fn==='function')forget.push(fn)}
- function trackLocal(node){if(node)localNodes.push(node);return node}
+ function native(id){(typeof id==='string'?$(id):id).click()}
+ function registerCleanup(fn){forget.push(fn)}
+ function trackLocal(node){localNodes.push(node)}
  function reset(){
   inner.abort();
   inner=new AbortController();
@@ -80,7 +65,7 @@ export function createPageKit({doc,win,key,panel,head,nav,chooser,close,port,go,
   for(const obs of mobs.splice(0))obs.disconnect();
   for(const fn of forget.splice(0))fn();
   for(const [n,stub] of loan.splice(0).reverse()){
-   if(stub.isConnected){if(n.isConnected)stub.replaceWith(n);else stub.remove()}
+   if(n.isConnected)stub.replaceWith(n);else stub.remove();
   }
   for(const n of localNodes.splice(0))n.remove();
   root.replaceChildren();
@@ -93,15 +78,15 @@ export function createPageKit({doc,win,key,panel,head,nav,chooser,close,port,go,
  function cols(p,cl=''){const x=D(p,'r6cols '+cl);return[D(x,'r6col'),D(x,'r6col')]}
  function row(p,text,note='',cl=''){
   const r=D(p,'r6row '+cl),left=D(r,'r6left');
-  if(text)el('span','r6labelText',text,left);
+  el('span','r6labelText',text,left);
   if(note)el('small','',note,left);
   return D(r,'r6control');
  }
- function field(p,text,id,note='',cl=''){if(!$(id))return;const ctrl=row(p,text,note,cl);return borrow(ctrl,id)}
+ function field(p,text,id,note,cl){return borrow(row(p,text,note,cl),id)}
  function more(p,label,items){
   const b=btn(p,'⋯',anchor=>{
    const list=typeof items==='function'?items():items;
-   menu.open(anchor,label,()=>list.filter(x=>x&&x[1]).map(([name,f,ico])=>({label:name,icon:ico||'right',run:()=>typeof f==='function'?f():native(f)})));
+   menu.open(anchor,label,()=>list.map(([name,f])=>({label:name,run:()=>typeof f==='function'?f():native(f)})));
   },'r6more');
   b.title=label;b.setAttribute('aria-label',label);return b;
  }
@@ -120,17 +105,12 @@ export function createPageKit({doc,win,key,panel,head,nav,chooser,close,port,go,
   return b;
  }
  function defer(fn,ms=0){
-  const id=win.setTimeout(()=>{if(isVisible()&&!life.signal.aborted&&root.isConnected)fn()},ms);
+  const id=win.setTimeout(fn,ms);
   registerCleanup(()=>win.clearTimeout(id));
  }
- function checkbox(p,label,id,note=''){
-  if(!$(id))return;
+ function checkbox(p,label,id,note){
   const n=field(p,label,id,note,'r6check');
-  if(n){
-   const s=n.closest('.r6row');
-   on(s,'click',e=>{if(!e.target.closest('input,button,a,select,textarea,label'))n.click()});
-  }
-  return n;
+  on(n.closest('.r6row'),'click',e=>{if(!e.target.closest('input,button,a,select,textarea,label'))n.click()});
  }
  function choice(p,label,options,value,fn){
   const s=el('select','',null,p);
@@ -154,19 +134,14 @@ export function createPageKit({doc,win,key,panel,head,nav,chooser,close,port,go,
   return n;
  }
  function resolveButton(p,id,label,cl=''){
-  const x=$(id);if(!x)return;
-  const b=btn(p,label,()=>native(id),cl);
-  b.disabled=x.disabled||x.classList.contains('disabled');
-  watch(x,()=>{b.disabled=x.disabled||x.classList.contains('disabled')},{attributes:true,attributeFilter:['disabled','class']});
+  const x=$(id),b=btn(p,label,()=>native(x),cl);
+  const paint=()=>{b.disabled=x.disabled||x.classList.contains('disabled')};
+  paint();watch(x,paint,{attributes:true,attributeFilter:['disabled','class']});
   return b;
  }
 
  return {
-  doc,win,key,panel,head,nav,chooser,close,port,go,prefs,changePref,host,phone,menu,root,life,bridge,openNative,
-  back:()=>onBack?.(),
-  get nativeBack(){return nativeBack},
-  setNativeBack(node){nativeBack=node},
-  isVisible,
+  ...view,host,
   $,by,many,el,D,on,watch,borrow,defer,reset,registerCleanup,trackLocal,
   btn,svg,glyph,simpleAction,native,section,cols,row,field,more,tab,heading,checkbox,choice,switcher,filter,resolveButton,
  };

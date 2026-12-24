@@ -1,16 +1,16 @@
-export function mountPreferences(kit,options={}){
- const {$,by,many,win,panel,nav,host,phone,root,go,prefs,changePref,reset,heading,D,btn,choice,filter,el,on,cols,section,borrow,row,tab,switcher,field,resolveButton,checkbox}=kit;
+export function mountPreferences(kit){
+ const {by,many,panel,nav,host,phone,root,go,prefs,changePref,reset,heading,D,btn,choice,filter,el,on,cols,section,borrow,row,tab,switcher,field,resolveButton,checkbox,trackLocal}=kit;
  const names=['外观','界面','角色处理','聊天','生成与流式','高级','账户和语言'];
- function render(active=0){
+ function render(active){
   function hop(i){
    if(i===active)return;
-   reset();nav.querySelector('.r6subnav')?.remove();
+   reset();
    render(i);panel.scrollTop=0;
-   root.querySelector('.c113-pref-title')?.focus({preventScroll:true});
+   root.querySelector('.c113-pref-title').focus({preventScroll:true});
   }
   const h=heading(names[active]);
   const title=h.querySelector('h2');title.classList.add('c113-pref-title');title.tabIndex=-1;
-  const nested=D(null,'r6subnav');nav.querySelector('[data-path=preferences]')?.after(nested);
+  const nested=D(null,'r6subnav');nav.querySelector('[data-path=preferences]').after(nested);trackLocal(nested);
   names.forEach((s,i)=>{const b=btn(nested,s,()=>hop(i),i===active?'on':'');if(i===active)b.setAttribute('aria-current','page')});
   const mob=D(root,'r6mob r6prefsel');choice(mob,'偏好设置',names.map((s,i)=>[String(i),s]),String(active),v=>hop(+v));
   const prefAnchors=[
@@ -18,13 +18,13 @@ export function mountPreferences(kit,options={}){
    ['界面与窗口布局','[name="themeToggles"]'],
    ['角色处理、标签、模糊搜索','[name="CharacterHandlingToggles"]'],
    ['聊天、消息、续写、自动滑动','[name="ChatMessageHandlingToggles"]'],
-   ['生成、流式、帧率','label[for="streaming_fps"]'],
+   ['生成、流式、帧率','div:has(>#streaming_fps)'],
    ['高级、自定义 CSS、脚本和自动补全','[name="MiscellaneousToggles"],[name="AutoCompleteToggle"],[name="STscriptToggles"]'],
    ['账户与语言、版本','[name="UserSettingsRowTwo"],#UI-language-block,#version_display']
   ];
   const prefSearch=D(root,'c129-pref-search'),result=D(prefSearch,'c129-pref-result');
   const search=filter(prefSearch,'搜索偏好设置',searchFor);prefSearch.prepend(search);result.hidden=true;
-  const fold=value=>String(value||'').toLocaleLowerCase().replace(/\s+/g,'');
+  const fold=value=>value.toLocaleLowerCase().replace(/\s+/g,'');
   function searchFor(value){
    result.replaceChildren();result.hidden=!value;if(!value)return;
    const needle=fold(value);let count=0;
@@ -32,7 +32,7 @@ export function mountPreferences(kit,options={}){
     const hay=fold([names[i],tags,...many(panel,selector).map(n=>n.textContent)].join(' '));
     if(!hay.includes(needle))continue;
     count++;
-    btn(result,names[i],()=>{if(i===active){search.value='';searchFor('');root.querySelector('.c113-pref-title')?.focus({preventScroll:true})}else hop(i)},'r6flat');
+    btn(result,names[i],()=>{if(i===active){search.value='';searchFor('');title.focus({preventScroll:true})}else hop(i)},'r6flat');
    }
    if(!count)el('small','r6status','没有匹配的设置分区。',result);
   }
@@ -40,10 +40,8 @@ export function mountPreferences(kit,options={}){
   if(active){
    const [left,right]=cols(root);
    function group(col,label,selectors){
-    const blocks=selectors.flatMap(selector=>{const node=by(selector);return node?[node]:[];});
-    if(!blocks.length)return;
     const inner=section(col,label,'c113-stock-prefs');
-    for(const node of blocks)borrow(inner,node);
+    for(const selector of selectors)borrow(inner,by(selector));
    }
    if(active===1){
     group(left,'界面与显示',['[name="themeToggles"]','[name="AvatarAndChatDisplay"]']);
@@ -54,7 +52,7 @@ export function mountPreferences(kit,options={}){
     group(left,'聊天和消息',['[name="ChatMessageHandlingToggles"]']);
    }else if(active===4){
     group(left,'流式显示',['#smooth_streaming_control','#smooth_streaming_no_think_control','#smooth_streaming_speed_control']);
-    group(right,'流式刷新',['.range-block-range:has(> #streaming_fps)']);
+    group(right,'流式刷新',['div:has(>#streaming_fps)']);
    }else if(active===5){
     group(left,'高级设置',['[name="MiscellaneousToggles"]']);
     group(right,'脚本编辑器设置',['[name="STscriptToggles"]']);
@@ -104,8 +102,7 @@ export function mountPreferences(kit,options={}){
   const theme=section(L,'主题');field(theme,'UI 主题','themes');
   const files=row(theme,'主题文件','','c129-theme-files');
   for(const [id,name] of [['ui_preset_import_button','导入'],['ui_preset_export_button','导出'],['ui-preset-update-button','更新'],['ui-preset-save-button','另存为'],['ui-preset-delete-button','删除']])resolveButton(files,id,name,'r6flat');
-  const palette=$('color-picker-block');
-  if(palette)borrow(section(L,'主题调色','c129-palette'),palette);
+  borrow(section(L,'主题调色','c129-palette'),'color-picker-block');
   const display=section(R,'显示样式');for(const [id,name,note] of [['avatar_style','头像样式','头像在对话中的显示方式'],['chat_display','聊天风格'],['media_display','媒体样式','人物和媒体消息的显示方式'],['toastr_position','通知']])field(display,name,id,note);checkbox(display,'视觉小说模式','waifuMode','开启后在背景上显示人物立绘。');
   const dims=section(R,'尺寸');
   for(const [id,name] of [['chat_width_slider','页面宽度'],['font_scale','字体比例'],['blur_strength','模糊程度'],['shadow_width','文字阴影宽度']]){
@@ -115,6 +112,5 @@ export function mountPreferences(kit,options={}){
   btn(row(av,'更多 CW 设置'),'扩展  ›',()=>go('extensions'),'r6flat');
   btn(row(av,'更多界面设置'),'查看',()=>hop(1),'r6flat');
  }
- render(options.active??0);
- return {};
+ render(0);
 }
