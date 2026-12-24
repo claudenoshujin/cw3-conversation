@@ -29,5 +29,7 @@ coverage/
 *.swp
 *.swo
 
-# 本地团队协作记录
+# 本地团队协作记录与代理指南
 .team/
+/CLAUDE.md
+/GEMINI.md
