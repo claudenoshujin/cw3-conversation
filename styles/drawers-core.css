@@ -10,6 +10,8 @@ html[data-cwn] .cwn-page-head{position:sticky;top:0;z-index:22;display:flex;alig
 html[data-cwn] #top-settings-holder [data-cwn-drawer] .cwn-page-head .cwn-native-drawer-close{position:static;margin:0 0 0 auto;background:none;color:var(--cwn-ink);font-size:var(--cwn-fs-xl)}
 html[data-cwn] [data-cwn-heading-duplicate],html[data-cwn] #top-settings-holder #left-nav-panel.openDrawer[data-cwn-pick] #openai_api-presets:not(:has(ap-preset-banner)){display:none!important}
 html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) :is(select,input.text_pole,textarea:not(.select2-search__field),.select2-selection,.menu_button){background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);box-shadow:none;text-shadow:none}
+/* 酒馆默认只留 3–5px，框里的字会贴着边框；个别页面有更具体的尺寸时以那边为准。 */
+html[data-cwn] :where(#top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset)) :where(select:not([multiple],[size],.select2-hidden-accessible),input.text_pole){min-height:var(--cwn-ctl);padding-inline:var(--cwn-sp-md)}
 /* 统一底色时的 background 简写清掉了原生下拉箭头，这里跟主题色重画；第三方扩展的下拉框保持原样。 */
 html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),[data-cwn-live=extensions],.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) select:not([multiple],[size],[name=entryStateSelector],.select2-hidden-accessible,[data-extension-detail^="third-party/"]:not([data-extension-detail$="/cw3-conversation"]) *),
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] select:not([multiple],[size],.select2-hidden-accessible){
@@ -280,7 +282,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6demo{padding:var(--cwn-sp-lg);border:1px solid var(--edge);border-radius:var(--cwn-r-md);background:var(--field);font-size:var(--cwn-fs-lg);line-height:1.8}
  .r6demo p{margin:0}
  .r6demo p+p{margin:var(--cwn-sp-sm) 0 0 auto;width:fit-content;max-width:92%;padding:var(--cwn-sp-sm) var(--cwn-sp-md);background:var(--r6hi);border-radius:15px}
- .r6-preferences .r6control input[type=range]{width:100%!important;min-width:0!important}
+ .r6-preferences .r6control input[type=range]{width:100%!important;min-width:0!important;margin:0!important}
  .r6-preferences .r6control input[type=number]{max-width:65px!important}
 }
 

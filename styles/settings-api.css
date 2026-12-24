@@ -57,11 +57,77 @@ html[data-cwn-mode=mobile] #top-settings-holder .drawer-content[data-cwn-live=ap
 
 
 /* R113: native ST preferences / Extras / extension manager configuration. */
-html[data-cwn] .c113-stock-prefs>.r6card,html[data-cwn] .c113-extras>.r6card{display:grid;gap:var(--cwn-sp-md);min-width:0}
-html[data-cwn] .c113-stock-prefs>.r6card>*,html[data-cwn] .c113-extras>.r6card>*{max-width:100%;min-width:0;}
-html[data-cwn] .c113-stock-prefs :is(.flex-container,.checkbox_label){flex-wrap:wrap;gap:var(--cwn-sp-sm);min-width:0;}
-html[data-cwn] .c113-stock-prefs h4{margin:var(--cwn-sp-md) 0 var(--cwn-sp-xs);color:var(--cwn-ink);}
-html[data-cwn] .c113-stock-prefs :is(input,textarea,select){max-width:100%;min-width:0;}
+html[data-cwn] .c113-extras>.r6card{display:grid;gap:var(--cwn-sp-md);min-width:0}
+html[data-cwn] .c113-extras>.r6card>*{max-width:100%;min-width:0;}
+/* 偏好设置里整块借来的酒馆设置，排成和自绘 .r6row 一样的行：文字在左，控件在右，两端对齐。
+   分隔线画在每行上方，首行那条由卡片裁掉。 */
+html[data-cwn] #top-settings-holder .c113-stock-prefs>.r6card{
+ min-width:0;overflow:clip!important;font-size:var(--cwn-fs-md);
+ & :is(input,textarea,select,.flex-container){max-width:100%;min-width:0}
+ /* 只负责并排的容器改成上下排，里面的每一项各占一行。 */
+ & :is(.flex-container:has(>div>input[type=range],>div.flex1),.checkbox-container,.auto_continue_settings_block,.inline-drawer-content>.flex-container:has(>label)){display:block;padding:0}
+ & [name=AvatarAndChatDisplay]{gap:0}
+ & [name]>h4:first-child{display:none}
+
+ & :where(
+  label:has(>:is(input[type=checkbox],input[type=number])),
+  div:has(>select,>.flexFlowRow>select,>.doubleRangeContainer):not(.flexFlowRow,.flexnowrap),
+  [id=MovingUI-presets-block]>div,
+  .flex-container:has(>.menu_button),
+  .inline-drawer-toggle
+ ){
+  display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:var(--cwn-sp-lg);
+  width:100%;min-height:var(--cwn-row)!important;margin:0;padding:var(--cwn-sp-md) var(--cwn-sp-lg)!important;box-shadow:0 -1px var(--hair)!important;
+  & :is(small,label,span:not(.fa-solid)){font-size:inherit!important;color:inherit!important;margin:0}
+  &>:is(select,.flexFlowRow,.doubleRangeContainer,input[type=number]){flex:0 0 min(55%,320px);margin:0}
+  & .flexFlowRow>select{flex:1;margin:0}
+ }
+ & .flex-container:has(>.menu_button){justify-content:flex-start;flex-wrap:wrap;gap:var(--cwn-sp-sm);& .menu_button{width:auto;margin:0;white-space:nowrap}}
+ /* “可移动 UI 面板”一行里还有重置按钮：拆开标签，让开关仍排在最右。 */
+ & .flex-container:has(>#movingUIModeCheckBlock){
+  flex-wrap:nowrap;
+  &>#movingUIModeCheckBlock{display:contents}
+  &>.menu_button{margin-inline-start:auto}
+  & #movingUImode{margin-inline-start:var(--cwn-sp-sm)!important}
+ }
+ & #MovingUI-presets-block{
+  display:block;
+  & label{display:flex;flex:1;align-items:center;justify-content:space-between;gap:var(--cwn-sp-lg)}
+  & label>.flex-container{flex:0 0 min(55%,320px)}
+  & select{flex:1;margin:0}
+ }
+
+ & div:has(>input[type=range]+input[type=number]){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,36%) 65px;align-items:center;gap:0 var(--cwn-sp-md)!important;
+  width:100%;min-height:var(--cwn-row);padding:var(--cwn-sp-md) var(--cwn-sp-lg);box-shadow:0 -1px var(--hair);
+  &>:is(small,label):first-child,&>label>small{font-size:var(--cwn-fs-md)!important;color:var(--cwn-ink)!important;margin:0;text-align:start}
+  &>input{width:100%;margin:0!important}
+  &>small:last-child{grid-column:1;text-align:start}
+ }
+ & #smooth_streaming_speed_control{padding:var(--cwn-sp-md) var(--cwn-sp-lg);box-shadow:0 -1px var(--hair)}
+ & #CustomCSS-block{
+  display:block;padding:var(--cwn-sp-md) var(--cwn-sp-lg) var(--cwn-sp-lg);box-shadow:0 -1px var(--hair);
+  & h4{margin:0 0 var(--cwn-sp-sm);padding:0;border:0;font-size:var(--cwn-fs-md)}
+  & textarea{width:100%;margin:0}
+ }
+ & div>label:first-child:has(+.checkbox_label):not(:has(input)){display:block;padding:var(--cwn-sp-md) var(--cwn-sp-lg)}
+ &>#version_display{display:block;padding:var(--cwn-sp-md) var(--cwn-sp-lg)}
+
+ /* 折叠项当作一行，不再框里套框；展开后里面的行和外面对齐。 */
+ & .inline-drawer{margin:0;padding:0;border:0;border-radius:0;background:none}
+ & .inline-drawer-content{padding:0 0 var(--cwn-sp-sm)}
+ & .inline-drawer-toggle b{font-weight:500}
+ /* 备选回复的几个输入框没有各自的外壳，用两列网格配成行；只在展开时改，收起仍由酒馆控制。 */
+ & .inline-drawer-content[style*=block]:has(>.auto_swipe){
+  display:grid!important;grid-template-columns:minmax(0,1fr) calc(min(55%,320px) + var(--cwn-sp-lg));align-items:center;row-gap:var(--cwn-sp-md);padding-bottom:var(--cwn-sp-md);
+  &>.checkbox_label{grid-column:1/-1}
+  &>.auto_swipe{display:contents}
+  &>small,&>.auto_swipe>small{padding-inline:var(--cwn-sp-lg);font-size:var(--cwn-fs-md)!important;color:var(--cwn-ink)!important}
+  & :is(input[type=number],textarea){width:calc(100% - var(--cwn-sp-lg));margin:0}
+ }
+}
+/* 只有一栏内容时占满整行，不空着右半边。 */
+html[data-cwn] #top-settings-holder .r6-preferences .r6cols:has(>.r6col:last-child:empty){grid-template-columns:minmax(0,1fr)}
 html[data-cwn] .c113-stock-prefs .menu_button,html[data-cwn] .c113-extras .menu_button{color:var(--cwn-ink);background:var(--cwn-card);border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);text-shadow:none;box-shadow:none;}
 html[data-cwn] .c113-extras>.r6card>.flex-container{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:var(--cwn-sp-sm);}
 html[data-cwn] .c113-extras .extensions_url_block{grid-column:1/-1;}
@@ -282,9 +348,9 @@ html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .r6appicon{wi
 }
 html[data-cwn] .c153-detail[data-extension-detail="quick-reply"] #qr--settings{
  color:var(--cwn-ink);min-width:0;
- &>.inline-drawer>.inline-drawer-content{padding:var(--cwn-sp-md) var(--cwn-sp-lg);min-width:0}
+ &>.inline-drawer>.inline-drawer-content{padding:var(--cwn-sp-sm) 0;min-width:0}
  &>.inline-drawer>.inline-drawer-content>label,
- & #qr--set-settings>label{align-items:flex-start;column-gap:var(--cwn-sp-sm);line-height:1.45;padding-block:var(--cwn-sp-xs);}
+ & #qr--set-settings>label{align-items:center;column-gap:var(--cwn-sp-sm);line-height:1.45;padding-block:var(--cwn-sp-xs);}
  &>.inline-drawer>.inline-drawer-content>hr{margin-block:var(--cwn-sp-md);border-color:var(--cwn-line)}
  & .qr--head,& .qr--head>.qr--actions{align-items:center;gap:var(--cwn-sp-sm);flex-wrap:wrap;min-width:0;}
  & .qr--head select{min-inline-size:112px;max-inline-size:100%;min-block-size:32px;}
@@ -301,7 +367,7 @@ html[data-cwn] .c153-detail[data-extension-detail="quick-reply"] #qr--settings{
  & #qr--set-qrList .qr--set-item>.qr--content>:last-child{flex-wrap:nowrap;justify-content:flex-end;gap:var(--cwn-sp-xs);}
  & #qr--set-qrList .qr--set-item>.qr--content .qr--set-itemLabel,
  & #qr--set-qrList .qr--set-item>.qr--content .qr--set-itemMessage{
-  width:100%;min-width:0;min-height:var(--cwn-ctl);margin:0;background:var(--cwn-card)!important;color:var(--cwn-ink)!important;
+  width:100%;min-width:0;min-height:var(--cwn-ctl);margin:0;padding-inline:var(--cwn-sp-md);background:var(--cwn-card)!important;color:var(--cwn-ink)!important;
   border:1px solid var(--cwn-line)!important;border-radius:var(--cwn-r-sm);
  }
  & #qr--set-qrList .qr--set-item>.qr--content .qr--action{min-width:var(--cwn-ctl-sm);min-height:var(--cwn-ctl-sm)}
@@ -316,7 +382,6 @@ html[data-cwn] .c153-detail[data-extension-detail="quick-reply"] #qr--settings{
 }
 @media(max-width:700px){
  html[data-cwn] .c153-detail[data-extension-detail="quick-reply"] #qr--settings{
-  &>.inline-drawer>.inline-drawer-content{padding:var(--cwn-sp-md);}
   & .qr--setList>.qr--item{flex-wrap:wrap}
  }
 }

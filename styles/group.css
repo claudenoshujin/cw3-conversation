@@ -284,14 +284,14 @@ html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #GroupFavDelOkBack
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #GroupFavDelOkBack #group_favorite_button.fav_on {color:#9d642e;}
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #GroupFavDelOkBack #rm_group_delete:hover {color:#af3935;}
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #GroupFavDelOkBack > .flex1 {
- flex:1 0 100%;display:flex;flex-wrap:wrap;gap:var(--cwn-sp-xs) var(--cwn-sp-xl);margin-block-start:var(--cwn-sp-xs);
+ flex:1 0 100%;display:flex;flex-direction:column;gap:var(--cwn-sp-sm);margin-block-start:var(--cwn-sp-xs);
 }
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #GroupFavDelOkBack label.checkbox_label {
  display:flex;align-items:center;gap:var(--cwn-sp-sm);min-block-size:var(--cwn-ctl-sm);color:var(--cwn-ink);font:500 var(--cwn-fs-xs)/1.45 var(--cwn-sans);
 }
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block #rm_group_automode_delay {
  box-sizing:border-box;width:4.4em;max-width:100%;min-height:var(--cwn-ctl-sm);flex:none;
- margin:0 0 0 auto;padding:0 var(--cwn-sp-xs);color:var(--cwn-ink);
+ margin:0;padding:0 var(--cwn-sp-xs);color:var(--cwn-ink);
  background:var(--cwn-card);border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);text-align:center;
 }
 html[data-cwn] [data-cwn-group-manager] #rm_group_chats_block :is(button,a,input,select,[tabindex]):focus-visible {

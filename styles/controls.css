@@ -47,6 +47,25 @@ html[data-cwn] [data-extension-detail=regex] #regex_container .regex_settings :i
 html[data-cwn] .cwn-r86-page :is(.r6control,.r6toolbar label)>input[type=checkbox]{display:inline-block!important}
 html[data-cwn] :is(.cwn-r86-page,#left-nav-panel.cwn-preset,#completion_prompt_manager_popup) label:has(>input[type=checkbox]:not([style*=none])){align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl)}
 html[data-cwn] dialog.popup #regex_editor_template label:has(>input[type=checkbox]){align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl)}
+/* 正则编辑器分两列：每行撑满本列，两列拉开，免得左列的开关像是右列文字的。 */
+html[data-cwn] dialog.popup #regex_editor_template .wi-enter-footer-text{align-items:stretch!important}
+html[data-cwn] dialog.popup #regex_editor_template .flex-container:has(>.wi-enter-footer-text){column-gap:var(--cwn-sp-xl)}
+
+/* 带文字的开关行：文字在左，开关在右，两端对齐。新页面要这样排，就把容器加进这里；第三方扩展保持自己的排法。 */
+html[data-cwn] :is(
+ #top-settings-holder .c113-stock-prefs,
+ #top-settings-holder [data-extension-detail]:not([data-extension-detail^="third-party/"],[data-extension-detail=regex]) .c153-settings,
+ #left-nav-panel.cwn-preset .range-block,
+ #top-settings-holder #WorldInfo .world_entry_edit,
+ #top-settings-holder .c113-extras,
+ dialog.popup #regex_editor_template,
+ #floatingPrompt[data-c154-author-note],
+ [data-cwn-group-manager] #rm_group_chats_block #GroupFavDelOkBack
+) label:has(>input[type=checkbox]:not([style*=none])){
+ display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:var(--cwn-sp-sm);font-size:var(--cwn-fs-md);cursor:pointer;
+ &>input[type=checkbox]{order:1;margin-inline-start:auto!important}
+ &>:is(small,span){font-size:inherit!important;color:inherit!important}
+}
 
 /* 手机上轨道大小不变，四周留透明边框，凑够点按面积。 */
 html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off){

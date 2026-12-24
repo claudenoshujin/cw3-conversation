@@ -237,6 +237,11 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .c
  & :not(.flex-container:not(.flexFlowColumn))>:is(label,small,span,.flex-container)+:is(select,textarea,input.text_pole),
  & :is(label,small,h4)+.flex-container:has(>:is(select,input.text_pole)) {margin-block:var(--cwn-sp-sm) var(--cwn-sp-lg)!important;}
  & .neo-range-input {margin-block:var(--cwn-sp-sm) var(--cwn-sp-lg)!important;}
+ /* 并排的滑块各占 48%，间距不能超过剩下的 4%，否则会换行。 */
+ & .flex-container:has(>.flexBasis48p) {column-gap:var(--cwn-sp-md);}
+ /* 开关靠右后，左列的开关容易看成右列的，两列要拉开；后面的标题也别贴着开关。 */
+ & .flex-container:has(>.checkbox_label+.checkbox_label) {column-gap:var(--cwn-sp-xl);margin-block-end:var(--cwn-sp-lg)!important;}
+ & label:has(>input[type=checkbox])+label:not(:has(input)) {display:block;margin-block-start:var(--cwn-sp-lg);}
  & .title_restorable {gap:var(--cwn-sp-sm);margin-block:var(--cwn-sp-lg) var(--cwn-sp-sm);}
  & .title_restorable>.menu_button {width:auto;white-space:nowrap;}
 }
