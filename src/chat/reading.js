@@ -1,12 +1,9 @@
 /** Reading overlay is scoped and live only when opened. */
-export function mountReading({doc, win, chat, port, header, beforeOpen}) {
+export function mountReading({doc, win, chat, port, header, prefs, beforeOpen}) {
  const root=doc.documentElement;
- const prefs={story:'cw3:story',spacing:'cw3:reading-spacing', avatars:'cw3:avatars'};
- const read=(own,legacy)=>{try{return win.localStorage.getItem(own)??win.localStorage.getItem(legacy)}catch{return null}};
- const write=(key,value)=>{try{win.localStorage.setItem(key,value)}catch{win.toastr?.warning?.('设置仅在本页有效，本地存储不可用。')}};
  const asSpacing=raw=>{const n=Number(raw);return n>=1.2&&n<=2.2&&Math.abs(n*10-Math.round(n*10))<1e-6?n.toFixed(1):''};
- let spacing=asSpacing(read(prefs.spacing,'claude-web:readingSpacing')), avatar=read(prefs.avatars,'claude-web:avatars');
- root.toggleAttribute('data-c90',read(prefs.story,prefs.story)!=='off');
+ let spacing=prefs.get('reading-spacing');
+ root.toggleAttribute('data-c90',prefs.get('story'));
  // Switching reading modes is explicit, not a per-frame operation. Keep the
  // current paragraph (or, at the tail, the pin) anchored through reflow.
  function switchStory(on){
@@ -14,15 +11,13 @@ export function mountReading({doc, win, chat, port, header, beforeOpen}) {
    const rect=chat.getBoundingClientRect(), x=rect.left+rect.width*.5, y=rect.top+Math.min(70,rect.height/2);
    const anchor=!pinned&&doc.elementsFromPoint(x,y).find(el=>chat.contains(el)&&el.matches('.mes_text>p,.mes_text,.mes'));
    const pos=anchor&&anchor.getBoundingClientRect().top-rect.top;
-   root.toggleAttribute('data-c90',on);write(prefs.story,on?'on':'off');
-   chat.dispatchEvent(new win.CustomEvent('cw3-story',{detail:on}));
+   root.toggleAttribute('data-c90',on);prefs.set('story',on);
    if (pinned)chat.scrollTop=chat.scrollHeight;
    else if(anchor?.isConnected)chat.scrollTop+=anchor.getBoundingClientRect().top-chat.getBoundingClientRect().top-pos;
  }
- const validAvatar=()=>avatar==='on'||avatar==='off';
  function paint(){
    chat.toggleAttribute('data-cwn-spacing',!!spacing);if(spacing)chat.style.setProperty('--cwn-reading-spacing',spacing);else chat.style.removeProperty('--cwn-reading-spacing');
-   if(validAvatar())chat.dataset.cwnAvatars=avatar;else delete chat.dataset.cwnAvatars;
+   chat.dataset.cwnAvatars=prefs.get('avatars')?'on':'off';
  }
  paint();
  const mk=(tag,cls,text)=>{const el=doc.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el;};
@@ -31,10 +26,15 @@ export function mountReading({doc, win, chat, port, header, beforeOpen}) {
  const toggle=button('Aa','cwn-reading-trigger',()=>pane?dismiss():open(),controller.signal);
  toggle.setAttribute('aria-label','阅读外观');toggle.setAttribute('aria-expanded','false');
  toggle.setAttribute('aria-haspopup','dialog');header.append(toggle);
- let pane=null, lease;
+ let pane=null, lease, avatarCheck=null, storyCheck=null, syncSpacingUI=null;
+ const offPrefs=prefs.subscribe(['avatars','story','reading-spacing'],key=>{
+   if(key==='avatars'){paint();if(avatarCheck)avatarCheck.checked=prefs.get('avatars');}
+   else if(key==='story'){root.toggleAttribute('data-c90',prefs.get('story'));if(storyCheck)storyCheck.checked=prefs.get('story');}
+   else if(key==='reading-spacing'){spacing=prefs.get('reading-spacing');if(syncSpacingUI)syncSpacingUI();else paint();}
+ });
  function dismiss(refocus=true){
    if(!pane)return;
-   lease.abort();pane.remove();pane=null;
+   lease.abort();pane.remove();pane=null;avatarCheck=null;storyCheck=null;syncSpacingUI=null;
    toggle.setAttribute('aria-expanded','false');toggle.removeAttribute('aria-controls');
    if(refocus&&toggle.isConnected)toggle.focus();
  }
@@ -56,21 +56,24 @@ export function mountReading({doc, win, chat, port, header, beforeOpen}) {
    const value=mk('output',''), bounds=mk('div','cwn-reading-row cwn-reading-bounds');
    range.id='cwn-reading-range';Object.assign(range,{type:'range',min:'1.2',max:'2.2',step:'0.1'});caption.htmlFor=range.id;value.htmlFor=range.id;
    caption.append(value);bounds.append(mk('span','','紧凑 · 1.2'),mk('span','','宽松 · 2.2'));
-   const resetSpacing=button('恢复主题行距','cwn-reading-reset',()=>{spacing='';write(prefs.spacing,'');paintSpacing();},signal);
+   const resetSpacing=button('恢复主题行距','cwn-reading-reset',()=>{spacing='';prefs.set('reading-spacing','');paintSpacing();},signal);
    function paintSpacing(){paint();range.value=spacing||'1.5';value.textContent=spacing?spacing+' 倍':'跟随主题';range.setAttribute('aria-valuetext',value.textContent);resetSpacing.disabled=!spacing;}
+   syncSpacingUI=paintSpacing;
    range.addEventListener('input',()=>{spacing=asSpacing(range.value);paintSpacing();},{signal});
-   range.addEventListener('change',()=>write(prefs.spacing,spacing),{signal});
+   range.addEventListener('change',()=>prefs.set('reading-spacing',spacing),{signal});
    paintSpacing();row.append(caption,range,bounds,resetSpacing);pane.append(row);
    const avatars=mk('label','cwn-reading-row cwn-reading-avatars','显示头像'), check=mk('input','');
-   check.type='checkbox';check.setAttribute('role','switch');check.checked=validAvatar()?avatar==='on':!doc.body.classList.contains('hideChatAvatars');
-   check.addEventListener('change',()=>{avatar=check.checked?'on':'off';paint();write(prefs.avatars,avatar);chat.dispatchEvent(new CustomEvent('cw3-avatars',{detail:check.checked}));},{signal});
+   check.type='checkbox';check.setAttribute('role','switch');check.checked=prefs.get('avatars');
+   avatarCheck=check;
+   check.addEventListener('change',()=>{prefs.set('avatars',check.checked);},{signal});
    const story=mk('label','cwn-reading-row cwn-reading-avatars','长文排版'), mode=mk('input','c90-switch');
    mode.type='checkbox';mode.setAttribute('role','switch');mode.checked=root.hasAttribute('data-c90');
+   storyCheck=mode;
    mode.addEventListener('change',()=>switchStory(mode.checked),{signal});story.append(mode);
    avatars.append(check);pane.append(story,avatars);doc.body.append(pane);
    doc.addEventListener('pointerdown',e=>{if(!pane.contains(e.target)&&!toggle.contains(e.target))dismiss(false);},{capture:true,signal});
    doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!doc.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();dismiss();}},{capture:true,signal});
    close.focus();
  }
- return {avatars(v){avatar=v?'on':'off';paint();},close:dismiss,dispose(){root.removeAttribute('data-c90');dismiss(false);controller.abort();toggle.remove();chat.style.removeProperty('--cwn-reading-spacing');delete chat.dataset.cwnAvatars;chat.removeAttribute('data-cwn-spacing');}};
+ return {close:dismiss,dispose(){offPrefs();root.removeAttribute('data-c90');dismiss(false);controller.abort();toggle.remove();chat.style.removeProperty('--cwn-reading-spacing');delete chat.dataset.cwnAvatars;chat.removeAttribute('data-cwn-spacing');}};
 }

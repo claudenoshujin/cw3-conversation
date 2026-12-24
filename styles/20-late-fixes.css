@@ -85,8 +85,6 @@ html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-
 }
 
 
-.nv95-cover-bow,.nv95-cover-issue,.nv95-cover-caption,.nv95-cover-greeting{display:none}
-
 /* Mobile action targets stay inside their own row. */
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recent-wrap .cwn-recent-more{min-width:40px;flex-basis:40px;min-height:40px;align-items:center}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recents .cwn-recent-filter{min-height:36px;align-items:center}
@@ -152,23 +150,12 @@ html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[da
  & .c87-field > select {text-overflow:ellipsis;min-height:36px;width:100%!important;max-width:100%!important}
  & .c87-field[hidden] {display:none!important}
 }
-html[data-cw-noel=r9i] #top-settings-holder [data-cwn-live=extensions] .cwn-noel-options {
- background:var(--cwn-rail);border-color:var(--cwn-line);
- & > summary::after {content:"";margin-left:auto;width:30px;height:21px;background:var(--nv95-holly) center/contain no-repeat}
-}
 @media(max-width:420px){
  html[data-cwn-mode=mobile] #top-settings-holder [data-cwn-live=extensions] .cwn-local-settings {padding-inline:0}
 }
 @container (max-width:280px){
  html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .cwn-local-settings
  .c87-field:not([hidden]):has(>select) {grid-template-columns:minmax(0,1fr)!important;gap:5px;justify-items:stretch}
-}
-html[data-cwn][data-cw-noel=r9i] body > .cwn-preset-sidebar {background:var(--cwn-rail)!important}
-
-/* Mobile day surfaces should use snow and paper instead of the normal warm rail. */
-html[data-cwn][data-cwn-mode=mobile][data-cwn-theme=day][data-cw-noel=r9i] #top-settings-holder {
- & .drawer-content.openDrawer[data-cwn-live] {--r6paper:var(--cwn-bg);--r6base:var(--cwn-card)}
- & #left-nav-panel.cwn-preset .cwn-preset-head {background:var(--cwn-bg);border-color:var(--cwn-line)}
 }
 html[data-cwn][data-cwn-theme=night] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=preferences] .r6-preferences input[type=range] {
  background:var(--cwn-muted)!important;

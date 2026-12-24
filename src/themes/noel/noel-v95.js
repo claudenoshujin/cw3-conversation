@@ -1,17 +1,69 @@
 // R9-I presentation only: the current CW3 navigation, compose, actions and data remain authoritative.
-export function mountNoel(doc,{prefs}){
- const win=doc.defaultView,root=doc.documentElement,header=doc.querySelector('.cwn-header'),sheld=doc.getElementById('sheld');
- if(!header||!sheld)return ()=>{};
+export const isChristmasSeason=(now=new Date())=>{const m=now.getMonth()+1,d=now.getDate();return m===12&&d>=20&&d<=26;};
+
+const NOEL_KEYS=['noel','noelMid','noelLights','noelIcons','noelSnow','noelDrift','noelClawd'];
+
+export function mountNoel({doc,port,lane,prefs,welcome}){
+ const win=doc.defaultView,root=doc.documentElement,header=doc.querySelector('.cwn-header'),sheld=doc.getElementById('sheld'),chat=doc.getElementById('chat');
+ if(!header||!sheld||!prefs)return ()=>{};
+ const unregisterPrefs=prefs.registerGroup('noel',{
+  label:'圣诞主题',
+  className:'cwn-noel-options',
+  order:15,
+  fields:[
+   ['noel','启用平安夜来信',isChristmasSeason],
+   ['noelMid','中间楼饰','star-line',[['star-line','微星短线'],['folio-num','信笺页序'],['snow-dot','冰晶微点'],['none','纯留白']]],
+   ['noelLights','红银微灯','wire-twinkle',[['wire-twinkle','丝线错峰'],['red-silver','原版红银'],['minimal','极疏'],['still','红银常亮'],['off','关闭']]],
+   ['noelIcons','圣诞细线图标',true],
+   ['noelSnow','启用微雪',true],
+   ['noelDrift','微雪位置','drift',[['drift','扉页与桌面两侧'],['cover','仅扉页飘雪'],['static','扉页静态微雪']]],
+   ['noelClawd','圣诞 Clawd 装饰','santa',[['santa','圣诞帽'],['reindeer','麋鹿'],['tree','小松树'],['off','不换装']]],
+  ],
+  deps:{
+   noelMid:s=>s.noel,
+   noelLights:s=>s.noel,
+   noelIcons:s=>s.noel,
+   noelSnow:s=>s.noel,
+   noelDrift:s=>s.noel&&s.noelSnow,
+   noelClawd:s=>s.noel,
+  },
+ });
  const create=(name,cl,text)=>{const n=doc.createElement(name);n.className=cl;if(text)n.textContent=text;return n};
  const icon=(cls)=>{const n=create('span',cls);n.setAttribute('aria-hidden','true');return n};
- let link=null,active=null,ready=false;
+ let link=null,active=null,ready=false,folio=null,welcomeState={hero:null,show:false,person:''};
  const stopLink=()=>{link?.remove();link=null;ready=false;};
+ function setFolio(row){
+  if(folio===row)return;
+  folio?.removeAttribute('data-n179-letter');
+  folio=row||null;
+  folio?.setAttribute('data-n179-letter','');
+ }
+ function syncFolio(){
+  if(!active||!chat){setFolio(null);return;}
+  setFolio(chat.querySelector(':scope > .mes[is_user="false"][is_system="false"]'));
+ }
+ function paintWelcome(){
+  if(!active||!welcomeState.hero)return;
+  const {bow,issue,letter,caption}=active;
+  if(bow.parentElement!==welcomeState.hero)welcomeState.hero.append(bow,issue,letter,caption);
+  if(!welcomeState.show)return;
+  const now=new Date(),m=now.getMonth()+1,d=now.getDate(),isEve=m===12&&d===24,isXmas=m===12&&d>=24&&d<=26;
+  const person=welcomeState.person;
+  const issueText=isEve?'12 月 24 日 · ✦ · 平安夜特刊':isXmas?`${m} 月 ${d} 日 · ✦ · 圣诞特刊`:`${m} 月 ${d} 日 · ✦ · 节日特刊`;
+  const captionText=isEve?'今晚拆开哪一封平安夜来信，接着往下写？':'今天拆开哪一封来信，接着往下写？';
+  const greetingText=isXmas?(person?'圣诞快乐，'+person+'。':'圣诞快乐。'):(person?'节日安好，'+person+'。':'节日安好。');
+  if(issue.textContent!==issueText)issue.textContent=issueText;
+  if(caption.textContent!==captionText)caption.textContent=captionText;
+  if(letter.textContent!==greetingText)letter.textContent=greetingText;
+ }
  function clear(){
+  setFolio(null);
   if(active){for(const n of Object.values(active))n.remove();active=null}
   delete root.dataset.cwNoelIcons;delete root.dataset.cwNoelMid;delete root.dataset.cwNoel;delete root.dataset.cwNoelClawd;
  }
  function mount(){
   const led=icon('nv95-led-host'),snow=icon('nv95-snow'),holly=icon('nv95-holly');
+  const bow=icon('nv95-cover-bow'),issue=icon('nv95-cover-issue'),letter=create('span','nv95-cover-greeting'),caption=icon('nv95-cover-caption');
 
   // R7 snow is stationary, not an animation. All twelve flecks belong to this decorative surface.
   const flakes=[[4,15,10],[7,21,5],[12,19,7],[6,26,12],[2,32,6],[8,69,8],[4,74,5],[5,32,9],[2,40,6],[9,45,11],[11,49,7],[4,56,7]];
@@ -20,28 +72,33 @@ export function mountNoel(doc,{prefs}){
   }
   led.append(icon('v95-wire'));header.append(led);sheld.prepend(snow);
   doc.querySelector('#cwn-rail .cwn-brand-label')?.append(holly);
-  return {led,snow,holly};
+  return {led,snow,holly,bow,issue,letter,caption};
  }
  function apply(){
-  if(!prefs.noel){clear();stopLink();return;}
+  if(!prefs.get('noel')){clear();stopLink();return;}
   if(!link){
    const pending=doc.createElement('link');link=pending;pending.rel='stylesheet';
    pending.href=new URL('./noel-v95.css',import.meta.url).href;
    pending.addEventListener('load',()=>{if(link!==pending)return;ready=true;apply();},{once:true});
-   pending.addEventListener('error',()=>{if(link===pending){stopLink();clear();win.toastr?.warning?.('圣诞主题未能加载。');}},{once:true});
+   pending.addEventListener('error',()=>{if(link===pending){stopLink();clear();win?.toastr?.warning?.('圣诞主题未能加载。');}},{once:true});
    doc.head.append(pending);
   }
   if(!ready)return;
   if(!active)active=mount();
   if(root.dataset.cwNoel!=='r9i')root.dataset.cwNoel='r9i';
-  if(root.dataset.cwNoelClawd!==prefs.noelClawd)root.dataset.cwNoelClawd=prefs.noelClawd;
-  if(active.led.dataset.noelLights!==prefs.noelLights)active.led.dataset.noelLights=prefs.noelLights;
-  if(root.dataset.cwNoelMid!==prefs.noelMid)root.dataset.cwNoelMid=prefs.noelMid;
-  root.toggleAttribute("data-cw-noel-icons",prefs.noelIcons);
-  active.snow.dataset.drift=prefs.noelDrift;
-  active.snow.hidden=!prefs.noelSnow;
+  const clawd=prefs.get('noelClawd'),lights=prefs.get('noelLights'),mid=prefs.get('noelMid');
+  if(root.dataset.cwNoelClawd!==clawd)root.dataset.cwNoelClawd=clawd;
+  if(active.led.dataset.noelLights!==lights)active.led.dataset.noelLights=lights;
+  if(root.dataset.cwNoelMid!==mid)root.dataset.cwNoelMid=mid;
+  root.toggleAttribute('data-cw-noel-icons',prefs.get('noelIcons'));
+  active.snow.dataset.drift=prefs.get('noelDrift');
+  active.snow.hidden=!prefs.get('noelSnow');
+  paintWelcome();
+  syncFolio();
  }
- doc.addEventListener('cw3:noel-settings',apply);
+ const offWelcome=welcome?.onPaint?.(state=>{welcomeState=state;paintWelcome();});
+ const offPort=port?.subscribe?.(['CHAT_CHANGED','MORE_MESSAGES_LOADED','MESSAGE_DELETED','CHARACTER_MESSAGE_RENDERED'],()=>{if(active)lane?.request?.('noel-folio',syncFolio);});
+ const offPrefs=prefs.subscribe(NOEL_KEYS,apply);
  apply();
- return ()=>{doc.removeEventListener('cw3:noel-settings',apply);clear();stopLink();};
+ return ()=>{offPrefs();offPort?.();offWelcome?.();unregisterPrefs();clear();stopLink();};
 }

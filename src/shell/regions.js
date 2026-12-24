@@ -1,5 +1,4 @@
 import { icons as menuGlyphs } from '../core/ui-icons.js';
-import { readMore } from '../drawers/local-settings.js';
 import { attachCapabilities, scheduleDay } from './account.js';
 import { mountCompactMenus } from '../core/compact.js';
 import { mountDrawerSurface } from '../drawers/drawers.js';
@@ -31,7 +30,7 @@ const ICON = {
   chat: '<path d="M20 11a7 7 0 1 0-6 7l4 2-1-4a7 7 0 0 0 3-5Z"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
 };
-export function mountRegions({ doc, window:win, port, lane }) {
+export function mountRegions({ doc, window:win, port, lane, prefs }) {
   const initial=port.nodes(), {chat,holder}=initial;
   let form=initial.form,textarea=initial.textarea,nativePlaceholder=initial.textarea.getAttribute('placeholder');const mountOriginal=new WeakMap([[initial.textarea,nativePlaceholder]]);
   const root = doc.documentElement;
@@ -50,16 +49,8 @@ export function mountRegions({ doc, window:win, port, lane }) {
     listen(el,'click',action);
     return el;
   };
-  const safeGet = key => { try{return win.localStorage.getItem(key)}catch{return null} };
-  const prefs={
-    theme:safeGet('cw3:theme')||(safeGet('claude-web:theme-auto')==='auto'?'auto':safeGet('claude-web:variant')==='night'?'night':'day'),
-    motion:(safeGet('cw3:motion')??safeGet('claude-web:motion'))!=='off',
-    pile:(safeGet('cw3:pile')??safeGet('claude-web:clawd-pile'))!=='off',
-    halloween:(safeGet('cw3:halloween')??safeGet('claude-web:halloween'))==='on',
-    genTimer:(safeGet('cw3:genTimer')??safeGet('claude-web:genTimer'))==='on',
-  };
-  readMore(safeGet,prefs);let kit=null;
-  const clock=makeGenerationClock({doc,win,port});clock.setting(prefs.genTimer);
+  let kit=null;
+  const clock=makeGenerationClock({doc,win,port});clock.setting(prefs.get('genTimer'));
   off.push(clock.dispose);
   const dark = win.matchMedia('(prefers-color-scheme:dark)');
   const small = win.matchMedia('(max-width:700px)');
@@ -68,18 +59,19 @@ export function mountRegions({ doc, window:win, port, lane }) {
   root.dataset.cwn = 'on';
   let themeShortcut=null;
   function appearance() {
-    const previousTheme=root.dataset.cwnTheme;
-    root.dataset.cwnTheme = (prefs.theme==='schedule'?!scheduleDay(prefs):prefs.theme==='auto'?dark.matches:prefs.theme==='night')?'night':'day';
-    root.dataset.cwnMode = prefs.layout!=='auto'?prefs.layout:small.matches||isPhone?'mobile':'desktop';
-    if(previousTheme!==root.dataset.cwnTheme){syncThemeShortcut();if(prefs.halloween)renderPile?.()}
+    const previousTheme=root.dataset.cwnTheme, theme=prefs.get('theme'), layout=prefs.get('layout');
+    root.dataset.cwnTheme = (theme==='schedule'?!scheduleDay(prefs):theme==='auto'?dark.matches:theme==='night')?'night':'day';
+    root.dataset.cwnMode = layout!=='auto'?layout:small.matches||isPhone?'mobile':'desktop';
+    if(previousTheme!==root.dataset.cwnTheme){syncThemeShortcut();if(prefs.get('halloween'))renderPile?.()}
   }
-  root.dataset.cwnFont=safeGet('cw3:reading-face')||'system';root.dataset.cwnPaper=safeGet('cw3:surface')||'classic';root.dataset.cwnQuoteTone=safeGet('cw3:quote-tone')||'off';const weight=safeGet('cw3:reading-weight');if(weight&&/^[3-7][05]0$/.test(weight))root.style.setProperty('--cwn-weight',weight);
+  root.dataset.cwnFont=prefs.get('reading-face');root.dataset.cwnPaper=prefs.get('surface');root.dataset.cwnQuoteTone=prefs.get('quote-tone')?'on':'off';
+  const weight=prefs.get('reading-weight');if(prefs.hasStored('reading-weight')&&/^[3-7][05]0$/.test(weight))root.style.setProperty('--cwn-weight',weight);
   appearance();
   listen(dark,'change',appearance);listen(small,'change',appearance);
 
-  root.dataset.cwnMotion=prefs.motion&&prefs.clawd&&(!prefs.halloween||prefs.halloweenMotion)?'on':'off';
+  root.dataset.cwnMotion=prefs.get('motion')&&prefs.get('clawd')&&(!prefs.get('halloween')||prefs.get('halloweenMotion'))?'on':'off';
   function paintCostume(){
-    if(!prefs.halloween){delete root.dataset.cwnHalloween;renderClawdCostume?.(false);renderPile?.();return;}
+    if(!prefs.get('halloween')){delete root.dataset.cwnHalloween;renderClawdCostume?.(false);renderPile?.();return;}
     if(!costumeLink){
       costumeLink=doc.createElement('link');costumeLink.rel='stylesheet';costumeLink.href=new URL('../clawd/clawd-halloween-art.css',import.meta.url);
       doc.head.append(costumeLink);owned.add(costumeLink);
@@ -158,7 +150,7 @@ export function mountRegions({ doc, window:win, port, lane }) {
   set(temp,'aria-label','临时聊天');
   temp.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M3.6 20.3V12.05a8.45 8.45 0 1 1 16.9 0V20.3l-2.86-2.05-2.81 2.05-2.81-2.05-2.81 2.05-2.81-2.05z"/><circle cx="8.15" cy="11.9" r="1" fill="currentColor" stroke="none"/><circle cx="15.9" cy="11.9" r="1" fill="currentColor" stroke="none"/></svg>';
   header.append(toggle,title,more,composeNew,temp);
-  const reading=mountReading({doc,win,chat,port,header,beforeOpen:()=>{if(!rail.hidden&&root.dataset.cwnMode==='mobile')setRail(false);}});
+  const reading=mountReading({doc,win,chat,port,header,prefs,beforeOpen:()=>{if(!rail.hidden&&root.dataset.cwnMode==='mobile')setRail(false);}});
   off.push(()=>reading.dispose());
   off.push(mountQuotes({doc,win,chat,header,port,lane,onNavigate:()=>{inputScrollGeneration++;tail.stop();}}));
 
@@ -183,8 +175,8 @@ export function mountRegions({ doc, window:win, port, lane }) {
     if(root.dataset.cwnMode==='mobile')setRail(false);
     // Opening from the welcome page may lay out the last row while #chat is still hidden.
     // Honour ST's own follow setting, with no reposition on an already open chat or a new gesture.
-    const target=port.activeRecent(true),prefs=win.SillyTavern?.getContext?.()?.powerUserSettings;
-    if(operation||!target||prior===target||!prefs?.auto_scroll_chat_to_bottom||prefs.waifuMode)return;
+    const target=port.activeRecent(true),stPrefs=win.SillyTavern?.getContext?.()?.powerUserSettings;
+    if(operation||!target||prior===target||!stPrefs?.auto_scroll_chat_to_bottom||stPrefs.waifuMode)return;
     lane.request('open-record-tail',()=>{
       if(lifetime.signal.aborted||intent!==inputScrollGeneration||port.activeRecent(true)!==target||port.isBusy())return;
       const row=port.atLast();
@@ -201,19 +193,25 @@ export function mountRegions({ doc, window:win, port, lane }) {
     ['presets','预设','01-presets.svg'],['api','API 连接','02-api-connections.svg'],
     ['world','世界书','04-world-book.svg'],['characters','角色卡','08-character-card.svg'],
   ];
-  const changePref=(key,value)=>{
-      if(prefs[key]===value)return;
-      prefs[key]=value;
-      try{win.localStorage.setItem('cw3:'+key,typeof value==='boolean'?(value?'on':'off'):value);}catch{win.toastr?.warning?.('当前更改仅在本页有效。');}
-      if(['noel','noelIcons','noelDrift','noelMid','noelLights','noelSnow','noelClawd'].includes(key)){doc.dispatchEvent(new win.Event('cw3:noel-settings'));return;}
-      if(key==='theme')appearance();else if(key==='motion'){root.dataset.cwnMotion=value?'on':'off';renderClawdMotion?.();renderPile?.();}else if(key==='pile')renderPile?.();else if(key==='genTimer')clock.setting(value);else if(key==='halloween'){paintCostume();paintHeader();}else paintHeader();
-      kit?.apply(key);
-      if(key==='layout'&&root.dataset.cwnMode!==lastRailMode){lastRailMode=root.dataset.cwnMode;placeNew();setRail(lastRailMode==='desktop');paintHeader()}
-    };
+  const changePref=(key,value)=>prefs.set(key,value);
+  off.push(prefs.subscribe(['theme','motion','pile','genTimer','halloween','layout','story'],(key,value)=>{
+    if(key==='theme')appearance();
+    else if(key==='motion'){root.dataset.cwnMotion=value&&prefs.get('clawd')&&(!prefs.get('halloween')||prefs.get('halloweenMotion'))?'on':'off';renderClawdMotion?.();renderPile?.();}
+    else if(key==='pile')renderPile?.();
+    else if(key==='genTimer')clock.setting(value);
+    else if(key==='halloween'){paintCostume();paintHeader();}
+    else if(key==='layout'){
+      appearance();
+      if(root.dataset.cwnMode!==lastRailMode){lastRailMode=root.dataset.cwnMode;placeNew();setRail(lastRailMode==='desktop');paintHeader();}
+    }else if(key==='story'){
+      paintHeader();
+      lane.request('scroll-affordance',paintScroll);
+    }
+  }));
   function explainExtensionLease(panel){
     if(extensionLease||!panel)return;
     extensionLease=new AbortController();
-    settingsOff=mountLocalSettings({doc,panel,state:prefs,onChange:changePref});
+    settingsOff=mountLocalSettings({doc,panel,prefs});
     function nativeAdvancedPreset(e){
       if(e.defaultPrevented||(e.type==='keydown'&&e.key!=='Enter'))return;
       const node=e.target.closest?.('#advanced_preset_settings .menu_button[role="button"]');
@@ -317,12 +315,10 @@ export function mountRegions({ doc, window:win, port, lane }) {
     lastRailMode=next;placeNew();setRail(next==='desktop');
   });
   listen(rail,'keydown',e=>{if(e.key==='Escape'&&root.dataset.cwnMode==='mobile'){e.stopPropagation();setRail(false);toggle.focus();}});
-  kit=attachCapabilities({doc,win,root,rail,chat,persona,editRail:order.edit,port,prefs,go,setRail,change:changePref,appearance,reading,refreshPersona:()=>{personaDirty=true;void showPersona()},paintHeader,refreshClawd:()=>{renderClawdMotion?.();renderPile?.()},signal:lifetime.signal});
-  listen(chat,'cw3-avatars',e=>{prefs.avatars=!!e.detail});
+  kit=attachCapabilities({doc,win,root,rail,chat,persona,editRail:order.edit,port,prefs,go,setRail,appearance,refreshPersona:()=>{personaDirty=true;void showPersona()},paintHeader,refreshClawd:()=>{renderClawdMotion?.();renderPile?.()},signal:lifetime.signal});
   off.push(kit.dispose);
-  const story=mountStory({chat,doc,win,port,root,people,signal:lifetime.signal});
+  const story=mountStory({chat,doc,win,port,root,people,prefs,signal:lifetime.signal});
   off.push(story.dispose);
-  listen(chat,'cw3-story',paintHeader);
   const empty=make('p','c110-empty-chat','还没有消息，从一条新消息开始。');
   empty.setAttribute('role','status');chat.after(empty);owned.add(empty);
   function paintHeader() {
@@ -357,7 +353,6 @@ export function mountRegions({ doc, window:win, port, lane }) {
   listen(doc,'focusin',e=>markEditing(e.composedPath()[0]));
   listen(doc,'focusout',e=>markEditing(e.relatedTarget));
   markEditing(doc.activeElement);
-  listen(chat,'cw3-story',()=>lane.request('scroll-affordance',paintScroll));
   let inputScrollGeneration=0, tail=null, nativeFollow=null, observedTop=chat.scrollTop, observedHeight=chat.scrollHeight, observedGap=observedHeight-chat.clientHeight-observedTop;
   const jump=button('','cwn-bottom-jump',()=>{
     const intent=++inputScrollGeneration,current=port.info().file;
@@ -405,7 +400,7 @@ export function mountRegions({ doc, window:win, port, lane }) {
     composerListen(offline,'click',()=>go('api'));
     nextForm.querySelector('#rightSendForm')?.append(offline);composerOwned.add(offline);
     composerListen(area,'input',()=>lane.request('composer',paintComposer));
-    area.classList.toggle('c87-lines',Number(prefs.lines)>1);
+    area.classList.toggle('c87-lines',Number(prefs.get('lines'))>1);
     const clawd=mountClawd({doc,win,form:nextForm,textarea:area,port,listen:composerListen,owned:composerOwned,root,chat,header,rail});renderClawdCostume=clawd.setCostume;renderClawdMotion=clawd.setMotion;
     const releaseQr=attachQrSlot({win,doc,form:nextForm,lane,state:qrState});
     const releaseViewport=mountComposerViewport({doc,win,area,shell:chat.parentElement,root,lane});
@@ -460,11 +455,11 @@ export function mountRegions({ doc, window:win, port, lane }) {
     let pile=null,pileGeneration=0;
     const updatePile=()=>{
       const ticket=++pileGeneration;
-      if(!prefs.pile||!prefs.clawd){clawd.setPile(null);pile?.dispose();pile=null;return;}
-      if(pile){pile.setMotion(root.dataset.cwnMotion==='on');pile.setAppearance(prefs.halloween,root.dataset.cwnTheme==='night');return;}
+      if(!prefs.get('pile')||!prefs.get('clawd')){clawd.setPile(null);pile?.dispose();pile=null;return;}
+      if(pile){pile.setMotion(root.dataset.cwnMotion==='on');pile.setAppearance(prefs.get('halloween'),root.dataset.cwnTheme==='night');return;}
       void import('../clawd/clawd-pile.js').then(({mountClawdPile})=>{
-        if(composerLife.signal.aborted||ticket!==pileGeneration||!prefs.pile||!prefs.clawd)return;
-        pile=mountClawdPile({doc,win,form:nextForm,lane,large:clawd.button,motion:root.dataset.cwnMotion==='on',halloween:prefs.halloween,night:root.dataset.cwnTheme==='night',suspended:petScroll.state().hidden,onSupportLost:clawd.supportLost});clawd.setPile(pile.ride);
+        if(composerLife.signal.aborted||ticket!==pileGeneration||!prefs.get('pile')||!prefs.get('clawd'))return;
+        pile=mountClawdPile({doc,win,form:nextForm,lane,large:clawd.button,motion:root.dataset.cwnMotion==='on',halloween:prefs.get('halloween'),night:root.dataset.cwnTheme==='night',suspended:petScroll.state().hidden,onSupportLost:clawd.supportLost});clawd.setPile(pile.ride);
       }).catch(()=>win.toastr?.warning?.('Clawd companions could not load.'));
     };
     renderClawdScroll=(paused,hidden)=>{clawd.setScrollState(paused,hidden);pile?.setSuspended(hidden);};
@@ -563,21 +558,11 @@ export function mountRegions({ doc, window:win, port, lane }) {
       tail.hold(row,pinned,ownsTerminal);
     }
   }
-  let noelFolio=null;
-  function setNoelFolio(row){
-    if(noelFolio===row)return;
-    noelFolio?.removeAttribute('data-n179-letter');noelFolio=row;row?.setAttribute('data-n179-letter','');
-  }
   function hydrateMountedMessages() {
     ++tallies.rehydrates;
     for(const item of decorations) if(!item.isConnected)decorations.delete(item);
     // This one-time history pass visits only visible ST-owned message rows.
-    let first=null;
-    for (const row of chat.querySelectorAll(':scope > .mes')){
-      if(!first&&row.matches('[is_user="false"][is_system="false"]'))first=row;
-      addCode(row);
-    }
-    setNoelFolio(first);
+    for (const row of chat.querySelectorAll(':scope > .mes')) addCode(row);
   }
   on(['MORE_MESSAGES_LOADED'],()=>lane.request('history-adornments',hydrateMountedMessages));
   on(['CHARACTER_MESSAGE_RENDERED','GENERATION_ENDED','GENERATION_STOPPED'],()=>lane.request('current-message',refreshLast));
@@ -586,17 +571,15 @@ export function mountRegions({ doc, window:win, port, lane }) {
     lane.request('message-'+id,()=>addCode(chat.querySelector(':scope > .mes[mesid="'+Number(id)+'"]')));
   }
   on(['USER_MESSAGE_RENDERED','MESSAGE_EDITED','MESSAGE_UPDATED','MESSAGE_SWIPED'],refreshRow);
-  on(['MESSAGE_DELETED','CHARACTER_MESSAGE_RENDERED'],()=>{
-    if(!noelFolio?.isConnected)lane.request('noel-folio',()=>setNoelFolio(chat.querySelector(':scope > .mes[is_user="false"][is_system="false"]')));
-  });
   hydrateMountedMessages();
-  off.push(mountWelcome({doc,win,chat,port,lane,active:lifetime.signal}));
+  const welcome=mountWelcome({doc,win,chat,port,lane,active:lifetime.signal});
+  off.push(()=>welcome.dispose());
   off.push(mountMessageActions({doc,chat,port,lane}));
   return {
     inspect:()=>({version:'foundation.1-r139', mode:root.dataset.cwnMode, ready:true, scheduled:lane.snapshot(), work:{...tallies}, assets:true}),
-    noelPreferences:{prefs,change:changePref},
+    welcome,
     dispose() {
-      setNoelFolio(null);close();off.forEach(fn=>fn());lane.dispose();
+      close();off.forEach(fn=>fn());lane.dispose();
       for(const node of [...owned,...decorations])node.remove();
       delete root.dataset.cwnTheme;delete root.dataset.cwnMode;delete root.dataset.cwn;delete root.dataset.cwnRail;delete root.dataset.cwnVis;delete root.dataset.cwnMotion;delete root.dataset.cwnHalloween;
       chat.parentElement?.removeAttribute('data-cwn-empty-chat');chat.removeAttribute('data-cwn-group');

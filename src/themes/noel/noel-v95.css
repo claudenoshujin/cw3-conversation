@@ -1,22 +1,24 @@
 html[data-cwn][data-cw-noel="r9i"][data-cwn-theme="day"]{
  --n179-letter-rule:#B81D2A;
  --nv95-holly:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2016%22%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M12.5%208.5C9.2%204.5%205%204.2%202%207.5C5.2%2010.6%209.2%2010.8%2012.5%208.5Z%22%20fill%3D%22none%22%20stroke%3D%22%23435A50%22%20stroke-width%3D%221.2%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M15.5%208.5C18.8%204.5%2023%204.2%2026%207.5C22.8%2010.6%2018.8%2010.8%2015.5%208.5Z%22%20fill%3D%22none%22%20stroke%3D%22%23435A50%22%20stroke-width%3D%221.2%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2214%22%20cy%3D%227.2%22%20r%3D%221.9%22%20fill%3D%22%23B81D2A%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2212.2%22%20cy%3D%2210.2%22%20r%3D%221.5%22%20fill%3D%22%23B81D2A%22%20opacity%3D%220.92%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2215.8%22%20cy%3D%2210.2%22%20r%3D%221.5%22%20fill%3D%22%23B81D2A%22%20opacity%3D%220.92%22%2F%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E");
- --cwn-bg:#FAFCFE !important;
- --cwn-card:#FFFFFF !important;
- --cwn-rail:#F4F8FB !important;
- --cwn-ink:#334352 !important;
- --cwn-fg:#334352 !important;
- --cwn-muted:#607081 !important;
- --cwn-line:#DFE6EC !important;
- --cwn-hover:rgba(20, 21, 24, 0.044) !important;
- --cwn-quote:#EDF2F7 !important;
- --p2-accent:#B81D2A !important;
- --p2-bubble:#E8F1FE !important;
+ --theme-bg:#FAFCFE;
+ --theme-card:#FFFFFF;
+ --theme-rail:#F4F8FB;
+ --theme-ink:#334352;
+ --theme-fg:#334352;
+ --theme-muted:#607081;
+ --theme-line:#DFE6EC;
+ --theme-hover:rgba(20, 21, 24, 0.044);
+ --theme-quote:#EDF2F7;
+ --theme-accent:#B81D2A;
+ --theme-bubble:#E8F1FE;
+ --p2-bubble:var(--user-quote,#E8F1FE);
  --p2-bubble-border:#D5E2EF !important;
- --r90-ink:#3D4A58 !important;
- --r90-muted:#607081 !important;
- --p2-head-ink:#455C72 !important;
- --p2-quiet:#607081 !important;
+ --theme-r90-ink:#3D4A58;
+ --r90-ink:var(--user-ink,#3D4A58);
+ --r90-muted:var(--user-muted,#607081);
+ --p2-head-ink:var(--user-ink,#455C72);
+ --p2-quiet:var(--user-muted,#607081);
  --nv95-role:#F4F7FB !important;
  --nv95-edge:#E0E5EC !important;
  --nv95-voice:#223342 !important;
@@ -41,24 +43,26 @@ html[data-cwn][data-cw-noel="r9i"][data-cwn-theme="day"]{
 }
 html[data-cwn][data-cw-noel="r9i"][data-cwn-theme="night"]{
  --n179-letter-rule:#606570;
- --cwn-composer-fill:#23252A!important;
+ --theme-composer-fill:#23252A;
  --nv95-holly:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2016%22%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M12.5%208.5C9.2%204.5%205%204.2%202%207.5C5.2%2010.6%209.2%2010.8%2012.5%208.5Z%22%20fill%3D%22none%22%20stroke%3D%22%236F9182%22%20stroke-width%3D%221.2%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M15.5%208.5C18.8%204.5%2023%204.2%2026%207.5C22.8%2010.6%2018.8%2010.8%2015.5%208.5Z%22%20fill%3D%22none%22%20stroke%3D%22%236F9182%22%20stroke-width%3D%221.2%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2214%22%20cy%3D%227.2%22%20r%3D%221.9%22%20fill%3D%22%23D43844%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2212.2%22%20cy%3D%2210.2%22%20r%3D%221.5%22%20fill%3D%22%23D43844%22%20opacity%3D%220.92%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2215.8%22%20cy%3D%2210.2%22%20r%3D%221.5%22%20fill%3D%22%23D43844%22%20opacity%3D%220.92%22%2F%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E");
- --cwn-bg:#1B1C20 !important;
- --cwn-card:#23252A !important;
- --cwn-rail:#16171A !important;
- --cwn-ink:#D4D6DC !important;
- --cwn-fg:#D4D6DC !important;
- --cwn-muted:#9699A2 !important;
- --cwn-line:#31343B !important;
- --cwn-hover:rgba(242, 242, 240, 0.05) !important;
- --cwn-quote:#212226 !important;
- --p2-accent:#D43844 !important;
- --p2-bubble:#2A2D33 !important;
+ --theme-bg:#1B1C20;
+ --theme-card:#23252A;
+ --theme-rail:#16171A;
+ --theme-ink:#D4D6DC;
+ --theme-fg:#D4D6DC;
+ --theme-muted:#9699A2;
+ --theme-line:#31343B;
+ --theme-hover:rgba(242, 242, 240, 0.05);
+ --theme-quote:#212226;
+ --theme-accent:#D43844;
+ --theme-bubble:#2A2D33;
+ --p2-bubble:var(--user-quote,#2A2D33);
  --p2-bubble-border:#3B3E46 !important;
- --r90-ink:#D2D5DC !important;
- --r90-muted:#9699A2 !important;
- --p2-head-ink:#C9CDD6 !important;
- --p2-quiet:#9699A2 !important;
+ --theme-r90-ink:#D2D5DC;
+ --r90-ink:var(--user-ink,#D2D5DC);
+ --r90-muted:var(--user-muted,#9699A2);
+ --p2-head-ink:var(--user-ink,#C9CDD6);
+ --p2-quiet:var(--user-muted,#9699A2);
  --nv95-role:#24262B !important;
  --nv95-edge:#303238 !important;
  --nv95-voice:#F0F1F5 !important;
@@ -84,6 +88,7 @@ html[data-cwn][data-cw-noel="r9i"][data-cwn-theme="night"]{
 
 /* R9-I native presentation: no fictitious chat data, layout doubles or global animation. */
 .nv95-led-host,.nv95-postmark,.nv95-snow,.nv95-holly{display:none}
+.nv95-cover-bow,.nv95-cover-issue,.nv95-cover-caption,.nv95-cover-greeting{display:none}
 html[data-cw-noel=r9i] .cwn-header:not([data-cwn-welcome-head]) .nv95-led-host:not([data-noel-lights=off]){
  position:absolute;inset:auto 0 0;height:1px;display:block;z-index:2;pointer-events:none;background:var(--cwn-line);
 }
@@ -365,4 +370,16 @@ html[data-cw-noel=r9i] #sheld[data-cwn-welcome] .nv95-cover-greeting{overflow-wr
 html[data-cwn-mode=mobile] .cwn-header:is([data-cwn-reading],[data-cwn-editing]) .nv95-led-host::before,
 html[data-cwn-mode=mobile] .cwn-header:is([data-cwn-reading],[data-cwn-editing]) .nv95-led-host::after {
   animation-play-state: paused !important;
+}
+
+html[data-cw-noel=r9i] #top-settings-holder [data-cwn-live=extensions] .cwn-noel-options {
+ background:var(--cwn-rail);border-color:var(--cwn-line);
+ & > summary::after {content:"";margin-left:auto;width:30px;height:21px;background:var(--nv95-holly) center/contain no-repeat}
+}
+html[data-cwn][data-cw-noel=r9i] body > .cwn-preset-sidebar {background:var(--cwn-rail)!important}
+
+/* Mobile day surfaces should use snow and paper instead of the normal warm rail. */
+html[data-cwn][data-cwn-mode=mobile][data-cwn-theme=day][data-cw-noel=r9i] #top-settings-holder {
+ & .drawer-content.openDrawer[data-cwn-live] {--r6paper:var(--cwn-bg);--r6base:var(--cwn-card)}
+ & #left-nav-panel.cwn-preset .cwn-preset-head {background:var(--cwn-bg);border-color:var(--cwn-line)}
 }

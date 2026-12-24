@@ -68,32 +68,33 @@ export function mountPreferences(kit,options={}){
   }
   const [L,R]=cols(root),style=section(L,'风格');
   const opts=[['classic','官网'],['plain','纯白']];
-  const read=(k,v)=>{try{return win.localStorage.getItem('cw3:'+k)||v}catch{return v}};
-  const save=(k,v)=>{try{win.localStorage.setItem('cw3:'+k,v)}catch{}};
-  choice(row(style,'风格预设'),'风格预设',opts,read('surface','classic'),v=>{save('surface',v);host.dataset.cwnPaper=v});
-  const timing=choice(row(style,'主题切换'),'主题切换',[['manual','关闭（手动）'],['auto','跟随系统'],['schedule','按时段']],['auto','schedule'].includes(prefs.theme)?prefs.theme:'manual',v=>changePref('theme',v==='manual'?host.dataset.cwnTheme:v));
+  choice(row(style,'风格预设'),'风格预设',opts,prefs.get('surface'),v=>changePref('surface',v));
+  const timing=choice(row(style,'主题切换'),'主题切换',[['manual','关闭（手动）'],['auto','跟随系统'],['schedule','按时段']],['auto','schedule'].includes(prefs.get('theme'))?prefs.get('theme'):'manual',v=>changePref('theme',v==='manual'?host.dataset.cwnTheme:v));
   const seg=D(row(style,'当前明暗'),'r6seg r6flex');
   for(const [k,s] of [['day','日间'],['night','夜间']]){
    const t=tab(seg,s,()=>{timing.value='manual';changePref('theme',k)});t.classList.toggle('on',host.dataset.cwnTheme===k);
   }
   const fonts=section(L,'文字');
-  choice(row(fonts,'字体'),'字体',[['system','跟风格（默认）'],['serif','宋体'],['sans','无衬线'],['kai','楷体'],['mono','等宽'],['hei','黑体'],['custom','自定义']],prefs['reading-face'],v=>changePref('reading-face',v));
+  choice(row(fonts,'字体'),'字体',[['system','跟风格（默认）'],['serif','宋体'],['sans','无衬线'],['kai','楷体'],['mono','等宽'],['hei','黑体'],['custom','自定义']],prefs.get('reading-face'),v=>changePref('reading-face',v));
   const w=D(fonts,'r6type');const bar=D(w,'r6flex');el('span','','文字粗细',bar);
-  const out=el('small','',null,bar);const range=el('input','',null,w);range.type='range';range.setAttribute('aria-label','文字粗细');range.min='300';range.max='700';range.step='50';range.value=read('reading-weight','400');
+  const out=el('small','',null,bar);const range=el('input','',null,w);range.type='range';range.setAttribute('aria-label','文字粗细');range.min='300';range.max='700';range.step='50';range.value=prefs.get('reading-weight');
   const demo=D(w,'r6demo');const quote=el('p','','「雾从湖边飘起。」沿着潮湿的木板路绕过树林，远处的灯渐渐亮起来。',demo);el('p','','那就先画出路的尽头。',demo);
   const paint=()=>{out.textContent=range.value;demo.style.fontWeight=range.value};
   btn(bar,'恢复默认',()=>{range.value='400';paint();changePref('reading-weight','400')},'r6flat');
   on(range,'input',paint);on(range,'change',()=>{changePref('reading-weight',range.value)});paint();
-  choice(row(fonts,'作用范围'),'作用范围',[['chat','聊天正文'],['all','正文和界面文字']],prefs.weightScope,v=>changePref('weightScope',v));
+  choice(row(fonts,'作用范围'),'作用范围',[['chat','聊天正文'],['all','正文和界面文字']],prefs.get('weightScope'),v=>changePref('weightScope',v));
+  const quoteOn=prefs.get('quote-tone');
   if(phone){
    const quoteControl=row(fonts,'引号内文字变色');quoteControl.classList.add('c173-quote-control');
    const quoteSwitch=el('button','c173-quote-switch',null,quoteControl);
    quoteSwitch.type='button';quoteSwitch.setAttribute('role','switch');quoteSwitch.setAttribute('aria-label','引号内文字变色');
-   quoteSwitch.setAttribute('aria-checked',String(read('quote-tone','off')==='on'));
+   quoteSwitch.setAttribute('aria-checked',String(quoteOn));
    quote.classList.add('c173-quote-preview');
+   quote.toggleAttribute('data-c173-preview-muted',quoteOn);
    on(quoteSwitch,'click',()=>{const v=quoteSwitch.getAttribute('aria-checked')!=='true';quoteSwitch.setAttribute('aria-checked',String(v));changePref('quote-tone',v);quote.toggleAttribute('data-c173-preview-muted',v);});
   }else{
-   switcher(row(fonts,'引号内文字变色'),'引号内文字变色',read('quote-tone','off')==='on',v=>{changePref('quote-tone',v);quote.style.color=v?'var(--muted)':''});
+   quote.style.color=quoteOn?'var(--muted)':'';
+   switcher(row(fonts,'引号内文字变色'),'引号内文字变色',quoteOn,v=>{changePref('quote-tone',v);quote.style.color=v?'var(--muted)':''});
   }
   const theme=section(L,'主题');field(theme,'UI 主题','themes');
   const files=row(theme,'主题文件','','c129-theme-files');

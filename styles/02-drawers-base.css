@@ -364,7 +364,7 @@ html[data-cwn] #chat>.mes .mes_reasoning_details:not([open]){margin:0!important;
 html[data-cwn] #chat>.mes .mes_reasoning_details .mes_reasoning_header_title{color:var(--cwn-muted)!important}
 html[data-cwn] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{justify-content:flex-start!important;align-items:center;gap:4px!important;overflow:clip!important;flex-wrap:nowrap!important;}
 html[data-cwn] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.cwn-row-roll,.cwn-row-save){height:30px!important;width:30px!important;margin:0!important;justify-content:center!important;flex:none!important}
-html[data-cwn-theme=day][data-cwn-paper=plain]{--cwn-bg:#fff}
+html[data-cwn-theme=day][data-cwn-paper=plain]{--base-bg:#fff}
 html[data-cwn-font=serif] #chat .mes_text{font-family:"Songti SC",SimSun,serif!important}
 html[data-cwn-font=sans] #chat .mes_text{font-family:var(--cwn-sans)!important}
 html[data-cwn-quote-tone=off] #chat .mes_text q{color:inherit!important}

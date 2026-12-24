@@ -1,7 +1,7 @@
 /** Paint only ST-owned plain paragraphs. Never replace message HTML or touch
  * the chat model, tokenizer or composer. Reuse the existing code-decoration
  * lane on mount, history extension and affected-message lifecycle events. */
-export function mountStory({chat,doc,win,port,root,people,signal}){
+export function mountStory({chat,doc,win,port,root,people,prefs,signal}){
  const enabled=()=>root.hasAttribute('data-c90');
  const direct=':scope>.mes_block>';
  const valid='.mes[is_system="false"]';
@@ -34,8 +34,9 @@ export function mountStory({chat,doc,win,port,root,people,signal}){
    people.open(face);
  }
  chat.addEventListener('click',handle,{capture:true,signal});
- chat.addEventListener('cw3-story',()=>{if(enabled())for(const row of chat.children)mark(row)},{signal});
+ const offStory=prefs.subscribe(['story'],()=>{if(enabled())for(const row of chat.children)mark(row);});
  function dispose(){
+   offStory();
    for(const node of chat.querySelectorAll(':scope>.mes>.mes_block>.c90-lead'))node.remove();
    for(const node of chat.querySelectorAll('[data-c90-voice]'))node.removeAttribute('data-c90-voice');
    for(const node of chat.querySelectorAll('[data-c90-wide]'))node.removeAttribute('data-c90-wide');

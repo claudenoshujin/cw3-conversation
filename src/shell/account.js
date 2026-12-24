@@ -1,11 +1,13 @@
+import {COLOR_LIST} from '../core/prefs.js';
 // All browser listeners are passive or scoped to the active interaction.
 // No document-wide mutation observer, no interval, no 2.x runtime.
 export function scheduleDay(s,now=new Date()) {
- const stamp=n=>n.getHours()*60+n.getMinutes(),minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3));
- const a=minutes(s.dawn),b=minutes(s.dusk),t=stamp(now);
+ const get=k=>typeof s?.get==='function'?s.get(k):s[k];
+ const stamp=n=>n.getHours()*60+n.getMinutes(),minutes=v=>Number(v.slice(0,2))*60+Number(v.slice(3));
+ const a=minutes(get('dawn')),b=minutes(get('dusk')),t=stamp(now);
  return a<=b?t>=a&&t<b:t>=a||t<b
 }
-export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port,prefs,go,setRail,change,appearance,reading,refreshPersona,paintHeader,refreshClawd,signal}){
+export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port,prefs,go,setRail,appearance,refreshPersona,paintHeader,refreshClawd,signal}){
  const $=q=>doc.querySelector(q),Life=()=>new AbortController();
  const on=(n,event,call,cfg={})=>n?.addEventListener(event,call,{signal,...cfg});
  const option=(p,label,fn,scope,icon='')=>{let b=doc.createElement('button');b.type='button';b.className='c87-opt';b.textContent=label;
@@ -45,7 +47,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
      row('用户角色设置',()=>{close();go('persona')});
      row('设置',()=>{close();go('preferences')});
      row('编辑侧栏',()=>{close();void editRail()});
-     row('主题',()=>enter('主题',()=>{for(const [k,label] of Object.entries(themes)) row(label,()=>{change('theme',k);close(true)},prefs.theme===k?'✓':'')}),themes[prefs.theme]);
+     row('主题',()=>enter('主题',()=>{for(const [k,label] of Object.entries(themes)) row(label,()=>{prefs.set('theme',k);close(true)},prefs.get('theme')===k?'✓':'')}),themes[prefs.get('theme')]);
      menu.querySelector('button')?.focus({preventScroll:true})
    }
    home();align();
@@ -57,46 +59,47 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
  let begin=null;
  on(doc,'touchstart',e=>{
    const t=e.touches[0];begin=null;
-   if(!prefs.sideSwipe||e.touches.length!==1||root.dataset.cwnMode!=='mobile'||!rail.hidden||!t||t.clientX>21||e.target.closest('textarea,input,dialog,[contenteditable=true],.drawer-content,.cwn-compact')||$('#top-settings-holder[data-cwn-native-open]'))return;
+   if(!prefs.get('sideSwipe')||e.touches.length!==1||root.dataset.cwnMode!=='mobile'||!rail.hidden||!t||t.clientX>21||e.target.closest('textarea,input,dialog,[contenteditable=true],.drawer-content,.cwn-compact')||$('#top-settings-holder[data-cwn-native-open]'))return;
    begin={x:t.clientX,y:t.clientY}
  },{passive:true});
  on(doc,'touchend',e=>{if(!begin)return;const t=e.changedTouches[0],dx=t.clientX-begin.x,dy=t.clientY-begin.y;begin=null;if(dx>58&&Math.abs(dy)<dx*.5&&rail.hidden)setRail(true)},{passive:true});
  on(doc,'touchcancel',()=>begin=null,{passive:true});
  function timer(){
-   clearTimeout(alarm);if(prefs.theme!=='schedule')return;
+   clearTimeout(alarm);if(prefs.get('theme')!=='schedule')return;
    const d=new Date(),next=t=>{const n=new Date(d);n.setHours(+t.slice(0,2),+t.slice(3),0,0);if(n<=d)n.setDate(n.getDate()+1);return n-d};
-   alarm=win.setTimeout(()=>{appearance();timer()},Math.min(next(prefs.dawn),next(prefs.dusk))+75)
+   alarm=win.setTimeout(()=>{appearance();timer()},Math.min(next(prefs.get('dawn')),next(prefs.get('dusk')))+75)
  }
- on(doc,'visibilitychange',()=>{if(!doc.hidden&&prefs.theme==='schedule'){appearance();timer()}});
+ on(doc,'visibilitychange',()=>{if(!doc.hidden&&prefs.get('theme')==='schedule'){appearance();timer()}});
  function apply(key='all'){
    const enabled=(k,v)=>{if(v)root.dataset[k]='on';else delete root.dataset[k]};
    if(['theme','dawn','dusk','layout','all'].includes(key)){appearance();timer()}
-   if(key==='all'||key==='avatars')reading.avatars?.(prefs.avatars);
    if(['clawd','pile','motion','decorations','halloween','halloweenMotion','all'].includes(key)){
-     enabled('cwnNoPet',!prefs.clawd);enabled('cwnNoDecoration',!prefs.decorations);
-     root.dataset.cwnMotion=prefs.motion&&prefs.clawd&&(!prefs.halloween||prefs.halloweenMotion)?'on':'off';if(key!=='all')refreshClawd()
+     enabled('cwnNoPet',!prefs.get('clawd'));enabled('cwnNoDecoration',!prefs.get('decorations'));
+     root.dataset.cwnMotion=prefs.get('motion')&&prefs.get('clawd')&&(!prefs.get('halloween')||prefs.get('halloweenMotion'))?'on':'off';if(key!=='all')refreshClawd()
    }
-   if(key==='all'||key==='recentSize')rail.dataset.c87Size=prefs.recentSize;
-   if(key==='all'||key==='lines'){root.style.setProperty('--c87-lines',String(prefs.lines));$('#send_textarea')?.classList.toggle('c87-lines',Number(prefs.lines)>1)}
-   root.dataset.cwnFont=prefs['reading-face'];root.dataset.cwnQuoteTone=prefs['quote-tone']?'on':'off';
-   root.style.setProperty('--cwn-weight',prefs['reading-weight']);
-   try{
-     if(win.localStorage.getItem('cw3:reading-weight')!==null) root.style.setProperty('--r90-weight',prefs['reading-weight']);
-     else root.style.removeProperty('--r90-weight');
-   }catch{}
-   enabled('c87WeightAll',prefs.weightScope==='all');
-   const family=prefs.fontFamily.replace(/[^\p{L}\p{N} \-_]/gu,'').trim();
+   if(key==='all'||key==='recentSize')rail.dataset.c87Size=prefs.get('recentSize');
+   if(key==='all'||key==='lines'){root.style.setProperty('--c87-lines',String(prefs.get('lines')));$('#send_textarea')?.classList.toggle('c87-lines',Number(prefs.get('lines'))>1)}
+   root.dataset.cwnFont=prefs.get('reading-face');root.dataset.cwnPaper=prefs.get('surface');root.dataset.cwnQuoteTone=prefs.get('quote-tone')?'on':'off';
+   const weight=prefs.get('reading-weight');
+   root.style.setProperty('--cwn-weight',weight);
+   if(prefs.hasStored('reading-weight'))root.style.setProperty('--r90-weight',weight);
+   else root.style.removeProperty('--r90-weight');
+   enabled('c87WeightAll',prefs.get('weightScope')==='all');
+   const family=prefs.get('fontFamily').replace(/[^\p{L}\p{N} \-_]/gu,'').trim();
    if(family)root.style.setProperty('--c87-family','"'+family+'",serif');else root.style.removeProperty('--c87-family');
-   enabled('c87Image',prefs.transparent);enabled('c87Veil',prefs.blur);
-   root.style.setProperty('--c87-opacity',prefs.opacity+'%');root.style.setProperty('--c87-dim',prefs.dim+'%');
-   root.style.setProperty('--c87-radius',(prefs.imageBlur?prefs.radius:0)+'px');
-   root.style.setProperty('--c87-effect',({gray:'grayscale(1)',warm:'sepia(.5)',soft:'saturate(.5)',vivid:'saturate(1.45)'})[prefs.effect]||'saturate(1)');
-   for(const prop in prefs)if(prop.startsWith('tint-')){
-    const name='--cwn-'+prop.slice(5);if(prefs[prop])root.style.setProperty(name,prefs[prop]);else root.style.removeProperty(name)
+   enabled('c87Image',prefs.get('transparent'));enabled('c87Veil',prefs.get('blur'));
+   root.style.setProperty('--c87-opacity',prefs.get('opacity')+'%');root.style.setProperty('--c87-dim',prefs.get('dim')+'%');
+   root.style.setProperty('--c87-radius',(prefs.get('imageBlur')?prefs.get('radius'):0)+'px');
+   root.style.setProperty('--c87-effect',({gray:'grayscale(1)',warm:'sepia(.5)',soft:'saturate(.5)',vivid:'saturate(1.45)'})[prefs.get('effect')]||'saturate(1)');
+   for(const [k] of COLOR_LIST){
+    const val=prefs.get('tint-'+k), name='--user-'+k;
+    if(val)root.style.setProperty(name,val);else root.style.removeProperty(name);
    }
  }
+ const watched=['theme','dawn','dusk','layout','clawd','pile','motion','decorations','halloween','halloweenMotion','recentSize','lines','reading-face','surface','quote-tone','reading-weight','weightScope','fontFamily','transparent','blur','opacity','dim','imageBlur','radius','effect',...COLOR_LIST.map(([k])=>'tint-'+k)];
+ const offPrefs=prefs.subscribe(watched,key=>apply(key));
  apply();
- return {apply,close,dispose(){close();clearTimeout(alarm);$('#send_textarea')?.classList.remove('c87-lines');for(const key of ['cwnNoPet','cwnNoDecoration','cwnFont','cwnQuoteTone','c87WeightAll','c87Image','c87Veil'])delete root.dataset[key];
-   for(const s of ['--c87-lines','--c87-family','--c87-opacity','--c87-dim','--c87-radius','--c87-effect','--r90-weight','--cwn-weight',...Object.keys(prefs).filter(k=>k.startsWith('tint-')).map(k=>'--cwn-'+k.slice(5))])root.style.removeProperty(s)
+ return {apply,close,dispose(){offPrefs();close();clearTimeout(alarm);$('#send_textarea')?.classList.remove('c87-lines');for(const key of ['cwnNoPet','cwnNoDecoration','cwnFont','cwnPaper','cwnQuoteTone','c87WeightAll','c87Image','c87Veil'])delete root.dataset[key];
+   for(const s of ['--c87-lines','--c87-family','--c87-opacity','--c87-dim','--c87-radius','--c87-effect','--r90-weight','--cwn-weight',...COLOR_LIST.map(([k])=>'--user-'+k)])root.style.removeProperty(s)
  }}
 }
