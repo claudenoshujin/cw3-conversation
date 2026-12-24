@@ -16,6 +16,9 @@ let bad = 0;
 const fail = msg => { bad++; console.error(msg); };
 for (const f of files.filter(f => /\.(js|css)$/.test(f))) {
   const text = fs.readFileSync(path.join(root, f), 'utf8');
+  // 字号只用 base-shell.css 里的 --cwn-fs-* 分级；小于 12px 的只剩箭头符号
+  if (f.startsWith('styles/')) for (const [, size] of text.matchAll(/(?:font-size\s*:\s*|[\s;{]font\s*:\s*(?:[\w ]+\s)?)([\d.]+)px/g))
+    if (Number(size) >= 12) fail(`字号没走分级: ${f} -> ${size}px`);
   const refs = f.endsWith('.css')
     ? [...text.matchAll(/url\(["']?((?!data:|#|%23)[^"')]+)["']?\)/g)]
     : [...text.matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.[^'"]+)['"]/g),
@@ -27,5 +30,5 @@ for (const f of files.filter(f => /\.(js|css)$/.test(f))) {
       fail(`方向不对: ${f} -> ${target}`);
   }
 }
-console.log(bad ? `${bad} 处问题` : '路径和依赖方向都没问题');
+console.log(bad ? `${bad} 处问题` : '路径、依赖方向和字号都没问题');
 process.exitCode = bad ? 1 : 0;

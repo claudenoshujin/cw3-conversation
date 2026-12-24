@@ -40,7 +40,7 @@ const CORE_GROUPS = [
   fields: [
    ['layout', '设备布局', 'auto', [['auto', '自动'], ['desktop', '桌面'], ['mobile', '手机']]],
    ['lines', '输入框高度', '1', [1, 8, 1], { legacy: ['composer-lines'] }],
-   ['recentSize', '侧栏「最近」大小', 'xl', [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']], { legacy: ['recents-size'] }],
+   ['recentSize', '侧栏「最近」大小', 'l', [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']], { legacy: ['recents-size'] }],
    ['avatars', '显示头像', true, null, { legacy: ['avatars'] }],
    ['sideSwipe', '从屏幕边缘滑动打开侧栏', true, null, { legacy: ['side-swipe'] }],
   ],

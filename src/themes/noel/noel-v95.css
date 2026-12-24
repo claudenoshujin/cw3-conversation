@@ -188,7 +188,7 @@ html[data-cw-noel=r9i] #sheld[data-cwn-welcome]{
 html[data-cw-noel=r9i] #sheld[data-cwn-welcome]>#chat{
  flex:none;min-height:0;height:auto;display:grid;place-items:start center;overflow:visible!important;
 }
-html[data-cw-noel=r9i] #sheld[data-cwn-welcome] #form_sheld{margin-top:19px}
+html[data-cw-noel=r9i] #sheld[data-cwn-welcome] #form_sheld{margin-top:40px}
 html[data-cw-noel=r9i] #sheld[data-cwn-welcome] .cwn-welcome-hero{
  position:relative;top:auto;inset-inline:auto;transform:none;white-space:normal;max-width:100%;
 }

@@ -55,7 +55,7 @@ html[data-cwn] #chat>.mes .mes_text>pre>.cwn-code-head~code>i.code-copy{display:
 /* R109: no misleading send affordance when ST explicitly reports no connection. */
 html[data-cwn] #sheld #send_form .c109-offline {display:none;}
 html[data-cwn] #sheld #form_sheld #send_form.no-connection:not([data-cwn-busy]) #rightSendForm>.c109-offline{
- display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:34px;cursor:pointer;color:var(--cwn-ink);font:500 12px/1 system-ui;
+ display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:34px;cursor:pointer;color:var(--cwn-ink);font:500 var(--cwn-fs-xs)/1 system-ui;
  padding:0 8px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:18px;background:transparent;box-sizing:border-box;}
 html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form.no-connection #rightSendForm #send_but.displayNone{display:none!important}
 html[data-cwn] #sheld[data-cwn-welcome] .cwn-floor-nav{display:none!important}
@@ -96,7 +96,7 @@ html[data-cwn] dialog.popup[data-cwn-new-dialog] #del_chat_checkbox:focus-visibl
 }
 html[data-cwn] #sheld>.c110-empty-chat{
  position:absolute;inset-inline:16px;top:clamp(84px,43%,50dvh);z-index:31;margin:0;text-align:center;
- pointer-events:none;color:var(--cwn-muted);font:400 15px/1.5 var(--cwn-sans)
+ pointer-events:none;color:var(--cwn-muted);font:400 var(--cwn-fs-md)/1.5 var(--cwn-sans)
 }
 html[data-cwn] #sheld:not([data-cwn-empty-chat])>.c110-empty-chat,
 html[data-cwn] #sheld[data-cwn-empty-chat] .cwn-floor-nav{display:none!important}
@@ -130,10 +130,10 @@ html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-mark :is(.r6svg,svg){display:block;width:16px;height:16px}
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-name{
- font-size:14px;font-weight:550;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ font-size:var(--cwn-fs-md);font-weight:550;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-version{
- flex:0 0 auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap
+ flex:0 0 auto;font-size:var(--cwn-fs-xs);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned] .c178-native-cue{
  margin-inline-start:auto;flex:0 0 14px;display:block;width:14px;height:14px;color:var(--muted)
@@ -224,7 +224,7 @@ html[data-cwn-mode=mobile] body:has(> #cwn-rail:not([hidden])) #st-chatu8-fab {
 html[data-cwn] #sheld #chat > #typing_indicator.typing_indicator {
  position:relative;bottom:0;flex:none;align-self:center;box-sizing:border-box;
  width:min(100%,648px);margin:6px auto 10px;padding:0 6px;
- font:500 13px/1.6 var(--cwn-sans);color:var(--cwn-muted);text-shadow:none;
+ font:500 var(--cwn-fs-sm)/1.6 var(--cwn-sans);color:var(--cwn-muted);text-shadow:none;
  overflow-wrap:anywhere;opacity:1;pointer-events:none;
 }
 html[data-cwn] #typing_indicator.typing_indicator .svg_dots {margin-left:0}
@@ -352,7 +352,7 @@ html[data-cwn][data-cwn-mode=mobile] #completion_prompt_manager_popup.openDrawer
    flex-wrap:wrap;
    &>.completion_prompt_manager_popup_entry_form_control{flex:1 1 105px;min-width:0}
  }
- & .text_muted{font-size:12px;color:var(--cwn-muted)}
+ & .text_muted{font-size:var(--cwn-fs-xs);color:var(--cwn-muted)}
  & :is(input:not([type=checkbox],[type=radio]),select,textarea,.tt-codemirror-editor,.select2-selection,.menu_button){
    color:var(--cwn-ink)!important;background-color:var(--cwn-card)!important;
    border:1px solid var(--cwn-line);border-radius:9px;box-shadow:none;
@@ -361,7 +361,7 @@ html[data-cwn][data-cwn-mode=mobile] #completion_prompt_manager_popup.openDrawer
  & :is(select,option){color:var(--cwn-ink);background-color:var(--cwn-card)}
  & :is(.tt-codemirror-editor,textarea):focus-within{outline:1px solid var(--cwn-muted)}
  & .completion_prompt_manager_popup_entry_form_footer .menu_button{width:auto!important;min-width:44px;min-height:42px;gap:6px}
- & #completion_prompt_manager_popup_entry_form_save::after{content:"保存";font:500 14px/1.4 var(--cwn-sans)}
+ & #completion_prompt_manager_popup_entry_form_save::after{content:"保存";font:500 var(--cwn-fs-md)/1.4 var(--cwn-sans)}
 }
 /* BaiBai's compact world book rows are 28px tall, including padding. */
 html[data-cwn][data-cwn-mode=mobile] #top-settings-holder #WorldInfo[data-c116-world] .wi-card-entry .wi-enter-footer-text :is(select[name=position],input[name=order],input[name=probability],input[name=depth]){

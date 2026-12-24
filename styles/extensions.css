@@ -5,9 +5,9 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=ext
  min-width:0;color:var(--x-ink);
 }
 html[data-cwn] .c130-ext-heading {display:flex;align-items:center;gap:10px;min-width:0;}
-html[data-cwn] .c130-ext-heading h2 {margin:0;min-width:0;font-weight:650;font-size:22px;line-height:1.25;overflow-wrap:anywhere;}
+html[data-cwn] .c130-ext-heading h2 {margin:0;min-width:0;font-weight:650;font-size:var(--cwn-fs-xl);line-height:1.25;overflow-wrap:anywhere;}
 html[data-cwn] .c130-ext-heading-text {min-width:0;}
-html[data-cwn] .c130-ext-note {display:block;margin-top:5px;font-size:13px;line-height:1.4;color:var(--x-muted);}
+html[data-cwn] .c130-ext-note {display:block;margin-top:5px;font-size:var(--cwn-fs-sm);line-height:1.4;color:var(--x-muted);}
 html[data-cwn] :is(.c130-ext-back,.c130-ext-action,.c130-ext-badge)>.r6svg {
  display:inline-grid;place-items:center;flex:none;
 }
@@ -23,12 +23,12 @@ html[data-cwn] .c130-ext-badge {
 html[data-cwn] .c130-ext-badge[data-c130-kind=cw] {color:#a85136;background:#f6e8e0;border-color:#f1dfd5;}
 html[data-cwn][data-cwn-theme=night] .c130-ext-badge[data-c130-kind=cw] {color:#edae97;background:#563b32;border-color:#644235;}
 html[data-cwn] .c130-ext-version {
- display:inline-flex;align-items:center;max-width:100%;border-radius:6px;background:var(--x-tint);color:var(--x-muted);padding:3px 5px;font-size:11px;line-height:1.2;white-space:nowrap;
+ display:inline-flex;align-items:center;max-width:100%;border-radius:6px;background:var(--x-tint);color:var(--x-muted);padding:3px 5px;font-size:var(--cwn-fs-xs);line-height:1.2;white-space:nowrap;
 }
 html[data-cwn] :is(.c130-ext-launch,.c130-ext-options)>.r6card {
  background:var(--x-paper);border:1px solid var(--x-line);border-radius:12px;min-width:0;
 }
-html[data-cwn] :is(.c130-ext-launch,.c130-ext-options) .r6label {font-size:13px;font-weight:550;}
+html[data-cwn] :is(.c130-ext-launch,.c130-ext-options) .r6label {font-size:var(--cwn-fs-sm);font-weight:550;}
 html[data-cwn] .c130-ext-aside .r6sect {margin:0 0 13px;}
 html[data-cwn] .c130-ext-action {
  display:flex;align-items:center;gap:7px;width:100%;min-height:48px;padding:6px 11px;border-radius:0;min-width:0;text-align:start;color:var(--x-ink);
@@ -39,7 +39,7 @@ html[data-cwn] .c130-ext-action>.r6svg:last-child {margin-inline-start:auto;}
 html[data-cwn] .c130-ext-options>.r6card>.r6row {min-height:52px;padding:8px 11px;}
 html[data-cwn] .c130-ext-options>.r6card>.r6row+.r6row {border-top:1px solid var(--x-line);}
 html[data-cwn] .c130-ext-backline {margin-bottom:9px;}
-html[data-cwn] .c130-ext-back {min-height:37px;display:inline-flex;align-items:center;gap:4px;padding:4px 7px;font-size:13px;color:var(--x-muted);}
+html[data-cwn] .c130-ext-back {min-height:37px;display:inline-flex;align-items:center;gap:4px;padding:4px 7px;font-size:var(--cwn-fs-sm);color:var(--x-muted);}
 html[data-cwn] .c130-ext-back>.r6svg>svg {width:13px;height:13px;}
 html[data-cwn] .c130-ext-subpage>.c130-ext-heading {margin:0 0 14px;}
 html[data-cwn] .c130-ext-detail-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(234px,.5fr);gap:19px;align-items:start;}
@@ -59,11 +59,11 @@ html[data-cwn] .c130-ext-list :is(button,input):focus-visible {
  html[data-cwn] .c130-ext-layout .c130-ext-launch {grid-row:1;margin:0 0 8px;}
  html[data-cwn] .c130-ext-layout .c130-ext-launch>h3 {display:none;}
  html[data-cwn] .c130-ext-layout .c130-ext-launch>.r6card {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
- html[data-cwn] .c130-ext-layout .c130-ext-launch .c130-ext-action {font-size:13px;white-space:nowrap;min-height:42px;padding-inline:8px;}
+ html[data-cwn] .c130-ext-layout .c130-ext-launch .c130-ext-action {font-size:var(--cwn-fs-sm);white-space:nowrap;min-height:42px;padding-inline:8px;}
  html[data-cwn] .c130-ext-layout .c130-ext-launch .c130-ext-action+.c130-ext-action {border-top:0;border-inline-start:1px solid var(--x-line);}
  html[data-cwn] .c130-ext-layout .c130-ext-options {grid-row:5;margin:12px 0 0;}
  html[data-cwn] .c130-ext-detail-grid {grid-template-columns:minmax(0,1fr);gap:10px;}
- html[data-cwn] .c130-ext-subpage .c130-ext-heading h2 {font-size:19px;}
+ html[data-cwn] .c130-ext-subpage .c130-ext-heading h2 {font-size:var(--cwn-fs-lg);}
 }
 
 /* Match the closed drawer instead of inheriting the host's centered button defaults. */
@@ -108,9 +108,9 @@ html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openD
  border-radius:9px!important;
 }
 html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-head .c94-drawer-sort[aria-pressed=true] {
- min-width:36px!important;font-size:11px!important;
+ min-width:36px!important;font-size:var(--cwn-fs-xs)!important;
 }
-html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-management {padding-top:72px;}
+html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-management {padding-top:83px;}
 @media (max-width:900px){
  html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-layout {
   grid-template-columns:minmax(0,1fr) minmax(162px,.52fr);gap:12px;
@@ -125,7 +125,7 @@ html[data-cwn] dialog.popup[data-cwn-ext-manager] {
  width:min(786px,calc(100dvw - 24px))!important;overflow:hidden;min-width:0!important;max-width:calc(100dvw - 24px)!important;min-height:0!important;
  max-height:min(760px,calc(100dvh - 24px))!important;padding:0!important;
  border:1px solid var(--ext-rule)!important;border-radius:13px!important;background:var(--ext-surface)!important;
- color:var(--ext-ink)!important;text-align:start!important;text-shadow:none;font:14px/1.45 var(--cwn-sans);
+ color:var(--ext-ink)!important;text-align:start!important;text-shadow:none;font:var(--cwn-fs-md)/1.45 var(--cwn-sans);
 }
 html[data-cwn] dialog[data-cwn-ext-manager]::backdrop {background:#11110f64;}
 html[data-cwn] dialog[data-cwn-ext-manager] .popup-body {max-width:100%;min-height:0;padding:0!important;overflow:hidden;}
@@ -145,7 +145,7 @@ html[data-cwn] dialog[data-cwn-ext-manager] .extensions_toolbar {
 }
 html[data-cwn] dialog[data-cwn-ext-manager] .extensions_toolbar>.expander{display:none;}
 html[data-cwn] dialog[data-cwn-ext-manager] .c153-manager-title{
- grid-area:title;margin:0;font:650 20px/28px var(--cwn-sans);color:var(--ext-ink);overflow-wrap:anywhere;
+ grid-area:title;margin:0;font:650 var(--cwn-fs-xl)/28px var(--cwn-sans);color:var(--ext-ink);overflow-wrap:anywhere;
 }
 html[data-cwn] dialog[data-cwn-ext-manager] .c153-sort{grid-area:sort;justify-self:end;}
 html[data-cwn] dialog[data-cwn-ext-manager] .c153-update-enabled{grid-area:enabled;justify-self:start;}
@@ -153,13 +153,13 @@ html[data-cwn] dialog[data-cwn-ext-manager] .c153-update-all{grid-area:all;justi
 html[data-cwn] dialog[data-cwn-ext-manager] :is(.extensions_toolbar,.third_party_toolbar,.popup-controls) .menu_button{
  max-width:100%;min-height:34px;margin:0;padding:5px 10px;border:1px solid var(--ext-rule);
  border-radius:8px;background:var(--ext-panel);color:var(--ext-ink);text-shadow:none;
- box-shadow:none;font:500 13px/19px var(--cwn-sans);white-space:normal;
+ box-shadow:none;font:500 var(--cwn-fs-sm)/19px var(--cwn-sans);white-space:normal;
 }
 html[data-cwn] dialog[data-cwn-ext-manager] .extensions_info h3{
- color:var(--ext-ink);font:620 14px/21px var(--cwn-sans);margin:0 0 6px;
+ color:var(--ext-ink);font:620 var(--cwn-fs-md)/21px var(--cwn-sans);margin:0 0 6px;
 }
 html[data-cwn] dialog[data-cwn-ext-manager] .c153-manager-count{
- margin-inline-start:8px;font:400 12px/1 var(--cwn-sans);color:var(--ext-muted);
+ margin-inline-start:8px;font:400 var(--cwn-fs-xs)/1 var(--cwn-sans);color:var(--ext-muted);
 }
 html[data-cwn] dialog[data-cwn-ext-manager] .c153-manager-group{min-width:0;}
 html[data-cwn] dialog[data-cwn-ext-manager] .c153-manager-group>div:first-child:not(.extension_block){flex-wrap:wrap;gap:5px;}
@@ -176,12 +176,12 @@ html[data-cwn] dialog.popup[data-cwn-ext-manager] .c153-manager-group > .extensi
 html[data-cwn] dialog.popup[data-cwn-ext-manager] .c153-manager-group > .extension_block :is(.extension_name,.extension_version,.extension_modules){
  overflow-wrap:anywhere;white-space:normal;
 }
-html[data-cwn] dialog[data-cwn-ext-manager] .extension_name{color:var(--ext-ink);font-weight:580;}
+html[data-cwn] dialog[data-cwn-ext-manager] .extension_name{color:var(--ext-ink);font-size:var(--cwn-fs-md);font-weight:580;}
 html[data-cwn] dialog[data-cwn-ext-manager] .extension_version{
- margin-inline-start:6px;font-size:11px;color:var(--ext-muted);border:1px solid var(--ext-rule);border-radius:5px;padding:1px 5px;
+ margin-inline-start:6px;font-size:var(--cwn-fs-xs);color:var(--ext-muted);border:1px solid var(--ext-rule);border-radius:5px;padding:1px 5px;
 }
 html[data-cwn] dialog[data-cwn-ext-manager] .extension_version:empty{display:none;}
-html[data-cwn] dialog[data-cwn-ext-manager] .extension_modules{font-size:11px;color:var(--ext-muted);}
+html[data-cwn] dialog[data-cwn-ext-manager] .extension_modules{font-size:var(--cwn-fs-xs);color:var(--ext-muted);}
 html[data-cwn] dialog[data-cwn-ext-manager] .extension_toggle input{accent-color:var(--ext-ink);margin:0;}
 html[data-cwn] dialog[data-cwn-ext-manager] .extension_actions{gap:3px;flex-wrap:wrap;justify-content:flex-end;}
 html[data-cwn] dialog[data-cwn-ext-manager] .extension_actions .menu_button{
@@ -203,7 +203,7 @@ html[data-cwn] dialog[data-cwn-ext-manager] .popup-controls .popup-button-ok{bac
 }
 /* Preserve R129 list density/R132 rail; adjust only extension list identity + detail chrome. */
 html[data-cwn] .r6-extensions .c153-group h3.r6label{display:flex;align-items:center;gap:8px;}
-html[data-cwn] .r6-extensions .c153-group .c153-count{font-size:12px;font-weight:400;color:var(--muted);}
+html[data-cwn] .r6-extensions .c153-group .c153-count{font-size:var(--cwn-fs-xs);font-weight:400;color:var(--muted);}
 html[data-cwn] .r6-extensions .r6app .c153-identity{align-self:stretch;min-height:44px;min-width:0;justify-content:center;}
 html[data-cwn] .r6-extensions .r6app .c153-identity>span{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
 html[data-cwn] .r6-extensions .r6app .c153-go{color:var(--muted);width:30px;text-align:center;background:transparent;}
