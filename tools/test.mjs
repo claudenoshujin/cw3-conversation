@@ -1,0 +1,1128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { createPrefs, COLOR_LIST } from '../src/core/prefs.js';
+import { createNativePort } from '../src/host/native-port.js';
+import { mountChatScroll } from '../src/chat/scroll.js';
+import { mountMessageActions } from '../src/chat/message-actions.js';
+import { createPageKit } from '../src/drawers/pages/page-kit.js';
+import { mountCharacter } from '../src/drawers/pages/character.js';
+import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
+import * as routes from '../src/drawers/routes.js';
+
+// ---------------------------------------------------------------------------
+// Minimal zero-dependency DOM & Storage harness (real event/selector behavior)
+// ---------------------------------------------------------------------------
+
+function createStorage(initial = {}) {
+  const map = new Map(Object.entries(initial).map(([k, v]) => [k, String(v)]));
+  return {
+    getItem: k => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => { map.set(k, String(v)); },
+    removeItem: k => { map.delete(k); },
+    _map: map,
+  };
+}
+
+function camelToDataAttr(prop) {
+  return 'data-' + String(prop).replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+}
+
+function matchSimple(node, simple) {
+  if (!node || node.nodeType !== 1) return false;
+  let rest = simple.trim();
+  if (!rest || rest === '*') return true;
+
+  // Attribute selectors: [name], [name=val], [name="val"]
+  const attrs = [];
+  rest = rest.replace(/\[([^\]]+)\]/g, (_, inner) => {
+    attrs.push(inner.trim());
+    return '';
+  });
+
+  // ID selector
+  let idReq = null;
+  rest = rest.replace(/#([a-zA-Z0-9_-]+)/g, (_, id) => {
+    idReq = id;
+    return '';
+  });
+
+  // Class selectors
+  const classes = [];
+  rest = rest.replace(/\.([a-zA-Z0-9_-]+)/g, (_, cls) => {
+    classes.push(cls);
+    return '';
+  });
+
+  const tagReq = rest.trim().toUpperCase();
+  if (tagReq && node.tagName !== tagReq) return false;
+  if (idReq !== null && node.id !== idReq) return false;
+  for (const cls of classes) if (!node._classes.has(cls)) return false;
+
+  for (const raw of attrs) {
+    const eq = raw.indexOf('=');
+    if (eq < 0) {
+      if (!node.hasAttribute(raw)) return false;
+    } else {
+      const name = raw.slice(0, eq).trim();
+      const val = raw.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+      if (node.getAttribute(name) !== val) return false;
+    }
+  }
+  return true;
+}
+
+function matchChain(node, selector, scopeNode) {
+  let sel = selector.trim();
+  let anchoredToScope = false;
+  if (sel.startsWith(':scope')) {
+    anchoredToScope = true;
+    sel = sel.slice(':scope'.length).trim();
+  }
+  // Tokenize into alternating [combinator, simple] pairs from left to right.
+  const tokens = [];
+  let i = 0;
+  while (i < sel.length) {
+    while (i < sel.length && /\s/.test(sel[i])) i++;
+    if (i >= sel.length) break;
+    let comb = ' ';
+    if (sel[i] === '>') {
+      comb = '>';
+      i++;
+      while (i < sel.length && /\s/.test(sel[i])) i++;
+    }
+    let start = i, bracket = 0;
+    while (i < sel.length) {
+      const ch = sel[i];
+      if (ch === '[') bracket++;
+      else if (ch === ']') bracket = Math.max(0, bracket - 1);
+      else if (bracket === 0 && (ch === '>' || /\s/.test(ch))) break;
+      i++;
+    }
+    const part = sel.slice(start, i).trim();
+    if (part) tokens.push({ comb, part });
+  }
+  if (!tokens.length) return false;
+
+  // Match right-to-left recursively
+  function step(cur, idx) {
+    const { comb, part } = tokens[idx];
+    if (!matchSimple(cur, part)) return false;
+    if (idx === 0) {
+      if (!anchoredToScope) return true;
+      if (comb === '>') return cur.parentElement === scopeNode;
+      let p = cur.parentElement;
+      while (p) { if (p === scopeNode) return true; p = p.parentElement; }
+      return false;
+    }
+    if (comb === '>') return Boolean(cur.parentElement && step(cur.parentElement, idx - 1));
+    let p = cur.parentElement;
+    while (p) {
+      if (step(p, idx - 1)) return true;
+      p = p.parentElement;
+    }
+    return false;
+  }
+  return step(node, tokens.length - 1);
+}
+
+function splitTopLevelCommas(sel) {
+  const parts = [];
+  let cur = '', bracket = 0;
+  for (const ch of sel) {
+    if (ch === '[') bracket++;
+    else if (ch === ']') bracket = Math.max(0, bracket - 1);
+    if (ch === ',' && bracket === 0) { parts.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  if (cur) parts.push(cur);
+  return parts;
+}
+
+class FakeNode {
+  constructor(tag, { id = '', doc = null, nodeType = 1 } = {}) {
+    this.nodeType = nodeType;
+    this.tagName = nodeType === 1 ? tag.toUpperCase() : tag;
+    this.ownerDocument = doc;
+    this.children = [];
+    this.parentNode = null;
+    this.parentElement = null;
+    this.attributes = new Map();
+    this._classes = new Set();
+    this._listeners = [];
+    this.hidden = false;
+    this.disabled = false;
+    this.checked = false;
+    this.value = '';
+    this.textContent = '';
+    this.innerHTML = '';
+    this.scrollTop = 0;
+    this.scrollHeight = 400;
+    this.clientHeight = 200;
+    this.clientWidth = 800;
+    this._styleMap = new Map();
+    const styleMap = this._styleMap;
+    this.style = new Proxy({}, {
+      get: (_, prop) => {
+        if (prop === 'setProperty') return (k, v) => styleMap.set(k, String(v));
+        if (prop === 'removeProperty') return k => styleMap.delete(k);
+        return styleMap.get(prop) ?? '';
+      },
+      set: (_, prop, val) => { styleMap.set(prop, String(val)); return true; },
+    });
+    this.classList = {
+      add: (...cs) => cs.flatMap(c => String(c).split(/\s+/).filter(Boolean)).forEach(c => this._classes.add(c)),
+      remove: (...cs) => cs.forEach(c => this._classes.delete(c)),
+      toggle: (c, force) => {
+        const on = force === undefined ? !this._classes.has(c) : Boolean(force);
+        if (on) this._classes.add(c); else this._classes.delete(c);
+        return on;
+      },
+      contains: c => this._classes.has(c),
+    };
+    this.dataset = new Proxy({}, {
+      get: (_, prop) => {
+        const key = camelToDataAttr(prop);
+        return this.attributes.has(key) ? this.attributes.get(key) : undefined;
+      },
+      set: (_, prop, val) => { this.setAttribute(camelToDataAttr(prop), String(val)); return true; },
+      deleteProperty: (_, prop) => { this.removeAttribute(camelToDataAttr(prop)); return true; },
+    });
+    if (id) this.id = id;
+  }
+
+  get id() { return this.attributes.get('id') || ''; }
+  set id(v) {
+    const old = this.attributes.get('id');
+    if (old && this.ownerDocument) this.ownerDocument._unregisterId(old, this);
+    if (v) {
+      this.attributes.set('id', String(v));
+      if (this.ownerDocument && this.isConnected) this.ownerDocument._registerId(String(v), this);
+    } else {
+      this.attributes.delete('id');
+    }
+  }
+
+  get className() { return [...this._classes].join(' '); }
+  set className(v) { this._classes = new Set(String(v).split(/\s+/).filter(Boolean)); }
+
+  get isConnected() {
+    let cur = this;
+    while (cur) {
+      if (cur._isDocRoot) return true;
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+
+  get childNodes() { return this.children; }
+  get firstElementChild() { return this.children.find(c => c.nodeType === 1) || null; }
+  get previousElementSibling() {
+    if (!this.parentNode) return null;
+    const elems = this.parentNode.children.filter(c => c.nodeType === 1);
+    const idx = elems.indexOf(this);
+    return idx > 0 ? elems[idx - 1] : null;
+  }
+  get nextElementSibling() {
+    if (!this.parentNode) return null;
+    const elems = this.parentNode.children.filter(c => c.nodeType === 1);
+    const idx = elems.indexOf(this);
+    return idx >= 0 && idx < elems.length - 1 ? elems[idx + 1] : null;
+  }
+
+  _walkSubtree(fn) {
+    fn(this);
+    for (const c of this.children) c._walkSubtree(fn);
+  }
+  _syncIdIndex(connected) {
+    if (!this.ownerDocument) return;
+    this._walkSubtree(n => {
+      if (n.id) {
+        if (connected) this.ownerDocument._registerId(n.id, n);
+        else this.ownerDocument._unregisterId(n.id, n);
+      }
+    });
+  }
+  _detach() {
+    if (!this.parentNode) return;
+    const wasConnected = this.isConnected;
+    const idx = this.parentNode.children.indexOf(this);
+    if (idx >= 0) this.parentNode.children.splice(idx, 1);
+    this.parentNode = null;
+    this.parentElement = null;
+    if (wasConnected) this._syncIdIndex(false);
+  }
+  _insertAt(idx, node) {
+    node._detach();
+    node.parentNode = this;
+    node.parentElement = this.nodeType === 1 ? this : null;
+    this.children.splice(idx, 0, node);
+    if (this.isConnected) node._syncIdIndex(true);
+  }
+
+  append(...nodes) {
+    for (const n of nodes) if (n instanceof FakeNode) this._insertAt(this.children.length, n);
+  }
+  prepend(...nodes) {
+    let i = 0;
+    for (const n of nodes) if (n instanceof FakeNode) this._insertAt(i++, n);
+  }
+  insertBefore(node, ref) {
+    if (!ref) { this.append(node); return node; }
+    const idx = this.children.indexOf(ref);
+    this._insertAt(idx < 0 ? this.children.length : idx, node);
+    return node;
+  }
+  before(...nodes) {
+    if (!this.parentNode) return;
+    const p = this.parentNode;
+    for (const n of nodes) {
+      if (!(n instanceof FakeNode)) continue;
+      const idx = p.children.indexOf(this);
+      p._insertAt(idx, n);
+    }
+  }
+  replaceWith(node) {
+    if (!this.parentNode) return;
+    const p = this.parentNode;
+    const idx = p.children.indexOf(this);
+    this._detach();
+    if (node instanceof FakeNode) p._insertAt(idx, node);
+  }
+  remove() { this._detach(); }
+  replaceChildren(...nodes) {
+    for (const c of [...this.children]) c._detach();
+    this.append(...nodes);
+  }
+  contains(node) {
+    let cur = node;
+    while (cur) { if (cur === this) return true; cur = cur.parentNode; }
+    return false;
+  }
+
+  setAttribute(k, v) {
+    if (k === 'id') { this.id = v; return; }
+    if (k === 'class') { this.className = v; return; }
+    this.attributes.set(k, String(v));
+  }
+  getAttribute(k) { return this.attributes.has(k) ? this.attributes.get(k) : null; }
+  hasAttribute(k) { return this.attributes.has(k); }
+  removeAttribute(k) {
+    if (k === 'id') { this.id = ''; return; }
+    this.attributes.delete(k);
+  }
+  toggleAttribute(k, force) {
+    const on = force === undefined ? !this.hasAttribute(k) : Boolean(force);
+    if (on) this.setAttribute(k, ''); else this.removeAttribute(k);
+    return on;
+  }
+
+  matches(sel, scopeNode = null) {
+    return splitTopLevelCommas(sel).some(part => matchChain(this, part, scopeNode));
+  }
+  closest(sel) {
+    let cur = this;
+    while (cur && cur.nodeType === 1) {
+      if (cur.matches(sel)) return cur;
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+  querySelectorAll(sel) {
+    const out = [];
+    const walk = n => {
+      for (const c of n.children) {
+        if (c.nodeType === 1 && c.matches(sel, this)) out.push(c);
+        walk(c);
+      }
+    };
+    walk(this);
+    return out;
+  }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  insertAdjacentHTML() {}
+  getBoundingClientRect() { return { top: 0, left: 0, bottom: 20, right: 20, width: 20, height: 20 }; }
+  getClientRects() { return this.hidden ? [] : [{ width: 20, height: 20 }]; }
+  scrollTo(opts) {
+    if (typeof opts === 'object' && opts && typeof opts.top === 'number') this.scrollTop = opts.top;
+    this._scrolledTo = opts;
+  }
+  focus() { this._focused = true; }
+
+  addEventListener(type, fn, opts = {}) {
+    if (opts?.signal?.aborted) return;
+    const rec = { type, fn, once: Boolean(opts?.once) };
+    this._listeners.push(rec);
+    opts?.signal?.addEventListener('abort', () => {
+      const idx = this._listeners.indexOf(rec);
+      if (idx >= 0) this._listeners.splice(idx, 1);
+    }, { once: true });
+  }
+  dispatchEvent(ev) {
+    const event = {
+      type: ev.type,
+      key: ev.key ?? '',
+      target: ev.target ?? this,
+      bubbles: ev.bubbles ?? true,
+      defaultPrevented: false,
+      _stopped: false,
+      preventDefault() { this.defaultPrevented = true; },
+      stopPropagation() { this._stopped = true; },
+      stopImmediatePropagation() { this._stopped = true; },
+      ...ev,
+    };
+    let cur = this;
+    while (cur) {
+      for (const rec of [...cur._listeners]) {
+        if (rec.type !== event.type) continue;
+        if (rec.once) {
+          const idx = cur._listeners.indexOf(rec);
+          if (idx >= 0) cur._listeners.splice(idx, 1);
+        }
+        rec.fn(event);
+        if (event._stopped) return !event.defaultPrevented;
+      }
+      if (!event.bubbles) break;
+      cur = cur.parentElement;
+    }
+    return !event.defaultPrevented;
+  }
+  click() {
+    this._clicked = (this._clicked || 0) + 1;
+    this.dispatchEvent({ type: 'click', target: this, bubbles: true });
+  }
+}
+
+function createFakeDom({ mode = 'desktop', storage = createStorage() } = {}) {
+  const idIndex = new Map();
+  const doc = {
+    baseURI: 'http://localhost:8000/',
+    location: { origin: 'http://localhost:8000' },
+    _registerId(id, node) { idIndex.set(id, node); },
+    _unregisterId(id, node) { if (idIndex.get(id) === node) idIndex.delete(id); },
+    getElementById(id) { return idIndex.get(id) || null; },
+    createElement(tag) { return new FakeNode(tag, { doc }); },
+    createComment(text = '') { const n = new FakeNode('#comment', { doc, nodeType: 8 }); n.textContent = text; return n; },
+    createTextNode(text = '') { const n = new FakeNode('#text', { doc, nodeType: 3 }); n.textContent = text; return n; },
+    querySelector(sel) { return doc.documentElement.querySelector(sel); },
+    querySelectorAll(sel) { return doc.documentElement.querySelectorAll(sel); },
+    addEventListener(t, fn, o) { doc.documentElement.addEventListener(t, fn, o); },
+  };
+  const html = new FakeNode('html', { doc });
+  html._isDocRoot = true;
+  html.dataset.cwnMode = mode;
+  const head = new FakeNode('head', { doc });
+  const body = new FakeNode('body', { doc });
+  html.append(head, body);
+  doc.documentElement = html;
+  doc.head = head;
+  doc.body = body;
+
+  const win = {
+    document: doc,
+    localStorage: storage,
+    setTimeout,
+    clearTimeout,
+    requestAnimationFrame: fn => setTimeout(fn, 0),
+    cancelAnimationFrame: id => clearTimeout(id),
+    performance: { now: () => Date.now() },
+    MutationObserver: class { observe() {} disconnect() {} },
+    ResizeObserver: class { observe() {} disconnect() {} },
+    Event: class { constructor(type, init = {}) { this.type = type; this.bubbles = Boolean(init.bubbles); } },
+    CustomEvent: class { constructor(type, init = {}) { this.type = type; this.bubbles = Boolean(init.bubbles); this.detail = init.detail; } },
+    fetch: async () => ({ ok: true, json: async () => [] }),
+  };
+  doc.defaultView = win;
+  return { doc, win, storage };
+}
+
+function createImmediateLane() {
+  return {
+    request(_name, fn) { fn(); },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 1. src/core/prefs.js
+// ---------------------------------------------------------------------------
+
+test('prefs: cw3:* persistence, normalization, subscribe/unsubscribe', () => {
+  const storage = createStorage();
+  const prefs = createPrefs({ localStorage: storage });
+
+  const events = [];
+  const unsubKey = prefs.subscribe('theme', (k, v) => events.push(['key', k, v]));
+  const unsubAll = prefs.subscribe('*', (k, v) => events.push(['all', k, v]));
+
+  assert.equal(prefs.get('theme'), 'day');
+  assert.equal(prefs.hasStored('theme'), false);
+
+  assert.equal(prefs.set('theme', 'night'), true);
+  assert.equal(prefs.get('theme'), 'night');
+  assert.equal(storage.getItem('cw3:theme'), 'night');
+  assert.equal(prefs.hasStored('theme'), true);
+  assert.deepEqual(events, [['key', 'theme', 'night'], ['all', 'theme', 'night']]);
+
+  // Setting same value is a no-op and does not fire subscribers
+  assert.equal(prefs.set('theme', 'night'), false);
+  assert.equal(events.length, 2);
+
+  // Boolean serialization ('on'/'off') & numeric clamping
+  assert.equal(prefs.set('genTimer', true), true);
+  assert.equal(storage.getItem('cw3:genTimer'), 'on');
+  assert.equal(prefs.set('lines', 99), true);
+  assert.equal(prefs.get('lines'), '8');
+  assert.equal(storage.getItem('cw3:lines'), '8');
+
+  // Unsubscribe stops further notifications
+  unsubKey();
+  unsubAll();
+  const before = events.length;
+  assert.equal(prefs.set('theme', 'auto'), true);
+  assert.equal(events.length, before);
+});
+
+test('prefs: legacy claude-web:* fallback reads and cw3:* precedence', () => {
+  const storage = createStorage({
+    'claude-web:theme-auto': 'auto',
+    'claude-web:composer-lines': '5',
+    'claude-web:bg-transparent': 'on',
+    'cw3:lines': '3',
+  });
+  const prefs = createPrefs({ localStorage: storage });
+  assert.equal(prefs.get('theme'), 'auto');
+  assert.equal(prefs.get('transparent'), true);
+  // cw3:lines takes precedence over claude-web:composer-lines
+  assert.equal(prefs.get('lines'), '3');
+
+  const nightLegacy = createPrefs({ localStorage: createStorage({ 'claude-web:variant': 'night' }) });
+  assert.equal(nightLegacy.get('theme'), 'night');
+});
+
+test('prefs: registerGroup / unregisterGroup and resetColors', () => {
+  const storage = createStorage();
+  const prefs = createPrefs({ localStorage: storage });
+
+  const unreg = prefs.registerGroup('custom-test', {
+    label: '测试分组',
+    order: 5,
+    fields: [['customFlag', '开关', true]],
+  });
+  assert.equal(prefs.get('customFlag'), true);
+  assert.equal(prefs.groups()[0].id, 'custom-test');
+  assert.equal(prefs.set('customFlag', false), true);
+  assert.equal(storage.getItem('cw3:customFlag'), 'off');
+
+  unreg();
+  assert.equal(prefs.groups().some(g => g.id === 'custom-test'), false);
+
+  // resetColors clears all COLOR_LIST tint-* entries
+  prefs.set('tint-bg', '#112233');
+  prefs.set('tint-accent', '#abcdef');
+  assert.equal(prefs.get('tint-bg'), '#112233');
+  assert.equal(prefs.get('tint-accent'), '#abcdef');
+  // Invalid hex color normalizes to ''
+  prefs.set('tint-ink', 'not-a-color');
+  assert.equal(prefs.get('tint-ink'), '');
+
+  prefs.resetColors();
+  for (const [k] of COLOR_LIST) {
+    assert.equal(prefs.get('tint-' + k), '');
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 2. src/host/native-port.js (Bug 2, Bug 9a, Bug 14, warnMissing)
+// ---------------------------------------------------------------------------
+
+test('native-port Bug 2: cw3:pinnedChats overlay protects CW pins across ST rename/cache flush and handles unpinning native pins', async () => {
+  const { doc, win } = createFakeDom();
+  const accountStorage = createStorage();
+  const stNativeCache = {
+    'char_Alice.png_N.jsonl': { group: '', avatar: 'Alice.png', file_name: 'N.jsonl' },
+  };
+  accountStorage.setItem('pinnedChats', JSON.stringify(stNativeCache));
+
+  const ctxObj = {
+    groupId: null,
+    characterId: 0,
+    chatId: 'N',
+    characters: [{ name: 'Alice', avatar: 'Alice.png' }, { name: 'Bob', avatar: 'Bob.png' }],
+    groups: [],
+    accountStorage,
+    getRequestHeaders: () => ({}),
+  };
+  const port = createNativePort(doc, () => ctxObj);
+
+  const recN = { group: '', avatar: 'Alice.png', file: 'N' };
+  const recA = { group: '', avatar: 'Alice.png', file: 'A' };
+  const recB = { group: '', avatar: 'Bob.png', file: 'B' };
+
+  assert.equal(port.isPinned(recN), true);
+  assert.equal(port.togglePinned(recA), true);
+  assert.equal(port.togglePinned(recB), true);
+  assert.equal(port.isPinned(recA), true);
+  assert.equal(port.isPinned(recB), true);
+  // ST's 'pinnedChats' MUST remain untouched
+  assert.deepEqual(JSON.parse(accountStorage.getItem('pinnedChats')), stNativeCache);
+
+  // Simulate ST renaming N -> N2 from its in-memory cache (which only knows N)
+  delete stNativeCache['char_Alice.png_N.jsonl'];
+  stNativeCache['char_Alice.png_N2.jsonl'] = { group: '', avatar: 'Alice.png', file_name: 'N2.jsonl' };
+  accountStorage.setItem('pinnedChats', JSON.stringify(stNativeCache));
+  port.syncPinnedRename('N', 'N2');
+
+  const recN2 = { group: '', avatar: 'Alice.png', file: 'N2' };
+  assert.equal(port.isPinned(recN2), true);
+  assert.equal(port.isPinned(recA), true, 'CW pin A survives ST native rename');
+  assert.equal(port.isPinned(recB), true, 'CW pin B survives ST native rename');
+
+  // Verify readRecents forwards merged pinned list (N2, A, B)
+  let sentBody = null;
+  win.fetch = async (_url, init) => {
+    sentBody = JSON.parse(init.body);
+    return { ok: true, json: async () => [] };
+  };
+  await port.readRecents(new AbortController().signal, []);
+  const pinnedFiles = sentBody.pinned.map(p => p.file_name).sort();
+  assert.deepEqual(pinnedFiles, ['A.jsonl', 'B.jsonl', 'N2.jsonl']);
+
+  // Unpinning ST-native pin N2 creates a tombstone without mutating ST 'pinnedChats'
+  assert.equal(port.togglePinned(recN2), true);
+  assert.equal(port.isPinned(recN2), false);
+  assert.ok(JSON.parse(accountStorage.getItem('pinnedChats'))['char_Alice.png_N2.jsonl']);
+  // Even after another ST cache flush, N2 stays unpinned
+  accountStorage.setItem('pinnedChats', JSON.stringify(stNativeCache));
+  assert.equal(port.isPinned(recN2), false);
+  // Re-pinning N2 clears tombstone
+  assert.equal(port.togglePinned(recN2), true);
+  assert.equal(port.isPinned(recN2), true);
+
+  // Renaming and deleting CW-pinned chat A -> A2 keeps B intact
+  assert.equal(port.syncPinnedRename('A.jsonl', 'A2.jsonl'), true);
+  assert.equal(port.isPinned(recA), false);
+  assert.equal(port.isPinned({ group: '', avatar: 'Alice.png', file: 'A2' }), true);
+  assert.equal(port.isPinned(recB), true);
+
+  assert.equal(port.syncPinnedDelete('A2.jsonl', false), true);
+  assert.equal(port.isPinned({ group: '', avatar: 'Alice.png', file: 'A2' }), false);
+  assert.equal(port.isPinned(recB), true);
+});
+
+test('native-port Bug 9a: searchLibrary throws without headers, surfaces non-OK failures, ignores AbortError', async () => {
+  const { doc, win } = createFakeDom();
+  let ctx = { characters: [], groups: [] };
+  const port = createNativePort(doc, () => ctx);
+
+  await assert.rejects(
+    () => port.searchLibrary('hello', new AbortController().signal, () => {}),
+    /搜索服务未就绪/
+  );
+
+  ctx = {
+    characters: [{ name: 'Alice', avatar: 'a.png' }, { name: 'Bob', avatar: 'b.png' }],
+    groups: [],
+    getRequestHeaders: () => ({}),
+  };
+  let call = 0;
+  win.fetch = async (url) => {
+    const href = String(url);
+    if (href.includes('api/chats/search')) {
+      call++;
+      if (call === 1) return { ok: false, status: 503, json: async () => [] };
+      return { ok: true, json: async () => [{ file_name: 'chat1.jsonl', preview_message: 'hello world', last_mes: '2026-01-01' }] };
+    }
+    return { ok: true, json: async () => [{ mes: 'hello world snippet' }] };
+  };
+  const states = [], rows = [];
+  await port.searchLibrary('hello', new AbortController().signal, (kind, value) => {
+    if (kind === 'state') states.push(value);
+    if (kind === 'row') rows.push(value);
+  });
+  const finalState = states.at(-1);
+  assert.equal(finalState.done, true);
+  assert.equal(finalState.total, 2);
+  assert.equal(finalState.checked, 2);
+  assert.equal(finalState.failed, 1);
+  assert.equal(rows.length, 1);
+
+  // AbortError must not increment failed or emit done:true
+  const abortCtrl = new AbortController();
+  win.fetch = async () => {
+    abortCtrl.abort();
+    const err = new Error('aborted');
+    err.name = 'AbortError';
+    throw err;
+  };
+  const abortStates = [];
+  await port.searchLibrary('hello', abortCtrl.signal, (k, v) => {
+    if (k === 'state') abortStates.push(v);
+  });
+  assert.equal(abortStates.every(s => s.failed === 0 && s.done === false), true);
+});
+
+test('native-port Bug 14 & warnMissing: extraDrawers filters native/hidden drawers and warnMissing dedupes', () => {
+  const { doc } = createFakeDom();
+  const holder = doc.createElement('div');
+  holder.id = 'top-settings-holder';
+  doc.body.append(holder);
+
+  const addDrawer = ({ id, title, cls = '', hidden = false, display = '', toggleVisibility = '' }) => {
+    const d = doc.createElement('div');
+    d.className = 'drawer ' + cls;
+    if (id) d.id = id;
+    d.hidden = hidden;
+    if (display) d.style.display = display;
+    const toggle = doc.createElement('div');
+    toggle.className = 'drawer-toggle';
+    if (title) toggle.setAttribute('title', title);
+    if (toggleVisibility) toggle.style.visibility = toggleVisibility;
+    const panel = doc.createElement('div');
+    panel.className = 'drawer-content';
+    d.append(toggle, panel);
+    holder.append(d);
+    return { d, toggle, panel };
+  };
+
+  // Native endpoints must be excluded
+  for (const nativeId of [
+    'rightNavHolder', 'ai-config-button', 'sys-settings-button', 'user-settings-button',
+    'extensions-settings-button', 'WI-SP-button', 'advanced-formatting-button',
+    'backgrounds-button', 'persona-management-button',
+  ]) {
+    addDrawer({ id: nativeId, title: 'Native ' + nativeId });
+  }
+  // Hidden / displayNone / display:none third-party drawers must be skipped
+  addDrawer({ id: 'ext-hidden', title: 'Hidden Ext', hidden: true });
+  addDrawer({ id: 'ext-display-none-cls', title: 'DisplayNone Class', cls: 'displayNone' });
+  addDrawer({ id: 'ext-display-none-style', title: 'DisplayNone Style', display: 'none' });
+  // Valid third-party drawer with visibility:hidden on toggle MUST still be returned!
+  addDrawer({ id: 'ext-visible', title: '第三方扩展面板', toggleVisibility: 'hidden' });
+
+  const port = createNativePort(doc, () => ({}));
+  const extras = port.extraDrawers();
+  assert.equal(extras.length, 1);
+  assert.equal(extras[0].id, 'ext-visible');
+  assert.equal(extras[0].label, '第三方扩展面板');
+
+  // warnMissing dedupes repeated labels
+  const warnings = [];
+  const origWarn = console.warn;
+  console.warn = (...args) => warnings.push(args.join(' '));
+  try {
+    port.warnMissing('#missing-btn');
+    port.warnMissing('#missing-btn');
+    port.invoke(null, '#missing-btn');
+    port.warnMissing('#another-missing');
+    assert.equal(warnings.length, 2);
+    assert.match(warnings[0], /#missing-btn/);
+    assert.match(warnings[1], /#another-missing/);
+  } finally {
+    console.warn = origWarn;
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 3. src/chat/scroll.js
+// ---------------------------------------------------------------------------
+
+test('scroll: mountChatScroll encapsulates inputScrollGeneration via epoch/userMoved/toBottom', () => {
+  const { doc, win } = createFakeDom();
+  const chat = doc.createElement('div');
+  chat.id = 'chat';
+  chat.scrollHeight = 1200;
+  chat.clientHeight = 400;
+  chat.scrollTop = 100;
+  const anchor = doc.createElement('div');
+  doc.body.append(chat, anchor);
+
+  const port = {
+    info: () => ({ file: 'chat-1' }),
+    isBusy: () => false,
+    atLast: () => null,
+    chatToken: () => 'tok-1',
+    autoScroll: () => ({ enabled: true, waifuMode: false }),
+    subscribe: () => () => {},
+    floorEnd: () => 0,
+    userFloors: () => ({ before: 0, items: [] }),
+    messageIdentity: () => null,
+    previousUserFloor: () => null,
+  };
+  const life = new AbortController();
+  const scroll = mountChatScroll({
+    doc, win, root: doc.documentElement, chat, anchor, port,
+    lane: createImmediateLane(), signal: life.signal,
+  });
+
+  assert.equal(scroll.epoch(), 0);
+  scroll.userMoved();
+  assert.equal(scroll.epoch(), 1);
+
+  scroll.toBottom();
+  assert.equal(scroll.epoch(), 2);
+  assert.equal(chat.scrollTop, 1200);
+
+  // User scroll gesture events increment epoch
+  chat.dispatchEvent({ type: 'wheel', bubbles: false });
+  assert.equal(scroll.epoch(), 3);
+  chat.dispatchEvent({ type: 'keydown', key: 'PageUp', bubbles: false });
+  assert.equal(scroll.epoch(), 4);
+  // Non-scroll keys must not increment epoch
+  chat.dispatchEvent({ type: 'keydown', key: 'a', bubbles: false });
+  assert.equal(scroll.epoch(), 4);
+
+  assert.equal(scroll.jump.isConnected, true);
+  scroll.dispose();
+  life.abort();
+  assert.equal(scroll.jump.isConnected, false);
+});
+
+// ---------------------------------------------------------------------------
+// 4. src/chat/message-actions.js (Security Guard)
+// ---------------------------------------------------------------------------
+
+test('message-actions security guard: blocks forged data-cwn-mes buttons and allows only mounted controls', () => {
+  const { doc } = createFakeDom();
+  const chat = doc.createElement('div');
+  chat.id = 'chat';
+  doc.body.append(chat);
+
+  const row = doc.createElement('div');
+  row.className = 'mes last_mes';
+  row.setAttribute('is_user', 'false');
+  row.setAttribute('is_system', 'false');
+  row.setAttribute('mesid', '1');
+
+  const mesBlock = doc.createElement('div');
+  mesBlock.className = 'mes_block';
+  const chName = doc.createElement('div');
+  chName.className = 'ch_name';
+  const mesButtons = doc.createElement('div');
+  mesButtons.className = 'mes_buttons';
+  const extraHint = doc.createElement('div');
+  extraHint.className = 'extraMesButtonsHint';
+  mesButtons.append(extraHint);
+  chName.append(mesButtons);
+
+  const mesText = doc.createElement('div');
+  mesText.className = 'mes_text';
+  const forgedInText = doc.createElement('button');
+  forgedInText.type = 'button';
+  forgedInText.dataset.cwnMes = 'roll';
+  mesText.append(forgedInText);
+
+  const forgedInButtons = doc.createElement('button');
+  forgedInButtons.type = 'button';
+  forgedInButtons.dataset.cwnMes = 'roll';
+  mesButtons.append(forgedInButtons);
+
+  mesBlock.append(chName, mesText);
+  row.append(mesBlock);
+  chat.append(row);
+
+  let regenCalls = 0, swipeCalls = 0;
+  const port = {
+    atLast: () => row,
+    swipeProjection: () => ({ count: 2, current: 0 }),
+    swipeAvailable: () => true,
+    isBusy: () => false,
+    regenerate: target => { if (target === row) regenCalls++; return true; },
+    swipe: async () => { swipeCalls++; return true; },
+    subscribe: () => () => {},
+  };
+
+  const dispose = mountMessageActions({ doc, chat, lane: createImmediateLane(), port });
+
+  // Forged button inside .mes_text must be rejected
+  forgedInText.click();
+  assert.equal(regenCalls, 0);
+  assert.equal(swipeCalls, 0);
+
+  // Forged button even inside .mes_buttons (not CW's mounted controls.roll) must be rejected
+  forgedInButtons.click();
+  assert.equal(regenCalls, 0);
+
+  // Genuine CW-mounted roll button MUST trigger regenerate
+  const realRoll = mesButtons.querySelector('button.cwn-row-roll');
+  assert.ok(realRoll, 'CW roll button should be mounted');
+  realRoll.click();
+  assert.equal(regenCalls, 1);
+
+  dispose();
+  assert.equal(realRoll.isConnected, false);
+});
+
+// ---------------------------------------------------------------------------
+// 5. src/drawers/pages/character.js (Bug 4 & Bug 15)
+// ---------------------------------------------------------------------------
+
+test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoiler-free masking on desktop and mobile', () => {
+  function runCase({ phone, spoilerSetting = false, checkboxChecked = false, wrapperHidden = false }) {
+    const { doc, win } = createFakeDom({ mode: phone ? 'mobile' : 'desktop' });
+    const panel = doc.createElement('div');
+    panel.id = 'right-nav-panel';
+
+    // Put a group block BEFORE character block to ensure .tags_view does not bind to group's button
+    const groupBlock = doc.createElement('div');
+    groupBlock.id = 'rm_group_chats_block';
+    const groupTagsView = doc.createElement('button');
+    groupTagsView.className = 'tags_view';
+    groupBlock.append(groupTagsView);
+
+    const chBlock = doc.createElement('div');
+    chBlock.id = 'rm_ch_create_block';
+    const form = doc.createElement('form');
+    form.id = 'form_create';
+    form.setAttribute('actiontype', 'editcharacter');
+    const pole = doc.createElement('input');
+    pole.id = 'avatar_url_pole';
+    pole.value = 'alice.png';
+
+    const spoilerBox = doc.createElement('input');
+    spoilerBox.id = 'spoiler_free_mode';
+    spoilerBox.checked = checkboxChecked;
+
+    const descWrap = doc.createElement('div');
+    descWrap.id = 'descriptionWrapper';
+    if (wrapperHidden) descWrap.style.display = 'none';
+    const expand1 = doc.createElement('button');
+    expand1.className = 'editor_maximize';
+    const desc = doc.createElement('textarea');
+    desc.id = 'description_textarea';
+    desc.value = 'TOP SECRET DESCRIPTION';
+    desc.form = form;
+    descWrap.append(expand1, desc);
+
+    const firstWrap = doc.createElement('div');
+    firstWrap.id = 'firstMessageWrapper';
+    const first = doc.createElement('textarea');
+    first.id = 'firstmessage_textarea';
+    first.value = 'TOP SECRET FIRST MESSAGE';
+    first.form = form;
+    firstWrap.append(first);
+
+    const tagInput = doc.createElement('input');
+    tagInput.id = 'tagInput';
+    const charTagsView = doc.createElement('button');
+    charTagsView.className = 'tags_view';
+    const tagList = doc.createElement('div');
+    tagList.id = 'tagList';
+
+    form.append(pole, descWrap, firstWrap);
+    chBlock.append(form, tagInput, charTagsView, tagList);
+    panel.append(groupBlock, chBlock);
+    doc.body.append(spoilerBox, panel);
+
+    const root = doc.createElement('div');
+    panel.append(root);
+    const ctx = {
+      characterId: 0,
+      groupId: null,
+      characters: [{ name: 'Alice', avatar: 'alice.png', data: {} }],
+      chatMetadata: {},
+      powerUserSettings: { spoiler_free_mode: spoilerSetting },
+    };
+    const kit = createPageKit({
+      doc, win, key: 'characters', panel,
+      head: doc.createElement('div'), nav: doc.createElement('nav'),
+      chooser: doc.createElement('button'), close: doc.createElement('button'),
+      port: { avatarUrl: () => '', isBusy: () => false, context: () => ctx, importHostModule: async () => ({}) },
+      go: () => {}, prefs: {}, changePref: () => {}, phone,
+      menu: { close() {} }, root, life: new AbortController(),
+      bridge: { scope() {} }, openNative: () => {}, isVisible: () => true, onBack: () => {},
+    });
+
+    const handle = mountCharacter(kit, { showList: () => {} });
+    return { kit, handle, root, chBlock, groupBlock, tagList, charTagsView, groupTagsView, desc, first };
+  }
+
+  // Desktop with spoiler_free_mode = true
+  {
+    const s = runCase({ phone: false, spoilerSetting: true });
+    // Bug 4: #tagList borrowed and character's .tags_view chosen (not group's)
+    assert.equal(s.root.contains(s.tagList), true);
+    assert.equal(s.root.contains(s.charTagsView), true);
+    assert.equal(s.groupBlock.contains(s.groupTagsView), true);
+
+    // Bug 15 desktop masking
+    assert.equal(s.desc.hidden, true);
+    assert.equal(s.first.hidden, true);
+    const reveals = s.root.querySelectorAll('.c87-excerpt');
+    assert.equal(reveals.length, 2);
+    assert.equal(reveals[0].textContent, '已开启无剧透模式 · 点击显示');
+
+    // Expand button is hidden until revealed
+    const expandBtn = s.root.querySelector('.c125-simple-action');
+    assert.ok(expandBtn);
+    assert.equal(expandBtn.hidden, true);
+
+    reveals[0].click();
+    assert.equal(s.desc.hidden, false);
+    assert.equal(reveals[0].hidden, true);
+    assert.equal(expandBtn.hidden, false);
+    assert.equal(s.desc._focused, true);
+
+    s.kit.reset();
+    assert.equal(s.desc.hidden, false);
+    assert.equal(s.first.hidden, false);
+    assert.equal(s.chBlock.contains(s.tagList), true);
+  }
+
+  // Desktop DOM fallback (#spoiler_free_mode checkbox checked)
+  {
+    const s = runCase({ phone: false, spoilerSetting: false, checkboxChecked: true });
+    assert.equal(s.desc.hidden, true);
+    assert.equal(s.first.hidden, true);
+    s.kit.reset();
+    assert.equal(s.desc.hidden, false);
+  }
+
+  // Desktop DOM fallback (#descriptionWrapper style.display='none')
+  {
+    const s = runCase({ phone: false, spoilerSetting: false, wrapperHidden: true });
+    assert.equal(s.desc.hidden, true);
+    assert.equal(s.first.hidden, false);
+    s.kit.reset();
+    assert.equal(s.desc.hidden, false);
+  }
+
+  // Mobile with spoiler_free_mode = true masks preview text without leaking n.value
+  {
+    const s = runCase({ phone: true, spoilerSetting: true });
+    assert.equal(s.desc.hidden, true);
+    const previews = s.root.querySelectorAll('.c87-excerpt');
+    assert.equal(previews[0].textContent, '已隐藏 · 点击显示');
+    assert.equal(previews[0].textContent.includes('TOP SECRET'), false);
+    previews[0].click();
+    assert.equal(s.desc.hidden, false);
+    s.kit.reset();
+    assert.equal(s.desc.hidden, false);
+  }
+
+  // Desktop with spoiler_free_mode = false leaves textareas directly visible
+  {
+    const s = runCase({ phone: false, spoilerSetting: false });
+    assert.equal(s.desc.hidden, false);
+    assert.equal(s.first.hidden, false);
+    assert.equal(s.root.querySelectorAll('.c87-excerpt').length, 0);
+    s.kit.reset();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 6. src/themes/noel/noel-v95.js (Bug 18 seasonal default + clean dispose)
+// ---------------------------------------------------------------------------
+
+test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, and clean dispose()', () => {
+  // Exact boundary checks for isChristmasSeason
+  assert.equal(isChristmasSeason(new Date(2026, 11, 19)), false);
+  assert.equal(isChristmasSeason(new Date(2026, 11, 20)), true);
+  assert.equal(isChristmasSeason(new Date(2026, 11, 24)), true);
+  assert.equal(isChristmasSeason(new Date(2026, 11, 26)), true);
+  assert.equal(isChristmasSeason(new Date(2026, 11, 27)), false);
+  assert.equal(isChristmasSeason(new Date(2026, 0, 1)), false);
+  assert.equal(isChristmasSeason(new Date(2026, 6, 15)), false);
+
+  // Unsaved localStorage uses live isChristmasSeason() default via mountNoel -> prefs.registerGroup
+  {
+    const { doc, win } = createFakeDom({ storage: createStorage() });
+    const header = doc.createElement('header'); header.className = 'cwn-header';
+    const sheld = doc.createElement('div'); sheld.id = 'sheld';
+    const chat = doc.createElement('div'); chat.id = 'chat';
+    doc.body.append(header, sheld, chat);
+    const prefs = createPrefs(win);
+    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs });
+    assert.equal(prefs.hasStored('noel'), false);
+    assert.equal(prefs.get('noel'), isChristmasSeason());
+    dispose();
+  }
+
+  // Explicit localStorage override wins over seasonal default (test 'off' and 'on')
+  for (const [saved, expected] of [['off', false], ['on', true]]) {
+    const { doc, win } = createFakeDom({ storage: createStorage({ 'cw3:noel': saved }) });
+    const header = doc.createElement('header'); header.className = 'cwn-header';
+    const sheld = doc.createElement('div'); sheld.id = 'sheld';
+    const chat = doc.createElement('div'); chat.id = 'chat';
+    doc.body.append(header, sheld, chat);
+    const prefs = createPrefs(win);
+    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs });
+    assert.equal(prefs.get('noel'), expected);
+    dispose();
+  }
+
+  // Full mount + load + welcome paint + folio + dispose cleanup
+  const { doc, win } = createFakeDom({ storage: createStorage({ 'cw3:noel': 'on' }) });
+  const header = doc.createElement('header'); header.className = 'cwn-header';
+  const sheld = doc.createElement('div'); sheld.id = 'sheld';
+  const chat = doc.createElement('div'); chat.id = 'chat';
+  const msg = doc.createElement('div');
+  msg.className = 'mes';
+  msg.setAttribute('is_user', 'false');
+  msg.setAttribute('is_system', 'false');
+  chat.append(msg);
+  const hero = doc.createElement('div');
+  hero.className = 'cwn-welcome-hero';
+  doc.body.append(header, sheld, chat, hero);
+
+  const prefs = createPrefs(win);
+  let welcomeListener = null;
+  const welcome = {
+    onPaint: fn => {
+      welcomeListener = fn;
+      fn({ hero, show: true, person: '哥哥' });
+      return () => { welcomeListener = null; };
+    },
+  };
+  const dispose = mountNoel({
+    doc,
+    port: { subscribe: () => () => {} },
+    lane: createImmediateLane(),
+    prefs,
+    welcome,
+  });
+
+  // Trigger stylesheet load event to mount Noel DOM
+  const link = doc.head.querySelector('link');
+  assert.ok(link, 'noel stylesheet link should be appended');
+  link.dispatchEvent({ type: 'load', bubbles: false });
+
+  assert.equal(doc.documentElement.dataset.cwNoel, 'r9i');
+  assert.equal(msg.hasAttribute('data-n179-letter'), true);
+  assert.ok(hero.querySelector('.nv95-cover-issue'));
+  assert.ok(hero.querySelector('.nv95-cover-greeting').textContent.includes('哥哥'));
+  assert.ok(header.querySelector('.nv95-led-host'));
+  assert.ok(sheld.querySelector('.nv95-snow'));
+
+  dispose();
+  assert.equal(doc.head.querySelector('link'), null, 'dispose removes stylesheet link');
+  assert.equal(hero.querySelector('.nv95-cover-issue'), null, 'dispose removes welcome nodes');
+  assert.equal(header.querySelector('.nv95-led-host'), null);
+  assert.equal(sheld.querySelector('.nv95-snow'), null);
+  assert.equal(msg.hasAttribute('data-n179-letter'), false, 'dispose removes data-n179-letter');
+  assert.equal(doc.documentElement.dataset.cwNoel, undefined);
+  assert.equal(prefs.groups().some(g => g.id === 'noel'), false, 'dispose unregisters noel prefs group');
+  assert.equal(welcomeListener, null);
+});
+
+// ---------------------------------------------------------------------------
+// 7. src/drawers/routes.js
+// ---------------------------------------------------------------------------
+
+test('routes: exports only hostActions returning { plugin, scope, reveal } without dead code', () => {
+  assert.equal('mountHostCommands' in routes, false);
+  assert.deepEqual(Object.keys(routes), ['hostActions']);
+
+  let wentTo = null;
+  const { doc, win } = createFakeDom();
+  const actions = routes.hostActions({
+    doc, win,
+    port: { context: () => ({ groupId: 'g-1' }) },
+    key: 'world',
+    panel: doc.createElement('div'),
+    go: dest => { wentTo = dest; },
+  });
+  assert.deepEqual(Object.keys(actions).sort(), ['plugin', 'reveal', 'scope']);
+  assert.equal('entries' in actions, false);
+  assert.equal(actions.scope('character'), true);
+  assert.equal(wentTo, 'characters');
+});
