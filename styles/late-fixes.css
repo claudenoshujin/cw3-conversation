@@ -204,7 +204,6 @@ html[data-cwn-mode=mobile] #top-settings-holder [data-cwn-live=api] label:is([fo
 html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6heading button.c187-install{
  display:inline-grid!important;place-items:center;flex:0 0 36px;width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:9px!important
 }
-html[data-cwn][data-cwn-theme=day] body:has(#WorldInfo.openDrawer[data-cwn-live=world])>.cwn-preset-sidebar{background:#f4f8fb!important;--cwn-hover:#e7eff7}
 
 /* Keep the plugin's drag position. Restore its own visibility and hit testing
    as soon as the full-screen CW surface goes away. */

@@ -366,17 +366,6 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter 
 }
 
 
-/* R122: the world-book surface shares the same daylight hierarchy on both widths. */
-html[data-cwn][data-cwn-theme=day][data-cwn-mode] #top-settings-holder #WorldInfo.openDrawer[data-cwn-live=world]{
- background:#fafcfe!important;--r6paper:#fafcfe!important;--r6base:#fafcfe!important;--r6hi:#edf3f9!important;--hair:#dfe6ec!important
-}
-html[data-cwn][data-cwn-theme=day][data-cwn-mode] #top-settings-holder #WorldInfo.openDrawer[data-cwn-live=world] .c94-drawer-search{
- background:var(--field)
-}
-html[data-cwn][data-cwn-theme=day][data-cwn-mode] #top-settings-holder #WorldInfo.openDrawer[data-cwn-live=world] .r6worldscopes>.r6card{
- background:#f1f6fb!important
-}
-
 /* R125: common book actions are recognizable symbols with consistent targets. */
 html[data-cwn] #top-settings-holder #WorldInfo.openDrawer .r6worldtitle.all>.c125-book-action{
  display:inline-grid!important;place-items:center;box-sizing:border-box;flex:none;

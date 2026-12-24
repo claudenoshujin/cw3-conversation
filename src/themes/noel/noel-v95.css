@@ -385,3 +385,15 @@ html[data-cwn][data-cwn-mode=mobile][data-cwn-theme=day][data-cw-noel=r9i] #top-
  & .drawer-content.openDrawer[data-cwn-live] {--r6paper:var(--cwn-bg);--r6base:var(--cwn-card)}
  & #left-nav-panel.cwn-preset .cwn-preset-head {background:var(--cwn-bg);border-color:var(--cwn-line)}
 }
+
+/* 世界书日间用冰蓝底，关掉圣诞主题就回到日常配色。 */
+html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i][data-cwn-mode] #top-settings-holder #WorldInfo.openDrawer[data-cwn-live=world]{
+ background:#fafcfe!important;--r6paper:#fafcfe!important;--r6base:#fafcfe!important;--r6hi:#edf3f9!important;--hair:#dfe6ec!important
+}
+html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i][data-cwn-mode] #top-settings-holder #WorldInfo.openDrawer[data-cwn-live=world] .c94-drawer-search{
+ background:var(--field)
+}
+html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i][data-cwn-mode] #top-settings-holder #WorldInfo.openDrawer[data-cwn-live=world] .r6worldscopes>.r6card{
+ background:#f1f6fb!important
+}
+html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i] body:has(#WorldInfo.openDrawer[data-cwn-live=world])>.cwn-preset-sidebar{background:#f4f8fb!important;--cwn-hover:#e7eff7}
