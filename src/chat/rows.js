@@ -20,7 +20,8 @@ export function mountChatRows({ chat, port, lane, story, codeBlocks, scroll }) {
   }
 
   const off = [
-    port.subscribe(['CHAT_CHANGED', 'MORE_MESSAGES_LOADED'], () => lane.request('history-adornments', hydrateMountedMessages)),
+    // 装饰会改变楼层高度，赶在酒馆滚动和跳楼层定位之前做完，不等下一帧。
+    port.subscribe(['CHAT_CHANGED', 'MORE_MESSAGES_LOADED'], hydrateMountedMessages),
     port.subscribe(['CHARACTER_MESSAGE_RENDERED', 'GENERATION_ENDED', 'GENERATION_STOPPED'], () => lane.request('current-message', refreshLast)),
     port.subscribe(['USER_MESSAGE_RENDERED', 'MESSAGE_EDITED', 'MESSAGE_UPDATED', 'MESSAGE_SWIPED'], refreshRow),
   ];
