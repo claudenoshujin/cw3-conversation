@@ -25,7 +25,8 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent}){
    const source=port.messageIdentity(id);if(!source)return false;
    onIntent();
    const row=await port.revealMessage(source);
-   if(!row||ticket!==operation||signal.aborted)return false;
+   if(ticket!==operation||signal.aborted)return false;
+   if(!row){close(true);win.toastr?.warning?.('这一楼没有加载出来，请稍后再试。');return false;}
    const offset=row.getBoundingClientRect().top-chat.getBoundingClientRect().top;
    chat.scrollTop+=offset-20;close(true);
    return true;

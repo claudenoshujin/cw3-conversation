@@ -611,6 +611,11 @@ test('native-port Bug 2: cw3:pinnedChats overlay protects CW pins across ST rena
   assert.equal(port.isPinned({ group: '', avatar: 'Alice.png', file: 'A2' }), true);
   assert.equal(port.isPinned(recB), true);
 
+  // 酒馆改名事件带 avatarId：改的是别的角色的聊天时，不能记到当前角色上
+  assert.equal(port.syncPinnedRename({ avatarId: 'Bob.png', oldFileName: 'B.jsonl', newFileName: 'B2.jsonl' }), true);
+  assert.equal(port.isPinned({ group: '', avatar: 'Bob.png', file: 'B2' }), true);
+  assert.equal(port.syncPinnedRename({ avatarId: 'Bob.png', oldFileName: 'B2.jsonl', newFileName: 'B.jsonl' }), true);
+
   assert.equal(port.syncPinnedDelete('A2.jsonl', false), true);
   assert.equal(port.isPinned({ group: '', avatar: 'Alice.png', file: 'A2' }), false);
   assert.equal(port.isPinned(recB), true);

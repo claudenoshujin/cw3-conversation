@@ -120,7 +120,8 @@ export function createNativePort(doc, context) {
       oldFile=String(first.oldFileName??first.oldName??first.old??'');
       newFile=String(first.newFileName??first.newName??first.new??'');
       group=String(first.group??first.groupId??'');
-      avatar=String(first.avatar??'');
+      // 酒馆的事件里角色字段叫 avatarId；读不到会错记到当前聊天的角色上。
+      avatar=group?'':String(first.avatar??first.avatarId??'');
     }else{
       oldFile=String(first??'');
       newFile=String(second??'');

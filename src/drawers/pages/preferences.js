@@ -93,8 +93,8 @@ export function mountPreferences(kit,options={}){
    quote.toggleAttribute('data-c173-preview-muted',quoteOn);
    on(quoteSwitch,'click',()=>{const v=quoteSwitch.getAttribute('aria-checked')!=='true';quoteSwitch.setAttribute('aria-checked',String(v));changePref('quote-tone',v);quote.toggleAttribute('data-c173-preview-muted',v);});
   }else{
-   quote.style.color=quoteOn?'var(--muted)':'';
-   switcher(row(fonts,'引号内文字变色'),'引号内文字变色',quoteOn,v=>{changePref('quote-tone',v);quote.style.color=v?'var(--muted)':''});
+   quote.style.color=quoteOn?'var(--SmartThemeQuoteColor)':'';
+   switcher(row(fonts,'引号内文字变色'),'引号内文字变色',quoteOn,v=>{changePref('quote-tone',v);quote.style.color=v?'var(--SmartThemeQuoteColor)':''});
   }
   const theme=section(L,'主题');field(theme,'UI 主题','themes');
   const files=row(theme,'主题文件','','c129-theme-files');
