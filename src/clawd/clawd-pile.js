@@ -96,6 +96,13 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=fa
    const onBig=rides(id);
    return {held:false,x:state[id].x+(onBig&&largeStart?largeX-largeStart.x:0),y:depth(state,id)+(onBig?-largeY:0)};
  }
+ /** 此刻画面上的位置，飞行途中和落点不同。 */
+ function shown(id){
+   const at=place(id);
+   if(effects.get(id)?.playState!=='running')return at;
+   const [x,y=0]=win.getComputedStyle(cache.get(id).shell).translate.split(' ').map(parseFloat);
+   return {...at,x,y:-y};
+ }
  function paint(id){
    if(suspended||!state)return;
    const node=cache.get(id),{held,x,y}=place(id);
@@ -150,7 +157,8 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=fa
  function animate(id,keyframes,options){
    const old=effects.get(id);old?.cancel();
    if(reduced())return;
-   const effect=cache.get(id)?.art.animate?.(keyframes,options);if(!effect)return;
+   // 动的是外壳，点按区域跟着一起走；叠加在原位置上，不影响布局里记的落点。
+   const effect=cache.get(id)?.shell.animate?.(keyframes,{...options,composite:'add'});if(!effect)return;
    effects.set(id,effect);effect.onfinish=()=>{if(effects.get(id)===effect)effects.delete(id);};
  }
  function dangle(id,ms){
@@ -160,12 +168,12 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=fa
  }
  /** 执行 change，位置变了的小 Clawd 从原处飞落到新位置，不直接跳过去。thrown 是被甩出去的那只和它的速度。 */
  function fall(change,thrown=null){
-   const from=new Map(ids.map(id=>[id,place(id)]));
+   const from=new Map(ids.map(id=>[id,{rest:place(id),seen:shown(id)}]));
    change();all();
    if(reduced())return;
    for(const id of ids){
-     const a=from.get(id),b=place(id),dx=a.x-b.x,drop=a.y-b.y;
-     if(b.held||!dx&&!drop)continue;
+     const {rest,seen}=from.get(id),b=place(id),dx=seen.x-b.x,drop=seen.y-b.y;
+     if(b.held||rest.x===b.x&&rest.y===b.y)continue;
      // 以落点为原点，走和大 Clawd 相同的轨迹，取 13 个点交给浏览器播放。
      const bounds={minX:clamp(0,size)-b.x,maxX:clamp(size,size)-b.x,minY:-Infinity,ground:[[0,0]]};
      const path=flightPath({x:dx,y:-drop},thrown?.id===id?thrown.speed:{x:0,y:0},bounds,0);
@@ -180,15 +188,21 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,halloween=fa
  function begin(e,id){
    if(e.button!==0||!state||drag)return;
    const snapshot=Object.fromEntries(ids.map(x=>[x,{x:state[x].x,on:[...state[x].on]}]));
-   drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:state[id].x,lift:depth(state,id),x:state[id].x,y:depth(state,id),live:false,samples:[]};
+   // 点一下的小跳只有 6 像素，离落点更远才算在空中。
+   const rest=place(id),seen=shown(id),air=Math.abs(seen.x-rest.x)+Math.abs(seen.y-rest.y)>8,{x,y}=air?seen:rest;
+   drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:x,lift:y,x,y,live:false,samples:[]};
    wild.stop();effects.get(id)?.cancel();cache.get(id).grip.setPointerCapture?.(e.pointerId);
+   if(air)hold(id);
+ }
+ function hold(id){
+   fall(()=>{drag.live=true;if(seat&&descends(seat,id)){seat=null;onSupportLost?.();}unseat(state,id);});
  }
  function move(e,id){
    if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
    const dx=e.clientX-drag.cx,dy=e.clientY-drag.cy;
    if(!drag.live&&Math.abs(dx)+Math.abs(dy)<5)return;
-   if(!drag.live)fall(()=>{drag.live=true;if(seat&&descends(seat,id)){seat=null;onSupportLost?.();}unseat(state,id);});
-   drag.x=clamp(drag.base+dx,size);drag.y=Math.max(0,Math.min(130,drag.lift-dy));
+   if(!drag.live)hold(id);
+   drag.x=clamp(drag.base+dx,size);drag.y=Math.max(0,Math.min(Math.max(130,drag.lift),drag.lift-dy));
    trackPoint(drag.samples,{at:e.timeStamp,x:drag.x,y:-drag.y});
    queuePaint();
  }

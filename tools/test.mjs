@@ -1317,7 +1317,11 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
     doc.createElement = tag => {
       const node = create(tag);
       if (tag === 'div') node.getBoundingClientRect = () => ({ left: 0, top: 0, right: 600, bottom: 0, width: 600, height: 0 });
-      if (tag === 'img') node.animate = (frames, options) => { falls.push({ id: node.parentElement.dataset.clawdId, frames, options }); return { cancel() {} }; };
+      if (tag === 'span') node.animate = (frames, options) => {
+        const flight = { id: node.dataset.clawdId, frames, options, playState: 'finished', cancel() { this.playState = 'idle'; } };
+        falls.push(flight);
+        return flight;
+      };
       return node;
     };
     const form = doc.createElement('form');
@@ -1325,10 +1329,10 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
     const pile = mountClawdPile({ doc, win, form, lane: createImmediateLane(), large: null, motion });
     const grip = id => [...form.querySelectorAll('.cwn-pile-piece')].find(n => n.dataset.clawdId === id).querySelector('button');
     const send = (id, type, x, y, timeStamp) => grip(id).dispatchEvent({ type, bubbles: false, button: 0, pointerId: 1, clientX: x, clientY: y, timeStamp });
-    return { pile, falls, send };
+    return { win, pile, falls, send };
   };
 
-  const { pile, falls, send } = setup(true);
+  const { win, pile, falls, send } = setup(true);
   // 默认布局里 wizard 坐在另外两只身上，两只都被拿走才会掉下来。
   send('cowboy', 'pointerdown', 500, 0);
   send('cowboy', 'pointermove', 300, -100);
@@ -1352,6 +1356,16 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
   assert.equal(flick(110), 110, 'a flick carries the piece on in the throw direction');
   assert.ok(falls.at(-1).frames.some(f => parseFloat(f.translate.split(' ')[1]) < -50), 'an upward flick arcs above the hand');
   assert.equal(flick(400), 0, 'pausing before release drops it straight down');
+
+  // 飞到半空时抓住：原来的飞行停下，不移动就松手，从抓住的高度落下。
+  const flight = falls.at(-1);
+  flight.playState = 'running';
+  win.getComputedStyle = () => ({ translate: '222px -40px' });
+  falls.length = 0;
+  send('cowboy', 'pointerdown', 222, -40, 500);
+  assert.equal(flight.playState, 'idle', 'catching it stops the flight');
+  send('cowboy', 'pointerup', 222, -40, 900);
+  assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate]), [['cowboy', '0px -40px']], 'it falls again from where it was caught');
   pile.dispose();
 
   const still = setup(false);
