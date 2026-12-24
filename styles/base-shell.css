@@ -372,14 +372,14 @@ html[data-cwn-mode=mobile] #form_sheld #send_form #send_textarea{resize:none!imp
 /* Native menus retain their own hidden/visible state and actions. */
 html[data-cwn] :is(#options,#extensionsMenu){box-sizing:border-box;max-width:calc(100vw - 16px);background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line)!important;border-radius:12px!important;box-shadow:0 4px 18px #0001,0 1px 3px #0001!important;padding:6px!important;backdrop-filter:none!important;font:400 var(--cwn-fs-md)/1.35 var(--cwn-sans);}
 html[data-cwn] #options>.options-content,html[data-cwn] #extensionsMenu :is(.list-group,.extension_container){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;}
-html[data-cwn] :is(#options,#extensionsMenu) :is(#option_select_chat,#option_close_chat,#option_regenerate,#option_continue,#option_start_new_chat,#attachFile,#manageAttachments){border-radius:7px;margin:0;box-shadow:none;text-shadow:none;}
+html[data-cwn] :is(#options,#extensionsMenu) :is(#option_select_chat,#option_close_chat,#option_regenerate,#option_continue,#option_start_new_chat,#attachFile,#manageAttachments){border-radius:var(--cwn-r-sm);margin:0;box-shadow:none;text-shadow:none;}
 html[data-cwn] :is(#options,#extensionsMenu) :is(#option_select_chat,#option_close_chat,#option_regenerate,#option_continue,#option_start_new_chat,#attachFile,#manageAttachments):hover{background:var(--cwn-hover);}
 html[data-cwn] #chat>.mes[data-cwn-actions] .mes_buttons>.extraMesButtons.visible{width:208px;max-width:calc(100vw - 24px);padding:var(--cwn-sp-xs);flex-direction:column;align-items:stretch;gap:0;border:1px solid var(--cwn-line);border-radius:var(--cwn-r-md);background:var(--cwn-card);color:var(--cwn-ink);box-shadow:0 6px 16px #0002;}
 html[data-cwn] #chat>.mes[data-cwn-actions] .extraMesButtons.visible>.mes_button{width:auto;min-height:var(--cwn-ctl);padding-inline:var(--cwn-sp-md);align-items:center;justify-content:space-between;flex-direction:row-reverse;color:var(--cwn-muted);border-radius:var(--cwn-r-sm);text-shadow:none;filter:none;}
 html[data-cwn] #chat>.mes[data-cwn-actions] .extraMesButtons.visible>.mes_button[title]::after{content:attr(title);font:500 var(--cwn-fs-md)/1.25 var(--cwn-sans);color:var(--cwn-ink);}
 html[data-cwn] #chat>.mes[data-cwn-actions] .extraMesButtons.visible>.mes_button:hover{background:var(--cwn-hover);}
 html[data-cwn] dialog.popup:has(#del_chat_checkbox){font-family:var(--cwn-sans);border-color:var(--cwn-line);color:var(--cwn-ink);}
-html[data-cwn] dialog.popup:has(#del_chat_checkbox):not(.transparent_dialogue_popup){background:var(--cwn-card);border-radius:12px;}
+html[data-cwn] dialog.popup:has(#del_chat_checkbox):not(.transparent_dialogue_popup){background:var(--cwn-card);}
 @supports not (height:100dvh) {
   html[data-cwn-mode=mobile] .cwn-rail:not([hidden]){height:100vh!important;min-height:100vh!important;max-height:100vh!important;}
   html[data-cwn-mode=mobile] #sheld{height:calc(100vh - 56px - var(--cwn-ime-inset,0px))!important;max-height:calc(100vh - 56px - var(--cwn-ime-inset,0px))!important;}
@@ -483,7 +483,7 @@ html[data-cwn-mode=mobile] #form_sheld #send_form{align-items:flex-start;}
 html[data-cwn-mode=mobile] #form_sheld #send_form #nonQRFormItems{}
 
 /* The full native history window owns only these stock IDs. Do not recolor plugin dialogs or widgets. */
-html[data-cwn] #select_chat_popup{background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line)!important;border-radius:14px!important;box-shadow:0 12px 40px #0002!important;text-shadow:none!important;}
+html[data-cwn] #select_chat_popup{background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line)!important;box-shadow:0 12px 40px #0002!important;text-shadow:none!important;}
 html[data-cwn] #select_chat_popup #select_chat_search{color:var(--cwn-ink)!important;background:var(--cwn-bg)!important;border:1px solid var(--cwn-line)!important;font-family:var(--cwn-sans);}
 html[data-cwn] #select_chat_popup #select_chat_div .select_chat_block{border-color:var(--cwn-line)!important;background:transparent!important;color:var(--cwn-ink)!important;text-shadow:none!important;}
 html[data-cwn] #select_chat_popup #select_chat_div .select_chat_block:hover{background:var(--cwn-hover)!important;}

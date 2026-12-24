@@ -184,7 +184,7 @@ html[data-cwn] dialog[data-cwn-ext-manager] .extension_actions .menu_button{
  background:transparent;color:var(--ext-muted);border:1px solid transparent;box-shadow:none;min-height:var(--cwn-ctl-sm);min-width:var(--cwn-ctl-sm);
 }
 html[data-cwn] dialog[data-cwn-ext-manager] :is(button,input,a,[role=button]):focus-visible{outline:2px solid var(--ext-muted);outline-offset:2px;}
-html[data-cwn] dialog[data-cwn-ext-manager] .popup-controls{
+html[data-cwn] dialog.popup[data-cwn-ext-manager] .popup-controls{
  display:flex;justify-content:flex-end;align-items:center;gap:0;margin:0;padding:var(--cwn-sp-md) var(--cwn-sp-xl);border-top:1px solid var(--ext-rule);background:var(--ext-surface);
 }
 html[data-cwn] dialog[data-cwn-ext-manager] .popup-controls .popup-button-ok{background:var(--ext-ink);color:var(--ext-surface);border-color:var(--ext-ink);}
