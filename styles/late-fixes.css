@@ -369,3 +369,7 @@ html[data-cwn] #top-settings-holder [data-extension-detail=regex] #regex_contain
  box-sizing:border-box;align-self:center;margin:var(--cwn-sp-xs) 0!important;min-height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-sm)!important;border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);background:none;
  &>small{opacity:1;color:inherit}
 }
+/* 角色列表筛选栏：图标胶囊和文字胶囊同高。 */
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .r6charbar button.r6btn.c125-simple-action{
+ width:var(--cwn-ctl-sm)!important;min-width:0!important;height:var(--cwn-ctl-sm)!important;min-height:0!important;
+}
