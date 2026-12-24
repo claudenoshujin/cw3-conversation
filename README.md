@@ -79,7 +79,11 @@
 
 ---
 
-## 字体与许可说明
+## 项目许可
+
+除另有注明外，Claude Web 3.0 的源代码采用 [GNU 通用公共许可证第 3 版](LICENSE)（仅限第 3 版，`GPL-3.0-only`）。
+
+### 字体许可
 
 本仓库随附 **Hanken Grotesk** 和 **Newsreader** 的 Latin 字体文件，两者均采用 **SIL Open Font License 1.1**：
 

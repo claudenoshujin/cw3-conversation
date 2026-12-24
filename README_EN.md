@@ -79,7 +79,11 @@ Adjust extension options under **Extensions → Claude Web**:
 
 ---
 
-## Fonts & Licensing
+## License
+
+Unless otherwise noted, the source code of Claude Web 3.0 is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`).
+
+### Font licenses
 
 This repository bundles Latin font files for **Hanken Grotesk** and **Newsreader**, both licensed under the **SIL Open Font License 1.1**:
 
