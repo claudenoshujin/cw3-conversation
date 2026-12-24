@@ -9,7 +9,7 @@ html[data-cwn]{--cwn-fs-xs:12px;--cwn-fs-sm:13px;--cwn-fs-md:14px;--cwn-fs-lg:16
 html[data-cwn]{--cwn-sp-xs:4px;--cwn-sp-sm:8px;--cwn-sp-md:12px;--cwn-sp-lg:16px;--cwn-sp-xl:24px;--cwn-sp-2xl:32px;--cwn-ctl:36px;--cwn-ctl-sm:28px;--cwn-row:52px;--cwn-r-sm:8px;--cwn-r-md:12px;--cwn-r-lg:16px}
 html[data-cwn-mode=mobile]{--cwn-ctl:40px;--cwn-ctl-sm:32px}
 /* 桌面的设置页和弹窗地方够，留白放宽一档；侧栏、对话流和手机不变。 */
-html[data-cwn-mode=desktop] :is(#top-settings-holder,#completion_prompt_manager_popup,dialog.popup){--cwn-sp-lg:20px;--cwn-sp-xl:32px;--cwn-sp-2xl:40px;--cwn-row:60px}
+html[data-cwn-mode=desktop] :is(#top-settings-holder,#completion_prompt_manager_popup,dialog.popup){--cwn-sp-lg:20px;--cwn-sp-xl:32px;--cwn-sp-2xl:40px;--cwn-row:60px;--cwn-cols-aside:minmax(0,1fr) min(38%,380px)}
 /* 聊天栏：正文、气泡、消息按钮和输入框共用一个栏宽和左右边距。--cwn-act-edge 把 17px 图标两侧的空白移到栏外，图标才和文字对齐。 */
 html[data-cwn]{--cwn-col:822px;--cwn-gutter:24px;--cwn-act-edge:calc((17px - var(--cwn-ctl-sm))/2)}
 html[data-cwn-mode=mobile]{--cwn-gutter:20px}
@@ -127,7 +127,7 @@ html[data-cwn] #chat>.mes .mes_buttons{color:var(--cwn-muted);filter:none;}
 html[data-cwn-mode=mobile] .cwn-rail .cwn-recent-row{height:50px;font-size:var(--cwn-fs-lg)}
 html[data-cwn-mode=mobile] .cwn-recent-group{margin-inline:15px}
 /* Native prompt list lease: no clone, no duplicate sortable, no persistent listener. */
-html[data-cwn] #left-nav-panel.cwn-preset{color:var(--cwn-ink)!important;box-shadow:none!important;scrollbar-width:thin;font-family:var(--cwn-sans);padding:0 16px 12px!important;border:1px solid var(--cwn-line);}
+html[data-cwn] #left-nav-panel.cwn-preset{color:var(--cwn-ink)!important;box-shadow:none!important;scrollbar-width:thin;font-family:var(--cwn-sans);padding:0 var(--cwn-sp-2xl) var(--cwn-sp-2xl)!important;border:1px solid var(--cwn-line);}
 html[data-cwn-mode=mobile] #left-nav-panel.cwn-preset{position:fixed!important;inset:0!important;display:block!important;max-height:none!important;width:100%!important;max-width:100%!important;border:0!important;border-radius:0!important;}
 html[data-cwn-mode=mobile] .cwn-header[data-cwn-preset-overlay]{visibility:hidden;}
 .cwn-preset-top{position:sticky;top:0;z-index:5;color:var(--cwn-ink);padding-bottom:8px;}

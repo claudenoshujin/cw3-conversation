@@ -105,7 +105,7 @@ html[data-cwn] #sheld[data-cwn-empty-chat] .cwn-floor-nav{display:none!important
 
 /* Common native extensions: one calm list with three direct, non-duplicated routes. */
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card{
- display:block;border:1px solid var(--cwn-line)!important;background:var(--cwn-card)!important
+ display:block
 }
 html[data-cwn] .r6-extensions [data-extension-group=native-pinned]>.r6card>.r6app{
  display:flex!important;gap:0!important;

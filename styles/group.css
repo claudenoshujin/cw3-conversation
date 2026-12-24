@@ -15,7 +15,7 @@ html[data-cwn] [data-cwn-group-manager] > .scrollableInner {height:auto!importan
 html[data-cwn] [data-cwn-group-manager] .c100-group-heading {flex:1 0 100%;min-width:0;padding-block:var(--cwn-sp-xs);}
 html[data-cwn] [data-cwn-group-manager] .c100-group-heading small {font:500 var(--cwn-fs-xs)/1.4 var(--cwn-sans);color:var(--g-muted);}
 html[data-cwn] [data-cwn-group-manager] .c100-group-heading h2 {
- margin:var(--cwn-sp-xs) 0 0;font:610 var(--cwn-fs-xl)/1.22 var(--cwn-sans);color:var(--g-ink);overflow-wrap:anywhere;
+ margin:var(--cwn-sp-xs) 0 0;font:600 var(--cwn-fs-xl)/1.22 var(--cwn-sans);color:var(--g-ink);overflow-wrap:anywhere;
 }
 html[data-cwn] [data-cwn-group-manager] .c100-group-tabs {display:none;}
 html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box] {
@@ -31,7 +31,7 @@ html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box=candidates] {
 html[data-cwn] [data-cwn-group-manager] [data-cwn-group-box] > .inline-drawer-header {
  display:flex;gap:var(--cwn-sp-sm);align-items:center;box-sizing:border-box;min-block-size:var(--cwn-row);
  padding:var(--cwn-sp-sm) var(--cwn-sp-lg);margin:0;border-radius:var(--cwn-r-md);
- font:620 var(--cwn-fs-md)/1.35 var(--cwn-sans);
+ font:600 var(--cwn-fs-md)/1.35 var(--cwn-sans);
 }
 html[data-cwn] [data-cwn-group-manager] #groupControlsToggle:hover {background:var(--g-hover);}
 html[data-cwn] [data-cwn-group-manager] :is(#groupCurrentMemberListToggle,#groupAddMemberListToggle) {
@@ -111,7 +111,7 @@ html[data-cwn] [data-cwn-group-manager] .c100-group-tab {
  position:relative;isolation:isolate;
 }
 html[data-cwn] [data-cwn-group-manager] .c100-group-tab:not([aria-selected=true]) {z-index:1;}
-html[data-cwn] [data-cwn-group-manager] .c100-group-tab[aria-selected=true] {color:var(--g-ink);font-weight:620;}
+html[data-cwn] [data-cwn-group-manager] .c100-group-tab[aria-selected=true] {color:var(--g-ink);font-weight:600;}
 html[data-cwn] [data-cwn-group-manager] .c100-group-tab[aria-selected=true]::before {
  content:'';position:absolute;inset:0;z-index:-1;transform-origin:0 0;border-radius:var(--cwn-r-sm);
  background:var(--cwn-seg-face);box-shadow:0 1px 3px #0001;

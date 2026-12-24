@@ -12,7 +12,7 @@ html[data-cwn] :is(.c130-ext-back,.c130-ext-action,.c130-ext-badge)>.r6svg {flex
 html[data-cwn] :is(.c130-ext-back,.c130-ext-action,.c130-ext-badge)>.r6svg>svg {
  display:block;
 }
-html[data-cwn] .c130-ext-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(234px,.42fr);gap:var(--cwn-sp-2xl);align-items:start;}
+html[data-cwn] .c130-ext-layout {display:grid;grid-template-columns:var(--cwn-cols-aside);gap:var(--cwn-sp-2xl);align-items:start;}
 html[data-cwn] .c130-ext-aside {min-width:0;}
 html[data-cwn] .c130-ext-badge {
  display:grid;place-items:center;flex:none;width:var(--cwn-ctl);height:var(--cwn-ctl);border-radius:var(--cwn-r-sm);
@@ -29,7 +29,7 @@ html[data-cwn] .c130-ext-action>.r6svg {color:var(--x-muted);}
 html[data-cwn] .c130-ext-action>.r6svg:last-child {margin-inline-start:auto;}
 html[data-cwn] .c130-ext-backline {margin-bottom:var(--cwn-sp-sm);}
 html[data-cwn] .c130-ext-subpage>.c130-ext-heading {margin:0 0 var(--cwn-sp-lg);}
-html[data-cwn] .c130-ext-detail-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(234px,.5fr);gap:var(--cwn-sp-2xl);align-items:start;}
+html[data-cwn] .c130-ext-detail-grid {display:grid;grid-template-columns:var(--cwn-cols-aside);gap:var(--cwn-sp-2xl);align-items:start;}
 html[data-cwn] .c130-ext-detail-grid>* {min-width:0;}
 html[data-cwn] .c130-ext-detail-main .c114-plugin-pane>.r6card>.inline-drawer>.inline-drawer-toggle.inline-drawer-header {
  background:transparent!important;box-shadow:none!important;filter:none!important;border:0;color:var(--x-ink);
@@ -124,7 +124,7 @@ html[data-cwn] dialog[data-cwn-ext-manager] .extensions_toolbar {
 }
 html[data-cwn] dialog[data-cwn-ext-manager] .extensions_toolbar>.expander{display:none;}
 html[data-cwn] dialog[data-cwn-ext-manager] .c153-manager-title{
- grid-area:title;margin:0;font:650 var(--cwn-fs-xl)/28px var(--cwn-sans);color:var(--ext-ink);overflow-wrap:anywhere;
+ grid-area:title;margin:0;font:600 var(--cwn-fs-xl)/28px var(--cwn-sans);color:var(--ext-ink);overflow-wrap:anywhere;
 }
 html[data-cwn] dialog[data-cwn-ext-manager] .c153-sort{grid-area:sort;justify-self:end;}
 html[data-cwn] dialog[data-cwn-ext-manager] .c153-update-enabled{grid-area:enabled;justify-self:start;}

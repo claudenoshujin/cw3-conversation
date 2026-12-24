@@ -322,7 +322,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter>
 }
 
 /* 世界书首页：生效范围和激活设置是同一个列表，整行可点；右箭头表示打开窗口或页面，下箭头表示就地展开。 */
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] :is(.r6worldscopes>.r6card,.r6books:has(>.r6book:not([hidden]))){border:1px solid var(--edge);border-radius:var(--cwn-r-md);background:none;overflow:clip}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] :is(.r6worldscopes>.r6card,.r6books:has(>.r6book:not([hidden]))){border:1px solid var(--edge);border-radius:var(--cwn-r-md);background:var(--r6base);overflow:clip}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] :is(.r6worldscopes>.r6card>*+*,.r6books>.r6book:not([hidden])~.r6book){border-block-start:1px solid var(--hair)!important}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] :is(.c113-world-line,.r6book){
  display:flex;align-items:center;justify-content:start;box-sizing:border-box;width:100%;min-height:52px;margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-lg);
