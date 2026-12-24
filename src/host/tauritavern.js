@@ -1,6 +1,6 @@
 // TauriTavern-only runtime adaptations (iframe soft-parking & mobile IME pin).
-export function isTauriTavern(win) {
-  return Boolean(win?.__TAURITAVERN_EMBEDDED_RUNTIME__ || win?.location?.hostname === 'tauri.localhost');
+function isTauriTavern(win) {
+  return Boolean(win.__TAURITAVERN_EMBEDDED_RUNTIME__ || win.location.hostname === 'tauri.localhost');
 }
 
 // On TT the last IME resize can be followed by a second scroll offset.

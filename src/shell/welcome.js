@@ -1,9 +1,9 @@
 /** A local greeting renderer; native welcome nodes stay mounted and keep their handlers. */
-export function mountWelcome({doc,win,chat,port,lane,active}){
+export function mountWelcome({doc,win,chat,port,lane}){
  const shell=chat.parentElement,hero=doc.createElement('h1'),mark=doc.createElement('span'),text=doc.createElement('span');
  hero.className='cwn-welcome-hero';mark.className='cwn-welcome-mark';mark.setAttribute('aria-hidden','true');text.className='cwn-welcome-line';
  hero.hidden=true;hero.append(mark,text);
- let shown=false,person='',pick=-1,lastState={show:false,person:''};
+ let shown=false,pick=-1,state;
  const hooks=new Set();
  function heading(name){
    const zh=/zh/i.test(doc.documentElement.lang||win.navigator.language),hour=new Date().getHours();
@@ -25,30 +25,27 @@ export function mountWelcome({doc,win,chat,port,lane,active}){
    ];
  }
  function paint(){
-   if(active.aborted)return;
-   const state=port.welcomeState();
-   lastState=state;
-   if(state.show!==shown){shown=state.show;hero.hidden=!shown;shell?.toggleAttribute('data-cwn-welcome',shown);}
-   if(!shown){hero.remove();pick=-1;for(const fn of hooks)fn({hero,show:false,person:state.person});return;}
+   state=port.welcomeState();
+   if(state.show!==shown){shown=state.show;hero.hidden=!shown;shell.toggleAttribute('data-cwn-welcome',shown);}
+   if(!shown){hero.remove();pick=-1;for(const fn of hooks)fn({hero,...state});return;}
    if(hero.parentElement!==chat){chat.prepend(hero);chat.scrollTop=0;}
    const choices=heading(state.person);
    if(pick<0){
-     let last=-1;try{last=Number(win.sessionStorage.getItem('cw3:welcome-greeting')??-1);}catch{}
+     const last=Number(win.sessionStorage.getItem('cw3:welcome-greeting')??-1);
      const candidates=choices.map((_,i)=>i).filter(i=>i!==last);pick=candidates[Math.floor(Math.random()*candidates.length)];
-     try{win.sessionStorage.setItem('cw3:welcome-greeting',String(pick));}catch{}
+     win.sessionStorage.setItem('cw3:welcome-greeting',String(pick));
    }
-   if(person!==state.person||text.textContent!==choices[pick]){person=state.person;text.textContent=choices[pick];}
-   for(const fn of hooks)fn({hero,show:true,person:state.person});
+   text.textContent=choices[pick];
+   for(const fn of hooks)fn({hero,...state});
  }
  const off=port.subscribe(['APP_READY','CHAT_CHANGED','PERSONA_CHANGED','CHARACTER_MESSAGE_RENDERED','USER_MESSAGE_RENDERED'],()=>lane.request('welcome',paint));
  paint();
  return {
-   hero,
    onPaint(fn){
      hooks.add(fn);
-     fn({hero,show:shown,person:lastState.person});
+     fn({hero,...state});
      return ()=>hooks.delete(fn);
    },
-   dispose(){off();hooks.clear();shell?.removeAttribute('data-cwn-welcome');hero.remove();},
+   dispose(){off();hooks.clear();shell.removeAttribute('data-cwn-welcome');hero.remove();},
  };
 }

@@ -21,10 +21,9 @@ const MAIN_ROUTES = [
 // Owns sidebar rail DOM, navigation, third-party topbar extension entries, search, recents, and footer.
 export function mountRail({
   doc, win, root, holder, header, chatShell, toggle, small, port, lane, signal,
-  go, openExtra, openNewChat, changePref, runNative, onChooseHistory, onCloseAccountMenu, onRailToggle,
+  go, openExtra, openNewChat, prefs, onChooseHistory, onCloseAccountMenu,
 }) {
   const listen = (node, type, fn, cfg = {}) => node.addEventListener(type, fn, { ...cfg, signal });
-  const set = (node, key, value) => { if (node.getAttribute(key) !== value) node.setAttribute(key, value); };
   const make = (tag, cls, value) => { const el = doc.createElement(tag); el.className = cls; if (value != null) el.textContent = value; return el; };
   const svg = code => {
     const node = make('span', 'cwn-svg');
@@ -43,18 +42,18 @@ export function mountRail({
   const rail = make('aside', 'cwn-rail');
   rail.setAttribute('aria-label', '侧栏');
   rail.id = 'cwn-rail';
-  set(toggle, 'aria-controls', rail.id);
+  toggle.setAttribute('aria-controls', rail.id);
 
   const veil = button('', 'cwn-veil', () => setRail(false));
-  set(veil, 'aria-label', '关闭侧栏');
+  veil.setAttribute('aria-label', '关闭侧栏');
   veil.hidden = true;
 
   const brand = make('div', 'cwn-brand');
   const focusRail = (target, from, open) => {
     lane.request('rail-focus', () => {
-      if (signal.aborted || root.dataset.cwnMode !== 'desktop' || rail.hidden === open || !target?.isConnected) return;
+      if (root.dataset.cwnMode !== 'desktop' || rail.hidden === open) return;
       const focused = doc.activeElement;
-      if (focused === from || focused === doc.body || !focused?.isConnected) target.focus({ preventScroll: true });
+      if (focused === from || focused === doc.body) target.focus({ preventScroll: true });
     });
   };
   const railClose = button('', 'cwn-rail-close', () => { setRail(false); focusRail(toggle, railClose, false); }, 'panel');
@@ -69,10 +68,10 @@ export function mountRail({
   const railHotkey = e => {
     if (!rail.hidden && !e.defaultPrevented && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey
       && e.key.toLowerCase() === 'k'
-      && !doc.querySelector('.openDrawer,.cwn-compact,[role=dialog]:not([hidden])')
-      && !e.target.closest?.('input,textarea,[contenteditable=true]')) {
+      && ![...doc.querySelectorAll('.openDrawer,.cwn-compact,[role=dialog]')].some(n => n.checkVisibility())
+      && !e.target.closest('input,textarea,[contenteditable=true]')) {
       e.preventDefault();
-      brand.querySelector('.cwn-search')?.click();
+      brand.querySelector('.cwn-search').click();
     }
   };
   listen(doc, 'keydown', railHotkey);
@@ -92,13 +91,8 @@ export function mountRail({
     actionNodes.set(key, item);
   }
 
-  let lastExtraSig = '';
   function syncExtraDrawers() {
-    if (signal.aborted) return;
     const items = port.extraDrawers();
-    const sig = items.map(x => x.id + '\0' + x.label).join('\n');
-    if (sig === lastExtraSig) return;
-    lastExtraSig = sig;
     const frag = doc.createDocumentFragment();
     for (const entry of items) {
       const b = make('button', 'cwn-navitem', entry.label);
@@ -106,7 +100,7 @@ export function mountRail({
       b.dataset.cwnExtraDrawer = entry.id;
       const ico = make('span', 'cwn-svg');
       ico.setAttribute('aria-hidden', 'true');
-      ico.innerHTML = menuGlyphs.plug || '';
+      ico.innerHTML = menuGlyphs.plug;
       b.prepend(ico);
       listen(b, 'click', () => openExtra(entry));
       frag.append(b);
@@ -115,16 +109,16 @@ export function mountRail({
     extraDrawersHost.hidden = !items.length;
   }
   syncExtraDrawers();
-  const extraObs = holder ? new win.MutationObserver(() => lane.request('extra-drawers', syncExtraDrawers)) : null;
-  extraObs?.observe(holder, { childList: true });
+  const extraObs = new win.MutationObserver(() => lane.request('extra-drawers', syncExtraDrawers));
+  extraObs.observe(holder, { childList: true });
 
   const sub = button('更多', 'cwn-navitem cwn-more', () => {
     extra.hidden = !extra.hidden;
-    set(sub, 'aria-expanded', String(!extra.hidden));
+    sub.setAttribute('aria-expanded', String(!extra.hidden));
   }, 'down');
   const orderBar = make('div', 'cwn-order-bar');
   orderBar.append(sub);
-  set(sub, 'aria-expanded', 'false');
+  sub.setAttribute('aria-expanded', 'false');
   nav.append(visibleActions, orderBar, extra);
 
   const order = mountRailOrdering({
@@ -133,31 +127,26 @@ export function mountRail({
   });
 
   const history = button('最近对话', 'cwn-history', () => {
-    if (runNative(port.nativeHistory) && root.dataset.cwnMode === 'mobile') setRail(false);
+    port.nativeHistory();
+    if (root.dataset.cwnMode === 'mobile') setRail(false);
   });
 
   const bottom = make('footer', 'cwn-footer');
-  const persona = button('', 'cwn-persona', () => {});
-  set(persona, 'aria-label', '用户角色设置');
+  // 点击和朗读名称由 account.js 接上。
+  const persona = make('button', 'cwn-persona');
+  persona.type = 'button';
   const personaAvatar = make('img', 'cwn-persona-avatar');
   const personaLabel = make('span', 'cwn-persona-label');
   personaAvatar.alt = '';
   personaAvatar.hidden = true;
   persona.append(personaAvatar, personaLabel);
 
-  let personaDirty = true, personaLoading = false;
+  let personaDirty = true;
   async function showPersona() {
-    if (rail.hidden || !personaDirty || personaLoading) return;
-    personaLoading = true;
-    try {
-      const url = await port.personaImage();
-      if (signal.aborted || rail.hidden || !url) return;
-      if (personaAvatar.src !== url) personaAvatar.src = url;
-      personaAvatar.hidden = false;
-      personaDirty = false;
-    } finally {
-      personaLoading = false;
-    }
+    if (rail.hidden || !personaDirty) return;
+    personaDirty = false;
+    personaAvatar.src = await port.personaImage();
+    personaAvatar.hidden = false;
   }
 
   const newChat = button('新建对话', 'cwn-foot-new', () => {
@@ -167,7 +156,7 @@ export function mountRail({
   const recentHost = make('section', 'cwn-recents');
   const recent = mountRecents({ doc, win, container: recentHost, port, onNativeChoice: onChooseHistory });
 
-  const themeShortcut = button('', 'c88-theme', () => changePref('theme', root.dataset.cwnTheme === 'night' ? 'day' : 'night'));
+  const themeShortcut = button('', 'c88-theme', () => prefs.set('theme', root.dataset.cwnTheme === 'night' ? 'day' : 'night'));
   themeShortcut.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>';
 
   bottom.append(persona, themeShortcut);
@@ -175,39 +164,34 @@ export function mountRail({
 
   const play = createRailMotion({ root, rail, header, chatShell });
   function setRail(open, animate = true) {
-    const changed = rail.hidden === open;
-    if (changed) onRailToggle?.(open);
-    play(open, () => applyRail(open), animate && changed);
+    play(open, () => applyRail(open), animate && rail.hidden === open);
   }
   function applyRail(open) {
-    if (!open) onCloseAccountMenu?.();
+    if (!open) onCloseAccountMenu();
     rail.hidden = !open;
     order.show(open);
     if (!open) { order.close(false); search.close(); }
     recent.show(open);
     if (open) void showPersona();
-    set(toggle, 'aria-expanded', String(open));
-    set(railClose, 'aria-expanded', String(open));
+    toggle.setAttribute('aria-expanded', String(open));
+    railClose.setAttribute('aria-expanded', String(open));
     const mobile = root.dataset.cwnMode === 'mobile';
     // Keep the desktop partition contract. Mobile only shifts the two visible siblings.
     root.toggleAttribute('data-cwn-rail', open && !mobile);
     header.toggleAttribute('data-cwn-rail-shift', open && mobile);
-    chatShell?.toggleAttribute('data-cwn-rail-shift', open && mobile);
+    chatShell.toggleAttribute('data-cwn-rail-shift', open && mobile);
     veil.hidden = !(open && mobile);
   }
 
-  const placeNew = () => { nav.prepend(newChat); };
-  placeNew();
+  nav.prepend(newChat);
   setRail(root.dataset.cwnMode === 'desktop', false);
 
   let lastRailMode = root.dataset.cwnMode;
   function syncMode() {
     const next = root.dataset.cwnMode;
-    if (next === lastRailMode) return false;
+    if (next === lastRailMode) return;
     lastRailMode = next;
-    placeNew();
     setRail(next === 'desktop', false);
-    return true;
   }
   listen(small, 'change', syncMode);
   listen(rail, 'keydown', e => {
@@ -229,15 +213,14 @@ export function mountRail({
     closeSearch: () => search.close(),
     editOrder: order.edit,
     refreshPersona() { personaDirty = true; void showPersona(); },
-    syncPersonaLabel(name) { if (personaLabel.textContent !== name) personaLabel.textContent = name; },
-    syncExtraDrawers,
+    syncPersonaLabel(name) { personaLabel.textContent = name; },
     dispose() {
-      extraObs?.disconnect();
-      search.dispose();
+      extraObs.disconnect();
+      search.close();
       order.dispose();
       recent.dispose();
       port.closeArchiveHint();
-      chatShell?.removeAttribute('data-cwn-rail-shift');
+      chatShell.removeAttribute('data-cwn-rail-shift');
       rail.remove();
       veil.remove();
     },

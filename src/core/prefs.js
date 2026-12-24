@@ -6,14 +6,9 @@ export const COLOR_LIST = [
  ['bg', '页面'], ['card', '输入框'], ['quote', '气泡'], ['rail', '侧栏'],
  ['ink', '文字'], ['muted', '辅助文字'], ['line', '分隔线'], ['accent', '强调'], ['hover', '悬停'],
 ];
-export const colorOK = s => /^#[a-f\d]{6}$/i.test(String(s ?? ''));
+export const colorOK = s => /^#[a-f\d]{6}$/i.test(s);
 
-const asSpacing = raw => {
- const s = String(raw ?? '').trim();
- if (!s) return '';
- const n = Number(s);
- return n >= 1.2 && n <= 2.2 && Math.abs(n * 10 - Math.round(n * 10)) < 1e-6 ? n.toFixed(1) : '';
-};
+const asSpacing = raw => raw >= 1.2 && raw <= 2.2 ? Number(raw).toFixed(1) : '';
 
 const CORE_GROUPS = [
  {
@@ -89,94 +84,46 @@ const STANDALONE = [
  ['surface', 'classic', [['classic', '官网'], ['plain', '纯白']]],
  ['story', true],
  ['reading-spacing', '', null, { legacy: ['readingSpacing'], validate: asSpacing }],
- ...COLOR_LIST.map(([k]) => ['tint-' + k, '', null, { validate: v => (colorOK(v) ? String(v) : '') }]),
+ ...COLOR_LIST.map(([k]) => ['tint-' + k, '', null, { validate: v => (colorOK(v) ? v : '') }]),
 ];
 
-function normalizeValue(def, value, fromStorage) {
- const d = def.default;
+function normalizeValue({ default: d, type, validate }, value) {
  if (value == null) return d;
- if (def.validate) return def.validate(value, d);
+ if (validate) return validate(value);
  if (typeof d === 'boolean') {
   if (typeof value === 'boolean') return value;
   return d ? value !== 'off' : value === 'on';
  }
- const str = String(value);
- if (def.type === 'time') return /^([01]\d|2[0-3]):[0-5]\d$/.test(str) ? str : d;
- if (def.type === 'text') return str.slice(0, 64);
- if (Array.isArray(def.type) && typeof def.type[0] === 'number') {
-  const trimmed = str.trim();
-  const num = trimmed && Number.isFinite(Number(trimmed)) ? Number(trimmed) : Number(d);
-  return String(Math.max(def.type[0], Math.min(def.type[1], num)));
- }
- if (Array.isArray(def.type) && Array.isArray(def.type[0])) {
-  return def.type.some(([code]) => code === str) ? str : d;
- }
- return fromStorage ? str : value;
+ if (!Array.isArray(type)) return value;
+ // 选项改过名或删掉后，旧记录里的值退回默认。
+ if (Array.isArray(type[0])) return type.some(([code]) => code === value) ? value : d;
+ return String(Math.max(type[0], Math.min(type[1], Number(value))));
 }
 
-export function createPrefs(win = typeof window !== 'undefined' ? window : null) {
+export function createPrefs(win) {
  const defs = new Map();
- const values = Object.create(null);
+ const values = {};
  const groupMap = new Map();
  const listeners = new Set();
 
- const rawGet = key => {
-  try { return win?.localStorage?.getItem(key) ?? null; }
-  catch { return null; }
- };
- const rawSet = (key, val) => {
-  try { win?.localStorage?.setItem(key, val); return true; }
-  catch { return false; }
- };
+ const rawGet = key => win.localStorage.getItem(key);
 
  function readInitial(def) {
-  let raw = rawGet('cw3:' + def.key);
-  if (raw == null && def.legacyRead) raw = def.legacyRead(rawGet);
-  if (raw == null && def.legacy) {
-   for (const old of def.legacy) {
-    const hit = rawGet('claude-web:' + old);
-    if (hit != null) { raw = hit; break; }
-   }
-  }
-  return normalizeValue(def, raw, true);
+  let raw = rawGet('cw3:' + def.key) ?? def.legacyRead?.(rawGet);
+  for (const old of def.legacy ?? []) raw ??= rawGet('claude-web:' + old);
+  return normalizeValue(def, raw);
  }
 
- function registerField(key, label, defaultOrFn, type = null, opts = {}) {
-  const def = {
-   key,
-   label,
-   default: typeof defaultOrFn === 'function' ? defaultOrFn() : defaultOrFn,
-   type,
-   legacy: opts.legacy || null,
-   legacyRead: opts.legacyRead || null,
-   validate: opts.validate || null,
-  };
+ function registerField(key, label, defaultOrFn, type = null, opts) {
+  const def = { key, label, type, ...opts, default: typeof defaultOrFn === 'function' ? defaultOrFn() : defaultOrFn };
   defs.set(key, def);
-  if (!Object.hasOwn(values, key)) values[key] = readInitial(def);
+  values[key] = readInitial(def);
   return def;
  }
 
  function registerGroup(id, spec) {
-  const fields = [];
-  for (const row of spec.fields || []) {
-   const [key, label, defVal, type = null, opts = {}] = row;
-   fields.push(registerField(key, label, defVal, type, opts));
-  }
-  groupMap.set(id, {
-   id,
-   label: spec.label,
-   open: !!spec.open,
-   className: spec.className || '',
-   theme: spec.theme || null,
-   order: spec.order ?? 100,
-   fields,
-   deps: spec.deps || {},
-  });
-  return () => unregisterGroup(id);
- }
-
- function unregisterGroup(id) {
-  groupMap.delete(id);
+  groupMap.set(id, { ...spec, id, fields: spec.fields.map(row => registerField(...row)) });
+  return () => groupMap.delete(id);
  }
 
  function get(key) {
@@ -188,24 +135,20 @@ export function createPrefs(win = typeof window !== 'undefined' ? window : null)
  }
 
  function set(key, value) {
-  const def = defs.get(key);
-  if (!def) return false;
-  const next = normalizeValue(def, value, false);
-  if (Object.is(values[key], next)) return false;
+  const next = normalizeValue(defs.get(key), value);
+  if (values[key] === next) return false;
   values[key] = next;
-  const serialized = typeof next === 'boolean' ? (next ? 'on' : 'off') : String(next);
-  const saved = rawSet('cw3:' + key, serialized);
-  if (!saved) win?.toastr?.warning?.('当前更改仅在本页有效。');
-  for (const entry of [...listeners]) {
-   if (entry.all || entry.keys.has(key)) entry.fn(key, next, store);
+  let saved = true;
+  try { win.localStorage.setItem('cw3:' + key, typeof next === 'boolean' ? (next ? 'on' : 'off') : next); }
+  catch { saved = false; win.toastr.warning('当前更改仅在本页有效。'); }
+  for (const { keys, fn } of [...listeners]) {
+   if (keys.has('*') || keys.has(key)) fn(key, next);
   }
   return saved;
  }
 
  function subscribe(keys, fn) {
-  const all = keys === '*' || keys == null;
-  const setKeys = all ? null : new Set(Array.isArray(keys) ? keys : [keys]);
-  const entry = { all, keys: setKeys, fn };
+  const entry = { keys: new Set([keys].flat()), fn };
   listeners.add(entry);
   return () => listeners.delete(entry);
  }
@@ -223,8 +166,7 @@ export function createPrefs(win = typeof window !== 'undefined' ? window : null)
  }
 
  for (const group of CORE_GROUPS) registerGroup(group.id, group);
- for (const [key, defVal, type = null, opts = {}] of STANDALONE) registerField(key, '', defVal, type, opts);
+ for (const [key, ...rest] of STANDALONE) registerField(key, '', ...rest);
 
- const store = { registerGroup, unregisterGroup, get, set, hasStored, subscribe, all, groups, resetColors };
- return store;
+ return { registerGroup, get, set, hasStored, subscribe, all, groups, resetColors };
 }
