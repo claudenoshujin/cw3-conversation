@@ -1,4 +1,5 @@
 import {icons} from '../../core/ui-icons.js';
+import {slideMark} from '../../core/motion.js';
 
 // Shared drawer DOM/lifecycle kit for pages under src/drawers/pages/.
 export function createPageKit({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,changePref,phone,menu,root,life,bridge,openNative,isVisible,onBack}){
@@ -105,7 +106,11 @@ export function createPageKit({doc,win,key,panel,head,nav,chooser,close,port,go,
   b.title=label;b.setAttribute('aria-label',label);return b;
  }
  function tab(p,name,handler){
-  const b=btn(p,name,()=>{for(const t of many(p,'.r6tab'))t.classList.toggle('on',t===b);handler()},'r6tab');
+  const b=btn(p,name,()=>{
+   const tabs=many(p,'.r6tab'),old=tabs.find(t=>t.classList.contains('on'));
+   for(const t of tabs)t.classList.toggle('on',t===b);
+   handler();slideMark(old,b);
+  },'r6tab');
   return b;
  }
  function heading(title,desc=''){

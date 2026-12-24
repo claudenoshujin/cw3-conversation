@@ -1,8 +1,9 @@
 import {makeMenu} from '../core/compact.js';
-import {drawerNavigation,drawerChoices} from './drawers.js';
+import {drawerNavigation,drawerChoices,slideNavigation} from './drawers.js';
 import {icons} from '../core/ui-icons.js';
+import {slideMark} from '../core/motion.js';
 /** Short-lived presentation lease: the native preset list stays in place. */
-export function mountPresetPane({doc,panel,onClose,onRoute}){
+export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  let target=panel.querySelector('#completion_prompt_manager'), advanced=panel.querySelector(':scope > ap-panel');
  if(!target)return null;
  const controller=new AbortController(),active=controller.signal;
@@ -11,10 +12,10 @@ export function mountPresetPane({doc,panel,onClose,onRoute}){
  const header=make('div','cwn-preset-head'),title=make('strong','','预设');
  const close=button('cwn-preset-close','×',onClose);close.setAttribute('aria-label','关闭预设');
  const tabs=make('div','cwn-preset-tabs'), search=make('input','cwn-preset-filter');
- search.type='search';search.setAttribute('aria-label','搜索提示词名称');search.placeholder='搜索提示词名称';
+ search.type='search';search.setAttribute('aria-label','搜索提示词名称');search.placeholder='搜索提示词';
  const head=make('div','cwn-preset-top');header.append(title,close);
- const promptTab=button('cwn-preset-tab','提示词',()=>change('prompts'));
- const configTab=button('cwn-preset-tab','参数',()=>change('parameters'));tabs.append(promptTab,configTab);
+ const promptTab=button('cwn-preset-tab','提示词',()=>{change('prompts');slideMark(configTab,promptTab)});
+ const configTab=button('cwn-preset-tab','参数',()=>{change('parameters');slideMark(promptTab,configTab)});tabs.append(promptTab,configTab);
  head.append(header,tabs,search);panel.prepend(head);
  const win=doc.defaultView, shell=doc.documentElement, editor=doc.getElementById('completion_prompt_manager_popup');
  // TT shrinks its WebView when the IME opens. Scroll only the native prompt drawer.
@@ -66,7 +67,7 @@ export function mountPresetPane({doc,panel,onClose,onRoute}){
  };
  const chromeMode=new win.MutationObserver(syncDesktopChrome);
  chromeMode.observe(shell,{attributes:true,attributeFilter:['data-cwn-mode']});
- syncDesktopChrome();
+ syncDesktopChrome();slideNavigation(sidebar,from,'presets');
  const query=s=>panel.querySelector(s);
  const invoke=(icon,label,selector,warn=false)=>({icon,label,warn,disabled:!query(selector)||query(selector).matches('[disabled],.disabled'),run:()=>query(selector)?.click()});
  const select=()=>query('#settings_preset_openai');

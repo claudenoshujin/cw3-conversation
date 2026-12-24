@@ -250,7 +250,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head
  position:relative;display:block!important;padding:0!important;min-width:0
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head>.world_entry_thin_controls{
- display:grid!important;grid-template-columns:25px 20px minmax(0,1fr) 28px!important;align-items:center!important;
+ display:grid!important;grid-template-columns:25px 44px minmax(0,1fr) 28px!important;align-items:center!important;
  row-gap:5px!important;column-gap:5px!important;width:100%!important;max-width:100%!important
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head>.world_entry_thin_controls>.wide100p{display:contents!important}
@@ -493,9 +493,6 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edi
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit [name=contentAndCharFilterBlock] label.checkbox {
   min-height:28px;justify-content:flex-start;padding:2px 4px;line-height:1.45;
 }
-html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit :is(label.checkbox,label.checkbox_label) > input[type=checkbox] {
-  flex-shrink:0!important;margin-inline:0!important;inset:auto!important;transform:none!important;
-}
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit textarea[name=content] {
   min-height:160px;margin-top:6px!important;padding:9px 10px!important;line-height:1.55;
 }
@@ -506,7 +503,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edi
   }
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit [name=contentAndCharFilterBlock] label.checkbox {
- display:grid!important;grid-template-columns:35px minmax(0,1fr);column-gap:8px!important;
+ display:grid!important;grid-template-columns:44px minmax(0,1fr);column-gap:8px!important;
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit label.checkbox > span {
  display:block;margin-inline:0!important;padding-inline:0!important;transform:none!important;
@@ -537,7 +534,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-
  background:var(--cwn-muted);border:1px solid var(--c125-control-bg);width:12px;height:12px;border-radius:50%
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders input[type=range]:focus-visible{
- outline:2px solid var(--r6accent)!important;outline-offset:1px;border-radius:6px
+ outline:2px solid var(--cwn-muted)!important;outline-offset:1px;border-radius:6px
 }
 
 /* R126: keep the wider, stacked range layout; the numeric control must not consume slider width. */
@@ -598,7 +595,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-sect
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=strategy] label.checkbox {
- display:grid!important;grid-template-columns:35px minmax(0,1fr);column-gap:8px!important;align-items:center;min-height:30px;
+ display:grid!important;grid-template-columns:44px minmax(0,1fr);column-gap:8px!important;align-items:center;min-height:30px;
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c126-entry-section[data-c126-entry-section=targets] > .flex-container {
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;

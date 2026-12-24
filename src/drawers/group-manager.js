@@ -1,4 +1,5 @@
 import {labelGroupPagination} from './group-pagination.js';
+import {slideMark} from '../core/motion.js';
 
 // Style the real right-menu group editor. No member list is duplicated,
 // replaced or serialized by CW. The group module owns every action and file.
@@ -45,11 +46,13 @@ export function presentGroupManager(doc,win,panel,back){
  let view='members';
  const positions=new Map();
  function select(i,focus=false){
+  const old=b.find(t=>t.getAttribute('aria-selected')==='true');
   positions.set(view,panel.scrollTop);
   view=defs[i][0];root.dataset.cwnGroupPage=view;
   b.forEach((t,k)=>{t.setAttribute('aria-selected',String(k===i));t.tabIndex=k===i?0:-1});
   if(positions.has(view))panel.scrollTop=positions.get(view);
   else panel.scrollTop=0;
+  slideMark(old,b[i]);
   if(focus)b[i].focus({preventScroll:true});
  }
  b.forEach((t,i)=>{

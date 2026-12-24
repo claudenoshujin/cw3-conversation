@@ -4,6 +4,10 @@ html[data-cwn]{--base-bg:#f9f9f7;--base-ink:#141413;--base-muted:#74746d;--base-
 html[data-cwn-theme=night]{--base-bg:#262624;--base-ink:#faf9f5;--base-muted:#9c9a93;--base-line:#3a3936;--base-rail:#111;--base-card:#30302e;--base-quote:#30302e;--base-hover:#2a2a28;--base-fg:#ece9e2;--base-accent:#df8261}
 /* 字号分级：xs 说明、时间、角标；sm 按钮、输入框、小标题；md 正文、列表；lg 分区标题、聊天输入框；xl 页面标题；2xl 品牌；hero 欢迎语 */
 html[data-cwn]{--cwn-fs-xs:12px;--cwn-fs-sm:13px;--cwn-fs-md:14px;--cwn-fs-lg:16px;--cwn-fs-xl:20px;--cwn-fs-2xl:24px;--cwn-fs-hero:40px}
+/* 界面动效只用这两档时长和一条曲线：fast 悬停变色，标准档 出现、消失、滑动。放在 body 上，酒馆的“减少动态效果”也能一起关掉。 */
+html[data-cwn] body{--cwn-dur-fast:120ms;--cwn-dur:200ms;--cwn-ease:cubic-bezier(.22,.7,.24,1)}
+html[data-cwn] body.reduced-motion{--cwn-dur-fast:0ms;--cwn-dur:0ms}
+@media(prefers-reduced-motion:reduce){html[data-cwn] body{--cwn-dur-fast:0ms;--cwn-dur:0ms}}
 /* 手机侧栏整体大一档，方便点按 */
 html[data-cwn-mode=mobile] #cwn-rail{--cwn-fs-md:16px;--cwn-fs-lg:18px}
 html[data-cwn]{
@@ -50,14 +54,14 @@ html[data-cwn-theme=night] .cwn-icon{filter:grayscale(1) invert(1)}
 .cwn-more{color:var(--cwn-muted)!important}
 .cwn-more-list{display:flex;flex-direction:column}
 .cwn-footer{border-top:1px solid var(--cwn-line);height:48px;display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding:0 10px 0 2px;}
-.cwn-foot-new{color:white!important;background:#141413!important;padding:8px 12px;display:none!important;}
 .cwn-persona{font-size:var(--cwn-fs-md)}
 .cwn-veil{position:fixed;inset:0;z-index:26;background:#0003}
 .cwn-bottom-jump{position:absolute;z-index:5;right:18px;top:-41px;background:var(--cwn-card);border:1px solid var(--cwn-line);border-radius:50%;padding:6px;}
 .cwn-code-head{display:flex;align-items:center;justify-content:space-between;font:500 var(--cwn-fs-xs)/1.4 var(--cwn-sans);background:var(--cwn-quote);border:1px solid var(--cwn-line);border-radius:8px 8px 0 0;padding:3px 8px;}
 .cwn-code-head .cwn-svg,.cwn-code-head .cwn-svg svg{width:15px;height:15px;}
 .cwn-code-head + pre{margin-top:0!important;}
-.cwn-rail[hidden],.cwn-more-list[hidden],.cwn-veil[hidden],.cwn-bottom-jump[hidden]{display:none!important}
+.cwn-rail[hidden][data-cwn-leaving]{display:flex!important;pointer-events:none}
+.cwn-rail[hidden]:not([data-cwn-leaving]),.cwn-search[hidden],.cwn-more-list[hidden],.cwn-veil[hidden],.cwn-bottom-jump[hidden]{display:none!important}
 html[data-cwn-mode=desktop][data-cwn-rail] :is(.cwn-header,#sheld){left:var(--cwn-rail-width)!important}
 html[data-cwn-mode=mobile]{--cwn-rail-width:min(320px,90vw);--base-rail:#f3f3f1;}
 /* On mobile retain a definite layout boundary while the composer grows. */
@@ -66,7 +70,6 @@ html[data-cwn-mode=mobile][data-cwn-theme=night]{--base-rail:#1f1e1d;}
 html[data-cwn-mode=mobile] .cwn-brand{font-size:var(--cwn-fs-2xl)}
 html[data-cwn-mode=mobile] .cwn-navitem{height:46px;font-size:var(--cwn-fs-lg);padding-inline:14px;}
 html[data-cwn-mode=mobile] .cwn-nav{gap:4px;padding-top:0;}
-html[data-cwn-mode=mobile] .cwn-foot-new{display:flex!important;border-radius:999px;}
 html[data-cwn-mode=mobile] .cwn-footer{height:70px}
 html[data-cwn-mode=mobile] #chat{padding-inline:12px!important;}
 html[data-cwn] .drawer-content.openDrawer{z-index:30}
@@ -135,8 +138,9 @@ html[data-cwn-mode=mobile] .cwn-header[data-cwn-preset-overlay]{visibility:hidde
 /* 酒馆自带的帮助链接会被裁成半个问号，还挨着关闭按钮。 */
 html[data-cwn] .cwn-preset .topRightInset{display:none;}
 .cwn-preset-tabs{height:35px;display:flex;align-items:stretch;gap:26px;}
-.cwn-preset-tab{border:0;border-bottom:1px solid transparent;background:transparent;color:var(--cwn-muted);font:500 var(--cwn-fs-sm)/1 var(--cwn-sans);padding:0;}
-.cwn-preset-tab[aria-selected=true]{color:var(--cwn-ink);border-bottom-color:currentColor;}
+.cwn-preset-tab{position:relative;border:0;background:transparent;color:var(--cwn-muted);font:500 var(--cwn-fs-sm)/1 var(--cwn-sans);padding:0;}
+.cwn-preset-tab[aria-selected=true]{color:var(--cwn-ink);}
+.cwn-preset-tab[aria-selected=true]::before{content:'';position:absolute;inset:auto 0 0;height:2px;background:currentColor;transform-origin:0 0;}
 .cwn-preset-filter{color:var(--cwn-ink)!important;background:var(--cwn-card)!important;border:1px solid var(--cwn-line)!important;border-radius:9px!important;padding:8px 12px!important;margin:3px 0 0!important;height:35px;box-shadow:none!important;width:100%;font:400 var(--cwn-fs-md)/1 var(--cwn-sans)!important;}
 .cwn-preset-filter[hidden]{display:none!important}
 .cwn-preset[data-cwn-preset=prompts] > :not([data-cwn-preset-path],.cwn-preset-top),
@@ -274,9 +278,15 @@ html[data-cwn-mode=mobile] .cwn-rail,.cwn-header{padding-inline:14px;}
 /* 只换底色，保留酒馆 select 背景图里的灰色箭头。 */
 .cwn-rail-sort-position{font:inherit;min-width:0;max-width:100%;margin:0;color:var(--cwn-ink);background-color:var(--cwn-card);border-color:var(--cwn-line);}
 .cwn-search svg{width:18px;height:18px;}
-.cwn-rail-search-pane{position:absolute;z-index:3;inset:51px 0 0;background:var(--cwn-rail);color:var(--cwn-ink);padding:8px 12px;display:flex;flex-direction:column;}
-.cwn-rail-search-head{display:flex;gap:6px;align-items:center;}
-.cwn-rail-search-head .cwn-rail-search-input{flex:1;min-width:0;width:auto;background:var(--cwn-card);color:var(--cwn-ink);border:1px solid var(--cwn-line);border-radius:8px;min-height:34px;padding:5px 9px;font:400 var(--cwn-fs-lg)/1.4 var(--cwn-sans);}
+.cwn-rail-search-pane{position:absolute;z-index:3;inset:96px 0 0;background:var(--cwn-rail);color:var(--cwn-ink);padding:0 13px 8px;display:flex;flex-direction:column;}
+html[data-cwn-mode=mobile] .cwn-rail-search-pane{inset-block-start:104px;padding-inline:16px;}
+.cwn-rail-search-head{cursor:text;align-items:center;border-radius:8px;}
+.cwn-rail-search-head svg{flex:none;}
+.cwn-rail-search-head .cwn-rail-search-input{flex:1;min-width:0;width:auto;height:100%;margin:0;padding:0;border:0;outline:0;box-shadow:none;background:none;color:var(--cwn-ink);font:400 var(--cwn-fs-md)/1.4 var(--cwn-sans);}
+.cwn-rail-search-head .cwn-rail-search-input::-webkit-search-cancel-button{display:none;}
+.cwn-rail-search-head .cwn-rail-search-input::placeholder{color:var(--cwn-muted);opacity:1;}
+html[data-cwn] .cwn-rail .cwn-rail-search-head:focus-within{border-color:color-mix(in oklab,var(--cwn-ink) 28%,var(--cwn-line));}
+.cwn-rail-search-head .cwn-search-back{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-inline-end:-5px;padding:0;font:400 var(--cwn-fs-lg)/1 var(--cwn-sans);color:var(--cwn-muted);}
 .cwn-rail-search-note{margin-block:8px;font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans);color:var(--cwn-muted);}
 .cwn-rail-search-results{overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:0;}
 .cwn-rail-search-results .cwn-rail-search-row{flex:none;display:flex;align-items:flex-start;flex-direction:column;gap:2px;height:53px;max-width:100%;overflow:hidden;padding:5px 7px;text-align:start;}
@@ -405,7 +415,9 @@ html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset .cwn-preset-sidebar{displ
 .cwn-preset-side-label{color:var(--cwn-muted);margin-top:8px;font:400 var(--cwn-fs-xs)/1.35 var(--cwn-sans);}
 .cwn-preset-side-link{display:block;width:100%;border:0;border-radius:7px;text-align:start;color:var(--cwn-ink);background:transparent;padding:7px 9px;font:400 var(--cwn-fs-md)/1.3 var(--cwn-sans);box-shadow:none;cursor:pointer;}
 .cwn-preset-side-link[hidden]{display:none;}
-.cwn-preset-side-link[aria-current],.cwn-preset-side-link:hover{background:var(--cwn-hover);}
+.cwn-preset-side-link:hover{background:var(--cwn-hover);}
+.cwn-preset-side-link[aria-current]{position:relative;isolation:isolate;background:none;}
+.cwn-preset-side-link[aria-current]::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--cwn-hover);transform-origin:0 0;}
 html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset[data-cwn-preset=prompts] :is(.cwn-preset-filter,#completion_prompt_manager){max-width:var(--cwn-preset-list-w);}
 html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset #completion_prompt_manager_list li[data-pm-identifier]{min-height:36px;padding:5px 8px!important;}
 html[data-cwn-mode=desktop] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer{position:fixed!important;top:calc(var(--cwn-preset-bound-y) + 108px)!important;right:calc(var(--cwn-preset-bound-x) + 44px)!important;bottom:calc(var(--cwn-preset-bound-y) + 38px)!important;left:calc(var(--cwn-preset-bound-x) + var(--cwn-preset-nav-w) + var(--cwn-preset-list-w) + 52px)!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;z-index:65!important;box-sizing:border-box;overflow:auto;background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line);border-radius:11px;box-shadow:none;}
@@ -510,10 +522,12 @@ html[data-cwn-mode=desktop] .cwn-rail .cwn-rail-close{display:grid!important;gri
 html[data-cwn-mode=desktop] .cwn-rail .cwn-rail-close:hover{background:var(--cwn-hover);}
 html[data-cwn-mode=desktop] .cwn-rail .cwn-rail-close .cwn-svg svg{width:17px;height:17px;}
 html[data-cwn-mode=desktop] .cwn-rail .cwn-search{display:flex;grid-column:1/-1;grid-row:2;align-items:center;gap:11px;width:100%;height:34px;border:1px solid var(--cwn-line);border-radius:8px;padding:0 10px 0 6px;color:var(--cwn-muted);background:var(--cwn-card);box-sizing:border-box;}
+html[data-cwn-mode=desktop] .cwn-rail button.cwn-search:hover{background:var(--cwn-hover);color:var(--cwn-ink);}
 html[data-cwn-mode=desktop] .cwn-rail .cwn-desktop-search-label{display:inline!important;font:400 var(--cwn-fs-md)/1 var(--cwn-sans);}
 html[data-cwn-mode=desktop] .cwn-rail .cwn-search svg{width:15px;height:15px;}
-html[data-cwn-mode=desktop] .cwn-rail .cwn-nav>.cwn-foot-new{display:flex!important;background:transparent!important;color:var(--cwn-ink)!important;align-items:center;justify-content:flex-start;width:100%;height:36px;margin:2px 0 5px;padding:0 9px;gap:9px;border-radius:8px;font:500 var(--cwn-fs-md)/1 var(--cwn-sans);}
+html[data-cwn-mode=desktop] .cwn-rail .cwn-nav>.cwn-foot-new{color:var(--cwn-ink);align-items:center;justify-content:flex-start;width:100%;height:36px;margin:2px 0 5px;padding:0 9px;gap:9px;border-radius:8px;font:500 var(--cwn-fs-md)/1 var(--cwn-sans);}
 html[data-cwn-mode=desktop] .cwn-rail .cwn-nav>.cwn-foot-new .cwn-svg{display:grid;place-items:center;width:24px;height:24px;margin-inline:-2px;background:var(--cwn-hover);border-radius:50%;}
+html[data-cwn-mode=desktop] .cwn-rail .cwn-nav>.cwn-foot-new:hover .cwn-svg{background:var(--cwn-card);}
 html[data-cwn-mode=desktop] .cwn-rail .cwn-nav>.cwn-foot-new .cwn-svg svg{width:15px;height:15px;}
 /* The target hint belongs to an explicit recent action, and does not choose the native row. */
 html[data-cwn] #select_chat_div .select_chat_block[data-cwn-archive-target]{outline:2px solid #b87358;outline-offset:-2px;background:var(--cwn-hover)!important;}
@@ -685,9 +699,13 @@ html[data-cwn] #chat .cwn-inline>button:disabled,html[data-cwn] .cwn-compact>but
 @media(prefers-reduced-motion:no-preference){
  html[data-cwn]:not([data-cwn-motion=off]) .cwn-portrait-motion{transition:transform 240ms cubic-bezier(.22,.7,.24,1)}
  html[data-cwn]:not([data-cwn-motion=off]) .cwn-portrait-motion[data-looking-back]{transform:translateY(-5px) scale(.78);transition-duration:155ms}
- html[data-cwn]:not([data-cwn-motion=off]) :is(.cwn-compact,.cwn-people-pane,.cwn-recent-ops){animation:cwn-appear 125ms cubic-bezier(.25,.7,.29,1)}
- @keyframes cwn-appear{from{opacity:0;transform:translateY(-3px) scale(.975)}}
 }
+/* 界面动效：菜单、小窗、展开的列表淡入（只动透明度，不影响按位置摆放的计算），退场由 core/motion.js 的 leave() 负责。 */
+@keyframes cwn-appear{from{opacity:0}}
+html[data-cwn] :is(.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.c87-account,.cwn-reading-pane,.cwn-quotes-pane,.cwn-floor-layer,.cwn-rail-editor,.cwn-rail-search-pane,.cwn-nav>.cwn-more-list){animation:cwn-appear var(--cwn-dur) var(--cwn-ease)}
+html[data-cwn] :is(#cwn-rail,.cwn-header,.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.cwn-reading-pane,.cwn-quotes-pane,.cwn-floor-pane,.cwn-preset-sidebar) :is(button,.cwn-recent-wrap,.cwn-search),
+html[data-cwn] .cwn-r86-page .r6btn{transition:background-color var(--cwn-dur-fast) var(--cwn-ease),color var(--cwn-dur-fast) var(--cwn-ease),border-color var(--cwn-dur-fast) var(--cwn-ease)}
+html[data-cwn-mode=desktop] .cwn-header{transition:left var(--cwn-dur) var(--cwn-ease)}
 @media(max-height:540px){
  html[data-cwn] #sheld[data-cwn-face]{--portrait-top:46px}
  html[data-cwn] .cwn-header[data-portrait]{height:46px;padding-top:5px}

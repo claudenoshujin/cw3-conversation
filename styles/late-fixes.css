@@ -79,7 +79,6 @@ html[data-cwn] dialog.popup[data-cwn-new-dialog] label.c110-delete-choice small{
 html[data-cwn] dialog.popup[data-cwn-new-dialog] label.c110-delete-choice{
  margin:12px 0 8px;gap:9px;min-height:30px;cursor:pointer;
 }
-html[data-cwn] dialog.popup[data-cwn-new-dialog] #del_chat_checkbox{accent-color:var(--cwn-ink)}
 html[data-cwn] dialog.popup[data-cwn-new-dialog] .popup-controls .menu_button{
  min-height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--cwn-line);
  background:var(--cwn-card);color:var(--cwn-ink);box-shadow:none;text-shadow:none
@@ -90,8 +89,7 @@ html[data-cwn] dialog.popup[data-cwn-new-dialog] .popup-controls .popup-button-o
 html[data-cwn] dialog.popup[data-cwn-new-dialog] .popup-controls .popup-button-ok[data-cwn-destructive]{
  background:#a52b37;color:white
 }
-html[data-cwn] dialog.popup[data-cwn-new-dialog] .popup-controls .menu_button:focus-visible,
-html[data-cwn] dialog.popup[data-cwn-new-dialog] #del_chat_checkbox:focus-visible{
+html[data-cwn] dialog.popup[data-cwn-new-dialog] .popup-controls .menu_button:focus-visible{
  outline:2px solid var(--cwn-ink);outline-offset:3px;
 }
 html[data-cwn] #sheld>.c110-empty-chat{
@@ -159,7 +157,7 @@ html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-
     flex:0 0 17px;
     width:17px!important;min-width:17px!important;height:17px!important;min-height:17px!important;max-height:17px!important;
     background:revert!important;border:revert!important;border-radius:revert!important;
-    accent-color:var(--r6accent);margin-inline:3px!important;
+    accent-color:var(--cwn-ink);margin-inline:3px!important;
 }
 html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings:has(#regex_bulk_edit:checked) input.regex_bulk_checkbox {
     display:inline-block!important;
@@ -174,15 +172,12 @@ html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-
 html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex-script-label > .flex-container:last-child {
     flex:0 0 auto;align-items:center;gap:4px;
 }
-html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings :is(.regex-toggle-on,.regex-toggle-off) {
-    min-inline-size:26px;min-block-size:24px;text-align:center;line-height:24px;
-}
 html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex-script-label > .flex-container:last-child :is(.regex_script_expand,.regex_script_buttons .menu_button,.edit_existing_regex,.delete_regex) {
     box-sizing:border-box;min-inline-size:28px;min-block-size:28px;
     align-items:center;justify-content:center;padding:0!important;
 }
 html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings :is([data-c178-regex-key],.regex_bulk_checkbox):focus-visible {
-    outline:2px solid var(--r6accent)!important;outline-offset:1px;
+    outline:2px solid var(--cwn-muted)!important;outline-offset:1px;
 }
 @media(max-width:700px){
     html[data-cwn-mode="mobile"] [data-extension-detail="regex"] #regex_container .regex-script-label:has(input[name="regex_expand"]:checked) {flex-wrap:wrap;}

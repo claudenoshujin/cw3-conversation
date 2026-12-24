@@ -1,6 +1,7 @@
 import { mountDrawerSurface } from '../drawers/drawers.js';
 import { mountLocalSettings } from '../drawers/local-settings.js';
 import { mountPresetPane } from '../drawers/preset-pane.js';
+import { motion } from '../core/motion.js';
 
 // Coordinates opening/closing native ST drawers, CW drawer surfaces, preset overlay,
 // local extension settings lease, and third-party topbar extension drawers.
@@ -8,6 +9,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   let releaseSurface = null, panelKey = null, panelWatch = null, presetOff = null;
   let extensionLease = null, settingsOff = null, nativeClose = null, nativeCloseLife = null;
   let extraWatch = null, extraToggle = null, extraClose = null, extraCloseLife = null;
+  let finishClosing = null, closingKey = null;
 
   // The preset overlay changes only its host/header/rail. Avoid marking the body or chat subtree.
   function paintPresetSurface(open) {
@@ -39,7 +41,44 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
     for (const type of ['click', 'keydown']) panel.addEventListener(type, nativeAdvancedPreset, { capture: true, signal: extensionLease.signal });
   }
 
+  // 弹窗由原生面板、左侧导航和遮罩三块拼成，一起淡入淡出才像一个整体。
+  function fadeDialog(panel, direction, options) {
+    const parts = [panel, ...doc.querySelectorAll('body>.cwn-preset-sidebar,#completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer')];
+    const small = { opacity: 0, scale: '.985' }, full = { opacity: 1, scale: '1' };
+    const frames = direction === 'in' ? [small, full] : [full, small];
+    const backdrop = doc.querySelector('body>.cwn-preset-backdrop');
+    return [
+      ...parts.map(node => motion(node, frames, options)),
+      backdrop && motion(backdrop, frames.map(({ opacity }) => ({ opacity })), options),
+    ].filter(Boolean);
+  }
+
   function go(key, initialPlugin = '') {
+    if (finishClosing) {
+      const repeated = closingKey === key;
+      finishClosing();
+      if (repeated) return;
+    }
+    if (panelKey === key && !initialPlugin) {
+      const fades = fadeDialog(port.drawerPanel(key), 'out', { fill: 'forwards' });
+      if (fades.length) {
+        closingKey = key;
+        finishClosing = () => {
+          finishClosing = null;
+          // 淡出期间酒馆可能已经自己关掉面板，再切换一次反而会重新打开。
+          if (panelKey === key) route(key);
+          for (const fade of fades) fade.cancel();
+        };
+        const close = finishClosing;
+        fades[0].finished.then(() => { if (finishClosing === close) close(); }, () => {});
+        return;
+      }
+    }
+    route(key, initialPlugin);
+  }
+
+  function route(key, initialPlugin = '') {
+    const from = panelKey;
     if (presetOff && panelKey === 'presets') { presetOff(); presetOff = null; paintPresetSurface(false); }
     clearExtra();
     port.closeOtherDrawers(key);
@@ -68,12 +107,14 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
       }
       if (!panelKey && nativeClose) { nativeCloseLife?.abort(); nativeClose.remove(); nativeClose = null; }
       if (panelKey && key !== 'presets' && !releaseSurface) {
-        releaseSurface = mountDrawerSurface({ doc, win, port, panel, key, go, prefs, changePref, initialPlugin });
+        releaseSurface = mountDrawerSurface({ doc, win, port, panel, key, go, prefs, changePref, initialPlugin, from });
+        if (!from) fadeDialog(panel, 'in');
       }
       if (!panelKey && releaseSurface) { releaseSurface(); releaseSurface = null; }
       if (panelKey === 'presets' && !presetOff) {
-        presetOff = mountPresetPane({ doc, panel, onClose: () => go('presets'), onRoute: go });
+        presetOff = mountPresetPane({ doc, panel, from, onClose: () => go('presets'), onRoute: go });
         paintPresetSurface(!!presetOff);
+        if (!from) fadeDialog(panel, 'in');
       }
       if (panelKey !== 'presets' && presetOff) { presetOff(); presetOff = null; paintPresetSurface(false); }
     }
@@ -120,6 +161,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   }
 
   function dispose() {
+    finishClosing?.();
     clearExtra();
     releaseSurface?.(); releaseSurface = null;
     panelWatch?.disconnect(); panelWatch = null;

@@ -1,4 +1,5 @@
 import {icons} from '../core/ui-icons.js';
+import {leave,motion} from '../core/motion.js';
 /** Native message controls stay in their native row. Own only the opted-in visual lane. */
 export function mountMessageActions({doc, chat, lane, port}) {
  const life=new AbortController(), mounted=new Map(), active=life.signal, win=doc.defaultView;
@@ -106,14 +107,11 @@ export function mountMessageActions({doc, chat, lane, port}) {
    const source=port.messageIdentity(id), match=()=>source&&row.isConnected&&Number(row.getAttribute('mesid'))===id&&port.findUniqueMessage(source)?.index===id;
    const strip=doc.createElement('div');strip.className='cwn-inline';strip.setAttribute('role','group');strip.setAttribute('aria-label','消息操作');
    current=anchor;anchor.setAttribute('aria-expanded','true');
-   const reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches||doc.documentElement.dataset.cwnMotion==='off';
    function clear(animate=false){
      if(signal.aborted)return;
      scope.abort();current=null;releaseMenu=null;anchor.setAttribute('aria-expanded','false');
-     if(animate&&!reduce&&strip.isConnected){
-       strip.inert=true;strip.classList.add('cwn-inline-leaving');
-       strip.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-4px)'}],{duration:130,easing:'ease-in',fill:'forwards'}).finished.then(()=>strip.remove(),()=>strip.remove());
-     }else strip.remove();
+     if(animate&&strip.isConnected){strip.classList.add('cwn-inline-leaving');leave(strip);}
+     else strip.remove();
    }
    releaseMenu=clear;
    function add(icon,label,run,enabled=true){
@@ -159,7 +157,7 @@ export function mountMessageActions({doc, chat, lane, port}) {
      if(n.title&&win.getComputedStyle(n).display!=='none')add(n.matches('.mes_embed')?'paper':n.matches('.mes_narrate')?'speaker':'more',n.title,()=>n.click(),!n.matches('.disabled,[disabled]'));
    }
    if(!more.nextElementSibling)more.remove();host.append(strip);reveal();
-   if(!reduce)strip.animate([{clipPath:'inset(0 0 100% 0)',opacity:0,transform:'translateY(-4px)'},{clipPath:'inset(0)',opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.7,.25,1)'});
+   motion(strip,[{clipPath:'inset(0 0 100% 0)',opacity:0,transform:'translateY(-4px)'},{clipPath:'inset(0)',opacity:1,transform:'none'}]);
    doc.addEventListener('pointerdown',e=>{if(!strip.contains(e.target)&&!anchor.contains(e.target))clear(true)},{signal,capture:true});
    doc.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();clear(true);anchor.focus({preventScroll:true})}},{signal,capture:true});
    if(anchor.matches(':focus-visible'))strip.querySelector('button')?.focus({preventScroll:true});

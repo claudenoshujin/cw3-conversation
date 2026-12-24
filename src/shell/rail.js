@@ -3,6 +3,7 @@ import { routeIcon } from '../core/route-icons.js';
 import { mountRailSearch } from './rail-search.js';
 import { mountRailOrdering } from './rail-order.js';
 import { mountRecents } from './recents.js';
+import { createRailMotion } from './rail-motion.js';
 
 const SVG_ICONS = {
   panel: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 5v14"/>',
@@ -169,18 +170,16 @@ export function mountRail({
   const themeShortcut = button('', 'c88-theme', () => changePref('theme', root.dataset.cwnTheme === 'night' ? 'day' : 'night'));
   themeShortcut.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>';
 
-  const shortcut = button('', 'c89-order', () => order.edit(shortcut));
-  shortcut.title = '编辑侧栏';
-  shortcut.setAttribute('aria-label', shortcut.title);
-  shortcut.setAttribute('aria-haspopup', 'dialog');
-  shortcut.innerHTML = menuGlyphs.edit;
-
-  bottom.append(persona, shortcut, themeShortcut);
+  bottom.append(persona, themeShortcut);
   rail.append(brand, nav, history, recentHost, bottom);
 
-  function setRail(open) {
+  const play = createRailMotion({ root, rail, header, chatShell });
+  function setRail(open, animate = true) {
     const changed = rail.hidden === open;
     if (changed) onRailToggle?.(open);
+    play(open, () => applyRail(open), animate && changed);
+  }
+  function applyRail(open) {
     if (!open) onCloseAccountMenu?.();
     rail.hidden = !open;
     order.show(open);
@@ -199,7 +198,7 @@ export function mountRail({
 
   const placeNew = () => { nav.prepend(newChat); };
   placeNew();
-  setRail(root.dataset.cwnMode === 'desktop');
+  setRail(root.dataset.cwnMode === 'desktop', false);
 
   let lastRailMode = root.dataset.cwnMode;
   function syncMode() {
@@ -207,7 +206,7 @@ export function mountRail({
     if (next === lastRailMode) return false;
     lastRailMode = next;
     placeNew();
-    setRail(next === 'desktop');
+    setRail(next === 'desktop', false);
     return true;
   }
   listen(small, 'change', syncMode);

@@ -1,3 +1,4 @@
+import {leave} from '../core/motion.js';
 /** Chat identity attached to the header rather than the composer. */
 export function mountQuickPeople({doc,win,chat,header,port,root,lane}){
  const life=new AbortController(),signal=life.signal;
@@ -27,7 +28,7 @@ export function mountQuickPeople({doc,win,chat,header,port,root,lane}){
  }
  function close(focus=true){
    if(!panel)return;
-   lease.abort();panel.remove();panel=null;anchor?.setAttribute('aria-expanded','false');
+   lease.abort();leave(panel);panel=null;anchor?.setAttribute('aria-expanded','false');
    if(focus&&anchor?.isConnected)anchor.focus({preventScroll:true});
  }
  function open(from=face){

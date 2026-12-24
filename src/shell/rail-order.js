@@ -1,3 +1,4 @@
+import {leave} from '../core/motion.js';
 /** Access to an actual native destination never depends on a browser-wide observer. */
 export function mountRailOrdering({doc,win,rail,primary,secondary,port,actionNodes,defaults}){
  const lifetime=new AbortController(), rowsByKey=new Map(defaults.map(([key,name,section])=>[key,{key,name,section}]));
@@ -27,7 +28,7 @@ export function mountRailOrdering({doc,win,rail,primary,secondary,port,actionNod
  function close(refocus=true){
    ticket++;gesture=null;
    if(!panel)return;
-   dialogLife.abort();draft=null;panel.remove();panel=null;
+   dialogLife.abort();draft=null;leave(panel);panel=null;
    if(refocus&&!rail.hidden)(returnTo?.isConnected?returnTo:rail.querySelector('.cwn-persona'))?.focus({preventScroll:true});
    returnTo=null;
  }

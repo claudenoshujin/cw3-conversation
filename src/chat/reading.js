@@ -1,3 +1,4 @@
+import {leave} from '../core/motion.js';
 /** Reading overlay is scoped and live only when opened. */
 export function mountReading({doc, win, chat, port, header, prefs, beforeOpen}) {
  const root=doc.documentElement;
@@ -34,7 +35,7 @@ export function mountReading({doc, win, chat, port, header, prefs, beforeOpen}) 
  });
  function dismiss(refocus=true){
    if(!pane)return;
-   lease.abort();pane.remove();pane=null;avatarCheck=null;storyCheck=null;syncSpacingUI=null;
+   lease.abort();leave(pane);pane=null;avatarCheck=null;storyCheck=null;syncSpacingUI=null;
    toggle.setAttribute('aria-expanded','false');toggle.removeAttribute('aria-controls');
    if(refocus&&toggle.isConnected)toggle.focus();
  }

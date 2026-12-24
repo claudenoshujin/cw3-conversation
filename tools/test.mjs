@@ -12,6 +12,7 @@ import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
+import { leave, slideMark } from '../src/core/motion.js';
 
 // ---------------------------------------------------------------------------
 // Minimal zero-dependency DOM & Storage harness (real event/selector behavior)
@@ -1172,4 +1173,45 @@ test('route-icons: every route icon file exists and routes without a file fall b
     assert.ok(fs.existsSync(new URL(icon.src)), key);
   }
   assert.match(routeIcon(doc, 'persona').innerHTML, /^<svg/);
+});
+
+test('motion: leave and slideMark respect the shared duration and never strand a node', async () => {
+  const make = (duration) => {
+    const calls = [];
+    let finish;
+    const node = {
+      calls,
+      removed: 0,
+      finish: () => finish(),
+      remove() { this.removed++; },
+      getBoundingClientRect: () => ({ left: 10, top: 0, width: 20, height: 10 }),
+      ownerDocument: { defaultView: { getComputedStyle: () => ({ getPropertyValue: (k) => (k === '--cwn-dur' ? duration : 'ease') }) } },
+      animate(frames, options) {
+        calls.push(options);
+        return { finished: new Promise((resolve) => { finish = resolve; }) };
+      },
+    };
+    return node;
+  };
+
+  const moving = make('200ms');
+  leave(moving);
+  assert.equal(moving.inert, true, '淡出期间不能再响应点击');
+  assert.equal(moving.removed, 0);
+  assert.equal(moving.calls[0].duration, 200);
+  moving.finish();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(moving.removed, 1);
+
+  const reduced = make('0ms');
+  leave(reduced);
+  assert.equal(reduced.calls.length, 0, '减弱动态效果时不播放');
+  assert.equal(reduced.removed, 1);
+
+  const tab = make('200ms');
+  slideMark(undefined, tab);
+  slideMark(tab, tab);
+  assert.equal(tab.calls.length, 0, '首次显示和点当前项不播放');
+  slideMark(make('200ms'), tab);
+  assert.equal(tab.calls[0].pseudoElement, '::before');
 });

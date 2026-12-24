@@ -1,6 +1,7 @@
 import {COLOR_LIST} from '../core/prefs.js';
 import {icons as menuGlyphs} from '../core/ui-icons.js';
 import {routeIcon} from '../core/route-icons.js';
+import {leave} from '../core/motion.js';
 const PAGE_ROWS=[['persona','用户角色设置'],['preferences','偏好设置'],['extensions','扩展'],['formatting','格式化'],['background','背景']];
 // All browser listeners are passive or scoped to the active interaction.
 // No document-wide mutation observer, no interval, no 2.x runtime.
@@ -17,7 +18,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    if(icon){let span=doc.createElement('small');span.textContent=icon;b.append(span)}
    b.addEventListener('click',fn,{signal:scope});p.append(b);return b};
  let menu=null,lease=null,alarm=0;
- function close(focus=false){lease?.abort();menu?.remove();lease=null;menu=null;persona.setAttribute('aria-expanded','false');if(focus&&!rail.hidden)persona.focus({preventScroll:true})}
+ function close(focus=false){lease?.abort();if(menu)leave(menu);lease=null;menu=null;persona.setAttribute('aria-expanded','false');if(focus&&!rail.hidden)persona.focus({preventScroll:true})}
  function show(){
    if(menu){close();return}
    lease=Life();const scope=lease.signal;
@@ -45,13 +46,11 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
      row('管理用户角色',()=>{close();go('persona')})
     }catch{label.remove();if(!scope.aborted)row('打开用户角色设置',()=>{close();go('persona')})}
    };
-   const themes={day:'日间',night:'夜间',auto:'跟随系统',schedule:'按时段'};
    function home(){menu.replaceChildren();
      const small=doc.createElement('small');small.textContent=port.info().persona;menu.append(small);
      glyphRow('users','切换用户角色',()=>enter('切换用户角色',people),'›');
      PAGE_ROWS.forEach(pageRow);
      glyphRow('edit','编辑侧栏',()=>{close();void editRail()});
-     glyphRow('sun','主题',()=>enter('主题',()=>{for(const [k,label] of Object.entries(themes)) row(label,()=>{prefs.set('theme',k);close(true)},prefs.get('theme')===k?'✓':'')}),themes[prefs.get('theme')]);
      menu.querySelector('button')?.focus({preventScroll:true})
    }
    home();align();

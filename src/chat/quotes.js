@@ -1,3 +1,4 @@
+import {leave} from '../core/motion.js';
 /** Local phrase collection. Native identity and pagination remain in the port. */
 export function mountQuotes({doc,win,chat,header,port,lane,onNavigate}){
  const life=new AbortController(),signal=life.signal;
@@ -119,7 +120,7 @@ export function mountQuotes({doc,win,chat,header,port,lane,onNavigate}){
  }
  function close(refocus=true){
    ++epoch;opening=false;
-   if(!panel)return;lease.abort();panel.remove();panel=list=count=draft=draftText=null;
+   if(!panel)return;lease.abort();leave(panel);panel=list=count=draft=draftText=null;
    paper.setAttribute('aria-expanded','false');paper.removeAttribute('aria-controls');
    if(refocus)paper.focus();syncDraft();
  }

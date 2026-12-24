@@ -1,5 +1,6 @@
 import {icons} from '../core/ui-icons.js';
 import { parseRecentTime } from '../core/recent-time.js';
+import { leave } from '../core/motion.js';
 /** Rail data and pin/filter render are inactive when closed. Host owns shared pin writes. */
 export function mountRecents({doc,win,container,port,onNativeChoice}){
  const life=new AbortController(),signal=life.signal;
@@ -34,7 +35,7 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    if(days<=0)return '今天';if(days===1)return '昨天';
    return days<7?d.toLocaleDateString('zh-CN',{month:'short',day:'numeric'}):'更早';
  }
- function closeMenu(){menuLife?.abort();menuLife=null;menu?.remove();menu=null;}
+ function closeMenu(){menuLife?.abort();menuLife=null;if(menu)leave(menu);menu=null;}
  function openMenu(item,anchor){
    closeMenu();menuLife=new AbortController();const scope=menuLife.signal;
    menu=make('div','cwn-recent-ops');menu.setAttribute('role','group');menu.setAttribute('aria-label','最近聊天操作');

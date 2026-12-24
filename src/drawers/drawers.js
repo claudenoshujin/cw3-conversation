@@ -2,12 +2,18 @@ import {dress} from './views.js';
 import {icons} from '../core/ui-icons.js';
 import {routeIcon} from '../core/route-icons.js';
 import {makeMenu} from '../core/compact.js';
+import {slideMark} from '../core/motion.js';
 const entries=[
  ['','对话'],['presets','预设'],['api','API 连接'],['formatting','格式化'],
  ['','内容'],['world','世界书'],['characters','角色卡'],['persona','用户角色'],
  ['','界面'],['background','背景'],['extensions','扩展'],['preferences','偏好设置']
 ];
 export function drawerChoices(doc,key,go){return entries.filter(r=>r[0]).map(([id,label])=>({label,icon:routeIcon(doc,id),checked:id===key,run:()=>{if(id!==key)go(id)}}))}
+/** 导航每页重建一次，从上一页的位置把选中底色接着滑过来。 */
+export function slideNavigation(nav,from,to){
+ const link=key=>nav.querySelector('[data-path="'+key+'"]');
+ if(from)slideMark(link(from),link(to));
+}
 export function drawerNavigation(doc,active,go,signal,{mountIn=doc.body}={}){
  const nav=doc.createElement('nav');nav.className='cwn-preset-sidebar';nav.setAttribute('aria-label','设置导航');
  const q=doc.createElement('input');q.type='search';q.className='cwn-preset-side-search';q.placeholder='搜索设置';q.setAttribute('aria-label','搜索设置');nav.append(q);
@@ -38,9 +44,9 @@ export function drawerNavigation(doc,active,go,signal,{mountIn=doc.body}={}){
  for(const event of ['mousedown','touchstart'])nav.addEventListener(event,e=>e.stopPropagation(),{signal,passive:true});
  mountIn?.append(nav);return nav;
 }
-export function mountDrawerSurface({doc,win,port,panel,key,go,prefs,changePref,initialPlugin}){
+export function mountDrawerSurface({doc,win,port,panel,key,go,prefs,changePref,initialPlugin,from}){
  const scope=new AbortController(),signal=scope.signal,menu=makeMenu(doc);
- const nav=drawerNavigation(doc,key,go,signal);
+ const nav=drawerNavigation(doc,key,go,signal);slideNavigation(nav,from,key);
  const back=doc.createElement('button');back.className='cwn-preset-backdrop';back.type='button';back.setAttribute('aria-label','关闭设置');
  back.addEventListener('click',()=>go(key),{signal});for(const event of ['mousedown','touchstart'])back.addEventListener(event,e=>e.stopPropagation(),{signal,passive:true});doc.body.append(back);
  panel.dataset.cwnDrawer=key;

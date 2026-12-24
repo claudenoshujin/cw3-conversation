@@ -439,23 +439,26 @@ html[data-cwn] #right-nav-panel #character_popup[data-c164-character-editor] :is
 }
 
 
-/* Quote tone keeps the same switch appearance without triggering the host's checkbox-wide invalidation. */
 html[data-cwn] .r6-preferences .c173-quote-control{width:auto}
-html[data-cwn] .r6-preferences button.c173-quote-switch{
-  appearance:none!important;display:inline-block!important;position:relative!important;box-sizing:border-box;flex:0 0 35px;
-  min-height:20px!important;max-height:20px!important;height:20px!important;width:35px!important;min-width:35px!important;
-  border-radius:16px!important;border:none!important;padding:0!important;margin:0!important;box-shadow:none!important;
-  background:#cbc9bf!important;transform:none!important;filter:none!important;opacity:1;cursor:pointer
-}
-html[data-cwn] .r6-preferences button.c173-quote-switch[aria-checked=true]{background:#2c74ec!important}
-html[data-cwn] .r6-preferences button.c173-quote-switch::before{
-  content:''!important;position:absolute!important;display:block!important;inset:3px auto auto 3px!important;
-  width:14px!important;height:14px!important;box-sizing:border-box;border:0!important;border-radius:50%!important;
-  background:#fff!important;box-shadow:0 1px 2px #15130e1f!important;transform:none;transition:transform .14s ease;pointer-events:none
-}
-html[data-cwn] .r6-preferences button.c173-quote-switch[aria-checked=true]::before{transform:translateX(15px)}
-html[data-cwn] .r6-preferences button.c173-quote-switch:focus-visible{outline:1px solid var(--interactable-outline-color)}
 
 html[data-cwn] .r6-preferences .c173-quote-preview[data-c173-preview-muted]{color:var(--muted)}
 
-
+/* 格式指引、系统提示词是整块借来的原生页面，这里把它排成和其他页一样的间距。 */
+html[data-cwn] #AdvancedFormatting .cwn-r86-page div:has(>#instruct_names_behavior){margin-top:8px}
+html[data-cwn] #AdvancedFormatting .cwn-r86-page .r6raw {
+ & h4.standoutHeader {display:flex;align-items:center;justify-content:space-between;min-height:34px;margin:0!important;padding:0!important;border:0!important;font:600 var(--cwn-fs-lg)/1.4 var(--cwn-sans)}
+ & h4.standoutHeader > .flex-container {align-items:center;gap:6px;margin:0}
+ & #instructSettingsBlock, & #InstructSequencesColumn, & #SystemPromptBlock {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 0}
+ & #InstructSequencesColumn {border-top:1px solid var(--hair)}
+ & .flex-container:has(> select) {align-items:center;gap:8px}
+ & label > small, & div > small {display:block;margin-bottom:4px}
+ & label:has(+ div > #instruct_activation_regex) {margin-bottom:-12px}
+ & .editor_maximize {color:var(--muted);font-size:var(--cwn-fs-sm)}
+ & .checkbox_label > small, & label.flex-container > small {margin:0}
+ & label.flex-container {align-items:center;margin-bottom:4px}
+ & summary {min-height:32px;align-content:center;cursor:pointer;font:500 var(--cwn-fs-md)/1.4 var(--cwn-sans)}
+ & details > .flex-container {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+}
+/* 酒馆用压暗表示“不可用”，白底会变成灰底；改用透明度，嵌套时只淡一次。 */
+html[data-cwn] #AdvancedFormatting .cwn-r86-page :is([data-cc-null],.disabled,:disabled) {filter:none!important;opacity:.55!important}
+html[data-cwn] #AdvancedFormatting .cwn-r86-page :is([data-cc-null],.disabled) :is([data-cc-null],.disabled,:disabled) {opacity:1!important}

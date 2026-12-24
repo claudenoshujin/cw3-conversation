@@ -1,4 +1,5 @@
 import { icons } from './ui-icons.js';
+import { leave } from './motion.js';
 // A short-lived popup shared by composer, title and active drawer. The root
 // anchor survives submenu changes, and no button IDs from the host are cloned.
 export function makeMenu(doc){
@@ -7,7 +8,7 @@ export function makeMenu(doc){
  const focusable=()=>[...panel.querySelectorAll('button:not(:disabled)')];
  function close(restore=false){
   scope?.abort();scope=null;win.cancelAnimationFrame(raf);raf=0;
-  panel?.remove();panel=null;history=[];
+  if(panel)leave(panel);panel=null;history=[];
   if(trigger){trigger.setAttribute('aria-expanded','false');if(restore&&trigger.isConnected)trigger.focus({preventScroll:true})}
   trigger=null;
  }
