@@ -1,0 +1,30 @@
+# macOS / OS
+.DS_Store
+._*
+Thumbs.db
+
+# 环境变量与密钥
+.env
+.env.*
+!.env.example
+
+# 依赖目录
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# 日志与缓存
+*.log
+npm-debug.log*
+.cache/
+.tmp/
+tmp/
+coverage/
+
+# 编辑器本地配置
+.vscode/
+.idea/
+*.swp
+*.swo
