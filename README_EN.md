@@ -2,9 +2,15 @@
 
 # Claude Web 3.0
 
-**A UI Extension for SillyTavern (Standalone 3.0 Preview)**
+**A calm, Claude-inspired UI extension for SillyTavern — complete with an interactive Clawd desktop mascot.**
 
-`R191` · `3.0.0-preview.191` · Extension Only · Disable Anytime to Restore Native UI
+<p>
+  <img alt="Version 3.0.0-preview.191" src="https://img.shields.io/badge/Version-3.0.0--preview.191-C6613F?style=flat-square&labelColor=262624" />
+  <img alt="SillyTavern UI Extension" src="https://img.shields.io/badge/For-SillyTavern%20UI%20Extension-D97757?style=flat-square&labelColor=262624" />
+  <img alt="Native ESM No Build" src="https://img.shields.io/badge/Runtime-Native%20ESM%20%C2%B7%20No%20Build-5E5D59?style=flat-square&labelColor=262624" />
+  <img alt="Host Untouched" src="https://img.shields.io/badge/Host-Untouched%20%C2%B7%20Clean%20Rollback-4F6F52?style=flat-square&labelColor=262624" />
+  <img alt="Themes" src="https://img.shields.io/badge/Themes-Official%20%C2%B7%20Plain%20%C2%B7%20Noel-8C4A32?style=flat-square&labelColor=262624" />
+</p>
 
 [简体中文](README.md) | English
 
@@ -12,26 +18,34 @@
 
 ---
 
-## Overview
+## Highlights
 
-**Claude Web 3.0** is a standalone 3.0 preview UI extension for SillyTavern. It is separate from the Claude Web 2.0 repository and does **not** replace 2.0.
+**Claude Web 3.0** (`cw3-conversation`) is a standalone frontend UI extension for SillyTavern. It lives separately from Claude Web 2.0 and does **not** replace or overwrite your 2.0 installation.
 
-### Included Features
+### Themes & Palette
+- **Three Built-in Looks**: The default **Official (官网)** theme uses `claude.com`'s actual light/dark palette (warm alabaster `#faf9f5` / deep charcoal `#1f1e1d`), alongside a crisp **Pure White (纯白)** surface and a pluggable **Christmas theme (“平安夜来信” / Christmas Eve Letter)** with micro-lights, snow flecks, line icons, and a festive welcome cover (auto-enabled Dec 20–26 unless you pick a theme manually; Official theme otherwise).
+- **Light/Dark Modes & Custom Tints**: Switch between Day, Night, Follow System, or Scheduled dawn/dusk transitions. Customize **9 color slots** (page, composer, bubble, rail, ink, muted, divider, accent, hover) backed by a 3-layer cascade (`user > theme > base`) so themes never override your picks.
 
-- **Reading View**: Dedicated reading view for conversations
-- **Sidebar**: Integrated sidebar layout
-- **Settings Drawer**: Managed under **Extensions → Claude Web**
-- **Clawd Desktop Decoration**: Built-in Clawd desktop ornament
-- **Built-in Themes**: The Claude theme uses the claude.com palette; the Christmas theme (“平安夜来信” / Christmas Eve Letter) adds micro-lights and snow. Both support day and night
+### Reading & Chat Experience
+- **Quick Reading Panel (`Aa`)**: Adjust font scale, line spacing (`1.2×–2.2×`), long-form story mode, and avatar visibility right from the top bar. Preferences also offer 6 font families plus local custom fonts, `300–700` font weight, dialogue quote tinting, and SillyTavern background veil/blur/dim/filter controls.
+- **Thoughtful Long-Chat Tools**: Floor jump navigation, message quote bookmarks, light/dark high-contrast code highlighting with one-click copy, frame-batched streaming updates, optional generation timer, spoiler-free character card masking, and character sprite / Visual Novel mode support.
+
+### Streamlined Sidebar & Unified Controls
+- **Focused Navigation**: The sidebar keeps only 4 daily destinations (**Presets, API Connection, World Info, Characters**) plus New Chat and Recent Chats (pinning, favorites, rename/delete sync, full-library search, `Ctrl / Cmd + K` shortcut). Preferences, Extensions, Formatting, Background, Persona Switching, and Rail Editing live neatly inside the bottom-left **Account Menu**, while third-party topbar extension drawers are surfaced dynamically under **More**.
+- **Consistent Custom Controls**: Segmented Off/On switches, custom popover dropdowns and `<datalist>` suggestion menus (replacing jarring OS popups), unified sliders, a 7-step typography scale, and shared motion curves honoring `prefers-reduced-motion`.
+
+### Interactive Mascot Clawd
+- **Playful Desktop Companion**: Blinks, performs ambient idle animations, and reacts to typing and generation states. Drag Clawd, flick it with inertia, **catch mini-Clawds mid-air**, and stack them into a **Clawd Pile** where unsupported pieces tumble down naturally.
+- **Lazy-Loaded & Toggleable**: Includes Christmas and Halloween outfits (heavy art loads on demand), with independent toggles for Clawd, piling, idle motion, and decorations.
 
 ---
 
 ## Installation
 
-### Option 1: Install via SillyTavern Extension Manager (Recommended)
+### Option 1: SillyTavern Extension Manager (Recommended)
 
 1. Open SillyTavern and go to **Extensions → Install Extension**.
-2. Enter the repository URL below, **leave the branch field empty**, and confirm:
+2. Paste the repository URL below, **leave the branch field empty**, and confirm:
    ```text
    https://github.com/claudenoshujin/cw3-conversation
    ```
@@ -39,43 +53,57 @@
 
 ### Option 2: Manual Installation
 
-Place the contents of this repository into your current SillyTavern user's `extensions/cw3-conversation/` directory (making sure `manifest.json` sits at the top level of that directory), then enable the extension and refresh. **No host files need to be replaced.**
+Copy this repository into your current SillyTavern user's `extensions/cw3-conversation/` folder (making sure `manifest.json` sits at the top level), then enable it and refresh. **No host files need to be replaced.** *(If upgrading manually from an older flat-file snapshot, clear the folder first so obsolete root files are not left behind.)*
 
 > [!IMPORTANT]
 > **If you already have Claude Web 2.0 installed:**
-> - If you want to keep 2.0, do **not** overwrite the 2.0 folder with 3.0 files.
-> - When both are enabled simultaneously, **2.0 takes priority**. Open **Manage Extensions**, **disable 2.0 → enable 3.0**, save any content you are currently editing, and refresh.
+> - Do **not** overwrite your 2.0 folder with 3.0 files if you want to keep 2.0.
+> - When both are enabled simultaneously, **2.0 takes priority**. In **Manage Extensions**, **disable 2.0 → enable 3.0**, save any edits in progress, and refresh.
 
 ---
 
-## Configuration & Rollback
+## Quick Usage & Rollback
 
-Adjust extension options under **Extensions → Claude Web**:
-
-- **Switching themes**: Open **偏好设置 (Preferences) → 外观 (Appearance)** and pick **官网 (Claude)**, **纯白 (Plain white)** or **圣诞 (Christmas)** under **主题 (Theme)**. If you have never picked one, Christmas shows from December 20 to 26 and Claude the rest of the year.
-- **Micro-lights**: Under **圣诞主题 (Christmas Theme)**, choose between **红银常亮 (Red & Silver Steady)** or **关闭 (Off)**.
-
-### Disabling & Reverting
-
-- **Return to native SillyTavern UI**: Disable 3.0 in **Manage Extensions** and refresh.
-- **Switch back to 2.0**: Disable 3.0, re-enable your original 2.0 extension, and refresh.
+- **Themes, Light/Dark, Fonts & Colors**: Open the bottom-left **Account Menu → Preferences → Appearance** (or tap the moon button at the bottom of the sidebar for instant Day/Night switching).
+- **Clawd, Backgrounds & Christmas Options**: Go to **Extensions → Claude Web** to toggle Clawd, Clawd Pile, idle motion, Halloween outfit, and Christmas micro-lights/snow/decorations.
+- **Restore Native UI**: Disable 3.0 in **Manage Extensions** and refresh to cleanly return to stock SillyTavern (chats, presets, and cards are untouched).
+- **Switch Back to 2.0**: Disable 3.0, re-enable your 2.0 extension, and refresh.
 
 ---
 
-## Release Notes & Compatibility Scope
-
-### R191 Preview Changes
-
-- Includes scroll-position protection after the mobile keyboard closes and adjustments to frontend content staging.
-- **Note**: Do not interpret these adjustments as eliminating all long frames.
-
-### Regression Coverage & Boundaries
+## Compatibility & Verification Scope
 
 | Area | Details |
 | --- | --- |
-| **Regression Coverage** | Desktop SillyTavern `1.18.0`; TauriTavern `2.5.1` on an Android 14 emulator |
-| **Uncertified Scope** | This does **not** constitute certification on physical Android or iOS devices; behavior may vary across hosts, extension combinations, and personal settings |
-| **Package Contents** | Extension only — excludes host performance patches, third-party extensions, personal settings, presets, and chats |
+| **Tested Environments** | Isolated desktop SillyTavern `1.18.0` (desktop & emulated mobile viewports); historical R191 regression on TauriTavern `2.5.1` in an Android 14 emulator |
+| **Uncertified Scope** | This does **not** constitute certification on physical Android or iOS devices; touch quirks, native IMEs, third-party extensions, and other host versions may vary |
+| **Package Contents** | Pure frontend extension only — excludes host performance patches, third-party extensions, settings, presets, and chats |
+
+---
+
+## Architecture & Local Checks
+
+Zero bundler, pure native ESM organized into 7 unidirectional layers — see [docs/DESIGN.md](docs/DESIGN.md) for the full design rationale, palette, type scale, and motion spec:
+
+```text
+entry.js / shell.css      Root entry points referenced by manifest.json
+styles/                   11 cascade-ordered component stylesheets
+src/
+├── core/                 Host-free utilities, single prefs store (prefs.js), icons & motion
+├── host/                 Sole boundary for SillyTavern internals & TauriTavern patches
+├── chat/                 Reading view, message actions, floors, quotes, code blocks, composer & scroll
+├── drawers/              Drawer shell, preset pane & src/drawers/pages/ settings views
+├── clawd/                Clawd mascot physics, animations, pile & lazy-loaded art styles
+├── shell/                Sidebar, account menu, custom select/suggest menus, appearance & wiring
+└── themes/noel/          Self-contained pluggable Christmas theme
+```
+
+Zero-dependency local checks (Node.js):
+
+```bash
+node tools/check.mjs   # Verify paths, unidirectional dependencies & 7-step font scale
+node tools/test.mjs    # Run core module & regression test suite
+```
 
 ---
 
