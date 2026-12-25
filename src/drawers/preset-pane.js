@@ -108,7 +108,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const clear=button('cwn-filter-reset','清除筛选',()=>{mode=0;search.value='';filter();search.focus({preventScroll:true})});
  const add=button('','',()=>query('.completion_prompt_manager_footer .fa-plus-square')?.click());add.innerHTML=icons.plus;add.setAttribute('aria-label','新建提示词');
  const more=button('','',()=>menu.open(more,'提示词操作',()=>[
-   {icon:'list',label:'整理与插入已有提示词',run:()=>panel.toggleAttribute('data-cwn-arrange')},
+   {icon:'list',label:panel.hasAttribute('data-cwn-arrange')?'完成整理':'整理与插入已有提示词',run:()=>panel.toggleAttribute('data-cwn-arrange')},
    invoke('download','导入列表','#prompt-manager-import'),invoke('paper','导出列表','#prompt-manager-export'),
    invoke('reset','重置列表','#prompt-manager-reset-character',true)
  ]));more.innerHTML=icons.more;more.setAttribute('aria-label','提示词操作');

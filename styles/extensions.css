@@ -178,9 +178,7 @@ html[data-cwn] .r6-extensions .c153-group .c153-count{font-size:var(--cwn-fs-xs)
 html[data-cwn] .r6-extensions .r6appicon.c178-native-mark{background:var(--cwn-hover);color:var(--cwn-ink);}
 html[data-cwn] .r6-extensions .r6app .c153-identity{align-self:stretch;}
 html[data-cwn] .r6-extensions .r6app .c153-identity>span{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
-html[data-cwn] .r6-extensions .r6app .c153-go{width:var(--cwn-ctl-sm);text-align:center;}
-html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .r6app{gap:var(--cwn-sp-xs);padding:var(--cwn-sp-sm) var(--cwn-sp-sm) var(--cwn-sp-sm) var(--cwn-sp-lg);}
-html[data-cwn] .r6-extensions .r6app .c153-go .r6svg,html[data-cwn] .r6-extensions .r6app .c153-go svg{width:13px;height:13px;display:block;}
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .r6app{cursor:pointer;gap:var(--cwn-sp-xs);padding:var(--cwn-sp-sm) var(--cwn-sp-sm) var(--cwn-sp-sm) var(--cwn-sp-lg);}
 html[data-cwn] .r6-extensions .c153-detail .c153-detail-header{position:relative;display:grid;align-items:center;gap:var(--cwn-sp-sm);min-width:0;margin-bottom:var(--cwn-sp-xl);}
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading{min-width:0;flex-wrap:wrap;}
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading-text{flex:1 1 160px;}
