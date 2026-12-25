@@ -66,19 +66,22 @@ html[data-cwn] #sheld[data-cwn-empty-chat] .cwn-floor-nav{display:none!important
 html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings :is(input.disable_regex,input.enable_scoped,input[name="regex_expand"],#regex_bulk_edit) {
     display:none!important;
 }
+/* 批量编辑不画勾选框：它铺满整行当透明的点击区，选中靠整行高亮；拖动把手和行尾按钮仍可单独点。 */
 html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings input.regex_bulk_checkbox {
     display:none!important;
-    appearance:auto!important;
-    flex:0 0 17px;
-    width:17px!important;min-width:17px!important;height:17px!important;min-height:17px!important;max-height:17px!important;
-    background:revert!important;border:revert!important;border-radius:revert!important;
-    accent-color:var(--cwn-ink);margin-inline:3px!important;
 }
-html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings:has(#regex_bulk_edit:checked) input.regex_bulk_checkbox {
-    display:inline-block!important;
-}
-html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings input.regex_bulk_checkbox::before {
-    display:none!important;content:none!important;
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings:has(#regex_bulk_edit:checked) {
+    & .regex-script-label {position:relative;}
+    & input.regex_bulk_checkbox {
+        display:block!important;appearance:none!important;position:absolute;inset:0;z-index:1;
+        width:100%!important;height:100%!important;max-height:none!important;margin:0!important;opacity:0;cursor:pointer;
+        &::before {display:none!important;}
+    }
+    & .regex-script-label > :is(.menu-handle,.flex-container:last-child) {position:relative;z-index:2;}
+    & .regex-script-label:has(.regex_bulk_checkbox:checked) {
+        background:var(--r6hi);outline:1px solid color-mix(in srgb,var(--r6ink) 57%,var(--edge));outline-offset:-1px;
+    }
+    & .regex-script-label:has(.regex_bulk_checkbox:focus-visible) {outline:2px solid var(--cwn-muted);outline-offset:-2px;}
 }
 html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex-script-label {align-items:center;min-width:0;}
 html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_script_name {
@@ -91,7 +94,7 @@ html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-
     box-sizing:border-box;min-inline-size:var(--cwn-ctl-sm);min-block-size:var(--cwn-ctl-sm);
     align-items:center;justify-content:center;padding:0!important;
 }
-html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings :is([data-c178-regex-key],.regex_bulk_checkbox):focus-visible {
+html[data-cwn] #rm_extensions_block[data-cwn-live="extensions"] [data-extension-detail="regex"] #regex_container .regex_settings [data-c178-regex-key]:focus-visible {
     outline:2px solid var(--cwn-muted)!important;outline-offset:1px;
 }
 @media(max-width:700px){

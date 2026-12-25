@@ -406,7 +406,7 @@ html[data-cwn] .cwn-r86-page .c114-bulk-toolbar :is(#bulkSelectedCount,span[aria
 html[data-cwn] .cwn-r86-page :is(#rm_print_characters_block.bulk_select .character_select:has(.bulk_select_checkbox:checked),.folder-group-selected){
  outline-color:color-mix(in srgb,var(--r6ink) 57%,var(--edge));outline-width:1px
 }
-html[data-cwn] .cwn-r86-page #rm_print_characters_block.bulk_select .character_select:has(.bulk_select_checkbox:checked){background:var(--r6hi)}
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] #rm_print_characters_block.bulk_select>.character_select:has(.bulk_select_checkbox:checked){background:var(--r6hi)!important}
 html[data-cwn] .cwn-r86-page.c114-bg-bulk .folder-group-selected{box-shadow:0 0 0 2px var(--r6paper),0 0 0 3px var(--r6ink)}
 html[data-cwn] body.charListGrid .r6-characters #rm_print_characters_block>:is(.character_select,.group_select){align-content:start
 }
