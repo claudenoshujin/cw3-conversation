@@ -323,6 +323,17 @@ html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form #rightSendForm>#quic
  &>.qr-character-avatar{width:26px;height:26px;max-width:100%;max-height:100%;margin:0}
  &:focus-visible{outline:2px solid var(--cwn-muted);outline-offset:1px}
 }
+/* 手机输入框里的按钮比通用控件小 15%；其他扩展加进来的图标取酒馆的变量，跟着一起缩。点按范围仍是原来的大小。 */
+html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form{min-height:100px}
+html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #nonQRFormItems :is(#leftSendForm,#rightSendForm){
+ --cwn-ctl:34px;--bottomFormIconSize:calc(var(--mainFontSize)*1.615);--bottomFormBlockSize:var(--cwn-ctl);
+ font-size:var(--bottomFormIconSize);
+ &>:is(#extensionsMenuButton,#options_button,#send_but,#mes_stop)::before{width:16px;height:16px}
+ &>#quick-reply-rocket-button>i{font-size:var(--cwn-fs-md)!important}
+ &>:is(#extensionsMenuButton,#options_button,#send_but,#mes_stop,#quick-reply-rocket-button){position:relative;overflow:visible;
+   &::after{content:"";position:absolute;inset:-3px -2px}
+ }
+}
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #leftSendForm>.cwn-qr-fold:not([hidden]){
  display:inline-flex;align-items:center;justify-content:center;
  flex:none;height:var(--cwn-ctl);min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-md);margin-block:0;line-height:1;white-space:nowrap;
