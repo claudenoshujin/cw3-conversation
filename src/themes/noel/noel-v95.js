@@ -65,7 +65,7 @@ export function mountNoel({doc,port,lane,prefs,welcome,dressPile}){
   delete root.dataset.cwNoelIcons;delete root.dataset.cwNoelMid;delete root.dataset.cwNoel;delete root.dataset.cwNoelClawd;
  }
  function mount(){
-  const led=icon('nv95-led-host'),snow=icon('nv95-snow'),holly=icon('nv95-holly'),homeGarland=icon('nv95-home-garland');
+  const led=icon('nv95-led-host'),snow=icon('nv95-snow'),holly=icon('nv95-holly');
   const bow=icon('nv95-cover-bow'),issue=icon('nv95-cover-issue'),letter=create('span','nv95-cover-greeting'),caption=icon('nv95-cover-caption');
 
   // R7 snow is stationary, not an animation. All twelve flecks belong to this decorative surface.
@@ -73,9 +73,9 @@ export function mountNoel({doc,port,lane,prefs,welcome,dressPile}){
   for(const [i,[x,y,size]] of flakes.entries()){
    const bit=create('i','');bit.style.setProperty(i<7?'right':'left',x+'%');bit.style.top=y+'%';bit.style.setProperty('--n179-size',size+'px');bit.style.setProperty('--drift',(25+i%6*3)+'s');bit.style.setProperty('--lead',-(i*7%31)+'s');snow.append(bit);
   }
-  led.append(icon('v95-wire'));header.append(led,homeGarland);sheld.prepend(snow);
+  led.append(icon('v95-wire'));header.append(led);sheld.prepend(snow);
   doc.querySelector('#cwn-rail .cwn-brand-label')?.append(holly);
-  return {led,snow,holly,homeGarland,bow,issue,letter,caption};
+  return {led,snow,holly,bow,issue,letter,caption};
  }
  function apply(){
   if(!prefs.get('noel')){clear();stopLink();return;}

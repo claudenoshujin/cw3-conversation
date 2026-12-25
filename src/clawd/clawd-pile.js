@@ -16,7 +16,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  const cache=new Map(), key='cw3:clawd-pile-positions',base='claude-web-clawd-pile-v3', media=win.matchMedia('(prefers-reduced-motion: reduce)');
  const readState=()=>{try{return JSON.parse(win.localStorage.getItem(key)??win.localStorage.getItem(base)??'null');}catch{return null;}};
  let size=0,state=null,customized=false,drag=null,qr=null,qrRects=[],bigRect=null,largeX=0,largeY=0,seat=null,largeStart=null;
- const temporary=new Map(),poses=new Map(),effects=new Map();let costume=null,wearing=null,stacked=-Infinity;
+ const temporary=new Map(),poses=new Map(),effects=new Map();let costume=null,wearing=null,stacked=-Infinity,reading=false;
  const on=(node,events,handler,options={})=>events.forEach(t=>node?.addEventListener(t,handler,{...options,signal}));
  const reduced=()=>suspended||!motion||media.matches||doc.hidden;
  const set=(el,key,value)=>{if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value);};
@@ -334,10 +334,11 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    disturb:id=>wild.glance(id),
  });
  function refreshIdle(){
-   root.toggleAttribute('data-resting',!reduced()&&!drag&&!signal.aborted);
+   root.toggleAttribute('data-resting',!reduced()&&!drag&&!signal.aborted&&!reading);
    if(reduced()||signal.aborted||drag){
      wild.stop();for(const effect of effects.values())effect.cancel();effects.clear();
-   }else wild.start();
+   }else if(reading)wild.stop();
+   else wild.start();
  }
  /** load 返回换装画法，没有装扮时为 null。 */
  function setAppearance(load,isNight){
@@ -352,7 +353,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
   on(media,['change'],refreshIdle);on(doc,['visibilitychange'],refreshIdle);refreshIdle();queueGeometry();setAppearance(dress,night);
  return {
    ride,
-   peek(on){root.toggleAttribute('data-peek',on&&!seat&&!drag&&!reduced());},
+   setReading(next){if(reading===next)return;reading=next;refreshIdle();},
    setAppearance,setSuspended(next){
      if(next===suspended)return;
      suspended=next;root.toggleAttribute('data-cwn-scroll-hidden',suspended);

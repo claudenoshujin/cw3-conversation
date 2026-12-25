@@ -17,6 +17,7 @@ import * as routes from '../src/drawers/routes.js';
 import { bindRhythm } from '../src/clawd/clawd-rhythm.js';
 import { createAmbient } from '../src/clawd/clawd-ambient.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
+import { createClawdScroll } from '../src/clawd/clawd-scroll.js';
 import { align, dropPile, loadPile, unseat } from '../src/clawd/pile-layout.js';
 import { pileArt } from '../src/clawd/pile-sprites.js';
 import { halloweenPileCells } from '../src/clawd/pile-costume-art.js';
@@ -1313,7 +1314,7 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
   assert.ok(hero.querySelector('.nv95-cover-issue'));
   assert.ok(hero.querySelector('.nv95-cover-greeting').textContent.includes('哥哥'));
   assert.ok(header.querySelector('.nv95-led-host'));
-  assert.ok(header.querySelector('.nv95-home-garland'));
+  assert.equal(header.querySelector('.nv95-home-garland'),null);
   assert.ok(sheld.querySelector('.nv95-snow'));
 
   // 小 Clawd 跟着主题换装，选了不换装、关了装饰或关了主题就脱掉。
@@ -2002,6 +2003,24 @@ test('clawd costumes: each companion gets its own art per costume', () => {
     assert.equal(new Set(looks).size, 3, id + ' 的三种样子不能共用缓存');
     assert.ok(looks.every(look => !look.includes('undefined')), id + ' 用到了没有定义的颜色');
   }
+});
+
+
+test('Clawd reading history pauses idle motion without hiding either pet group', () => {
+  const listeners=new Map(),timers=new Map(),notices=[];let id=0;
+  const win={setTimeout:fn=>{timers.set(++id,fn);return id;},clearTimeout:key=>timers.delete(key)};
+  const scroll=createClawdScroll({win,chat:{},listen:(_,event,fn)=>listeners.set(event,fn),willPause:()=>true,notify:(...values)=>notices.push(values)});
+  scroll.sample(true,true);
+  assert.deepEqual(scroll.state(),{paused:true});
+  assert.deepEqual(notices,[[true]]);
+  scroll.sample(true,false);assert.deepEqual(notices,[[true]]);
+  scroll.sample(false,true);assert.deepEqual(scroll.state(),{paused:false});
+  listeners.get('wheel')({isTrusted:true,deltaX:0,deltaY:-100,target:{closest:()=>null}});
+  assert.deepEqual(scroll.state(),{paused:true});
+  for(const fn of [...timers.values()])fn();
+  assert.deepEqual(scroll.state(),{paused:false});
+  assert.deepEqual(notices,[[true],[false],[true],[false]]);
+  scroll.dispose();
 });
 
 test('clawd-pile: a released piece and the piece it was holding fall instead of jumping', () => {

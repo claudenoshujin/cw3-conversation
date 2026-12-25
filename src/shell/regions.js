@@ -213,10 +213,10 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   let renderClawdScroll = null;
   const petScroll = createClawdScroll({
     win, chat, listen,
-    willHide: () => root.hasAttribute('data-c90'),
-    notify: (paused, hidden) => {
+    willPause: () => root.hasAttribute('data-c90'),
+    notify: paused => {
       header.toggleAttribute('data-cwn-reading', paused);
-      renderClawdScroll?.(paused, hidden);
+      renderClawdScroll?.(paused);
     },
   });
   off.push(petScroll.dispose);
@@ -299,15 +299,15 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
             motion: root.dataset.cwnMotion === 'on',
             dress: pileDress(),
             night: root.dataset.cwnTheme === 'night',
-            suspended: petScroll.state().hidden,
             onSupportLost: clawd.supportLost,
           });
           clawd.setPile(pile.ride);
+          pile.setReading(petScroll.state().paused);
         }).catch(() => win.toastr.warning('Clawd companions could not load.'));
       };
-      renderClawdScroll = (paused, hidden) => { clawd.setScrollState(paused, hidden); pile?.setSuspended(hidden); pile?.peek(paused && !hidden); };
-      const { paused, hidden } = petScroll.state();
-      renderClawdScroll(paused, hidden);
+      renderClawdScroll = paused => { clawd.setScrollState(paused, false); pile?.setReading(paused); };
+      const { paused } = petScroll.state();
+      renderClawdScroll(paused);
       appearance.setClawdHooks({ setCostume: clawd.setCostume, setMotion: clawd.setMotion, updatePile });
       updatePile();
       return () => {

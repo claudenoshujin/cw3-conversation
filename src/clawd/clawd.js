@@ -213,10 +213,11 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    idleBlink.update();ambient.schedule();
    if(hidden||!active()){if(state==='peek'||ambientClip)play('');return;}
    if(paused){
-     if(!generation&&!pointer.busy()&&!seated()&&(!state||ambientClip||state==='peekOut'))play('peek');
+     // Keep the full resting pose while reading; do not duck behind the
+     // composer or suspend a deliberate drag.
+     if(ambientClip&&!pointer.busy())resume();
    }else{
-     if(state==='peek')play('peekOut',600);
-     else if(generation&&!state)resume();
+     if(generation&&!state)resume();
      activity();
    }
  }

@@ -1,12 +1,12 @@
 /** Local pet scroll intent: no polling, geometry reads or input interception. */
-export function createClawdScroll({win,chat,listen,willHide,notify}){
- let timer=0,active=false,above=false,lastHidden=false,lastPaused=false,finger=null,closed=false;
+export function createClawdScroll({win,chat,listen,willPause,notify}){
+ let timer=0,active=false,above=false,lastPaused=false,finger=null,closed=false;
  const interactive='button,input,textarea,select,summary,[role=button],[contenteditable=true]';
  const own=e=>e.isTrusted&&!e.defaultPrevented&&!e.target?.closest?.(interactive);
  function update(){
-   const hidden=above&&willHide(),paused=hidden||active;
-   if(hidden===lastHidden&&paused===lastPaused)return;
-   lastHidden=hidden;lastPaused=paused;notify(paused,hidden);
+   const paused=active||(above&&willPause());
+   if(paused===lastPaused)return;
+   lastPaused=paused;notify(paused);
  }
  function release(){timer=0;active=false;update();}
  function hold(){
@@ -37,7 +37,7 @@ export function createClawdScroll({win,chat,listen,willHide,notify}){
      if(active&&moved)hold();
      else update();
    },
-   state(){return {paused:lastPaused,hidden:lastHidden};},
+   state(){return {paused:lastPaused};},
    dispose(){closed=true;if(timer)win.clearTimeout(timer);timer=0;active=false;finger=null;},
  };
 }
