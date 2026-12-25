@@ -17,7 +17,7 @@ import * as routes from '../src/drawers/routes.js';
 import { bindRhythm } from '../src/clawd/clawd-rhythm.js';
 import { createAmbient } from '../src/clawd/clawd-ambient.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
-import { createClawdScroll } from '../src/clawd/clawd-scroll.js';
+import { createClawdScroll, pauseIdleArt } from '../src/clawd/clawd-scroll.js';
 import { align, dropPile, loadPile, unseat } from '../src/clawd/pile-layout.js';
 import { pileArt } from '../src/clawd/pile-sprites.js';
 import { halloweenPileCells } from '../src/clawd/pile-costume-art.js';
@@ -2009,6 +2009,9 @@ test('clawd costumes: each companion gets its own art per costume', () => {
 test('Clawd reading history pauses idle motion without hiding either pet group', () => {
   const listeners=new Map(),timers=new Map(),notices=[];let id=0;
   const win={setTimeout:fn=>{timers.set(++id,fn);return id;},clearTimeout:key=>timers.delete(key)};
+  for(const clip of ['', 'sleep', 'drowsy'])assert.equal(pauseIdleArt(true,clip),true);
+  for(const clip of ['press','grab','drag','fly','land','pet','wake','write','stopped','done'])assert.equal(pauseIdleArt(true,clip),false);
+  assert.equal(pauseIdleArt(false,''),false);
   const scroll=createClawdScroll({win,chat:{},listen:(_,event,fn)=>listeners.set(event,fn),willPause:()=>true,notify:(...values)=>notices.push(values)});
   scroll.sample(true,true);
   assert.deepEqual(scroll.state(),{paused:true});

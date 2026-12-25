@@ -1,4 +1,5 @@
 /** Local pet scroll intent: no polling, geometry reads or input interception. */
+export const pauseIdleArt=(reading,clip)=>reading&&(!clip||clip==='sleep'||clip==='drowsy');
 export function createClawdScroll({win,chat,listen,willPause,notify}){
  let timer=0,active=false,above=false,lastPaused=false,finger=null,closed=false;
  const interactive='button,input,textarea,select,summary,[role=button],[contenteditable=true]';
