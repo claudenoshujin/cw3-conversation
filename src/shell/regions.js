@@ -154,7 +154,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   });
   off.push(kit.dispose);
 
-  const story = mountStory({ chat, root, people, prefs, signal });
+  const story = mountStory({ chat, root, prefs, signal });
   off.push(story.dispose);
 
   const empty = make('p', 'c110-empty-chat', '还没有消息，从一条新消息开始。');

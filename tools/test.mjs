@@ -2880,6 +2880,33 @@ test('suggest-list: filters by label or value, and hands the native list attribu
   assert.equal(range.getAttribute('list'), 'models', '滑块的刻度不接管');
 });
 
+test('outside-close: an enlarged avatar closes on an outside click or Escape, unless the user keeps it pinned', () => {
+  const { doc, win } = createFakeDom();
+  const { signal } = new AbortController();
+  mountOutsideClose({ doc, win, signal });
+  let closed = 0, stopped = 0;
+  const image = { querySelector: sel => sel === '.dragClose' ? { click: () => closed++ } : null };
+  let open = image;
+  doc.querySelector = sel => sel.startsWith('.zoomed_avatar') ? open : null;
+  const click = inside => doc.documentElement.dispatchEvent({ type: 'click', target: { id: '', closest: () => inside ? {} : null } });
+  const escape = () => doc.documentElement.dispatchEvent({ type: 'keydown', key: 'Escape', target: {}, stopImmediatePropagation: () => stopped++ });
+
+  click(true);
+  assert.equal(closed, 0, '点大图或头像时不插手');
+  click(false);
+  assert.equal(closed, 1);
+  escape();
+  assert.deepEqual([closed, stopped], [2, 1], 'Esc 只关大图，不再往下传');
+  doc.body.classList.add('movingUI');
+  click(false);
+  escape();
+  assert.deepEqual([closed, stopped], [2, 1], '可移动面板开着时，大图留在原处');
+  doc.body.classList.remove('movingUI');
+  open = null;
+  escape();
+  assert.equal(stopped, 1, '没有大图时不拦 Esc');
+});
+
 test('outside-close: a press outside cancels a popup, but never one that was typed in, is loading or has a list open', () => {
   const { doc, win } = createFakeDom();
   const controller = new AbortController();
