@@ -3,6 +3,7 @@ import {resolveExtensionSource,nativeStandaloneComponents,nativeExtensionLabels}
 
 // 每天会用到的原生扩展：配专属图标，单独排在最前。
 const nativeIcons={regex:'terminal','quick-reply':'reply','connection-manager':'plug'};
+const NOTICE_URL='https://github.com/claudenoshujin/cw3-conversation/blob/main/NOTICE.md';
 
 export function mountExtensions(kit){
  const {$,by,many,doc,win,panel,phone,menu,root,port,go,bridge,reset,registerCleanup,D,el,svg,btn,section,borrow,native,switcher,row,heading,filter,cols,checkbox,tab,simpleAction,backward,on,watch}=kit;
@@ -111,6 +112,7 @@ export function mountExtensions(kit){
    }
   }
   if(item.third)actionLine(side,'更新 '+item.label,'fileImport',button=>updateExtension(item,button));
+  if(item.id===visit.core)actionLine(side,'更新公告','list',()=>win.open(NOTICE_URL,'_blank','noopener'));
   panel.scrollTop=0;title.focus({preventScroll:true});
  }
  async function updateExtension({id,label:name,manifest},button){
