@@ -112,7 +112,7 @@ html[data-cwn] #send_form #nonQRFormItems{display:grid;grid-template-rows:auto a
 html[data-cwn] #send_textarea{grid-row:1;grid-column:1/-1;box-sizing:border-box;}
 html[data-cwn] #leftSendForm{padding:0;grid-column:1;grid-row:2}
 html[data-cwn] #rightSendForm{padding:0;grid-column:3;grid-row:2;}
-html[data-cwn] #nonQRFormItems :is(#extensionsMenuButton,#options_button,#send_but,#mes_stop){border-radius:999px;width:var(--cwn-ctl);height:var(--cwn-ctl);box-sizing:border-box;justify-content:center;align-items:center;}
+html[data-cwn] #nonQRFormItems :is(#extensionsMenuButton,#options_button,#send_but,#mes_stop){border-radius:999px;flex:none;min-width:0;max-width:none;min-height:0;max-height:none;width:var(--cwn-ctl);height:var(--cwn-ctl);box-sizing:border-box;justify-content:center;align-items:center;}
 html[data-cwn] #nonQRFormItems :is(#extensionsMenuButton,#options_button){background:var(--cwn-quote);color:var(--cwn-ink);}
 html[data-cwn] #nonQRFormItems :is(#send_but,#mes_stop){background:#141413;color:#fff;}
 html[data-cwn] #nonQRFormItems #extensionsMenuButton{padding:0;}
@@ -250,9 +250,11 @@ html[data-cwn] #send_form #leftSendForm>#extensionsMenuButton{order:-2;}
 html[data-cwn] #send_form #leftSendForm>#options_button{order:-1;}
 html[data-cwn] #send_form #leftSendForm>#options_button::before{font:400 var(--cwn-fs-lg)/1 var(--cwn-sans);}
 html[data-cwn] #send_textarea::placeholder{color:var(--cwn-muted);opacity:1;}
-html[data-cwn] #send_but::before,html[data-cwn] #mes_stop::before{content:"";width:20px;height:20px;background:currentColor;mask:var(--cwn-composer-icon) center/contain no-repeat;}
+/* 美化主题常给这两个图标写绝对定位、边距和缩放，这里写全，免得图标偏到角上。 */
+html[data-cwn] #form_sheld #send_form :is(#send_but,#mes_stop)::before{content:"";flex:none;position:static;transform:none;margin:0;padding:0;width:20px;height:20px;background:currentColor;mask:var(--cwn-composer-icon) center/contain no-repeat;}
 html[data-cwn] #send_but{--cwn-composer-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M5 10v4m3.5-7v10m3.5-13v16m3.5-13v10m3.5-7v4'/%3E%3C/svg%3E");}
 html[data-cwn] #send_form[data-cwn-draft] #send_but{--cwn-composer-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5m-6 6 6-6 6 6'/%3E%3C/svg%3E");}
+html[data-cwn] #mes_stop>i{display:none}
 html[data-cwn] #mes_stop{--cwn-composer-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='7' y='7' width='10' height='10' rx='2'/%3E%3C/svg%3E");}
 html[data-cwn-mode=desktop] #form_sheld #send_form{max-width:var(--cwn-col);margin-inline:auto;border-radius:var(--cwn-r-lg)!important;}
 html[data-cwn-mode=desktop] #form_sheld #send_form #nonQRFormItems{grid-template-rows:auto;grid-template-columns:1fr auto;padding-block:0;}
