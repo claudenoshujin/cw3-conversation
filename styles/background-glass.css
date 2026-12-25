@@ -134,9 +134,9 @@ html[data-cwn][data-c87-image] #send_form :is(#qr--bar .qr--button,.cwn-qr-fold)
  backdrop-filter:var(--c87-item-blur,blur(12px))!important;-webkit-backdrop-filter:var(--c87-item-blur,blur(12px))!important;
 }
 
-/* 4. 侧栏（#cwn-rail）：伪元素毛玻璃，不困住个人菜单 .c87-account。 */
+/* 4. 侧栏（#cwn-rail）：伪元素毛玻璃，不困住个人菜单 .c87-account。圆角会在玻璃之间漏出一块背景图，这里保持直角。 */
 html[data-cwn][data-c87-image] #cwn-rail{
- background:transparent!important;border-right-color:var(--c87-glass-line)!important;
+ background:transparent!important;border-right-color:var(--c87-glass-line)!important;border-radius:0;
 }
 html[data-cwn][data-c87-image] #cwn-rail::before{
  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
@@ -203,7 +203,7 @@ html[data-cwn][data-c87-image] [data-c115-world] :is(.c115-wi-query,.c115-wi-ord
 }
 
 /* 6. 酒馆原生选项/扩展菜单、CW 弹层与各类弹窗。 */
-html[data-cwn][data-c87-image] :is(#options,#extensionsMenu,.cwn-compact,.c87-account,.cwn-reading-pane,.cwn-quotes-pane,.cwn-people-pane,.cwn-recent-ops,#character_context_menu,.select2-dropdown[data-c154-world-single]),
+html[data-cwn][data-c87-image] :is(#options,#extensionsMenu,.cwn-compact,.c87-account,.cwn-reading-pane,.cwn-quotes-pane,.cwn-people-pane,.cwn-recent-ops,#character_context_menu,.select2-dropdown),
 html[data-cwn][data-c87-image] #chat>.mes[data-cwn-actions] .mes_buttons>.extraMesButtons.visible{
  background:var(--c87-glass-sheet)!important;
  backdrop-filter:blur(26px) saturate(1.35)!important;-webkit-backdrop-filter:blur(26px) saturate(1.35)!important;
@@ -217,7 +217,7 @@ html[data-cwn][data-c87-image] :is(#options,#extensionsMenu)::before{
 }
 html[data-cwn][data-c87-image] .c87-account :is(.c87-opt:last-child:not(:only-child,.c87-side>*),.cwn-rail-sort-reset)::before{background:transparent;border-top-color:var(--c87-glass-line)}
 html[data-cwn][data-c87-image] .c87-account .cwn-rail-sort-reset{background:color-mix(in oklab,var(--cwn-card) 92%,transparent)}
-html[data-cwn][data-c87-image] .select2-dropdown[data-c154-world-single] .select2-results__options{background:transparent!important}
+html[data-cwn][data-c87-image] .select2-dropdown .select2-results__options{background:transparent!important}
 html[data-cwn][data-c87-image] :is(dialog.popup:not(.transparent_dialogue_popup),body>dialog.c91-floor-panel[open],body>dialog.cwn-prompt-sheet[open],#select_chat_popup,#dialogue_popup,#bulk_tag_popup,#dialogue_del_mes,#floatingPrompt,#cfgConfig,#logprobsViewer){
  background:var(--c87-glass-sheet)!important;
  backdrop-filter:blur(28px) saturate(1.35)!important;-webkit-backdrop-filter:blur(28px) saturate(1.35)!important;

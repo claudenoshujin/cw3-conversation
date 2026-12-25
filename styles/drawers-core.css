@@ -42,8 +42,8 @@ html[data-cwn] #left-nav-panel.cwn-preset{--SmartThemeBodyColor:var(--cwn-ink);-
 html[data-cwn] #left-nav-panel.cwn-preset>.scrollableInner{padding-inline:0}
 html[data-cwn] #left-nav-panel.cwn-preset :is(small,.toggle-description){font-size:var(--cwn-fs-xs)}
 html[data-cwn] #left-nav-panel.cwn-preset :is(select,textarea,input[type=number],.range-block-counter,.menu_button_icon span){font-size:var(--cwn-fs-sm)}
-/* “固定面板”在弹窗里不起作用，没启用时不占一行；已启用的仍显示，方便关掉。 */
-html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset #lm_button_panel_pin_div:not(:has(input:checked)){display:none}
+/* “固定面板”在弹窗里不起作用，锁没锁都不显示。 */
+html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset #lm_button_panel_pin_div{display:none}
 /* 参数页是酒馆的原生长表单，每组原本只隔 5px、输入框只有 24px 高；按“组间大、组内小”重排，标题靠左。 */
 html[data-cwn] #left-nav-panel.cwn-preset .range-block:not(#completion_prompt_manager *,:has(#completion_prompt_manager)){
  margin-block:0 var(--cwn-sp-xl);
@@ -56,10 +56,10 @@ html[data-cwn] #left-nav-panel.cwn-preset .range-block:not(#completion_prompt_ma
  & .toggle-description+:is(div,select,textarea){margin-block-start:var(--cwn-sp-sm)}
 }
 html[data-cwn] .cwn-preset-head{gap:var(--cwn-sp-sm);justify-content:flex-start}
-html[data-cwn] :is(.cwn-preset-head,.cwn-query-bar,.cwn-page-head)>button:not(.cwn-preset-close):not([hidden]){display:flex;align-items:center;justify-content:center;gap:var(--cwn-sp-sm);border:0;background:none;cursor:pointer;color:var(--cwn-ink);box-shadow:none;width:var(--cwn-ctl);height:var(--cwn-ctl);border-radius:var(--cwn-r-sm);flex:none;padding:var(--cwn-sp-xs) var(--cwn-sp-sm);font:500 var(--cwn-fs-sm)/1.3 var(--cwn-sans)}
+html[data-cwn] :is(.cwn-preset-head,.cwn-query-bar,.cwn-page-head)>button:not(.cwn-preset-close):not([hidden]){display:flex;align-items:center;justify-content:center;gap:var(--cwn-sp-sm);border:0;background:none;cursor:pointer;color:var(--cwn-ink);box-shadow:none;width:var(--cwn-ctl);height:var(--cwn-ctl);border-radius:var(--cwn-r-sm)!important;flex:none;padding:var(--cwn-sp-xs) var(--cwn-sp-sm);font:500 var(--cwn-fs-sm)/1.3 var(--cwn-sans)}
 html[data-cwn] .cwn-preset-head>button.cwn-preset-pick:not([hidden]){width:auto;max-width:min(250px,55%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-content:space-between}
 html[data-cwn] .cwn-preset-head>button.cwn-presets-more{margin-right:auto}
-html[data-cwn] :is(.cwn-preset-head,.cwn-query-bar,.cwn-page-head)>button:is(:hover,[aria-pressed=true],[aria-expanded=true]){background:var(--cwn-hover)!important}
+html[data-cwn] :is(.cwn-preset-head,.cwn-query-bar,.cwn-page-head)>button:not(.cwn-preset-save):is(:hover,[aria-pressed=true],[aria-expanded=true]){background:var(--cwn-hover)!important}
 html[data-cwn] .cwn-query-bar,html[data-cwn] .cwn-filter-status{display:flex;gap:var(--cwn-sp-sm);align-items:center}
 html[data-cwn-mode=desktop] .cwn-query-bar,html[data-cwn-mode=desktop] .cwn-filter-status{max-width:var(--cwn-preset-list-w)}
 html[data-cwn] .cwn-query-bar .cwn-preset-filter{min-width:0;flex:auto}
@@ -78,6 +78,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-drawer]{
 html[data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer{transform-origin:calc(50vw - var(--cwn-preset-bound-x) - var(--cwn-preset-nav-w)) 50%}
 html[data-cwn-mode=desktop] body>.cwn-preset-sidebar{transform-origin:calc(50vw - var(--cwn-preset-bound-x)) 50%}
 html[data-cwn] #left-nav-panel.cwn-preset .cwn-preset-head .cwn-preset-save:not([hidden]){width:auto;background:var(--cwn-ink);color:var(--cwn-card);padding:0 var(--cwn-sp-md)}
+html[data-cwn] #left-nav-panel.cwn-preset .cwn-preset-head .cwn-preset-save:not([hidden]):hover{background:color-mix(in oklab,var(--cwn-ink) 85%,var(--cwn-card))}
 html[data-cwn-mode=mobile] #left-nav-panel.cwn-preset .cwn-preset-head .cwn-preset-save{display:none}
 html[data-cwn] #left-nav-panel.cwn-preset .cwn-preset-tabs{border-bottom:1px solid var(--cwn-line);margin-bottom:var(--cwn-sp-md)}
 html[data-cwn] #left-nav-panel.cwn-preset .cwn-preset-pick{background:none;border:none}
