@@ -26,7 +26,7 @@ import { mountRecents } from '../src/shell/recents.js';
 import { attachCapabilities } from '../src/shell/account.js';
 import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../src/shell/suggest-list.js';
-import { hexToHsv, hsvToHex, mountColorPanel, parseHex } from '../src/shell/color-panel.js';
+import { hexToHsv, hsvToHex, hsvToRgba, mountColorPanel, parseHex } from '../src/shell/color-panel.js';
 import { isDeletePrompt } from '../src/shell/delete-confirm.js';
 import { mountOutsideClose } from '../src/shell/outside-close.js';
 import { mountFloorNavigation } from '../src/chat/floor-navigation.js';
@@ -1909,6 +1909,7 @@ test('select-menu: takes over dropdowns only, and leaves card content and list b
 test('color-panel: hex codes survive the round trip, loose input is tidied up, junk is refused', () => {
   for (const hex of ['#000000', '#ffffff', '#fafcfe', '#d97757', '#ff0000', '#00ff00', '#0000ff', '#123456', '#ff0080']) assert.equal(hsvToHex(hexToHsv(hex)), hex);
   assert.equal(hsvToHex({ h: 360, s: 1, v: 1 }), '#ff0000', '色相滑块拉到头仍是红色');
+  assert.equal(hsvToRgba({ ...hexToHsv('#2d2d2d'), a: .5 }), 'rgba(45, 45, 45, 0.5)', '酒馆的颜色带着透明度写回');
   assert.equal(parseHex(' D97757 '), '#d97757');
   assert.equal(parseHex('#abc'), '#aabbcc');
   for (const bad of ['', '#12', '#12345', 'red', '#gggggg']) assert.equal(parseHex(bad), null);
@@ -1935,6 +1936,8 @@ test('color-panel: takes over colour inputs only, and leaves card content alone'
   assert.equal(press({ type: 'text' }), false);
   assert.equal(press({ matches: () => true }), false, '停用的不接管');
   assert.equal(press({ closest: s => s === '.mes_text' }), false, '角色卡正文不接管');
+  assert.equal(press({ tagName: 'TOOLCOOL-COLOR-PICKER', type: undefined }), true, '酒馆自带的取色组件也接管');
+  assert.equal(press({ tagName: 'TOOLCOOL-COLOR-PICKER', closest: s => s === '.mes_text' }), false);
 });
 
 test('Clawd reacts once per IME commit, skips deletion and reads the last pasted mark', () => {
