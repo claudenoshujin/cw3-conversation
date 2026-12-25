@@ -47,7 +47,7 @@ const CORE_GROUPS = [
   fields: [
    ['clawd', '显示 Clawd', true, null, { legacy: ['clawd'] }],
    ['pile', '小 Clawd 堆叠', true, null, { legacy: ['clawd-pile'] }],
-   ['scrollHide', '翻看历史时隐藏 Clawd', true],
+   ['scrollHide', '翻看历史时隐藏 Clawd', false],
    ['motion', '待机动效', true, null, { legacy: ['motion'] }],
    ['decorations', '显示装饰', true, null, { legacy: ['decorations'] }],
    // costume 标记的字段显示在“Clawd → 节日换装”，主题包里的也一样。

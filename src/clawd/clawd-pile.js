@@ -21,7 +21,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  const readState=()=>{try{return JSON.parse(win.localStorage.getItem(key)??win.localStorage.getItem(base)??'null');}catch{return null;}};
  let size=0,state=null,customized=false,drag=null,qr=null,qrRects=[],bigRect=null,largeX=0,largeY=0,seat=null,largeStart=null;
  const temporary=new Map(),poses=new Map(),effects=new Map(),artEffects=new Map(),starEffects=new Map(),fleeTimers=new Map(),flingStats=new Map();
- let costume=null,wearing=null,stacked=-Infinity,kickFrame=false,kickTimer=0,tiltFrame=0,lastFlightId=null;
+ let costume=null,wearing=null,stacked=-Infinity,reading=false,kickFrame=false,kickTimer=0,tiltFrame=0,lastFlightId=null;
  const collided=new Set();
  const on=(node,events,handler,options={})=>events.forEach(t=>node?.addEventListener(t,handler,{...options,signal}));
  const reduced=()=>suspended||!motion||media.matches||doc.hidden;
@@ -782,12 +782,13 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    disturb:id=>wild.glance(id),
  });
  function refreshIdle(){
-   root.toggleAttribute('data-resting',!reduced()&&!drag&&!signal.aborted);
+   root.toggleAttribute('data-resting',!reduced()&&!drag&&!signal.aborted&&!reading);
    if(reduced()||signal.aborted||drag){
      wild.stop();for(const effect of effects.values())effect.cancel();effects.clear();
      clearAllArt();clearAllFlee();
      if(reduced()||signal.aborted){stopKick();stopTilt();clearAllStars();clearTiltStyles();}
-   }else wild.start();
+   }else if(reading)wild.stop();
+   else wild.start();
  }
  /** load 返回换装画法，没有装扮时为 null。 */
  function setAppearance(load,isNight){
@@ -802,6 +803,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
   on(media,['change'],refreshIdle);on(doc,['visibilitychange'],refreshIdle);refreshIdle();queueGeometry();setAppearance(dress,night);
  return {
    ride,
+   setReading(next){if(reading===next)return;reading=next;refreshIdle();},
    peek(on){root.toggleAttribute('data-peek',on&&!seat&&!drag&&!reduced());},
    setAppearance,setSuspended(next){
      if(next===suspended)return;

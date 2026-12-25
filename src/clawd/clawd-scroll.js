@@ -1,4 +1,5 @@
 /** Local pet scroll intent: no polling, geometry reads or input interception. */
+export const pauseIdleArt=(reading,clip)=>reading&&(!clip||clip==='sleep'||clip==='drowsy');
 const LEASE=220; // ms
 
 export function createClawdScroll({win,chat,listen,willHide,notify}){
