@@ -685,6 +685,8 @@ html[data-cwn] .cwn-compact :is(.cwn-symbol,small){display:flex;align-items:cent
 html[data-cwn] .cwn-compact small{margin-left:auto}
 html[data-cwn] .cwn-compact hr{flex:none;margin:var(--cwn-sp-xs);border:0;height:1px;background:var(--cwn-line)}
 html[data-cwn] :is(.cwn-compact,.cwn-inline,.cwn-preset-sidebar,.cwn-page-head,.cwn-preset-top) svg{width:17px;height:17px;flex:none;display:block}
+/* 美化主题常把设置窗口里的按钮统一改成直角。 */
+html[data-cwn] :is(.cwn-native-drawer-close,.cwn-preset-close){border-radius:var(--cwn-r-sm)!important}
 html[data-cwn] :is(.cwn-native-drawer-close,.cwn-preset-close,.cwn-reading-close,.cwn-quotes-close,.c91-floor-close)>svg{width:20px;height:20px;display:block}
 html[data-cwn] :is(.cwn-quote-delete,.cwn-search-back)>svg{width:16px;height:16px;display:block}
 html[data-cwn] :is(.cwn-compact,.cwn-recent-ops)>button:is(:hover,:focus-visible),html[data-cwn] #chat .cwn-inline button:is(:hover,:focus-visible){background:var(--cwn-hover)}
