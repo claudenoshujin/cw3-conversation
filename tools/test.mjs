@@ -11,6 +11,7 @@ import { mountChatScroll } from '../src/chat/scroll.js';
 import { mountMessageActions } from '../src/chat/message-actions.js';
 import { createPageKit } from '../src/drawers/pages/page-kit.js';
 import { mountCharacter } from '../src/drawers/pages/character.js';
+import { mountPreferences } from '../src/drawers/pages/preferences.js';
 import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
@@ -303,6 +304,10 @@ class FakeNode {
       const idx = p.children.indexOf(this);
       p._insertAt(idx, n);
     }
+  }
+  after(...nodes) {
+    const next = this.parentNode?.children[this.parentNode.children.indexOf(this) + 1];
+    for (const n of nodes) this.parentNode?.insertBefore(n, next);
   }
   replaceWith(node) {
     if (!this.parentNode) return;
@@ -1017,6 +1022,94 @@ test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoi
     assert.equal(s.root.querySelectorAll('.c87-excerpt').length, 0);
     s.kit.reset();
   }
+});
+
+test('preferences page: every registered field gets a control, including ones added later', () => {
+  const { doc, win } = createFakeDom();
+  win.getComputedStyle = () => ({ getPropertyValue: () => '#112233' });
+  const prefs = createPrefs(win);
+  const coreGroups = prefs.groups();
+
+  const extend = (id, row, deps = {}) => {
+    const group = prefs.groups().find(g => g.id === id);
+    const fields = group.fields.map(f => [f.key, f.label, f.default, f.type, f]);
+    prefs.registerGroup(id, { ...group, fields: [...fields, row], deps: { ...group.deps, ...deps } });
+  };
+  extend('appearance', ['tmpLook', '临时外观项', false], { tmpLook: s => s.theme === 'night' });
+  extend('components', ['tmpFlag', '临时组件开关', false], { tmpFlag: s => s.genTimer });
+  extend('components', ['tmpSize', '临时组件选项', 'a', [['a', '甲'], ['b', '乙']]]);
+  prefs.registerGroup('tmp-group', {
+    label: '临时分组', order: 90,
+    fields: [['tmpOn', '临时分组开关', true], ['tmpText', '临时分组文本', '', 'text']],
+    deps: { tmpText: s => s.tmpOn },
+  });
+
+  const panel = doc.createElement('div');
+  const nav = doc.createElement('nav');
+  const navItem = doc.createElement('button');
+  navItem.dataset.path = 'preferences';
+  nav.append(navItem);
+  const root = doc.createElement('div');
+  const stock = ['themes', 'color-picker-block', 'ui_preset_import_button', 'ui_preset_export_button', 'ui-preset-update-button', 'ui-preset-save-button', 'ui-preset-delete-button'].map(id => {
+    const node = doc.createElement('div');
+    node.id = id;
+    return node;
+  });
+  panel.append(nav, root, ...stock);
+  doc.body.append(panel);
+
+  const changed = new Set();
+  const kit = createPageKit({ doc, win, panel, nav, root, phone: false, prefs, changePref: key => changed.add(key), menu: { close() {} } });
+  mountPreferences(kit);
+
+  const openPage = name => nav.querySelectorAll('.r6subnav button').find(b => b.textContent === name).click();
+  // 逐个触发页面上的控件，收集它们实际写入的设置项。
+  const keysOn = name => {
+    openPage(name);
+    changed.clear();
+    for (const node of root.querySelectorAll('.r6cols input, .r6cols select')) {
+      if (node.type !== 'file') node.dispatchEvent({ type: 'change' });
+    }
+    return new Set(changed);
+  };
+  const pages = Object.fromEntries(['外观', '界面', 'Clawd'].map(name => [name, keysOn(name)]));
+
+  for (const group of coreGroups) {
+    for (const { key } of group.fields) {
+      const shown = Object.values(pages).some(keys => keys.has(key));
+      assert.equal(shown, group.id !== 'background', `${group.id}.${key}`);
+    }
+  }
+  assert.ok(pages['外观'].has('tmpLook'), 'new appearance field');
+  for (const key of ['tmpFlag', 'tmpSize', 'tmpOn', 'tmpText']) assert.ok(pages['界面'].has(key), key);
+
+  const control = label => root.querySelectorAll('input, select').find(n => n.getAttribute('aria-label') === label);
+  openPage('外观');
+  const look = control('临时外观项').closest('.r6row');
+  assert.equal(look.hidden, true);
+  prefs.set('theme', 'night');
+  assert.equal(look.hidden, false, 'appearance deps');
+
+  openPage('界面');
+  assert.ok(root.querySelectorAll('h3').some(n => n.textContent === '临时分组'), 'unknown group has its own card');
+  const flag = control('临时组件开关').closest('label');
+  assert.equal(flag.hidden, true);
+  prefs.set('genTimer', true);
+  assert.equal(flag.hidden, false, 'components deps');
+  const text = control('临时分组文本').closest('.r6row');
+  assert.equal(text.hidden, false);
+  prefs.set('tmpOn', false);
+  assert.equal(text.hidden, true, 'unknown group deps');
+
+  const search = control('搜索偏好设置');
+  const hits = value => {
+    search.value = value;
+    search.dispatchEvent({ type: 'input' });
+    return root.querySelectorAll('.c129-pref-result button').map(b => b.textContent);
+  };
+  assert.deepEqual(hits('临时外观项'), ['外观']);
+  for (const word of ['临时组件选项', '临时分组', '临时分组文本']) assert.deepEqual(hits(word), ['界面'], word);
+  kit.reset();
 });
 
 // ---------------------------------------------------------------------------

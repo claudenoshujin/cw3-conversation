@@ -3,6 +3,10 @@ import {COLOR_LIST,colorOK} from '../../core/prefs.js';
 export function mountPreferences(kit){
  const {by,many,doc,win,panel,nav,host,phone,root,prefs,changePref,reset,registerCleanup,heading,D,btn,choice,filter,el,on,watch,cols,section,borrow,row,tab,switcher,field,resolveButton,trackLocal}=kit;
  const names=['外观','界面','Clawd','角色处理','聊天','生成与流式','高级','账户和语言'];
+ // 这些分组各有固定位置；不在表里的新分组由“界面”页兜底显示，避免漏画。
+ const PLACED=['appearance','layout','clawd','components','background'];
+ // “外观”里有专门排版的字段，其余字段自动补在“风格”卡片末尾。
+ const HAND_DRAWN=['theme','dawn','dusk','reading-face','fontFamily','reading-weight','weightScope','quote-tone'];
  const fold=value=>String(value||'').toLocaleLowerCase().replace(/\s+/g,'');
 
  function render(active){
@@ -68,13 +72,14 @@ export function mountPreferences(kit){
    return {row:hostRow,control,output};
   }
 
-  function prefToggle(box,key,label){
+  function prefToggle(box,key,label,dep=null){
    const wrap=el('label','checkbox_label',null,box);
    const input=el('input','',null,wrap);
    input.type='checkbox';input.role='switch';input.checked=Boolean(prefs.get(key));input.setAttribute('aria-label',label);
    el('span','',label,wrap);
    on(input,'change',()=>changePref(key,input.checked));
    bind(key,input);
+   if(dep)depChecks.push(state=>{wrap.hidden=!dep(state)});
    return wrap;
   }
 
@@ -102,11 +107,12 @@ export function mountPreferences(kit){
   mob.after(h);
 
   const allGroups=prefs.groups();
+  const extraGroups=allGroups.filter(g=>!g.theme&&!PLACED.includes(g.id));
   const groupText=ids=>allGroups.filter(g=>ids.includes(g.id)).flatMap(g=>[g.label,...g.fields.map(f=>f.label)]).join(' ');
   const themeGroupTags=allGroups.filter(g=>g.theme).flatMap(g=>[g.label,...[g.theme].flat().map(t=>t.label),...g.fields.map(f=>f.label)]).join(' ');
   const prefAnchors=[
    ['风格、主题、官网、纯白、明暗、日间、夜间、按时段、字体、文字粗细、引号、CW自定义配色、导入导出配色、酒馆原生UI主题、主题文件、主题调色 '+groupText(['appearance'])+' '+themeGroupTags,'#UI-Theme-Block'],
-   ['界面、显示、CW布局、侧栏、设备布局、输入框高度、最近对话大小、滑动打开侧栏、头像、显示样式、窗口布局、尺寸、动效、消息信息、生成计时、滑块模式 '+groupText(['layout','components']),'[name="themeToggles"],[name="AvatarAndChatDisplay"],[name="FontBlurChatWidthBlock"]'],
+   ['界面、显示、CW布局、侧栏、设备布局、输入框高度、最近对话大小、滑动打开侧栏、头像、显示样式、窗口布局、尺寸、动效、消息信息、生成计时、滑块模式 '+groupText(['layout','components',...extraGroups.map(g=>g.id)]),'[name="themeToggles"],[name="AvatarAndChatDisplay"],[name="FontBlurChatWidthBlock"]'],
    ['Clawd、堆叠、待机动效、装饰、万圣节、节日动画 '+groupText(['clawd']),''],
    ['角色处理、角色列表、角色卡优先级、头像与背景、标签、模糊搜索','[name="CharacterHandlingToggles"]'],
    ['聊天、消息、续写、自动滑动、备选回复','[name="ChatMessageHandlingToggles"]'],
@@ -174,6 +180,9 @@ export function mountPreferences(kit){
    for(const [k,s] of [['day','日间'],['night','夜间']]){
     const t=tab(seg,s,()=>{timing.value='manual';changePref('theme',k)});
     modeTabs.push([k,t]);
+   }
+   for(const f of appGroup?.fields||[]){
+    if(!HAND_DRAWN.includes(f.key))cwField(style,f,appGroup.deps?.[f.key]);
    }
    const syncStyle=()=>{
     themeSelect.value=currentTheme();
@@ -347,8 +356,17 @@ export function mountPreferences(kit){
    prefToggle(peopleBox,'avatars','显示头像');
    for(const node of people)borrow(peopleBox,node);
    const msgBox=card(right,'消息信息',messages)||section(right,'消息信息','pref-group');
-   prefToggle(msgBox,'genTimer','生成计时');
+   const components=allGroups.find(g=>g.id==='components');
+   for(const f of components?.fields||[]){
+    const dep=components.deps?.[f.key];
+    if(typeof f.default==='boolean')prefToggle(msgBox,f.key,f.label,dep);
+    else cwField(msgBox,f,dep);
+   }
    card(right,'滑块模式',modes);
+   for(const g of extraGroups){
+    const box=section(left,g.label);
+    for(const f of g.fields)cwField(box,f,g.deps?.[f.key]);
+   }
    syncDeps();
   }else if(active===3){
    const characters=rows('CharacterHandlingToggles');
