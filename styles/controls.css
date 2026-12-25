@@ -3,9 +3,9 @@
 html[data-cwn] body{--cwn-seg-face:var(--cwn-card);--cwn-sw-w:35px;--cwn-sw-h:20px;--cwn-sw-off:#cbc9bf;--cwn-sw-on:#64a5c9}
 html[data-cwn][data-cwn-theme=night] body{--cwn-seg-face:color-mix(in oklab,var(--cwn-ink) 24%,var(--cwn-card));--cwn-sw-off:#575752}
 html[data-cwn] :is(
- :is(.cwn-r86-page,.cwn-reading-pane,.cwn-local-settings,#left-nav-panel,#completion_prompt_manager_popup,#rm_group_chats_block,#floatingPrompt,dialog.popup:not(.transparent_dialogue_popup,[data-cwn-ext-manager]) .popup-inputs,dialog.popup :is(#regex_editor_template,#qr--modalEditor,label[for=del_chat_checkbox],label[for=del_char_checkbox])) input[type=checkbox]:not(.regex_bulk_checkbox,.bulk_select_checkbox,[id$=panel_pin]),
+ :is(.cwn-r86-page,.cwn-reading-pane,.cwn-local-settings,#left-nav-panel.drawer-content,#completion_prompt_manager_popup,#rm_group_chats_block,#floatingPrompt,dialog.popup:not(.transparent_dialogue_popup,[data-cwn-ext-manager]) .popup-inputs,dialog.popup :is(#regex_editor_template,#qr--modalEditor,label[for=del_chat_checkbox],label[for=del_char_checkbox])) input[type=checkbox]:not(.regex_bulk_checkbox,.bulk_select_checkbox,[id$=panel_pin]),
  .r6-preferences .c173-quote-switch,
- #left-nav-panel #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off),
+ #left-nav-panel.drawer-content #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off),
  #WorldInfo .killSwitch:is(.fa-toggle-on,.fa-toggle-off),
  [data-extension-detail=regex] #regex_container .regex_settings :is(.regex-toggle-on,.regex-toggle-off)
 ){
@@ -68,7 +68,7 @@ html[data-cwn] :is(
 html[data-cwn] #top-settings-holder [data-extension-detail]:not([data-extension-detail^="third-party/"],[data-extension-detail=regex]) .c153-settings label:has(>input[type=checkbox]:not([style*=none])){min-height:calc(var(--cwn-ctl) + var(--cwn-sp-sm))}
 
 /* 手机上轨道大小不变，四周留透明边框，凑够点按面积。 */
-html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off){
+html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.drawer-content #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off){
  box-sizing:content-box!important;border:10px solid transparent!important;border-inline-width:5px!important;border-radius:16px/20px!important;background-clip:padding-box!important;
 }
 
