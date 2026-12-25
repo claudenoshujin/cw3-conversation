@@ -16,9 +16,9 @@ html[data-cwn][data-c87-image]{
 }
 html[data-cwn][data-cwn-theme=night][data-c87-image]{
  --c87-glass-rail:color-mix(in oklab,var(--cwn-rail) 76%,transparent);
- --c87-glass-sheet:color-mix(in oklab,var(--cwn-card) 80%,transparent);
- --c87-glass-card:color-mix(in oklab,var(--cwn-bg) 56%,transparent);
- --c87-glass-field:color-mix(in oklab,var(--cwn-bg) 68%,transparent);
+ --c87-glass-sheet:color-mix(in oklab,var(--cwn-bg) 82%,transparent);
+ --c87-glass-card:color-mix(in oklab,var(--cwn-card) 62%,transparent);
+ --c87-glass-field:color-mix(in oklab,var(--cwn-card) 74%,transparent);
  --c87-glass-composer:color-mix(in oklab,var(--cwn-card) var(--c87-item-solid,82%),transparent);
  --c87-glass-pill:color-mix(in oklab,var(--cwn-card) var(--c87-item-solid,82%),transparent);
  --c87-glass-bubble:color-mix(in oklab,var(--cwn-card) var(--c87-item-solid,84%),transparent);
@@ -191,11 +191,10 @@ html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset .
  box-shadow:0 0 0 100vmax var(--r6paper,var(--cwn-card));clip-path:inset(0 -100vmax);
 }
 html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] :is(.r6heading,.c153-detail-header){clip-path:inset(0 -100vmax calc(-1*var(--cwn-sp-md)))}
-html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list,
-html[data-cwn][data-c87-image] [data-cwn-world-editor] #world_popup_entries_list:has(>.world_entry){
+html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list{
  background:var(--c87-glass-card)!important;border-color:var(--c87-glass-line)!important;
 }
-html[data-cwn][data-c87-image] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) :is(select,input.text_pole,textarea:not(.select2-search__field),.select2-selection,.menu_button:not(.fa-toggle-on,.fa-toggle-off)),
+html[data-cwn][data-c87-image] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) :is(select:not([name=entryStateSelector]),input.text_pole,textarea:not(.select2-search__field),.select2-selection,.menu_button:not(.fa-toggle-on,.fa-toggle-off)),
 html[data-cwn][data-c87-image] #left-nav-panel.cwn-preset .cwn-preset-filter,
 html[data-cwn][data-c87-image] [data-c115-world] :is(.c115-wi-query,.c115-wi-order){
  background-color:var(--c87-glass-field)!important;border-color:var(--c87-glass-line)!important;

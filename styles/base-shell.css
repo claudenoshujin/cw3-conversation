@@ -1,8 +1,8 @@
 @font-face{font-family:CWN Hanken;src:url("../fonts/hanken-grotesk-latin.woff2") format("woff2");font-display:swap;font-style:normal;font-weight:100 900}
 @font-face{font-family:CWN Newsreader;src:url("../fonts/newsreader-latin.woff2") format("woff2");font-display:swap;font-style:normal;font-weight:200 800}
-/* 暖纸柔墨色板：中区略亮通透（#f7f5f0），侧栏沉半阶（#ece8df），正文温炭墨告别刺眼白底黑字。 */
-html[data-cwn]{--base-bg:#f7f5f0;--base-ink:#22201d;--base-muted:#645f57;--base-line:#e3dfd4;--base-rail:#ece8df;--base-card:#fcfbf8;--base-quote:#ede9df;--base-hover:#e4dfd4;--base-fg:#3b3833;--base-accent:#b85d3d;--cwn-rail-width:294px;}
-html[data-cwn-theme=night]{--base-bg:#1d1c1a;--base-ink:#ece9e1;--base-muted:#a19d92;--base-line:#363430;--base-rail:#242320;--base-card:#2b2a27;--base-quote:#292724;--base-hover:#34322e;--base-fg:#cfcbc0;--base-accent:#d97757}
+/* 官网净白与中性灰阶色板：日间洁净通透（#fcfcfb 页面 / #fff 卡片 / #f5f5f3 侧栏），夜间中性深炭明确分层（#121212 侧栏 → #181818 页面 → #222222 卡片 → #2a2a2a 气泡）。 */
+html[data-cwn]{--base-bg:#fcfcfb;--base-ink:#161615;--base-muted:#666663;--base-line:#e2e2df;--base-rail:#f5f5f3;--base-card:#ffffff;--base-quote:#f0f0ee;--base-hover:#e8e8e5;--base-fg:#2e2e2c;--base-accent:#c6613f;--cwn-rail-width:294px;}
+html[data-cwn-theme=night]{--base-bg:#181818;--base-ink:#f0f0ee;--base-muted:#9b9b98;--base-line:#303030;--base-rail:#121212;--base-card:#222222;--base-quote:#2a2a2a;--base-hover:#313131;--base-fg:#d6d6d4;--base-accent:#d97757}
 /* 字号分级：xs 说明、时间、角标；sm 按钮、输入框、小标题；md 正文、列表；lg 分区标题、聊天输入框；xl 页面标题；2xl 品牌；hero 欢迎语 */
 html[data-cwn]{--cwn-fs-xs:12px;--cwn-fs-sm:13px;--cwn-fs-md:14px;--cwn-fs-lg:16px;--cwn-fs-xl:20px;--cwn-fs-2xl:24px;--cwn-fs-hero:40px}
 /* 间距、控件高度和圆角只用这几档，用法在 docs/DESIGN.md。手机控件高一档，方便点按。 */
@@ -47,7 +47,7 @@ html[data-cwn] #chat>.mes{background:transparent;color:var(--cwn-ink);border:0;b
 html[data-cwn] #chat>.mes .mes_text{color:var(--cwn-ink);font:400 var(--cwn-fs-lg)/1.62 var(--cwn-reading);overflow-wrap:anywhere;}
 html[data-cwn] #chat>.mes[is_user=true] .mes_text{width:fit-content;border-radius:17px;background:var(--cwn-quote);font:400 var(--cwn-fs-md)/1.6 var(--cwn-sans)}
 html[data-cwn] #form_sheld{background:var(--cwn-bg);padding:0 var(--cwn-gutter) 10px}
-html[data-cwn] #send_form{background:var(--cwn-card)!important;color:var(--cwn-ink);border:1px solid color-mix(in oklab,var(--cwn-line) 85%,transparent)!important;box-shadow:0 2px 14px rgb(32 27 18 / .05),0 0 1px rgb(32 27 18 / .06);overflow:visible!important;min-height:54px}
+html[data-cwn] #send_form{background:var(--cwn-card)!important;color:var(--cwn-ink);border:1px solid color-mix(in oklab,var(--cwn-line) 92%,transparent)!important;box-shadow:0 2px 12px rgb(0 0 0 / .04),0 0 1px rgb(0 0 0 / .06);overflow:visible!important;min-height:54px}
 html[data-cwn] #send_textarea{background:transparent!important;color:var(--cwn-ink)!important;border:0!important;box-shadow:none!important;font:400 var(--cwn-fs-lg)/1.4 var(--cwn-sans)}
 html[data-cwn] #send_but,html[data-cwn] #mes_stop,html[data-cwn] #extensionsMenuButton{color:var(--cwn-muted)}
 .cwn-header,.cwn-rail,.cwn-bottom-jump,.cwn-veil{box-sizing:border-box;font-family:var(--cwn-sans);color:var(--cwn-fg)}
@@ -677,7 +677,7 @@ html[data-cwn] .cwn-recent-wrap .cwn-recent-row{display:grid;text-align:start}
 html[data-cwn] .cwn-recent-row .cwn-recent-name{display:block;min-width:0}
 html[data-cwn] .cwn-recent-row .cwn-recent-preview{display:none}
 html[data-cwn] .cwn-recent-wrap button.cwn-recent-more:is(:hover,[aria-expanded=true]){opacity:1;background:color-mix(in oklab,var(--cwn-ink) 10%,var(--cwn-hover))}
-html[data-cwn] .cwn-recent-ops,.cwn-compact{box-sizing:border-box;display:flex;flex-direction:column;gap:1px;position:fixed;z-index:96;border:1px solid var(--cwn-line);box-shadow:0 4px 14px rgba(25,25,18,.09),0 1px 3px rgba(25,25,18,.05);border-radius:var(--cwn-r-md);background:var(--cwn-card);color:var(--cwn-ink);padding:var(--cwn-sp-xs);overscroll-behavior:contain;overflow:auto;width:min(223px,calc(100vw - 18px))}
+html[data-cwn] .cwn-recent-ops,.cwn-compact{box-sizing:border-box;display:flex;flex-direction:column;gap:1px;position:fixed;z-index:96;border:1px solid var(--cwn-line);box-shadow:0 4px 14px rgba(0,0,0,.09),0 1px 3px rgba(0,0,0,.05);border-radius:var(--cwn-r-md);background:var(--cwn-card);color:var(--cwn-ink);padding:var(--cwn-sp-xs);overscroll-behavior:contain;overflow:auto;width:min(223px,calc(100vw - 18px))}
 html[data-cwn] .cwn-recent-ops{width:min(166px,calc(100vw - 22px))}
 html[data-cwn] :is(.cwn-recent-ops,.cwn-compact)>button,html[data-cwn] #chat .cwn-inline>button{box-sizing:border-box;display:flex;align-items:center;gap:var(--cwn-sp-sm);padding:0 var(--cwn-sp-md);min-height:var(--cwn-ctl);flex:none;border:0;border-radius:var(--cwn-r-sm);background:none;box-shadow:none;cursor:pointer;text-align:start;color:inherit;white-space:nowrap;font:460 var(--cwn-fs-md)/1.35 var(--cwn-sans)}
 html[data-cwn] :is(.cwn-recent-ops,.cwn-compact)>button>span:nth-child(2){overflow:hidden;text-overflow:ellipsis}
