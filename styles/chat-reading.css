@@ -90,7 +90,7 @@ html[data-cwn][data-c90][data-cwn-mode] {
  /* 两侧留白至少放得下右边的悬浮按钮，窄窗口里也不压正文。 */
  &[data-cwn-mode=desktop] {--cwn-rail-width:260px;--r90-gutter:calc(var(--cwn-ctl-sm) + 2*var(--cwn-sp-xs))}
  &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome]) #form_sheld{
-   padding-bottom:var(--cwn-sp-md)!important;
+   padding-bottom:calc(var(--cwn-ctl-sm) + 2*var(--cwn-sp-sm))!important; /* 这一行放“+”和“≡” */
    /* 竖排悬浮在对话右侧的空白里。最下面一格固定留给“回到底部”，它出现时另外两个不会跳动。 */
    & .cwn-floor-nav{position:absolute;inset:auto var(--cwn-sp-xs) calc(100% + var(--cwn-sp-md) + var(--cwn-ctl-sm) + var(--cwn-sp-xs)) auto;flex-direction:column;width:var(--cwn-ctl-sm);height:auto;
      &>button:not([hidden]){width:var(--cwn-ctl-sm);min-width:0;padding:0;font-size:0;border:1px solid var(--cwn-line);border-radius:50%;background:var(--cwn-card)}

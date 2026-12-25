@@ -42,6 +42,8 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent}){
    const originGesture=press;
    pop=new AbortController();const scope=pop.signal;focusReturn=from;
    pane=mk('dialog','cwn-floor-pane c91-floor-panel');
+   // 酒馆会把页面上的提示条搬进最上层的 dialog，在这个小面板里会挡住楼层列表；带 closing 的它会跳过。
+   pane.setAttribute('closing','');
    pane.id='cwn-floor-pane';pane.setAttribute('aria-labelledby','c91-floor-title');
    from.setAttribute('aria-expanded','true');from.setAttribute('aria-controls',pane.id);
    const sheet=mk('section','c91-floor-sheet'),top=mk('header','c91-floor-head');
