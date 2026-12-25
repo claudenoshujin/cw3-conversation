@@ -567,7 +567,7 @@ html[data-cwn-theme=night] .cwn-header{color:var(--cwn-ink);}
 .cwn-pile[data-peek] .cwn-pile-piece::before{opacity:0}
 .cwn-clawd{translate:calc(var(--cwn-clawd-rest-x,0px) + var(--cwn-clawd-x,0px)) calc(var(--cwn-clawd-rest-y,0px) + var(--cwn-clawd-y,0px));}
 /* The reference welcome is the Claude prompt; the same native routes remain reachable from the rail. */
-html[data-cwn] #sheld[data-cwn-welcome]>#chat>:is(.welcomePanel,.mes[type="assistant_message"],.mes[type="welcome_prompt"]){display:none!important;}
+html[data-cwn] #sheld>#chat>:is(.welcomePanel,.mes[type="assistant_message"],.mes[type="welcome_prompt"]){display:none!important;}
 html[data-cwn] #sheld[data-cwn-welcome] #qr--bar{display:none!important;}
 html[data-cwn] .cwn-header[data-cwn-welcome-head]>:not(.cwn-toggle,.cwn-temp){display:none!important;}
 html[data-cwn] .cwn-header[data-cwn-welcome-head] .cwn-temp{margin-inline-start:auto;}

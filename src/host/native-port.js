@@ -336,6 +336,18 @@ export function createNativePort(doc, context) {
     return {count:swipes.length,current:swipe_id};
   }
   const busy=()=>doc.body.dataset.generating==='true';
+  // 执行斜杠命令或没连接 API 时，酒馆也会发 GENERATION_STARTED，却不发结束事件；等它标记“生成中”才算真的开始。
+  function onGenerating(fn){
+    let pending=false;
+    const begin=()=>{if(pending&&busy()){pending=false;fn();}};
+    const off=subscribe(['GENERATION_STARTED'],(type,_,dry)=>{
+      if(dry===true)return;
+      pending=!['quiet','impersonate'].includes(type);begin();
+    });
+    const watch=new doc.defaultView.MutationObserver(begin);
+    watch.observe(doc.body,{attributes:true,attributeFilter:['data-generating']});
+    return ()=>{off();watch.disconnect();};
+  }
   let swipePending=false;
   const swipeAvailable=()=>!swipePending&&context().swipe.state()==='none';
   async function swipe(row,direction,event){
@@ -446,7 +458,8 @@ export function createNativePort(doc, context) {
       if(groupId||String(i)!==characterId)await selectCharacterById(i);
       return true;
     },
-    welcomeState:()=>({show:canTemporary()&&!context().chat.some(m=>m.is_user),person:context().name1}),
+    // 欢迎页只容得下酒馆自己的开场提示；有了别的消息就按普通对话显示，免得叠在问候语下面。
+    welcomeState:()=>({show:canTemporary()&&context().chat.every(m=>!m.is_user&&/^(welcome|assistant)/.test(m.extra?.type)),person:context().name1}),
     canTemporary,
     // 和酒馆自己的判断一致：没选角色，当前名字是内置的 Assistant。
     inTemporary:()=>canTemporary()&&context().name2==='Assistant',
@@ -494,7 +507,7 @@ export function createNativePort(doc, context) {
       }
     },
     drawer, subscribe, info, drawerPanel: key => by(endpoint[key]).querySelector(':scope > .drawer-content'),
-    isBusy: busy, nativeHistory, atLast: recentRow,
+    isBusy: busy, onGenerating, nativeHistory, atLast: recentRow,
     nativeNew: () => invoke(by('option_start_new_chat'), '#option_start_new_chat'),
   };
 }

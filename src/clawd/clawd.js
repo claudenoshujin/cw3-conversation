@@ -21,7 +21,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
  const passive=()=>root.dataset.cwnMotion==='off'||systemMotion.matches;
  let scrollPaused=false,scrollHidden=false,disposed=false,state='',playTimer=0,sleepTimer=0;
  let letterPending=false,slumped=false;
- let generation=null,sitTimer=0,writing='',ambientClip=false,bonkFx=null;
+ let generation=null,sitTimer=0,writing='',composing=false,ambientClip=false,bonkFx=null;
  const active=()=>!disposed&&!passive()&&!doc.hidden&&!scrollHidden&&!root.hasAttribute('data-cwn-no-pet');
  const activeFx=new Set(),bonkMs={poke1Shy:1100,poke2:700,stompSlap:700,rage:1500};
  function trackFx(fx,node){
@@ -205,11 +205,12 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    play(outcome+(seated()?'Held':''),times[outcome]);
  }
  const cleanup=[
-   port.subscribe(['GENERATION_STARTED'],(type,_,dry)=>{
-     if(dry===true||['quiet','impersonate'].includes(type))return;
+   // 真正开始生成时输入框已经清空，先记下发送前是不是在打字。
+   port.subscribe(['GENERATION_STARTED'],()=>{composing=state==='compose';}),
+   port.onGenerating(()=>{
      generation=snapshot();writing='write';win.clearTimeout(sitTimer);
      if(!pointer.busy()&&active()){
-       if(halloween()&&state==='compose')writing=pile?.riders()?'writeSendQuiet':'writeSend';
+       if(halloween()&&composing)writing=pile?.riders()?'writeSendQuiet':'writeSend';
        resume();
      }
      sitTimer=win.setTimeout(()=>{writing='sitWrite';if(active()&&!pointer.busy())resume();},12000);

@@ -7,8 +7,7 @@ export function makeGenerationClock({doc,win,port}){
    badge.textContent=elapsed();
    tick=win.setTimeout(refresh,200);
  }
- function open(type,_,dry){
-   if(dry||['quiet','impersonate'].includes(type))return;
+ function open(){
    remove();start=win.performance.now();badge=doc.createElement('output');
    badge.className='cwn-generation-clock';badge.setAttribute('aria-hidden','true');
    doc.body.append(badge);refresh();
@@ -22,7 +21,7 @@ export function makeGenerationClock({doc,win,port}){
  function setting(on){
    off.forEach(fn=>fn());off=[];remove();
    if(on)off=[
-     port.subscribe(['GENERATION_STARTED'],open),
+     port.onGenerating(open),
      port.subscribe(['GENERATION_STOPPED','GENERATION_ENDED'],finish),
      port.subscribe(['CHAT_CHANGED'],remove),
    ];

@@ -2460,6 +2460,39 @@ test('clawd-pile: free drag height, mid-air catch shake, small-small & small-big
   }
 });
 
+test('native-port: 命令和没连 API 不算开始生成，欢迎页只留给开场提示', () => {
+  const { doc, win } = createFakeDom();
+  let began = 0, marked, handler;
+  win.MutationObserver = class { constructor(cb) { marked = cb; } observe() {} disconnect() {} };
+  const ctx = {
+    chat: [], characterId: undefined, name1: 'User', eventTypes: { GENERATION_STARTED: 'g' },
+    eventSource: { on: (_, fn) => { handler = fn; }, removeListener() {} },
+  };
+  const port = createNativePort(doc, () => ctx);
+  port.onGenerating(() => began++);
+  const mark = on => { if (on) doc.body.dataset.generating = 'true'; else delete doc.body.dataset.generating; marked(); };
+
+  handler('normal', null, false);
+  assert.equal(began, 0, '斜杠命令只发开始事件，不算生成');
+  handler('normal', null, false); mark(true);
+  assert.equal(began, 1, '酒馆标记生成中才开始');
+  marked();
+  assert.equal(began, 1, '重复标记不重复开始');
+  mark(false); handler('normal', null, false); handler('normal', null, true); mark(true);
+  assert.equal(began, 2, '计算 Token 的试算不冲掉真正的生成');
+  mark(false); handler('normal', null, false); handler('quiet', null, false); mark(true);
+  assert.equal(began, 2, '后台生成不算');
+  handler('normal', null, false);
+  assert.equal(began, 3, '群聊里已经在生成时立即开始');
+
+  const show = (...chat) => { ctx.chat = chat; return port.welcomeState().show; };
+  assert.equal(show(), true);
+  assert.equal(show({ extra: { type: 'assistant_message' } }, { extra: { type: 'welcome_prompt' } }), true);
+  assert.equal(show({ extra: { type: 'assistant_note' } }), true, '刚开的临时聊天');
+  assert.equal(show({ extra: { type: 'welcome_prompt' } }, { extra: {} }), false, '有了真正的消息就离开欢迎页');
+  assert.equal(show({ is_user: true, extra: {} }), false);
+});
+
 test('clawd & clawd-pointer: mid-air catch recoil, bonk guards during generation/drag/reduced-motion, ride.collide on fast flight, and held cleanup', () => {
   const { doc, win } = createFakeDom();
   let clock = 1000, nextTimer = 1, nextRaf = 1;
@@ -2509,6 +2542,7 @@ test('clawd & clawd-pointer: mid-air catch recoil, bonk guards during generation
       for (const ev of events) { if (!bus.has(ev)) bus.set(ev, []); bus.get(ev).push(fn); }
       return () => {};
     },
+    onGenerating: fn => port.subscribe(['generating'], fn),
   };
   const emit = (ev, ...args) => { for (const fn of bus.get(ev) ?? []) fn(...args); };
   const owned = new Set();
@@ -2525,6 +2559,8 @@ test('clawd & clawd-pointer: mid-air catch recoil, bonk guards during generation
 
   // 2. bonk 绝不打断生成态
   emit('GENERATION_STARTED', 'normal', null, false);
+  assert.notEqual(clawd.button.dataset.clawdClip, 'write', '斜杠命令不会真的生成，不写字');
+  emit('generating');
   assert.equal(clawd.button.dataset.clawdClip, 'write');
   const rigBeforeGen = rigFx.length, starBeforeGen = starFx.length;
   clawd.bonk({ dir: -1, speed: 1.0 });
@@ -2671,7 +2707,7 @@ test('clawd & clawd-pointer: flight survives pet star mutations and ground-only 
     }
     target?.addEventListener?.(type, fn, opts);
   };
-  const port = { isBusy: () => false, context: () => ({ chat: [] }), subscribe: () => () => {} };
+  const port = { isBusy: () => false, context: () => ({ chat: [] }), subscribe: () => () => {}, onGenerating: () => () => {} };
   const owned = new Set();
   const clawd = mountClawd({ doc, win, form, textarea, port, listen, owned, root: doc.documentElement, chat, header, rail });
   clawd.setPile({
