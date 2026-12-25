@@ -5,12 +5,9 @@
 **A calm, Claude-inspired UI extension for SillyTavern — complete with an interactive Clawd desktop mascot.**
 
 <p>
-  <img alt="Version 3.0.0-preview.191" src="https://img.shields.io/badge/Version-3.0.0--preview.191-C6613F?style=flat-square&labelColor=262624" />
-  <img alt="SillyTavern UI Extension" src="https://img.shields.io/badge/For-SillyTavern%20UI%20Extension-D97757?style=flat-square&labelColor=262624" />
-  <img alt="Native ESM No Build" src="https://img.shields.io/badge/Runtime-Native%20ESM%20%C2%B7%20No%20Build-5E5D59?style=flat-square&labelColor=262624" />
-  <img alt="Host Untouched" src="https://img.shields.io/badge/Host-Untouched%20%C2%B7%20Clean%20Rollback-4F6F52?style=flat-square&labelColor=262624" />
-  <img alt="Themes" src="https://img.shields.io/badge/Themes-Official%20%C2%B7%20Plain%20%C2%B7%20Noel-8C4A32?style=flat-square&labelColor=262624" />
-  <a href="LICENSE"><img alt="License GPL-3.0-only" src="https://img.shields.io/badge/License-GPL--3.0--only-3D3D3A?style=flat-square&labelColor=262624" /></a>
+  <img alt="Version 3.0.0-preview.191" src="https://img.shields.io/badge/Version-3.0.0--preview.191-C6613F?style=flat&labelColor=F0EEE6" />
+  <img alt="For SillyTavern" src="https://img.shields.io/badge/For-SillyTavern-5E5D59?style=flat&labelColor=F0EEE6" />
+  <a href="LICENSE"><img alt="License GPL-3.0-only" src="https://img.shields.io/badge/License-GPL--3.0--only-5E5D59?style=flat&labelColor=F0EEE6" /></a>
 </p>
 
 [简体中文](README.md) | English | [Release Notes (Chinese)](NOTICE.md)
