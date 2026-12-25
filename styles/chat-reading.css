@@ -11,9 +11,9 @@ html[data-cwn][data-cwn-mode=mobile] #sheld #chat{
     &>.mesAvatarWrapper,&>.mesAvatarWrapper :is(.avatar,img){width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important}
     &>.mes_block{min-width:0;margin-inline:0!important;gap:var(--cwn-sp-xs)!important}
     &>.mes_block>.mes_text{box-sizing:border-box;max-width:95%!important;line-height:1.65!important;border-radius:24px;padding:10px 17px!important}
-    &>.mes_block>.ch_name{gap:var(--cwn-sp-sm)!important;height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-xs) 0 0;margin:0}
+    &>.mes_block>.ch_name{gap:var(--cwn-sp-xs)!important;height:var(--cwn-ctl-sm);padding:0;margin:0}
     &>.mes_block>.ch_name .timestamp{font:400 var(--cwn-fs-xs)/15px var(--read-face)!important;color:var(--cwn-muted)}
-    &>.mes_block>.ch_name>.mes_buttons{padding:0;margin-inline:0!important;gap:var(--cwn-sp-xs);align-items:center}
+    &>.mes_block>.ch_name>.mes_buttons{padding:0;margin-inline:0 -8.5px!important;gap:var(--cwn-sp-xs);align-items:center}
     &>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint){font-size:0!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--cwn-ctl-sm)!important;height:var(--cwn-ctl-sm)!important;margin:0;padding:0;color:var(--cwn-muted);filter:none;opacity:1}
     &>.mes_block>.ch_name>.mes_buttons>.mes_edit{order:-1}
     &>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint)::before{content:"";width:15px;height:15px;background:currentColor;mask:var(--cwn-action-glyph) center/contain no-repeat}

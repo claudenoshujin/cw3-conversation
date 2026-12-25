@@ -391,8 +391,6 @@ html[data-cwn] #cwn-rail .cwn-recent-wrap .cwn-history-face>img{position:absolut
 html[data-cwn] #cwn-rail .cwn-history-face>img:not(:only-child){clip-path:inset(0 50% 0 0)}
 html[data-cwn] #cwn-rail .cwn-recent-wrap .cwn-history-face{grid-template-columns:1fr}
 html[data-cwn] #cwn-rail .cwn-recent-group{font:500 var(--cwn-fs-xs)/1.4 var(--cwn-sans);margin:0 0 var(--cwn-sp-xs);padding:0 var(--cwn-rail-pad)}
-/* 带触屏的电脑用手指点时没有悬停，“⋯”要一直显示。 */
-@media(hover:hover) and (not (any-pointer:coarse)){html[data-cwn-mode=desktop] #cwn-rail .cwn-recent-wrap .cwn-recent-more{opacity:0;color:var(--cwn-muted);transition:opacity var(--cwn-dur-fast) var(--cwn-ease),background-color var(--cwn-dur-fast) var(--cwn-ease)}html[data-cwn-mode=desktop] #cwn-rail .cwn-recent-wrap:is(:hover,:focus-within) .cwn-recent-more,html[data-cwn-mode=desktop] #cwn-rail .cwn-recent-wrap .cwn-recent-more[aria-expanded=true]{opacity:1}}
 html[data-cwn] #cwn-rail .cwn-recent-name{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.mes_text{font-size:calc(16px * var(--fontScale,1))!important;font-weight:var(--cwn-weight,400)!important}
 html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.mes_text>p:last-child{margin-bottom:0!important}
@@ -427,9 +425,9 @@ html[data-cwn-mode=desktop] #sheld:not([data-cwn-welcome])>#chat{padding-bottom:
 html[data-cwn-mode=desktop] #cwn-rail button.cwn-search:after{content:'Ctrl K';font:var(--cwn-fs-xs) var(--cwn-sans);color:var(--cwn-muted);margin-left:auto}
 html[data-cwn] #sheld #chat .mes>.mes_block>.ch_name .name_text{font-weight:600;max-width:min(65%,28em);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:4px!important}
-html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name{order:2;display:flex;align-items:center!important;justify-content:flex-end!important;gap:var(--cwn-sp-md);padding-inline-end:var(--cwn-sp-md);height:auto;min-height:var(--cwn-ctl-sm);flex-wrap:nowrap}
+html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name{order:2;display:flex;align-items:center!important;justify-content:flex-end!important;gap:var(--cwn-sp-sm);height:auto;min-height:var(--cwn-ctl-sm);flex-wrap:nowrap}
 html[data-cwn] #sheld #chat>.mes[is_user=true]>.mes_block>.ch_name .name_text{display:none!important}
-html[data-cwn] #sheld #chat>.mes[is_user=true]>.mes_block>.ch_name .mes_buttons{display:flex;align-items:center;gap:var(--cwn-sp-xs);padding:0;margin-inline:0!important;position:relative;inset:auto}
+html[data-cwn] #sheld #chat>.mes[is_user=true]>.mes_block>.ch_name .mes_buttons{display:flex;align-items:center;gap:var(--cwn-sp-xs);padding:0;margin-inline:0 calc((16px - var(--cwn-ctl-sm))/2)!important;position:relative;inset:auto}
 html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint){font-size:0!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);margin:0;padding:0;border-radius:var(--cwn-r-sm);color:var(--cwn-muted);filter:none;opacity:.85;transition:background-color var(--cwn-dur-fast) var(--cwn-ease),color var(--cwn-dur-fast) var(--cwn-ease),opacity var(--cwn-dur-fast) var(--cwn-ease)}
 html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint):hover{background:var(--cwn-hover);color:var(--cwn-ink);opacity:1}
 html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint)::before{content:"";width:16px;height:16px;background:currentColor;mask:var(--cwn-action-glyph) center/contain no-repeat}
