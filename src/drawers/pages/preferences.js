@@ -1,4 +1,5 @@
 import {COLOR_LIST,colorOK} from '../../core/prefs.js';
+import {slideMark} from '../../core/motion.js';
 
 export function mountPreferences(kit){
  const {by,many,doc,win,panel,nav,host,phone,root,prefs,changePref,reset,registerCleanup,heading,D,btn,choice,filter,el,on,watch,cols,section,borrow,row,tab,switcher,field,resolveButton,trackLocal}=kit;
@@ -14,6 +15,8 @@ export function mountPreferences(kit){
    if(i===active)return;
    reset();
    render(i);panel.scrollTop=0;
+   const links=many(nav,'.r6subnav button');
+   for(const mark of ['::before','::after'])slideMark(links[active],links[i],mark);
    root.querySelector('.c113-pref-title')?.focus({preventScroll:true});
   }
 

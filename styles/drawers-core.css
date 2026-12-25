@@ -151,7 +151,7 @@ html[data-cwn] .r6subnav{display:grid;margin-top:var(--cwn-sp-xs);padding-left:c
 html[data-cwn] .cwn-preset-side-link[aria-current]:has(+.r6subnav){font-weight:600}
 html[data-cwn] .cwn-preset-side-link:has(+.r6subnav)::before{display:none}
 html[data-cwn] .r6subnav button{background:none;text-align:left;min-height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-sm);border:0;border-radius:var(--cwn-r-sm);color:inherit;font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)}
-html[data-cwn] .r6subnav button:is(.on,:hover){background:var(--cwn-hover)}
+html[data-cwn] .r6subnav button:hover{background:var(--cwn-hover)}
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  --r6paper:var(--cwn-card);--r6base:var(--cwn-bg);--r6ink:var(--cwn-ink);--muted:var(--cwn-muted);--edge:color-mix(in oklab,var(--cwn-line) 90%,var(--cwn-ink));--hair:var(--cwn-line);--field:var(--cwn-card);--r6hi:var(--cwn-hover);--r6accent:var(--cwn-accent);
  color:var(--r6ink)!important;background:var(--r6paper)!important;box-sizing:border-box!important;padding:0!important;border:0!important;border-radius:0 var(--cwn-r-lg) var(--cwn-r-lg) 0!important;box-shadow:none!important;overflow:auto!important;overscroll-behavior:contain;

@@ -1500,7 +1500,7 @@ test('motion: leave and slideMark respect the shared duration and never strand a
       finish: () => finish(),
       remove() { this.removed++; },
       getBoundingClientRect: () => ({ left: 10, top: 0, width: 20, height: 10 }),
-      ownerDocument: { defaultView: { getComputedStyle: () => ({ getPropertyValue: (k) => (k === '--cwn-dur' ? duration : 'ease') }) } },
+      ownerDocument: { defaultView: { getComputedStyle: () => ({ getPropertyValue: (k) => ({ '--cwn-dur': duration, '--cwn-dur-fast': duration === '0ms' ? '0ms' : '120ms' }[k] ?? 'ease') }) } },
       animate(frames, options) {
         calls.push(options);
         return { finished: new Promise((resolve) => { finish = resolve; }) };
@@ -1529,6 +1529,7 @@ test('motion: leave and slideMark respect the shared duration and never strand a
   assert.equal(tab.calls.length, 0, '首次显示和点当前项不播放');
   slideMark(make('200ms'), tab);
   assert.equal(tab.calls[0].pseudoElement, '::before');
+  assert.equal(tab.calls[0].duration, 120, '切换选中项用快档');
 });
 
 test('motion: fold switches state at once, resumes from the current height and cleans up', async () => {
