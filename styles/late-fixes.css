@@ -52,10 +52,6 @@ html[data-cwn-mode=mobile] :is(#sheld,.cwn-header)[data-cwn-rail-shift]{clip-pat
 /* Keep exactly one copy action when the CW code toolbar is mounted. */
 html[data-cwn] #chat>.mes .mes_text>pre>.cwn-code-head~code>i.code-copy{display:none!important}
 /* R109: no misleading send affordance when ST explicitly reports no connection. */
-html[data-cwn] #sheld #send_form .c109-offline {display:none;}
-html[data-cwn] #sheld #form_sheld #send_form.no-connection:not([data-cwn-busy]) #rightSendForm>.c109-offline{
- display:inline-flex;align-items:center;justify-content:center;min-width:var(--cwn-ctl);height:var(--cwn-ctl);cursor:pointer;color:var(--cwn-ink);font:500 var(--cwn-fs-xs)/1 system-ui;
- padding:0 var(--cwn-sp-sm);border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:18px;background:transparent;box-sizing:border-box;}
 html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form.no-connection #rightSendForm #send_but.displayNone{display:none!important}
 html[data-cwn] #sheld[data-cwn-welcome] .cwn-floor-nav{display:none!important}
 html[data-cwn] #sheld #form_sheld{background-color:transparent!important}
