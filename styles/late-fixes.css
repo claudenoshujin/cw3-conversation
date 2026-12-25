@@ -361,7 +361,7 @@ html[data-cwn] #top-settings-holder #WorldInfo .bai-bai-wi-search-replace-panel{
 html[data-cwn][data-cwn-mode=mobile] #top-settings-holder #WorldInfo{
  & .bai-bai-wi-search-replace-panel{margin-top:var(--cwn-sp-md)!important}
  & #world_popup small[data-i18n=or]{display:none}
- /* 柏宝箱给开关留的列只有 20px，双段开关会被裁掉。 */
+ /* 柏宝箱给开关留的列只有 20px，开关会被裁掉。 */
  & .bai-bai-wi-mobile-header-grid{grid-template-columns:minmax(0,1fr) 46px var(--cwn-sw-w)!important}
 }
 /* 正则页的按钮有的有框有的没有，高度也不一，统一成小号按钮。 */
