@@ -159,7 +159,7 @@ html[data-cwn] #right-nav-panel[data-c114-creation] :is(#form_create,#rm_group_c
 .cwn-r86-page.c114-bg-bulk .r6photo{display:none!important}
 .cwn-r86-page #rm_print_characters_block.bulk_select .character_select:has(.bulk_select_checkbox:checked),.cwn-r86-page.c114-bg-bulk .folder-group-selected{outline:2px solid currentColor;outline-offset:-2px}
 body.charListGrid .r6-characters #rm_print_characters_block{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))!important}
-body.charListGrid .r6-characters #rm_print_characters_block>:is(.character_select,.group_select){gap:6px!important;justify-items:start;align-items:center}
+body.charListGrid .r6-characters #rm_print_characters_block>:is(.character_select,.group_select,.bogus_folder_select){gap:6px!important;justify-items:start;align-items:center}
 
 html[data-cwn] #right-nav-panel[data-c114-creation] .cwn-r86-page .c114-creation-surface>.r6card{padding:0;border:0;background:none}
 html[data-cwn] .cwn-r86-page .c114-creation-surface #rm_ch_create_block{margin:0}

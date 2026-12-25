@@ -65,17 +65,28 @@ export function mountNoel({doc,port,lane,prefs,welcome,dressPile}){
   delete root.dataset.cwNoelIcons;delete root.dataset.cwNoelMid;delete root.dataset.cwNoel;delete root.dataset.cwNoelClawd;
  }
  function mount(){
-  const led=icon('nv95-led-host'),snow=icon('nv95-snow'),holly=icon('nv95-holly');
+  const led=icon('nv95-led-host'),snow=icon('nv95-snow'),snowCap=icon('nv95-snow-cap'),holly=icon('nv95-holly');
   const bow=icon('nv95-cover-bow'),issue=icon('nv95-cover-issue'),letter=create('span','nv95-cover-greeting'),caption=icon('nv95-cover-caption');
 
-  // 雪花只落在左右两侧 12% 以内，正文在它上层：[离边百分比, 静止时的高度, 大小]。
-  const flakes=[[3,15,16],[7,21,12],[12,19,13],[5,26,20],[1,32,12],[8,69,15],[2,74,13],[10,50,17],[3,88,14],[4,32,16],[1,40,12],[9,45,19],[11,68,13],[2,56,14],[6,14,12],[3,80,18],[8,90,13],[12,24,15]];
-  for(const [i,[x,y,size]] of flakes.entries()){
-   const bit=create('i','');bit.style.setProperty(i<flakes.length/2?'right':'left',x+'%');bit.style.top=y+'%';bit.style.setProperty('--n179-size',size+'px');bit.style.setProperty('--drift',(25+i%6*3)+'s');bit.style.setProperty('--lead',-(i*7%31)+'s');snow.append(bit);
+  // 雪花只落在左右两侧 12% 以内，正文在它上层：[离边百分比, 静止高度, 大小, 是否细晶雪花]。
+  const flakes=[
+   [2.5,14,5.5,0],[6.5,22,12,1],[11,18,4.5,0],[4.5,29,6.5,0],[1.5,38,11,1],[8.5,64,5,0],[2,73,13.5,1],[10,48,6,0],[3.5,85,4.5,0],[7.5,80,11.5,1],[12,34,5,0],
+   [3,17,5,0],[8,27,13,1],[1.5,42,6,0],[9.5,52,4.5,0],[4.5,61,11.5,1],[11.5,70,5.5,0],[2.5,79,6.5,0],[6,12,11,1],[10.5,88,4.5,0],[5,45,5.5,0],[12,24,12,1]
+  ];
+  for(const [i,[x,y,size,crystal]] of flakes.entries()){
+   const bit=create('i',crystal?'nv95-crystal':'');
+   bit.style.setProperty(i<flakes.length/2?'right':'left',x+'%');
+   bit.style.top=y+'%';
+   bit.style.setProperty('--n179-size',size+'px');
+   bit.style.setProperty('--drift',(19+i%7*3)+'s');
+   bit.style.setProperty('--lead',-(i*5%29)+'s');
+   bit.style.setProperty('--sway',(i%2?1:-1)*(7+i%4*3)+'px');
+   snow.append(bit);
   }
   led.append(icon('v95-wire'));header.append(led);sheld.prepend(snow);
+  doc.getElementById('send_form')?.prepend(snowCap);
   doc.querySelector('#cwn-rail .cwn-brand-label')?.append(holly);
-  return {led,snow,holly,bow,issue,letter,caption};
+  return {led,snow,snowCap,holly,bow,issue,letter,caption};
  }
  function apply(){
   if(!prefs.get('noel')){clear();stopLink();return;}
@@ -95,8 +106,10 @@ export function mountNoel({doc,port,lane,prefs,welcome,dressPile}){
   if(active.led.dataset.noelLights!==lights)active.led.dataset.noelLights=lights;
   if(root.dataset.cwNoelMid!==mid)root.dataset.cwNoelMid=mid;
   root.toggleAttribute('data-cw-noel-icons',prefs.get('noelIcons'));
+  if(active.snowCap&&!active.snowCap.isConnected)doc.getElementById('send_form')?.prepend(active.snowCap);
   active.snow.dataset.drift=prefs.get('noelDrift');
   active.snow.hidden=!prefs.get('noelSnow');
+  if(active.snowCap)active.snowCap.hidden=!prefs.get('noelSnow');
   paintWelcome();
   syncFolio();
  }

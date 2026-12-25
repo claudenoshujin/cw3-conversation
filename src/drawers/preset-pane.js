@@ -250,6 +250,104 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    }
    path.forEach(n=>n.setAttribute('data-cwn-preset-path',''));
  }
+ const paramRestores=[];
+ function setupPresetParams(){
+   const box=panel.querySelector('#range_block_openai');
+   if(!box)return;
+   const lease=(node,dest)=>{
+     if(!node||node.parentElement!==box)return false;
+     const anchor=doc.createComment('cwn-param');
+     node.before(anchor);dest.append(node);
+     paramRestores.push(()=>{if(anchor.parentNode)anchor.replaceWith(node);});
+     return true;
+   };
+   const makeSect=(titleText,cls='')=>{
+     const sect=make('section','cwn-param-sect'+(cls?' '+cls:''));
+     sect.append(make('h4','cwn-param-head',titleText));
+     const card=make('div','cwn-param-card');
+     sect.append(card);
+     paramRestores.push(()=>sect.remove());
+     return {sect,card};
+   };
+   const unlockCb=box.querySelector('#oai_max_context_unlocked');
+   const unlockBlock=unlockCb?.closest('#range_block_openai > .range-block');
+   const ctxBlock=box.querySelector('#openai_max_context')?.closest('#range_block_openai > .range-block');
+   const maxTokBlock=box.querySelector('#openai_max_tokens')?.closest('#range_block_openai > .range-block');
+   const swipesBlock=box.querySelector('#n_openai')?.closest('#range_block_openai > .range-block');
+   const streamBlock=box.querySelector('#stream_toggle')?.closest('#range_block_openai > .range-block');
+   const seedBlock=box.querySelector('#seed_openai')?.closest('#range_block_openai > .range-block');
+   const hr=box.querySelector(':scope > hr');
+   const preHr=[];
+   if(hr){
+     for(let n=box.firstElementChild;n&&n!==hr;n=n.nextElementSibling){
+       if(![unlockBlock,ctxBlock,maxTokBlock,swipesBlock].includes(n))preHr.push(n);
+     }
+   }
+   const samplers=[...box.querySelectorAll(':scope > .range-block')].filter(b=>b!==ctxBlock&&b.querySelector(':scope > .range-block-range-and-counter'));
+   const drawers=[...box.querySelectorAll(':scope > .inline-drawer')];
+
+   // 卡片 1：上下文与回复长度
+   const s1=makeSect('上下文与回复长度','cwn-param-context');
+   if(ctxBlock){
+     ctxBlock.classList.add('cwn-param-ctx');
+     paramRestores.push(()=>ctxBlock.classList.remove('cwn-param-ctx'));
+     lease(ctxBlock,s1.card);
+     if(unlockCb&&unlockBlock){
+       unlockBlock.setAttribute('data-cwn-param-merged','');
+       paramRestores.push(()=>unlockBlock.removeAttribute('data-cwn-param-merged'));
+       const seg=make('div','cwn-unlock-seg');
+       seg.setAttribute('role','group');seg.setAttribute('aria-label','上下文上限模式');
+       const bStd=button('','标准上限',()=>{if(unlockCb.checked)unlockCb.click();syncUnlock();});
+       const bUnl=button('','不限上限',()=>{if(!unlockCb.checked)unlockCb.click();syncUnlock();});
+       seg.append(bStd,bUnl);
+       const hintText=unlockBlock.querySelector('.toggle-description')?.textContent.trim()||'移除上下文滑块的最大值限制';
+       const hint=make('div','cwn-unlock-hint',hintText);
+       const syncUnlock=()=>{
+         const on=Boolean(unlockCb.checked);
+         bStd.classList.toggle('on',!on);bStd.setAttribute('aria-pressed',String(!on));
+         bUnl.classList.toggle('on',on);bUnl.setAttribute('aria-pressed',String(on));
+       };
+       ctxBlock.querySelector(':scope > .range-block-title')?.after(seg);
+       ctxBlock.append(hint);
+       paramRestores.push(()=>{seg.remove();hint.remove();});
+       unlockCb.addEventListener('change',syncUnlock,{signal:active});
+       panel.addEventListener('change',syncUnlock,{signal:active});
+       const ctxSlider=ctxBlock.querySelector('#openai_max_context');
+       if(ctxSlider){
+         const obs=new win.MutationObserver(syncUnlock);
+         obs.observe(ctxSlider,{attributes:true,attributeFilter:['max']});
+         paramRestores.push(()=>obs.disconnect());
+       }
+       syncUnlock();
+     }
+   }
+   if(maxTokBlock||swipesBlock){
+     const pair=make('div','cwn-param-pair');
+     s1.card.append(pair);
+     lease(maxTokBlock,pair);
+     lease(swipesBlock,pair);
+   }
+   for(const extra of preHr)lease(extra,s1.card);
+
+   // 卡片 2：输出与采样
+   const s2=makeSect('输出与采样','cwn-param-sampling');
+   lease(streamBlock,s2.card);
+   if(samplers.length){
+     const grid=make('div','cwn-param-samplers');
+     s2.card.append(grid);
+     for(const sp of samplers)lease(sp,grid);
+   }
+   lease(seedBlock,s2.card);
+
+   // 卡片 3：提示词编辑
+   const s3=drawers.length?makeSect('提示词快捷编辑','cwn-param-drawers'):null;
+   if(s3)for(const d of drawers)lease(d,s3.card);
+
+   box.prepend(s1.sect,s2.sect,...(s3?[s3.sect]:[]));
+   box.setAttribute('data-cwn-param-grouped','');
+   paramRestores.push(()=>box.removeAttribute('data-cwn-param-grouped'));
+ }
+ setupPresetParams();
  bindPath();panel.classList.add('cwn-preset');
  function change(mode){
    panel.dataset.cwnPreset=mode;
@@ -301,7 +399,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    e.preventDefault();
  },{signal:active});
  change(noPrompts()?'parameters':'prompts');
- return ()=>{chromeMode.disconnect();changeList.disconnect();cancelHold();sheet.remove();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
+ return ()=>{for(let i=paramRestores.length-1;i>=0;i--)paramRestores[i]();chromeMode.disconnect();changeList.disconnect();cancelHold();sheet.remove();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
    for(const node of blocked)node.inert=false;
    if(blocked.length){panel.removeAttribute('aria-modal');panel.removeAttribute('role');panel.removeAttribute('aria-label');}
    if(blocked.length)restoreFocus.focus({preventScroll:true});panel.classList.remove('cwn-preset');delete panel.dataset.cwnPreset;

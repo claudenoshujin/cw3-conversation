@@ -2,6 +2,7 @@ import {installClawdPointer} from './clawd-pointer.js';
 import {createIdleBlink} from './clawd-idle-blink.js';
 import {createAmbient} from './clawd-ambient.js';
 import {bindRhythm} from './clawd-rhythm.js';
+import {pauseIdleArt} from './clawd-scroll.js';
 export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,header,rail}){
  const style=doc.createElement('link');style.rel='stylesheet';style.href=new URL('./clawd-art.css',import.meta.url);doc.head.append(style);owned.add(style);
  const button=doc.createElement('button');button.type='button';button.className='cwn-clawd';button.title='Clawd';button.setAttribute('aria-label','Clawd');
@@ -117,6 +118,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
      fx.oncancel=fx.onfinish=()=>{piece.remove();owned.delete(piece);};
    }
  }
+ function syncScrollArt(){button.toggleAttribute('data-cwn-scroll-pause',pauseIdleArt(scrollPaused,state));}
  function play(next,ms=0,end=resume){
    if(disposed)return;
    if(next!==state){
@@ -130,6 +132,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
      }else if(!directional)button.removeAttribute('data-mirror');
      rhythm.reset();ambient.cancel();ambientClip=false;
      state=next;
+     syncScrollArt();
      if(next)button.dataset.clawdClip=next;else delete button.dataset.clawdClip;
      // 第一次做动作时才加载，不占首屏。
      if(next&&active())load('reaction');
@@ -264,14 +267,15 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
  function setScrollState(paused,hidden){
    if(scrollPaused===paused&&scrollHidden===hidden)return;
    scrollPaused=paused;scrollHidden=hidden;
-   button.toggleAttribute('data-cwn-scroll-pause',paused);
+   syncScrollArt();
    button.toggleAttribute('data-cwn-scroll-hidden',hidden);
    pointer.suspend(hidden||root.hasAttribute('data-cwn-no-pet'));
    if(hidden)cancelFx();
    idleBlink.update();ambient.schedule();
    if(hidden||!active()){if(state==='peek'||ambientClip)play('');return;}
    if(paused){
-     if(!generation&&!pointer.busy()&&!seated()&&(!state||ambientClip||state==='peekOut'))play('peek');
+     // Keep the full resting pose while reading; do not duck behind the composer.
+     if(ambientClip&&!pointer.busy())resume();
    }else{
      if(state==='peek')play('peekOut',600);
      else if(generation&&!state)resume();

@@ -93,7 +93,8 @@ html[data-cwn][data-c90][data-cwn-mode] {
  &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome]) #form_sheld{
    padding-bottom:calc(var(--cwn-ctl-sm) + 2*var(--cwn-sp-sm))!important; /* 这一行放“+”和“≡” */
  }
- &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome])>#chat{padding-bottom:40px!important}
+ &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome])>#chat{padding-bottom:46px!important}
+ &:not([data-c87-image]) body #sheld:not([data-cwn-welcome])>#chat{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%)}
  /* 手机右侧空白窄，按钮收小贴边，点按范围另外撑大；整列抬高，让开小 Clawd 和最后一条消息的翻页箭头。 */
  &[data-cwn-mode=mobile] body #sheld:not([data-cwn-welcome]){
    &>#chat{padding-bottom:48px!important}

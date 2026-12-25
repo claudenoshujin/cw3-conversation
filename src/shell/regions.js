@@ -306,9 +306,10 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
             onBonk: clawd.bonk,
           });
           clawd.setPile(pile.ride);
+          pile.setReading(petScroll.state().paused && !petScroll.state().hidden);
         }).catch(() => win.toastr.warning('Clawd companions could not load.'));
       };
-      renderClawdScroll = (paused, hidden) => { clawd.setScrollState(paused, hidden); pile?.setSuspended(hidden); pile?.peek(paused && !hidden); };
+      renderClawdScroll = (paused, hidden) => { clawd.setScrollState(paused, hidden); pile?.setSuspended(hidden); pile?.setReading(paused && !hidden); };
       const { paused, hidden } = petScroll.state();
       renderClawdScroll(paused, hidden);
       appearance.setClawdHooks({ setCostume: clawd.setCostume, setMotion: clawd.setMotion, updatePile });

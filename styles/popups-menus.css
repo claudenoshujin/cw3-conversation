@@ -409,9 +409,9 @@ html[data-cwn] .cwn-r86-page :is(#rm_print_characters_block.bulk_select .charact
 }
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] #rm_print_characters_block.bulk_select>.character_select:has(.bulk_select_checkbox:checked){background:var(--r6hi)!important}
 html[data-cwn] .cwn-r86-page.c114-bg-bulk .folder-group-selected{box-shadow:0 0 0 2px var(--r6paper),0 0 0 3px var(--r6ink)}
-html[data-cwn] body.charListGrid .r6-characters #rm_print_characters_block>:is(.character_select,.group_select){align-content:start
+html[data-cwn] body.charListGrid .r6-characters #rm_print_characters_block>:is(.character_select,.group_select,.bogus_folder_select){align-content:start
 }
-html[data-cwn] body.charListGrid .r6-characters #rm_print_characters_block>:is(.character_select,.group_select):hover{background:var(--r6base)}
+html[data-cwn] body.charListGrid .r6-characters #rm_print_characters_block>:is(.character_select,.group_select,.bogus_folder_select):hover{background:var(--r6base)}
 html[data-cwn] .cwn-r86-page .c114-creation-surface>.r6card{background:var(--r6paper);border:none;padding:0}
 html[data-cwn] .cwn-r86-page .c114-creation-surface :is(#rm_ch_create_block,#rm_group_chats_block){padding:0;color:var(--r6ink)}
 html[data-cwn] .cwn-r86-page .c114-creation-surface #form_create{display:flex;flex-direction:column;gap:var(--cwn-sp-md);min-width:0}
