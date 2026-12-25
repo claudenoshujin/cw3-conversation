@@ -33,7 +33,7 @@
 
 ### Streamlined Sidebar & Unified Controls
 - **Focused Navigation**: The sidebar keeps only 4 daily destinations (**Presets, API Connection, World Info, Characters**) plus New Chat and Recent Chats (pinning, favorites, rename/delete sync, full-library search, `Ctrl / Cmd + K` shortcut). Preferences, Extensions, Formatting, Background, Persona Switching, and Rail Editing live neatly inside the bottom-left **Account Menu**, while third-party topbar extension drawers are surfaced dynamically under **More**.
-- **Consistent Custom Controls**: Segmented Off/On switches, custom popover dropdowns and `<datalist>` suggestion menus (replacing jarring OS popups), unified sliders, a 7-step typography scale, and shared motion curves honoring `prefers-reduced-motion`.
+- **Consistent Custom Controls**: Sliding toggles, custom popover dropdowns and `<datalist>` suggestion menus (replacing jarring OS popups), unified sliders, a 7-step typography scale, and shared motion curves honoring `prefers-reduced-motion`.
 
 ### Interactive Mascot Clawd
 - **Playful Desktop Companion**: Blinks, performs ambient idle animations, and reacts to typing and generation states. Drag Clawd, flick it with inertia, **catch mini-Clawds mid-air**, and stack them into a **Clawd Pile** where unsupported pieces tumble down naturally.

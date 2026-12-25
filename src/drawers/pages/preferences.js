@@ -8,9 +8,16 @@ export function mountPreferences(kit){
    render(i);panel.scrollTop=0;
    root.querySelector('.c113-pref-title').focus({preventScroll:true});
   }
+  const grouped=active===1||active===2;
   const h=heading(names[active]);
   const title=h.querySelector('h2');title.classList.add('c113-pref-title');title.tabIndex=-1;
-  const nested=D(null,'r6subnav');nav.querySelector('[data-path=preferences]').after(nested);trackLocal(nested);
+  const nested=D(null,'r6subnav'),parent=nav.querySelector('[data-path=preferences]');
+  parent.after(nested);trackLocal(nested);
+  parent.setAttribute('aria-expanded','true');
+  on(parent,'click',()=>{
+   nested.hidden=!nested.hidden;
+   parent.setAttribute('aria-expanded',String(!nested.hidden));
+  });
   names.forEach((s,i)=>{const b=btn(nested,s,()=>hop(i),i===active?'on':'');if(i===active)b.setAttribute('aria-current','page')});
   const mob=D(root,'r6mob r6prefsel');choice(mob,'偏好设置',names.map((s,i)=>[String(i),s]),String(active),v=>hop(+v));
   const prefAnchors=[
@@ -24,12 +31,21 @@ export function mountPreferences(kit){
   ];
   const prefSearch=D(root,'c129-pref-search'),result=D(prefSearch,'c129-pref-result');
   const search=filter(prefSearch,'搜索偏好设置',searchFor);prefSearch.prepend(search);result.hidden=true;
-  const fold=value=>value.toLocaleLowerCase().replace(/\s+/g,'');
+  if(grouped){
+   h.classList.add('pref-heading');
+   const titles=D(h,'pref-titles');
+   el('small','','偏好设置',titles);
+   titles.append(title);
+   h.append(prefSearch);
+   mob.after(h);
+  }
+  const stockText=grouped?many(panel,prefAnchors[active][1]).map(n=>n.textContent):[];
+  const fold=value=>String(value||'').toLocaleLowerCase().replace(/\s+/g,'');
   function searchFor(value){
    result.replaceChildren();result.hidden=!value;if(!value)return;
    const needle=fold(value);let count=0;
    for(const [i,[tags,selector]] of prefAnchors.entries()){
-    const hay=fold([names[i],tags,...many(panel,selector).map(n=>n.textContent)].join(' '));
+    const hay=fold([names[i],tags,...(i===active&&grouped?stockText:many(panel,selector).map(n=>n.textContent))].join(' '));
     if(!hay.includes(needle))continue;
     count++;
     btn(result,names[i],()=>{if(i===active){search.value='';searchFor('');title.focus({preventScroll:true})}else hop(i)},'r6flat');
@@ -38,15 +54,45 @@ export function mountPreferences(kit){
   }
   on(search,'keydown',e=>{if(e.key==='Enter'&&result.firstElementChild?.tagName==='BUTTON'){e.preventDefault();result.firstElementChild.click()}});
   if(active){
-   const [left,right]=cols(root);
+   const [left,right]=cols(root,grouped?'pref-grid':'');
    function group(col,label,selectors){
     const inner=section(col,label,'c113-stock-prefs');
     for(const selector of selectors)borrow(inner,by(selector));
    }
+   // 借整行，保留宿主的标签、帮助按钮和事件。未知设置仍随默认分组展示。
+   function rows(name){
+    return [...(by('[name="'+name+'"]')?.children||[])].filter(n=>!n.matches('h4,hr,br,script,style'));
+   }
+   function take(pool,ids){
+    const selectors=ids.split(' ').map(id=>'#'+id).join(',');
+    const picked=pool.filter(n=>n.matches(selectors)||n.querySelector(selectors));
+    for(const n of picked)pool.splice(pool.indexOf(n),1);
+    return picked;
+   }
+   function card(col,label,icon,nodes,cl=''){
+    if(!nodes.length)return;
+    const box=section(col,label,'pref-group '+cl);
+    kit.svg(box.previousElementSibling,icon);
+    for(const node of nodes)borrow(box,node);
+   }
    if(active===1){
-    group(left,'界面与显示',['[name="themeToggles"]','[name="AvatarAndChatDisplay"]']);
+    const toggles=rows('themeToggles');
+    const people=take(toggles,'hotswapEnabled hideChatAvatarsEnabled zoomed_avatar_magnification bogus_folders click_to_edit');
+    const modes=take(toggles,'enableZenSliders enableLabMode');
+    const messages=take(toggles,'messageTimerEnabled messageTimestampsEnabled messageModelIconEnabled mesIDDisplayEnabled messageTokensEnabled messageFirstTokenEnabled messageTokenRateEnabled messageCacheEnabled show_swipe_num_all_messages');
+    card(left,'界面与显示','sun',toggles);
+    card(left,'角色与头像','card',people);
+    card(left,'显示样式','list',rows('AvatarAndChatDisplay'));
+    card(right,'窗口布局','adjust',rows('FontBlurChatWidthBlock'),'pref-layout');
+    card(right,'消息信息','chat',messages);
+    card(right,'滑块模式','level',modes);
    }else if(active===2){
-    group(left,'角色处理',['[name="CharacterHandlingToggles"]']);
+    const characters=rows('CharacterHandlingToggles');
+    const priority=take(characters,'prefer_character_prompt prefer_character_jailbreak');
+    const images=take(characters,'never_resize_avatars background_thumbnails_animation show_card_avatar_urls');
+    card(left,'角色列表','card',characters);
+    card(right,'角色卡优先级','book',priority);
+    card(right,'头像与背景','user',images);
    }else if(active===3){
     group(left,'聊天和消息',['[name="ChatMessageHandlingToggles"]']);
    }else if(active===4){
