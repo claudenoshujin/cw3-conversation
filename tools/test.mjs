@@ -16,6 +16,7 @@ import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
 import { bindRhythm } from '../src/clawd/clawd-rhythm.js';
 import { createAmbient } from '../src/clawd/clawd-ambient.js';
+import { createClawdScroll } from '../src/clawd/clawd-scroll.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
 import { align, dropPile, loadPile, unseat } from '../src/clawd/pile-layout.js';
 import { pileArt } from '../src/clawd/pile-sprites.js';
@@ -2303,4 +2304,22 @@ test('background prefs & composer menus: reading veil defaults on, previous-mess
 
   menus.dispose();
   unmountFloor();
+});
+
+test('clawd-scroll: only real movement after user input ducks Clawd, wheeling on at the bottom does not', () => {
+  let now = 0, timer = null;
+  const win = { performance: { now: () => now }, setTimeout: fn => { timer = fn; return 1; }, clearTimeout: () => { timer = null; } };
+  const handlers = {}, seen = [];
+  const pet = createClawdScroll({ win, chat: null, willHide: () => false, listen: (_, type, fn) => { handlers[type] = fn; }, notify: paused => seen.push(paused) });
+  const wheel = () => handlers.wheel({ isTrusted: true, deltaX: 0, deltaY: 120 });
+  wheel(); pet.sample(false, true);
+  assert.deepEqual(seen, [true], '页面动了就缩下去');
+  timer();
+  assert.deepEqual(seen, [true, false], '停下后回来');
+  now = 1000;
+  for (let i = 0; i < 5; i++) { wheel(); pet.sample(false, false); }
+  assert.deepEqual(seen, [true, false], '到底后继续滚不再反应');
+  now = 2000; pet.sample(false, true);
+  assert.deepEqual(seen, [true, false], '回复跟随滚动不算用户滚动');
+  pet.dispose();
 });

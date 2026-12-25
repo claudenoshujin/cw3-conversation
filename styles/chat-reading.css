@@ -128,7 +128,8 @@ html[data-cwn][data-c90][data-cwn-mode] {
      &>.mesAvatarWrapper>:is(.mesIDDisplay,.mes_timer,.tokenCounterDisplay){grid-row:2;position:static;width:auto!important;margin:0;padding:0;font:400 var(--cwn-fs-xs)/13px var(--r90-ui)!important;color:var(--p2-quiet,var(--r90-muted,var(--cwn-muted)))!important;opacity:.82;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:auto}
      &>.mes_block{
        padding-inline-start:0!important;
-       &>.ch_name>.flex1{box-sizing:border-box;height:var(--r90-author)!important;min-height:var(--r90-author);padding-inline-start:var(--r90-pad)!important;margin:0 0 var(--r90-lead)!important;align-items:center;min-width:0;gap:0}
+       /* 写明 display：有的美化主题会把这一行设为 display:contents，给头像留的边距和行高就会失效。 */
+       &>.ch_name>.flex1{display:flex!important;box-sizing:border-box;height:var(--r90-author)!important;min-height:var(--r90-author);padding-inline-start:var(--r90-pad)!important;margin:0 0 var(--r90-lead)!important;align-items:center;min-width:0;gap:0}
        &>.ch_name>.flex1 .alignItemsBaseline{display:flex;gap:9px;min-width:0;max-width:100%}
        &>.ch_name>.flex1 .name_text{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--r90-ink,var(--cwn-ink));min-width:0}
        &>.ch_name>.flex1 .timestamp{flex:none;font:400 var(--cwn-fs-xs)/16px var(--r90-ui)!important;color:var(--r90-muted,var(--cwn-muted));margin:0}
@@ -321,6 +322,21 @@ html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form #rightSendForm>#quic
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #leftSendForm>.cwn-qr-fold:not([hidden]){
  display:inline-flex;align-items:center;justify-content:center;
  flex:none;height:var(--cwn-ctl);min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-md);margin-block:0;line-height:1;white-space:nowrap;
+}
+/* QR 助手选“跟随酒馆”时，面板底色取自酒馆的 --SmartThemeBlurTintColor，美化主题常把它设为透明；改用我们的配色。
+   它的其他主题自带底色，不动。 */
+html[data-cwn] body.qra-theme-system{
+ --qp-bg:var(--cwn-card);--qp-border:var(--cwn-line);--qp-text:var(--cwn-ink);--qp-accent:var(--cwn-ink);
+ --qp-item-bg:color-mix(in oklab,var(--cwn-ink) 5%,transparent);
+ --qp-item-hover:color-mix(in oklab,var(--cwn-ink) 10%,transparent);
+ --qp-item-active:color-mix(in oklab,var(--cwn-ink) 16%,transparent);
+ /* 开了毛玻璃或背景图时用的半透明层 */
+ --qp-glass-bg:color-mix(in oklab,var(--cwn-card) 72%,transparent);
+ --qp-glass-item-bg:color-mix(in oklab,var(--cwn-card) 46%,transparent);
+ --qp-glass-header-bg:color-mix(in oklab,var(--cwn-card) 60%,transparent);
+ --qp-bg-veil:color-mix(in oklab,var(--cwn-card) 54%,transparent);
+ --qp-bg-item-bg:color-mix(in oklab,var(--cwn-card) 72%,transparent);
+ --qp-bg-header-bg:color-mix(in oklab,var(--cwn-card) 68%,transparent);
 }
 /* QR 助手的面板默认在窗口正中，会压住侧栏和输入框；改成贴在输入框上方。不支持的旧浏览器仍在正中。 */
 @supports(position-area:top center){

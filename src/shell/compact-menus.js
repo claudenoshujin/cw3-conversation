@@ -13,7 +13,7 @@ export function mountCompactMenus({doc,win,port,chat,people,go,openNewChat,temp}
    {icon:'plus',label:'新建对话',run:openNewChat},...(port.canTemporary()?[{icon:'ghost',label:temp.getAttribute('aria-label'),run:()=>temp.click()}]:[]),
    ...(hasFloors()?[locate]:[]),
    {icon:'gear',label:'更多设置',run:()=>go('preferences')}
-  ]);
+  ],{center:true});
  }
  doc.addEventListener('keydown',e=>{
   if(e.ctrlKey&&!e.altKey&&e.key.toLowerCase()==='u'&&(e.target.id==='send_textarea'||menu.visible)&&find('#attachFile')){
