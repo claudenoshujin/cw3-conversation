@@ -1,8 +1,8 @@
 @font-face{font-family:CWN Hanken;src:url("../fonts/hanken-grotesk-latin.woff2") format("woff2");font-display:swap;font-style:normal;font-weight:100 900}
 @font-face{font-family:CWN Newsreader;src:url("../fonts/newsreader-latin.woff2") format("woff2");font-display:swap;font-style:normal;font-weight:200 800}
 /* 官网净白与中性灰阶色板：日间洁净通透（#fcfcfb 页面 / #fff 卡片 / #f5f5f3 侧栏），夜间中性深炭明确分层（#121212 侧栏 → #181818 页面 → #222222 卡片 → #2a2a2a 气泡）。 */
-html[data-cwn]{--base-bg:#fcfcfb;--base-ink:#161615;--base-muted:#666663;--base-line:#e2e2df;--base-rail:#f5f5f3;--base-card:#ffffff;--base-quote:#f0f0ee;--base-hover:#e8e8e5;--base-fg:#2e2e2c;--base-accent:#c6613f;--cwn-rail-width:294px;}
-html[data-cwn-theme=night]{--base-bg:#181818;--base-ink:#f0f0ee;--base-muted:#9b9b98;--base-line:#303030;--base-rail:#121212;--base-card:#222222;--base-quote:#2a2a2a;--base-hover:#313131;--base-fg:#d6d6d4;--base-accent:#d97757}
+html[data-cwn]{--base-bg:#fcfcfb;--base-ink:#161615;--base-muted:#666663;--base-line:#e2e2df;--base-rail:#f5f5f3;--base-card:#ffffff;--base-quote:#f0f0ee;--base-hover:#e8e8e5;--base-fg:#2e2e2c;--base-accent:#c6613f;--base-mark:#b8483a;--cwn-rail-width:294px;}
+html[data-cwn-theme=night]{--base-bg:#181818;--base-ink:#f0f0ee;--base-muted:#9b9b98;--base-line:#303030;--base-rail:#121212;--base-card:#222222;--base-quote:#2a2a2a;--base-hover:#313131;--base-fg:#d6d6d4;--base-accent:#d97757;--base-mark:#d4604f}
 /* 字号分级：xs 说明、时间、角标；sm 按钮、输入框、小标题；md 正文、列表；lg 分区标题、聊天输入框；xl 页面标题；2xl 品牌；hero 欢迎语 */
 html[data-cwn]{--cwn-fs-xs:12px;--cwn-fs-sm:13px;--cwn-fs-md:14px;--cwn-fs-lg:16px;--cwn-fs-xl:20px;--cwn-fs-2xl:24px;--cwn-fs-hero:40px}
 /* 间距、控件高度和圆角只用这几档，用法在 docs/DESIGN.md。手机控件高一档，方便点按。 */
@@ -32,6 +32,7 @@ html[data-cwn]{
  --cwn-muted:var(--user-muted,var(--theme-muted,var(--base-muted)));
  --cwn-line:var(--user-line,var(--theme-line,var(--base-line)));
  --cwn-hover:var(--user-hover,var(--theme-hover,var(--base-hover)));
+ --cwn-mark:var(--user-accent,var(--theme-accent,var(--base-mark)));
  --cwn-accent:var(--user-accent,var(--theme-accent,var(--base-accent)));
  --cwn-composer-fill:var(--user-card,var(--theme-composer-fill,var(--base-card)));
 }
@@ -266,8 +267,8 @@ html[data-cwn-mode=desktop] #form_sheld #send_form{max-width:var(--cwn-col);marg
 html[data-cwn-mode=desktop] #form_sheld #send_form #nonQRFormItems{grid-template-rows:auto;grid-template-columns:1fr auto;padding-block:0;}
 html[data-cwn-mode=desktop] #form_sheld #send_textarea{grid-column:1;grid-row:1;resize:none;}
 html[data-cwn-mode=desktop] #form_sheld #rightSendForm{grid-column:2;grid-row:1;}
-/* 定位基准是内层 #nonQRFormItems，要补上外框的内边距和边框，按钮才会落在边框外；再左移 9px，让 + 图标左缘对齐输入框外框。 */
-html[data-cwn-mode=desktop] #form_sheld #leftSendForm{position:absolute;grid-row:auto;grid-column:auto;display:flex;align-items:center;gap:2px;height:var(--cwn-ctl-sm);top:calc(100% + 1px + 2*var(--cwn-sp-sm));inset-inline-start:calc(-1px - var(--cwn-sp-sm) - 9px);}
+/* 定位基准是内层 #nonQRFormItems，要补上外框的内边距和边框，按钮才会落在边框外；左边从内层起排，图标和输入文字对齐，不凸出外框。 */
+html[data-cwn-mode=desktop] #form_sheld #leftSendForm{position:absolute;grid-row:auto;grid-column:auto;display:flex;align-items:center;gap:2px;height:var(--cwn-ctl-sm);top:calc(100% + 1px + 2*var(--cwn-sp-sm));inset-inline-start:0;}
 html[data-cwn-mode=desktop] #form_sheld #leftSendForm :is(#extensionsMenuButton,#options_button){height:var(--cwn-ctl-sm);width:var(--cwn-ctl-sm);padding:0;margin:0;border:0;border-radius:var(--cwn-r-sm);background:transparent;color:var(--cwn-muted);opacity:1;}
 html[data-cwn-mode=desktop] #form_sheld #leftSendForm :is(#extensionsMenuButton,#options_button):hover{background:var(--cwn-hover);color:var(--cwn-ink);filter:none;}
 html[data-cwn-mode=desktop] #form_sheld #send_form #send_but{background:transparent;color:var(--cwn-ink);}
@@ -314,7 +315,7 @@ html[data-cwn-mode=mobile] .cwn-header{top:0;height:56px;padding-inline:calc(var
 html[data-cwn-mode=mobile] #chat{padding:10px var(--cwn-gutter) 30px!important;}
 html[data-cwn-mode=mobile] #chat>.mes>.mes_block{padding-inline:0!important;margin-inline:0!important;}
 html[data-cwn-mode=mobile] #form_sheld{padding-bottom:7px;}
-html[data-cwn-mode=mobile] #form_sheld #send_form{min-height:104px;padding:var(--cwn-sp-sm);border-color:color-mix(in oklab,var(--cwn-line) 90%,var(--cwn-ink))!important;}
+html[data-cwn-mode=mobile] #form_sheld #send_form{padding:var(--cwn-sp-sm);border-color:color-mix(in oklab,var(--cwn-line) 90%,var(--cwn-ink))!important;}
 html[data-cwn-mode=mobile] #form_sheld #send_textarea{min-height:40px;padding:5px var(--cwn-sp-sm);font-size:var(--cwn-fs-lg);line-height:1.35;}
 html[data-cwn-mode=mobile] #form_sheld #qr--bar{padding:2px 0;}
 html[data-cwn-mode=mobile] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{color:var(--cwn-muted);}
@@ -567,7 +568,7 @@ html[data-cwn-theme=night] .cwn-header{color:var(--cwn-ink);}
 .cwn-pile[data-peek] .cwn-pile-piece::before{opacity:0}
 .cwn-clawd{translate:calc(var(--cwn-clawd-rest-x,0px) + var(--cwn-clawd-x,0px)) calc(var(--cwn-clawd-rest-y,0px) + var(--cwn-clawd-y,0px));}
 /* The reference welcome is the Claude prompt; the same native routes remain reachable from the rail. */
-html[data-cwn] #sheld[data-cwn-welcome]>#chat>:is(.welcomePanel,.mes[type="assistant_message"],.mes[type="welcome_prompt"]){display:none!important;}
+html[data-cwn] #sheld>#chat>:is(.welcomePanel,.mes[type="assistant_message"],.mes[type="welcome_prompt"]){display:none!important;}
 html[data-cwn] #sheld[data-cwn-welcome] #qr--bar{display:none!important;}
 html[data-cwn] .cwn-header[data-cwn-welcome-head]>:not(.cwn-toggle,.cwn-temp){display:none!important;}
 html[data-cwn] .cwn-header[data-cwn-welcome-head] .cwn-temp{margin-inline-start:auto;}

@@ -97,7 +97,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    }
    if(key==='all'||key==='recentSize')rail.dataset.c87Size=prefs.get('recentSize');
    if(key==='all'||key==='lines'){root.style.setProperty('--c87-lines',String(prefs.get('lines')));$('#send_textarea').classList.toggle('c87-lines',Number(prefs.get('lines'))>1)}
-   root.dataset.cwnFont=prefs.get('reading-face');root.dataset.cwnPaper=prefs.get('surface');root.dataset.cwnQuoteTone=prefs.get('quote-tone')?'on':'off';
+   root.dataset.cwnFont=prefs.get('reading-face');root.dataset.cwnQuoteTone=prefs.get('quote-tone')?'on':'off';
    // 中文字体没有 550 这一档，浏览器会强行描粗，笔画糊在一起，按 600 显示。
    const weight=prefs.get('reading-weight').replace('550','600');
    root.style.setProperty('--cwn-weight',weight);
@@ -116,10 +116,10 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
     if(val)root.style.setProperty(name,val);else root.style.removeProperty(name);
    }
  }
- const watched=['theme','dawn','dusk','layout','clawd','pile','motion','decorations','halloween','halloweenMotion','recentSize','lines','reading-face','surface','quote-tone','reading-weight','weightScope','fontFamily','transparent','blur','opacity','dim','imageBlur','radius','effect',...COLOR_LIST.map(([k])=>'tint-'+k)];
+ const watched=['theme','dawn','dusk','layout','clawd','pile','motion','decorations','halloween','halloweenMotion','recentSize','lines','reading-face','quote-tone','reading-weight','weightScope','fontFamily','transparent','blur','opacity','dim','imageBlur','radius','effect',...COLOR_LIST.map(([k])=>'tint-'+k)];
  const offPrefs=prefs.subscribe(watched,key=>apply(key));
  apply();
- return {close,dispose(){offPrefs();close();clearTimeout(alarm);$('#send_textarea').classList.remove('c87-lines');for(const key of ['cwnNoPet','cwnNoDecoration','cwnFont','cwnPaper','cwnQuoteTone','c87WeightAll','c87Image','c87Veil','c87BgBlur'])delete root.dataset[key];
+ return {close,dispose(){offPrefs();close();clearTimeout(alarm);$('#send_textarea').classList.remove('c87-lines');for(const key of ['cwnNoPet','cwnNoDecoration','cwnFont','cwnQuoteTone','c87WeightAll','c87Image','c87Veil','c87BgBlur'])delete root.dataset[key];
    for(const s of ['--c87-lines','--c87-family','--c87-opacity','--c87-dim','--c87-radius','--c87-effect','--r90-weight','--cwn-weight',...COLOR_LIST.map(([k])=>'--user-'+k)])root.style.removeProperty(s)
  }}
 }

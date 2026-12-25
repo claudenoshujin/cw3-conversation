@@ -136,11 +136,17 @@ export function createNativePort(doc, context) {
     delete cw.pinned[key];delete cw.unpinned[key];
     return saveCwPinStore(cw);
   }
+  const fileStamp=file=>file.match(/^(?:.*? - )?\d{4}-(\d{1,2})-(\d{1,2})\s*@/);
   function shortTitle(file,name,group){
     if(group||!file||/^\d{10,}$/.test(file))return name||file;
-    const stamp=file.match(/^(?:.*? - )?\d{4}-(\d{1,2})-(\d{1,2})\s*@/);
+    const stamp=fileStamp(file);
     if(stamp)return name+' · '+Number(stamp[1])+'月'+Number(stamp[2])+'日';
     return file
+  }
+  // 侧栏已按日期分组，自动命名的聊天只显示角色名；dated 标出哪些名字省掉了日期。
+  function recentTitle(file,name,group){
+    const dated=!group&&Boolean(fileStamp(file));
+    return {dated,label:dated?name:shortTitle(file,name,group)};
   }
   function activeRecent(keyOnly=false){
     const ctx=context(), file=ctx.chatId;
@@ -151,7 +157,7 @@ export function createNativePort(doc, context) {
     // Most recent native content. Never reads a different archive or triggers a save.
     const row=ctx.chat.slice(-6).findLast(m=>!m.is_system&&m.mes.trim());
     if(!row)return null;
-    return {key,group,avatar,file,label:shortTitle(file,actor.name,group),date:Date.now(),preview:row.mes.slice(0,150),avatarUrl:avatarUrl(avatar)};
+    return {key,group,avatar,file,...recentTitle(file,actor.name,group),date:Date.now(),preview:row.mes.slice(0,150),avatarUrl:avatarUrl(avatar)};
   }
   async function readRecents(signal,favorites){
     const ctx=context();
@@ -166,7 +172,7 @@ export function createNativePort(doc, context) {
       const actor=group?groups.get(group):characters.get(avatar), file=bareName(file_name);
       if(!actor)return [];
       return [{key:JSON.stringify([group?'group':'character',group||avatar,file]),group,avatar,file,
-        label:shortTitle(file,actor.name,group),date:last_mes,preview:mes.slice(0,150),avatarUrl:avatarUrl(avatar),groupPics:group&&actor.members.slice(0,2).map(avatarUrl)}];
+        ...recentTitle(file,actor.name,group),date:last_mes,preview:mes.slice(0,150),avatarUrl:avatarUrl(avatar),groupPics:group&&actor.members.slice(0,2).map(avatarUrl)}];
     });
   }
   let cancelArchiveHint=null;
@@ -336,6 +342,18 @@ export function createNativePort(doc, context) {
     return {count:swipes.length,current:swipe_id};
   }
   const busy=()=>doc.body.dataset.generating==='true';
+  // 执行斜杠命令或没连接 API 时，酒馆也会发 GENERATION_STARTED，却不发结束事件；等它标记“生成中”才算真的开始。
+  function onGenerating(fn){
+    let pending=false;
+    const begin=()=>{if(pending&&busy()){pending=false;fn();}};
+    const off=subscribe(['GENERATION_STARTED'],(type,_,dry)=>{
+      if(dry===true)return;
+      pending=!['quiet','impersonate'].includes(type);begin();
+    });
+    const watch=new doc.defaultView.MutationObserver(begin);
+    watch.observe(doc.body,{attributes:true,attributeFilter:['data-generating']});
+    return ()=>{off();watch.disconnect();};
+  }
   let swipePending=false;
   const swipeAvailable=()=>!swipePending&&context().swipe.state()==='none';
   async function swipe(row,direction,event){
@@ -446,7 +464,8 @@ export function createNativePort(doc, context) {
       if(groupId||String(i)!==characterId)await selectCharacterById(i);
       return true;
     },
-    welcomeState:()=>({show:canTemporary()&&!context().chat.some(m=>m.is_user),person:context().name1}),
+    // 欢迎页只容得下酒馆自己的开场提示；有了别的消息就按普通对话显示，免得叠在问候语下面。
+    welcomeState:()=>({show:canTemporary()&&context().chat.every(m=>!m.is_user&&/^(welcome|assistant)/.test(m.extra?.type)),person:context().name1}),
     canTemporary,
     // 和酒馆自己的判断一致：没选角色，当前名字是内置的 Assistant。
     inTemporary:()=>canTemporary()&&context().name2==='Assistant',
@@ -494,7 +513,7 @@ export function createNativePort(doc, context) {
       }
     },
     drawer, subscribe, info, drawerPanel: key => by(endpoint[key]).querySelector(':scope > .drawer-content'),
-    isBusy: busy, nativeHistory, atLast: recentRow,
+    isBusy: busy, onGenerating, nativeHistory, atLast: recentRow,
     nativeNew: () => invoke(by('option_start_new_chat'), '#option_start_new_chat'),
   };
 }

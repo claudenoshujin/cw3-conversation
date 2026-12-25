@@ -40,6 +40,7 @@ export function createClawdScroll({win,chat,listen,willHide,notify}){
      if(moved&&(active||win.performance.now()-intent<LEASE))hold();
      else update();
    },
+   update,
    state(){return {paused:lastPaused,hidden:lastHidden};},
    dispose(){closed=true;if(timer)win.clearTimeout(timer);timer=0;active=false;finger=null;},
  };

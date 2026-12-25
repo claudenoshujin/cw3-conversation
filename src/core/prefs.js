@@ -37,6 +37,7 @@ const CORE_GROUPS = [
    ['layout', '设备布局', 'auto', [['auto', '自动'], ['desktop', '桌面'], ['mobile', '手机']]],
    ['lines', '输入框高度', '1', [1, 8, 1], { legacy: ['composer-lines'] }],
    ['recentSize', '侧栏「最近」大小', 'l', [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']], { legacy: ['recents-size'] }],
+   ['recentDate', '侧栏「最近」日期', 'en', [['en', '英文（Dec 25）'], ['zh', '中文（12月25日）']]],
    ['avatars', '显示头像', true, null, { legacy: ['avatars'] }],
    ['sideSwipe', '从屏幕边缘滑动打开侧栏', true, null, { legacy: ['side-swipe'] }],
   ],
@@ -46,6 +47,7 @@ const CORE_GROUPS = [
   fields: [
    ['clawd', '显示 Clawd', true, null, { legacy: ['clawd'] }],
    ['pile', '小 Clawd 堆叠', true, null, { legacy: ['clawd-pile'] }],
+   ['scrollHide', '翻看历史时隐藏 Clawd', true],
    ['motion', '待机动效', true, null, { legacy: ['motion'] }],
    ['decorations', '显示装饰', true, null, { legacy: ['decorations'] }],
    // costume 标记的字段显示在“Clawd → 节日换装”，主题包里的也一样。
@@ -82,7 +84,6 @@ const CORE_GROUPS = [
 
 const STANDALONE = [
  ['enabled', true],
- ['surface', 'classic', [['classic', '官网'], ['plain', '纯白']]],
  ['story', true],
  ['reading-spacing', '', null, { legacy: ['readingSpacing'], validate: asSpacing }],
  ...COLOR_LIST.map(([k]) => ['tint-' + k, '', null, { validate: v => (colorOK(v) ? v : '') }]),

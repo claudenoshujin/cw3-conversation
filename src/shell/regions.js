@@ -154,7 +154,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   });
   off.push(kit.dispose);
 
-  const story = mountStory({ chat, root, people, prefs, signal });
+  const story = mountStory({ chat, root, prefs, signal });
   off.push(story.dispose);
 
   const empty = make('p', 'c110-empty-chat', '还没有消息，从一条新消息开始。');
@@ -215,13 +215,13 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   let renderClawdScroll = null;
   const petScroll = createClawdScroll({
     win, chat, listen,
-    willHide: () => root.hasAttribute('data-c90'),
+    willHide: () => prefs.get('scrollHide') && root.hasAttribute('data-c90'),
     notify: (paused, hidden) => {
       header.toggleAttribute('data-cwn-reading', paused);
       renderClawdScroll?.(paused, hidden);
     },
   });
-  off.push(petScroll.dispose);
+  off.push(petScroll.dispose, prefs.subscribe('scrollHide', petScroll.update));
   off.push(retainTavernCards(doc, win, chat));
 
   // 用轻量 DOM 属性同步立绘和 QR 助手可见状态，替代 body:has()，避免拉伸窗口时触发整页样式重算。

@@ -1613,7 +1613,7 @@ test('recents: favorites follow chat rename and delete even before the rail is o
   const context = () => ({ characterId: 0, characters: [{ name: 'Alice', avatar: 'Alice.png' }], chatId: 'A' });
   const native = createNativePort(doc, context);
   const recents = mountRecents({
-    doc, win, container: doc.createElement('div'), onNativeChoice() {},
+    doc, win, container: doc.createElement('div'), prefs: createPrefs(win), onNativeChoice() {},
     port: {
       ...native,
       currentAccount: async () => 'me',
@@ -1630,6 +1630,40 @@ test('recents: favorites follow chat rename and delete even before the rail is o
   handlers.CHAT_DELETED('A');
   await settle();
   assert.deepEqual(saved(), [star('Bob.png', 'B')]);
+  recents.dispose();
+});
+
+test('recents: chats are grouped by day in English or Chinese, and only pinned rows keep the date in the name', async () => {
+  const { doc, win } = createFakeDom();
+  const today = new Date(), stamp = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const row = (name, last_mes) => ({ avatar: 'Alice.png', file_name: name + '.jsonl', last_mes, mes: 'hi' });
+  const old = new Date(today.getFullYear() - 1, 2, 5, 12);
+  win.fetch = async () => ({ ok: true, json: async () => [
+    row(`Alice - ${stamp(today)}@01h02m03s`, today.getTime()), row('自己起的名字', old.getTime()), row(`Alice - ${stamp(old)}@01h02m03s`, old.getTime()),
+  ] });
+  const native = createNativePort(doc, () => ({
+    characters: [{ name: 'Alice', avatar: 'Alice.png' }], groups: [], chatId: '', chat: [], getRequestHeaders: () => ({}), getThumbnailUrl: () => '',
+    accountStorage: { getItem: () => null, setItem() {} },
+  }));
+  const prefs = createPrefs(win), container = doc.createElement('div');
+  let pinned = '';
+  const recents = mountRecents({
+    doc, win, container, prefs, onNativeChoice() {},
+    port: { ...native, currentAccount: async () => 'me', activeRecent: () => null, pinnedSnapshot: () => item => item.file === pinned, subscribe: () => () => {} },
+  });
+  const settle = async () => { for (let i = 0; i < 4; i++) await new Promise(resolve => setTimeout(resolve)); };
+  const heads = () => container.querySelectorAll('.cwn-recent-group').map(n => n.textContent);
+  const names = () => container.querySelectorAll('.cwn-recent-name').map(n => n.textContent);
+  recents.show(true);
+  await settle();
+  assert.deepEqual(heads(), [today.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), `Mar 5, ${old.getFullYear()}`]);
+  assert.deepEqual(names(), ['Alice', '自己起的名字', 'Alice'], '日期只写在分组标题里');
+
+  pinned = `Alice - ${stamp(old)}@01h02m03s`;
+  prefs.set('recentDate', 'zh');
+  await settle();
+  assert.deepEqual(heads(), ['置顶', '今天', `${old.getFullYear()}年3月5日`]);
+  assert.equal(names()[0], `Alice · ${old.getFullYear()}年3月5日`, '置顶没有日期标题，名字后面保留日期');
   recents.dispose();
 });
 
@@ -2460,6 +2494,39 @@ test('clawd-pile: free drag height, mid-air catch shake, small-small & small-big
   }
 });
 
+test('native-port: 命令和没连 API 不算开始生成，欢迎页只留给开场提示', () => {
+  const { doc, win } = createFakeDom();
+  let began = 0, marked, handler;
+  win.MutationObserver = class { constructor(cb) { marked = cb; } observe() {} disconnect() {} };
+  const ctx = {
+    chat: [], characterId: undefined, name1: 'User', eventTypes: { GENERATION_STARTED: 'g' },
+    eventSource: { on: (_, fn) => { handler = fn; }, removeListener() {} },
+  };
+  const port = createNativePort(doc, () => ctx);
+  port.onGenerating(() => began++);
+  const mark = on => { if (on) doc.body.dataset.generating = 'true'; else delete doc.body.dataset.generating; marked(); };
+
+  handler('normal', null, false);
+  assert.equal(began, 0, '斜杠命令只发开始事件，不算生成');
+  handler('normal', null, false); mark(true);
+  assert.equal(began, 1, '酒馆标记生成中才开始');
+  marked();
+  assert.equal(began, 1, '重复标记不重复开始');
+  mark(false); handler('normal', null, false); handler('normal', null, true); mark(true);
+  assert.equal(began, 2, '计算 Token 的试算不冲掉真正的生成');
+  mark(false); handler('normal', null, false); handler('quiet', null, false); mark(true);
+  assert.equal(began, 2, '后台生成不算');
+  handler('normal', null, false);
+  assert.equal(began, 3, '群聊里已经在生成时立即开始');
+
+  const show = (...chat) => { ctx.chat = chat; return port.welcomeState().show; };
+  assert.equal(show(), true);
+  assert.equal(show({ extra: { type: 'assistant_message' } }, { extra: { type: 'welcome_prompt' } }), true);
+  assert.equal(show({ extra: { type: 'assistant_note' } }), true, '刚开的临时聊天');
+  assert.equal(show({ extra: { type: 'welcome_prompt' } }, { extra: {} }), false, '有了真正的消息就离开欢迎页');
+  assert.equal(show({ is_user: true, extra: {} }), false);
+});
+
 test('clawd & clawd-pointer: mid-air catch recoil, bonk guards during generation/drag/reduced-motion, ride.collide on fast flight, and held cleanup', () => {
   const { doc, win } = createFakeDom();
   let clock = 1000, nextTimer = 1, nextRaf = 1;
@@ -2509,6 +2576,7 @@ test('clawd & clawd-pointer: mid-air catch recoil, bonk guards during generation
       for (const ev of events) { if (!bus.has(ev)) bus.set(ev, []); bus.get(ev).push(fn); }
       return () => {};
     },
+    onGenerating: fn => port.subscribe(['generating'], fn),
   };
   const emit = (ev, ...args) => { for (const fn of bus.get(ev) ?? []) fn(...args); };
   const owned = new Set();
@@ -2525,6 +2593,8 @@ test('clawd & clawd-pointer: mid-air catch recoil, bonk guards during generation
 
   // 2. bonk 绝不打断生成态
   emit('GENERATION_STARTED', 'normal', null, false);
+  assert.notEqual(clawd.button.dataset.clawdClip, 'write', '斜杠命令不会真的生成，不写字');
+  emit('generating');
   assert.equal(clawd.button.dataset.clawdClip, 'write');
   const rigBeforeGen = rigFx.length, starBeforeGen = starFx.length;
   clawd.bonk({ dir: -1, speed: 1.0 });
@@ -2671,7 +2741,7 @@ test('clawd & clawd-pointer: flight survives pet star mutations and ground-only 
     }
     target?.addEventListener?.(type, fn, opts);
   };
-  const port = { isBusy: () => false, context: () => ({ chat: [] }), subscribe: () => () => {} };
+  const port = { isBusy: () => false, context: () => ({ chat: [] }), subscribe: () => () => {}, onGenerating: () => () => {} };
   const owned = new Set();
   const clawd = mountClawd({ doc, win, form, textarea, port, listen, owned, root: doc.documentElement, chat, header, rail });
   clawd.setPile({
@@ -2808,6 +2878,33 @@ test('suggest-list: filters by label or value, and hands the native list attribu
   const range = field('range');
   handlers.focusin({ target: range });
   assert.equal(range.getAttribute('list'), 'models', '滑块的刻度不接管');
+});
+
+test('outside-close: an enlarged avatar closes on an outside click or Escape, unless the user keeps it pinned', () => {
+  const { doc, win } = createFakeDom();
+  const { signal } = new AbortController();
+  mountOutsideClose({ doc, win, signal });
+  let closed = 0, stopped = 0;
+  const image = { querySelector: sel => sel === '.dragClose' ? { click: () => closed++ } : null };
+  let open = image;
+  doc.querySelector = sel => sel.startsWith('.zoomed_avatar') ? open : null;
+  const click = inside => doc.documentElement.dispatchEvent({ type: 'click', target: { id: '', closest: () => inside ? {} : null } });
+  const escape = () => doc.documentElement.dispatchEvent({ type: 'keydown', key: 'Escape', target: {}, stopImmediatePropagation: () => stopped++ });
+
+  click(true);
+  assert.equal(closed, 0, '点大图或头像时不插手');
+  click(false);
+  assert.equal(closed, 1);
+  escape();
+  assert.deepEqual([closed, stopped], [2, 1], 'Esc 只关大图，不再往下传');
+  doc.body.classList.add('movingUI');
+  click(false);
+  escape();
+  assert.deepEqual([closed, stopped], [2, 1], '可移动面板开着时，大图留在原处');
+  doc.body.classList.remove('movingUI');
+  open = null;
+  escape();
+  assert.equal(stopped, 1, '没有大图时不拦 Esc');
 });
 
 test('outside-close: a press outside cancels a popup, but never one that was typed in, is loading or has a list open', () => {
