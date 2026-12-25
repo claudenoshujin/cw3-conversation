@@ -1,3 +1,4 @@
+import { routeIcon } from '../core/route-icons.js';
 import { attachCapabilities } from './account.js';
 import { createAppearance } from './appearance.js';
 import { createNewChat } from './new-chat.js';
@@ -29,7 +30,6 @@ const halloweenDress = () => import('../clawd/pile-costume-art.js').then(art => 
 const ICON = {
   menu: '<path d="M5 7h14M5 12h14M5 17h14"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
-  chat: '<path d="M20 11a7 7 0 1 0-6 7l4 2-1-4a7 7 0 0 0 3-5Z"/>',
 };
 
 export function mountRegions({ doc, window: win, port, lane, prefs }) {
@@ -72,8 +72,10 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   title.append(titleActor, titleLine);
   title.setAttribute('aria-label', '聊天记录');
 
-  const more = button('', 'cwn-head-actions', () => drawerHost.go(drawerHost.currentKey() || 'characters'), 'chat');
-  more.setAttribute('aria-label', '角色卡');
+  const more = button('', 'cwn-head-actions', () => drawerHost.go(drawerHost.currentKey() || 'characters'));
+  more.append(routeIcon(doc, 'characters'));
+  const nameMore = text => { more.title = text; more.setAttribute('aria-label', text); };
+  nameMore('角色卡');
 
   const closeMobileRail = () => { if (root.dataset.cwnMode === 'mobile') rail.setRail(false); };
 
@@ -82,7 +84,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
     getRail: () => rail.rail,
     port, prefs,
     closeRail: closeMobileRail,
-    onPanelChange: key => more.setAttribute('aria-label', key ? '关闭面板' : '角色卡'),
+    onPanelChange: key => nameMore(key ? '关闭面板' : '角色卡'),
   });
   off.push(drawerHost.dispose);
 
