@@ -726,12 +726,6 @@ html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-
 /* 屏幕太矮（手机横屏、弹出键盘）时不固定，把地方留给内容。 */
 @media(max-height:480px){html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] :is(.r6heading,.r6tabs,.c153-detail-header,.c114-world-toolbar,.c115-wi-toolbar){position:relative;top:0!important}}
 
-/* 这几项在“生成与流式”里已经单独列出，成组借来的原生区块里不再重复。 */
-html[data-cwn] #top-settings-holder .c113-stock-prefs :is(
- [name=MiscellaneousToggles] :is(#smooth_streaming_control,#smooth_streaming_no_think_control,#smooth_streaming_speed_control),
- [name=ChatMessageHandlingToggles] div:has(>#streaming_fps)
-){display:none!important}
-
 html[data-cwn] .cwn-prompt-more{display:none}
 html[data-cwn-mode=mobile] #left-nav-panel.cwn-preset #completion_prompt_manager_list .cwn-prompt-more{
  display:grid;place-items:center;flex:none;width:44px;height:44px;margin-right:5px;padding:0;border:0;border-radius:var(--cwn-r-sm);background:none;color:var(--cwn-muted);

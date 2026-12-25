@@ -1032,7 +1032,7 @@ test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoi
 });
 
 test('preferences page: every registered field gets a control, including ones added later', () => {
-  const ALL_CATEGORIES = ['外观', '界面', 'Clawd', '角色处理', '聊天', '生成与流式', '高级', '账户和语言'];
+  const ALL_CATEGORIES = ['外观', '界面', 'Clawd', '消息', '聊天', '角色', '高级', '账户和语言'];
   const buildStock = doc => {
     const ids = [
       'themes', 'color-picker-block', 'ui_preset_import_button', 'ui_preset_export_button',
@@ -1050,10 +1050,12 @@ test('preferences page: every registered field gets a control, including ones ad
       box.append(item);
       nodes.push(box);
     }
-    const fpsWrap = doc.createElement('div');
-    const fps = doc.createElement('input'); fps.id = 'streaming_fps';
-    fpsWrap.append(fps);
-    nodes.push(fpsWrap);
+    const control = id => { const n = doc.createElement('input'); n.id = id; const wrap = doc.createElement('div'); wrap.append(n); return wrap; };
+    const named = name => nodes.find(n => n.getAttribute('name') === name);
+    named('themeToggles').append(...['zoomed_avatar_magnification', 'hotswapEnabled', 'hideChatAvatarsEnabled', 'tmpUnknown'].map(control));
+    const pair = doc.createElement('div');
+    pair.append(control('chat_truncation'), control('streaming_fps'));
+    named('ChatMessageHandlingToggles').append(pair);
     return nodes;
   };
 
@@ -1149,10 +1151,17 @@ test('preferences page: every registered field gets a control, including ones ad
       assert.equal(pages['外观'].get(key) || 0, 1, `${modeTag} 外观.${key} once`);
       assert.equal(totalCounts.get(key) || 0, 1, `${modeTag} total.${key} once`);
     }
-    for (const key of ['tmpFlag', 'tmpSize', 'tmpOn', 'tmpText']) {
-      assert.equal(pages['界面'].get(key) || 0, 1, `${modeTag} 界面.${key} once`);
+    for (const [key, page] of [['tmpFlag', '消息'], ['tmpSize', '消息'], ['tmpOn', '界面'], ['tmpText', '界面']]) {
+      assert.equal(pages[page].get(key) || 0, 1, `${modeTag} ${page}.${key} once`);
       assert.equal(totalCounts.get(key) || 0, 1, `${modeTag} total.${key} once`);
     }
+    // 酒馆原生项：认识的进指定页，不认识的（酒馆或扩展新增）进“高级”，每项只出现一次。
+    for (const [id, page] of [['zoomed_avatar_magnification', '消息'], ['hotswapEnabled', '角色'], ['chat_truncation', '聊天'], ['streaming_fps', '消息'], ['tmpUnknown', '高级']]) {
+      const seen = ALL_CATEGORIES.filter(name => { openPage(name); return root.querySelector('#' + id); });
+      assert.deepEqual(seen, [page], `${modeTag} native ${id}`);
+    }
+    openPage('外观');
+    assert.ok(!root.querySelector('#hideChatAvatarsEnabled'), `${modeTag} replaced native toggle stays out`);
 
     const control = label => root.querySelectorAll('input, select, button[role=switch]').find(n => n.getAttribute('aria-label') === label);
     openPage('外观');
@@ -1162,10 +1171,13 @@ test('preferences page: every registered field gets a control, including ones ad
     const snowRow = control('启用雪花').closest('.r6row');
     const glowRow = control('微光').closest('.r6row');
     assert.equal(snowRow.hidden, true, `${modeTag} theme field hidden when pack off`);
+    const packCard = root.querySelectorAll('h3').find(n => n.textContent === '临时主题').parentElement;
+    assert.equal(packCard.hidden, true, `${modeTag} theme card hidden when pack off`);
     assert.equal(glowRow.hidden, true, `${modeTag} nested theme dep hidden when pack off`);
     prefs.set('tmpTheme', true);
     assert.equal(themeSel.value, 'tmpTheme', `${modeTag} reverse sync theme select`);
     assert.equal(snowRow.hidden, false, `${modeTag} theme field visible when pack on`);
+    assert.equal(packCard.hidden, false, `${modeTag} theme card visible when pack on`);
     assert.equal(glowRow.hidden, false, `${modeTag} nested theme dep visible when pack & snow on`);
     prefs.set('tmpSnow', false);
     assert.equal(control('启用雪花').checked, false, `${modeTag} reverse sync theme checkbox`);
@@ -1194,8 +1206,7 @@ test('preferences page: every registered field gets a control, including ones ad
       assert.equal(quoteCtl.checked, nextQuote, 'desktop reverse sync quote-tone');
     }
 
-    openPage('界面');
-    assert.ok(root.querySelectorAll('h3').some(n => n.textContent === '临时分组'), `${modeTag} unknown group has its own card`);
+    openPage('消息');
     const flag = control('临时组件开关').closest('label');
     assert.equal(flag.hidden, true);
     prefs.set('genTimer', true);
@@ -1204,6 +1215,9 @@ test('preferences page: every registered field gets a control, including ones ad
     assert.equal(control('临时组件开关').checked, true, `${modeTag} reverse sync tmpFlag`);
     prefs.set('tmpSize', 'b');
     assert.equal(control('临时组件选项').value, 'b', `${modeTag} reverse sync tmpSize`);
+
+    openPage('界面');
+    assert.ok(root.querySelectorAll('h3').some(n => n.textContent === '临时分组'), `${modeTag} unknown group has its own card`);
     const text = control('临时分组文本').closest('.r6row');
     assert.equal(text.hidden, false);
     prefs.set('tmpOn', false);
@@ -1223,7 +1237,8 @@ test('preferences page: every registered field gets a control, including ones ad
     assert.deepEqual(hits('临时外观项'), ['外观']);
     assert.deepEqual(hits('雪夜'), ['外观']);
     assert.deepEqual(hits('启用雪花'), ['外观']);
-    for (const word of ['临时组件选项', '临时分组', '临时分组文本']) assert.deepEqual(hits(word), ['界面'], `${modeTag} ${word}`);
+    for (const word of ['临时分组', '临时分组文本']) assert.deepEqual(hits(word), ['界面'], `${modeTag} ${word}`);
+    assert.deepEqual(hits('临时组件选项'), ['消息'], `${modeTag} component search`);
     kit.reset();
   }
 });
