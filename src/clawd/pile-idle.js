@@ -34,7 +34,7 @@ export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,ar
  }
  function sleep(id,first=false){
    invalidate(id);state(id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep'});
-   later(id,'mode',first?range(8000,60000):range(40000,110000),()=>wake(id));
+   later(id,'mode',first?range(3000,20000):range(12000,40000),()=>wake(id));
  }
  function blink(id,count){
    if(!count)return;
