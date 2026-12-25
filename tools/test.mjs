@@ -1029,91 +1029,200 @@ test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoi
 });
 
 test('preferences page: every registered field gets a control, including ones added later', () => {
-  const { doc, win } = createFakeDom();
-  win.getComputedStyle = () => ({ getPropertyValue: () => '#112233' });
-  const prefs = createPrefs(win);
-  const coreGroups = prefs.groups();
-
-  const extend = (id, row, deps = {}) => {
-    const group = prefs.groups().find(g => g.id === id);
-    const fields = group.fields.map(f => [f.key, f.label, f.default, f.type, f]);
-    prefs.registerGroup(id, { ...group, fields: [...fields, row], deps: { ...group.deps, ...deps } });
-  };
-  extend('appearance', ['tmpLook', '临时外观项', false], { tmpLook: s => s.theme === 'night' });
-  extend('components', ['tmpFlag', '临时组件开关', false], { tmpFlag: s => s.genTimer });
-  extend('components', ['tmpSize', '临时组件选项', 'a', [['a', '甲'], ['b', '乙']]]);
-  prefs.registerGroup('tmp-group', {
-    label: '临时分组', order: 90,
-    fields: [['tmpOn', '临时分组开关', true], ['tmpText', '临时分组文本', '', 'text']],
-    deps: { tmpText: s => s.tmpOn },
-  });
-
-  const panel = doc.createElement('div');
-  const nav = doc.createElement('nav');
-  const navItem = doc.createElement('button');
-  navItem.dataset.path = 'preferences';
-  nav.append(navItem);
-  const root = doc.createElement('div');
-  const stock = ['themes', 'color-picker-block', 'ui_preset_import_button', 'ui_preset_export_button', 'ui-preset-update-button', 'ui-preset-save-button', 'ui-preset-delete-button'].map(id => {
-    const node = doc.createElement('div');
-    node.id = id;
-    return node;
-  });
-  panel.append(nav, root, ...stock);
-  doc.body.append(panel);
-
-  const changed = new Set();
-  const kit = createPageKit({ doc, win, panel, nav, root, phone: false, prefs, changePref: key => changed.add(key), menu: { close() {} } });
-  mountPreferences(kit);
-
-  const openPage = name => nav.querySelectorAll('.r6subnav button').find(b => b.textContent === name).click();
-  // 逐个触发页面上的控件，收集它们实际写入的设置项。
-  const keysOn = name => {
-    openPage(name);
-    changed.clear();
-    for (const node of root.querySelectorAll('.r6cols input, .r6cols select')) {
-      if (node.type !== 'file') node.dispatchEvent({ type: 'change' });
+  const ALL_CATEGORIES = ['外观', '界面', 'Clawd', '角色处理', '聊天', '生成与流式', '高级', '账户和语言'];
+  const buildStock = doc => {
+    const ids = [
+      'themes', 'color-picker-block', 'ui_preset_import_button', 'ui_preset_export_button',
+      'ui-preset-update-button', 'ui-preset-save-button', 'ui-preset-delete-button',
+      'smooth_streaming_control', 'smooth_streaming_no_think_control', 'smooth_streaming_speed_control',
+      'UI-language-block', 'account_controls', 'version_display',
+    ];
+    const nodes = ids.map(id => { const n = doc.createElement('div'); n.id = id; return n; });
+    const names = ['themeToggles', 'AvatarAndChatDisplay', 'FontBlurChatWidthBlock', 'CharacterHandlingToggles', 'ChatMessageHandlingToggles', 'MiscellaneousToggles', 'STscriptToggles', 'AutoCompleteToggle'];
+    for (const nm of names) {
+      const box = doc.createElement('div');
+      box.setAttribute('name', nm);
+      const item = doc.createElement('label');
+      item.textContent = nm;
+      box.append(item);
+      nodes.push(box);
     }
-    return new Set(changed);
+    const fpsWrap = doc.createElement('div');
+    const fps = doc.createElement('input'); fps.id = 'streaming_fps';
+    fpsWrap.append(fps);
+    nodes.push(fpsWrap);
+    return nodes;
   };
-  const pages = Object.fromEntries(['外观', '界面', 'Clawd'].map(name => [name, keysOn(name)]));
 
-  for (const group of coreGroups) {
-    for (const { key } of group.fields) {
-      const shown = Object.values(pages).some(keys => keys.has(key));
-      assert.equal(shown, group.id !== 'background', `${group.id}.${key}`);
+  for (const phone of [false, true]) {
+    const { doc, win } = createFakeDom({ mode: phone ? 'mobile' : 'desktop' });
+    win.getComputedStyle = () => ({ getPropertyValue: () => '#112233' });
+    const prefs = createPrefs(win);
+    const coreGroups = prefs.groups();
+
+    const extend = (id, row, deps = {}) => {
+      const group = prefs.groups().find(g => g.id === id);
+      const fields = group.fields.map(f => [f.key, f.label, f.default, f.type, f]);
+      prefs.registerGroup(id, { ...group, fields: [...fields, row], deps: { ...group.deps, ...deps } });
+    };
+    extend('appearance', ['tmpLook', '临时外观项', false], { tmpLook: s => s.theme === 'night' });
+    extend('components', ['tmpFlag', '临时组件开关', false], { tmpFlag: s => s.genTimer });
+    extend('components', ['tmpSize', '临时组件选项', 'a', [['a', '甲'], ['b', '乙']]]);
+    prefs.registerGroup('tmp-group', {
+      label: '临时分组', order: 90,
+      fields: [['tmpOn', '临时分组开关', true], ['tmpText', '临时分组文本', '', 'text']],
+      deps: { tmpText: s => s.tmpOn },
+    });
+    prefs.registerGroup('tmp-theme', {
+      label: '临时主题', order: 80,
+      theme: [{ key: 'tmpTheme', label: '雪夜' }],
+      fields: [['tmpTheme', '雪夜主题', false], ['tmpSnow', '启用雪花', true], ['tmpGlow', '微光', false]],
+      deps: { tmpGlow: s => s.tmpSnow },
+    });
+
+    const panel = doc.createElement('div');
+    const nav = doc.createElement('nav');
+    const navItem = doc.createElement('button');
+    navItem.dataset.path = 'preferences';
+    nav.append(navItem);
+    const root = doc.createElement('div');
+    panel.append(nav, root, ...buildStock(doc));
+    doc.body.append(panel);
+
+    const writes = [];
+    const kit = createPageKit({ doc, win, panel, nav, root, phone, prefs, changePref: key => writes.push(key), menu: { close() {} } });
+    mountPreferences(kit);
+
+    const openPage = name => {
+      if (!phone) {
+        const btn = nav.querySelectorAll('.r6subnav button').find(b => b.textContent === name);
+        assert.ok(btn, `desktop nav has ${name}`);
+        btn.click();
+      } else {
+        const sel = root.querySelector('.r6prefsel select');
+        assert.ok(sel, `mobile select present before switching to ${name}`);
+        const opt = sel.querySelectorAll('option').find(o => o.textContent === name);
+        assert.ok(opt, `mobile select has ${name}`);
+        if (sel.value !== opt.value) {
+          sel.value = opt.value;
+          sel.dispatchEvent({ type: 'change' });
+        }
+      }
+      assert.equal(root.querySelector('.c113-pref-title')?.textContent, name, `${phone ? 'mobile' : 'desktop'} title is ${name}`);
+    };
+
+    // 遍历全部 8 个分类，统计每个设置项实际被绘制的次数（既不能漏画，也不能画两次）。
+    const totalCounts = new Map();
+    const pages = {};
+    for (const name of ALL_CATEGORIES) {
+      openPage(name);
+      writes.length = 0;
+      for (const node of root.querySelectorAll('.r6cols input, .r6cols select')) {
+        if (node.type !== 'file') node.dispatchEvent({ type: 'change' });
+      }
+      if (phone) {
+        for (const sw of root.querySelectorAll('.r6cols button.c173-quote-switch')) {
+          sw.click();
+          sw.click(); // 恢复初始 aria-checked，仅记作 1 个控件
+          writes.pop();
+        }
+      }
+      const pageCounts = new Map();
+      for (const key of writes) {
+        pageCounts.set(key, (pageCounts.get(key) || 0) + 1);
+        totalCounts.set(key, (totalCounts.get(key) || 0) + 1);
+      }
+      pages[name] = pageCounts;
     }
+
+    const modeTag = phone ? 'mobile' : 'desktop';
+    for (const group of coreGroups) {
+      for (const { key } of group.fields) {
+        const expected = group.id === 'background' ? 0 : 1;
+        assert.equal(totalCounts.get(key) || 0, expected, `${modeTag} ${group.id}.${key} rendered count`);
+      }
+    }
+    for (const key of ['tmpLook', 'tmpTheme', 'tmpSnow', 'tmpGlow']) {
+      assert.equal(pages['外观'].get(key) || 0, 1, `${modeTag} 外观.${key} once`);
+      assert.equal(totalCounts.get(key) || 0, 1, `${modeTag} total.${key} once`);
+    }
+    for (const key of ['tmpFlag', 'tmpSize', 'tmpOn', 'tmpText']) {
+      assert.equal(pages['界面'].get(key) || 0, 1, `${modeTag} 界面.${key} once`);
+      assert.equal(totalCounts.get(key) || 0, 1, `${modeTag} total.${key} once`);
+    }
+
+    const control = label => root.querySelectorAll('input, select, button[role=switch]').find(n => n.getAttribute('aria-label') === label);
+    openPage('外观');
+    // 主题自带选项与依赖显隐 + 从别处改动时的反向同步
+    const themeSel = control('主题');
+    assert.ok(themeSel.querySelectorAll('option').some(o => o.value === 'tmpTheme' && o.textContent === '雪夜'), `${modeTag} theme pack option`);
+    const snowRow = control('启用雪花').closest('.r6row');
+    const glowRow = control('微光').closest('.r6row');
+    assert.equal(snowRow.hidden, true, `${modeTag} theme field hidden when pack off`);
+    assert.equal(glowRow.hidden, true, `${modeTag} nested theme dep hidden when pack off`);
+    prefs.set('tmpTheme', true);
+    assert.equal(themeSel.value, 'tmpTheme', `${modeTag} reverse sync theme select`);
+    assert.equal(snowRow.hidden, false, `${modeTag} theme field visible when pack on`);
+    assert.equal(glowRow.hidden, false, `${modeTag} nested theme dep visible when pack & snow on`);
+    prefs.set('tmpSnow', false);
+    assert.equal(control('启用雪花').checked, false, `${modeTag} reverse sync theme checkbox`);
+    assert.equal(glowRow.hidden, true, `${modeTag} nested theme dep reacts to snow off`);
+    prefs.set('tmpTheme', false);
+    assert.equal(snowRow.hidden, true, `${modeTag} theme field hides again`);
+
+    const look = control('临时外观项').closest('.r6row');
+    assert.equal(look.hidden, true);
+    prefs.set('theme', 'night');
+    assert.equal(look.hidden, false, `${modeTag} appearance deps`);
+
+    prefs.set('reading-face', 'serif');
+    assert.equal(control('正文字体').value, 'serif', `${modeTag} reverse sync reading-face`);
+    prefs.set('reading-weight', '600');
+    assert.equal(control('文字粗细').value, '600', `${modeTag} reverse sync reading-weight`);
+    prefs.set('weightScope', 'all');
+    assert.equal(control('作用范围').value, 'all', `${modeTag} reverse sync weightScope`);
+    const quoteCtl = control('引号内文字变色');
+    const nextQuote = !prefs.get('quote-tone');
+    prefs.set('quote-tone', nextQuote);
+    if (phone) {
+      assert.equal(quoteCtl.classList.contains('c173-quote-switch'), true, 'mobile quote uses button switch');
+      assert.equal(quoteCtl.getAttribute('aria-checked'), String(nextQuote), 'mobile reverse sync quote-tone');
+    } else {
+      assert.equal(quoteCtl.checked, nextQuote, 'desktop reverse sync quote-tone');
+    }
+
+    openPage('界面');
+    assert.ok(root.querySelectorAll('h3').some(n => n.textContent === '临时分组'), `${modeTag} unknown group has its own card`);
+    const flag = control('临时组件开关').closest('label');
+    assert.equal(flag.hidden, true);
+    prefs.set('genTimer', true);
+    assert.equal(flag.hidden, false, `${modeTag} components deps`);
+    prefs.set('tmpFlag', true);
+    assert.equal(control('临时组件开关').checked, true, `${modeTag} reverse sync tmpFlag`);
+    prefs.set('tmpSize', 'b');
+    assert.equal(control('临时组件选项').value, 'b', `${modeTag} reverse sync tmpSize`);
+    const text = control('临时分组文本').closest('.r6row');
+    assert.equal(text.hidden, false);
+    prefs.set('tmpOn', false);
+    assert.equal(text.hidden, true, `${modeTag} unknown group deps`);
+
+    openPage('Clawd');
+    const nextClawd = !prefs.get('clawd');
+    prefs.set('clawd', nextClawd);
+    assert.equal(control('显示 Clawd').checked, nextClawd, `${modeTag} reverse sync clawd`);
+
+    const search = control('搜索偏好设置');
+    const hits = value => {
+      search.value = value;
+      search.dispatchEvent({ type: 'input' });
+      return root.querySelectorAll('.c129-pref-result button').map(b => b.textContent);
+    };
+    assert.deepEqual(hits('临时外观项'), ['外观']);
+    assert.deepEqual(hits('雪夜'), ['外观']);
+    assert.deepEqual(hits('启用雪花'), ['外观']);
+    for (const word of ['临时组件选项', '临时分组', '临时分组文本']) assert.deepEqual(hits(word), ['界面'], `${modeTag} ${word}`);
+    kit.reset();
   }
-  assert.ok(pages['外观'].has('tmpLook'), 'new appearance field');
-  for (const key of ['tmpFlag', 'tmpSize', 'tmpOn', 'tmpText']) assert.ok(pages['界面'].has(key), key);
-
-  const control = label => root.querySelectorAll('input, select').find(n => n.getAttribute('aria-label') === label);
-  openPage('外观');
-  const look = control('临时外观项').closest('.r6row');
-  assert.equal(look.hidden, true);
-  prefs.set('theme', 'night');
-  assert.equal(look.hidden, false, 'appearance deps');
-
-  openPage('界面');
-  assert.ok(root.querySelectorAll('h3').some(n => n.textContent === '临时分组'), 'unknown group has its own card');
-  const flag = control('临时组件开关').closest('label');
-  assert.equal(flag.hidden, true);
-  prefs.set('genTimer', true);
-  assert.equal(flag.hidden, false, 'components deps');
-  const text = control('临时分组文本').closest('.r6row');
-  assert.equal(text.hidden, false);
-  prefs.set('tmpOn', false);
-  assert.equal(text.hidden, true, 'unknown group deps');
-
-  const search = control('搜索偏好设置');
-  const hits = value => {
-    search.value = value;
-    search.dispatchEvent({ type: 'input' });
-    return root.querySelectorAll('.c129-pref-result button').map(b => b.textContent);
-  };
-  assert.deepEqual(hits('临时外观项'), ['外观']);
-  for (const word of ['临时组件选项', '临时分组', '临时分组文本']) assert.deepEqual(hits(word), ['界面'], word);
-  kit.reset();
 });
 
 // ---------------------------------------------------------------------------
@@ -1994,11 +2103,12 @@ test('suggest-list: filters by label or value, and hands the native list attribu
 
 test('outside-close: a press outside cancels a popup, but never one that was typed in, is loading or has a list open', () => {
   const { doc, win } = createFakeDom();
-  const handlers = {};
-  const { signal } = new AbortController();
+  const controller = new AbortController();
+  const { signal } = controller;
+  const origAdd = doc.addEventListener.bind(doc);
   doc.addEventListener = (type, fn, options) => {
-    handlers[type] = fn;
     assert.deepEqual(options, { capture: true, passive: true, signal }, '监听跟着 signal 一起卸载');
+    origAdd(type, fn, options);
   };
   mountOutsideClose({ doc, win, signal });
 
@@ -2013,11 +2123,12 @@ test('outside-close: a press outside cancels a popup, but never one that was typ
     return node;
   };
   const press = (target, from, to = from) => {
-    handlers.pointerdown({ target, clientX: from, clientY: 150 });
-    handlers.click({ target, clientX: to, clientY: 150 });
+    doc.documentElement.dispatchEvent({ type: 'pointerdown', target, clientX: from, clientY: 150 });
+    doc.documentElement.dispatchEvent({ type: 'click', target, clientX: to, clientY: 150 });
   };
-  const type = (target, kind) => handlers.input({
-    target: { closest: () => target, matches: sel => sel.includes(`[type=${kind}]`) },
+  const type = (target, kind) => doc.documentElement.dispatchEvent({
+    type: 'input',
+    target: { closest: () => target, matches: sel => kind !== 'textarea' && sel.includes(`[type=${kind}]`) },
   });
 
   const plain = popup();
@@ -2028,17 +2139,25 @@ test('outside-close: a press outside cancels a popup, but never one that was typ
   press(plain, 20);
   assert.equal(cancelled, 1, '只拨过开关，点外面照常关');
 
+  const searched = popup();
+  type(searched, 'search');
+  press(searched, 20);
+  assert.equal(cancelled, 2, '搜索框里打字不算打过字，点外面照常关');
+
   const typed = popup();
   type(typed, 'text');
   press(typed, 20);
+  const textareaPopup = popup();
+  type(textareaPopup, 'textarea');
+  press(textareaPopup, 20);
   press(popup({ transparent: true }), 20);
   press(popup({ closing: true }), 20);
   const listed = popup({ list: 'open' });
   press(listed, 20);
-  assert.equal(cancelled, 1, '打过字、加载中、正在关闭、下拉列表开着时都不关');
+  assert.equal(cancelled, 2, '文本框/多行文本框打过字、加载中、正在关闭、下拉列表开着时都不关');
   listed.list = 'leaving';
   press(listed, 20);
-  assert.equal(cancelled, 2, '第一下收起列表，紧接着的第二下就能关弹窗');
+  assert.equal(cancelled, 3, '第一下收起列表，紧接着的第二下就能关弹窗');
 
   let closed = 0;
   const cross = doc.createElement('div'); cross.id = 'select_chat_cross'; doc.body.append(cross);
@@ -2048,6 +2167,12 @@ test('outside-close: a press outside cancels a popup, but never one that was typ
   assert.equal(closed, 0, '点历史对话窗口里面不关');
   press(history, 20);
   assert.equal(closed, 1, '历史对话窗口也能点外面关');
+
+  controller.abort();
+  press(popup(), 20);
+  press(history, 20);
+  assert.equal(cancelled, 3, 'abort 后不再响应弹窗点外关闭');
+  assert.equal(closed, 1, 'abort 后不再响应历史窗口点外关闭');
 });
 
 test('delete-confirm: only real deletions are flagged, judged by the title unless the title says nothing', () => {
