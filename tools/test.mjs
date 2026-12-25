@@ -11,6 +11,7 @@ import { mountChatScroll } from '../src/chat/scroll.js';
 import { mountMessageActions } from '../src/chat/message-actions.js';
 import { createPageKit } from '../src/drawers/pages/page-kit.js';
 import { mountCharacter } from '../src/drawers/pages/character.js';
+import { mountPreferences } from '../src/drawers/pages/preferences.js';
 import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
@@ -19,11 +20,13 @@ import { halloweenPileCells } from '../src/clawd/pile-costume-art.js';
 import { christmasPileCells } from '../src/themes/noel/noel-pile-art.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
 import { mountRecents } from '../src/shell/recents.js';
+import { attachCapabilities } from '../src/shell/account.js';
 import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../src/shell/suggest-list.js';
+import { mountOutsideClose } from '../src/shell/outside-close.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
 import { icons } from '../src/core/ui-icons.js';
-import { leave, slideMark } from '../src/core/motion.js';
+import { fold, leave, slideMark } from '../src/core/motion.js';
 
 // ---------------------------------------------------------------------------
 // Minimal zero-dependency DOM & Storage harness (real event/selector behavior)
@@ -288,6 +291,7 @@ class FakeNode {
   }
   insertBefore(node, ref) {
     if (!ref) { this.append(node); return node; }
+    if (node !== ref) node._detach();
     const idx = this.children.indexOf(ref);
     this._insertAt(idx < 0 ? this.children.length : idx, node);
     return node;
@@ -300,6 +304,10 @@ class FakeNode {
       const idx = p.children.indexOf(this);
       p._insertAt(idx, n);
     }
+  }
+  after(...nodes) {
+    const next = this.parentNode?.children[this.parentNode.children.indexOf(this) + 1];
+    for (const n of nodes) this.parentNode?.insertBefore(n, next);
   }
   replaceWith(node) {
     if (!this.parentNode) return;
@@ -1016,6 +1024,94 @@ test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoi
   }
 });
 
+test('preferences page: every registered field gets a control, including ones added later', () => {
+  const { doc, win } = createFakeDom();
+  win.getComputedStyle = () => ({ getPropertyValue: () => '#112233' });
+  const prefs = createPrefs(win);
+  const coreGroups = prefs.groups();
+
+  const extend = (id, row, deps = {}) => {
+    const group = prefs.groups().find(g => g.id === id);
+    const fields = group.fields.map(f => [f.key, f.label, f.default, f.type, f]);
+    prefs.registerGroup(id, { ...group, fields: [...fields, row], deps: { ...group.deps, ...deps } });
+  };
+  extend('appearance', ['tmpLook', '临时外观项', false], { tmpLook: s => s.theme === 'night' });
+  extend('components', ['tmpFlag', '临时组件开关', false], { tmpFlag: s => s.genTimer });
+  extend('components', ['tmpSize', '临时组件选项', 'a', [['a', '甲'], ['b', '乙']]]);
+  prefs.registerGroup('tmp-group', {
+    label: '临时分组', order: 90,
+    fields: [['tmpOn', '临时分组开关', true], ['tmpText', '临时分组文本', '', 'text']],
+    deps: { tmpText: s => s.tmpOn },
+  });
+
+  const panel = doc.createElement('div');
+  const nav = doc.createElement('nav');
+  const navItem = doc.createElement('button');
+  navItem.dataset.path = 'preferences';
+  nav.append(navItem);
+  const root = doc.createElement('div');
+  const stock = ['themes', 'color-picker-block', 'ui_preset_import_button', 'ui_preset_export_button', 'ui-preset-update-button', 'ui-preset-save-button', 'ui-preset-delete-button'].map(id => {
+    const node = doc.createElement('div');
+    node.id = id;
+    return node;
+  });
+  panel.append(nav, root, ...stock);
+  doc.body.append(panel);
+
+  const changed = new Set();
+  const kit = createPageKit({ doc, win, panel, nav, root, phone: false, prefs, changePref: key => changed.add(key), menu: { close() {} } });
+  mountPreferences(kit);
+
+  const openPage = name => nav.querySelectorAll('.r6subnav button').find(b => b.textContent === name).click();
+  // 逐个触发页面上的控件，收集它们实际写入的设置项。
+  const keysOn = name => {
+    openPage(name);
+    changed.clear();
+    for (const node of root.querySelectorAll('.r6cols input, .r6cols select')) {
+      if (node.type !== 'file') node.dispatchEvent({ type: 'change' });
+    }
+    return new Set(changed);
+  };
+  const pages = Object.fromEntries(['外观', '界面', 'Clawd'].map(name => [name, keysOn(name)]));
+
+  for (const group of coreGroups) {
+    for (const { key } of group.fields) {
+      const shown = Object.values(pages).some(keys => keys.has(key));
+      assert.equal(shown, group.id !== 'background', `${group.id}.${key}`);
+    }
+  }
+  assert.ok(pages['外观'].has('tmpLook'), 'new appearance field');
+  for (const key of ['tmpFlag', 'tmpSize', 'tmpOn', 'tmpText']) assert.ok(pages['界面'].has(key), key);
+
+  const control = label => root.querySelectorAll('input, select').find(n => n.getAttribute('aria-label') === label);
+  openPage('外观');
+  const look = control('临时外观项').closest('.r6row');
+  assert.equal(look.hidden, true);
+  prefs.set('theme', 'night');
+  assert.equal(look.hidden, false, 'appearance deps');
+
+  openPage('界面');
+  assert.ok(root.querySelectorAll('h3').some(n => n.textContent === '临时分组'), 'unknown group has its own card');
+  const flag = control('临时组件开关').closest('label');
+  assert.equal(flag.hidden, true);
+  prefs.set('genTimer', true);
+  assert.equal(flag.hidden, false, 'components deps');
+  const text = control('临时分组文本').closest('.r6row');
+  assert.equal(text.hidden, false);
+  prefs.set('tmpOn', false);
+  assert.equal(text.hidden, true, 'unknown group deps');
+
+  const search = control('搜索偏好设置');
+  const hits = value => {
+    search.value = value;
+    search.dispatchEvent({ type: 'input' });
+    return root.querySelectorAll('.c129-pref-result button').map(b => b.textContent);
+  };
+  assert.deepEqual(hits('临时外观项'), ['外观']);
+  for (const word of ['临时组件选项', '临时分组', '临时分组文本']) assert.deepEqual(hits(word), ['界面'], word);
+  kit.reset();
+});
+
 // ---------------------------------------------------------------------------
 // 6. src/themes/noel/noel-v95.js (Bug 18 seasonal default + clean dispose)
 // ---------------------------------------------------------------------------
@@ -1154,13 +1250,13 @@ test('rail-order: saved order drops retired entries and keeps the rest', async (
     { key: 'api', section: 'hidden' },
   ];
   const { doc, win } = createFakeDom({ storage: createStorage({ 'cw3:rail-order:me': JSON.stringify(saved) }) });
-  const [rail, primary, secondary] = ['aside', 'div', 'div'].map(tag => doc.createElement(tag));
+  const [primary, secondary] = ['div', 'div'].map(tag => doc.createElement(tag));
   const actionNodes = new Map(['presets', 'api', 'world'].map(key => {
     const node = doc.createElement('button'); node.id = key;
     return [key, node];
   }));
   const order = mountRailOrdering({
-    doc, win, rail, primary, secondary, actionNodes,
+    doc, win, primary, secondary, actionNodes,
     port: { currentAccount: async () => 'me' },
     defaults: [['presets', '预设', 'main'], ['api', 'API 连接', 'main'], ['world', '世界书', 'main']],
   });
@@ -1168,6 +1264,74 @@ test('rail-order: saved order drops retired entries and keeps the rest', async (
   await new Promise(resolve => setTimeout(resolve));
   assert.deepEqual(primary.children.map(node => node.id), ['world', 'presets']);
   assert.equal(secondary.children.length, 0);
+  order.dispose();
+});
+
+test('rail-order: dragging, the handle menu and reset all apply to the sidebar and are saved at once', async () => {
+  const { doc, win, storage } = createFakeDom();
+  win.innerHeight = 600; win.addEventListener = () => {};
+  win.visualViewport = { offsetLeft: 0, offsetTop: 0, width: 800, height: 600, addEventListener() {} };
+  win.getComputedStyle = () => ({ getPropertyValue: () => '0' });
+  const [primary, secondary, box] = ['div', 'div', 'div'].map(tag => doc.createElement(tag));
+  doc.body.append(primary, secondary, box);
+  const keys = ['presets', 'api', 'world'];
+  const actionNodes = new Map(keys.map(key => { const node = doc.createElement('button'); node.id = key; return [key, node]; }));
+  const order = mountRailOrdering({
+    doc, win, primary, secondary, actionNodes, port: { currentAccount: async () => 'me' },
+    defaults: [['presets', '预设', 'main'], ['api', 'API 连接', 'main'], ['world', '世界书', 'main']],
+  });
+  await order.edit(box);
+  const list = box.querySelector('.cwn-rail-sort'), captured = [];
+  list.setPointerCapture = id => captured.push(id);
+  // 迷你 DOM 没有布局：每个标题和每一行都按 20px 高从上往下排。
+  const flow = () => list.children.flatMap(group => group.children);
+  for (const node of [...list.children, ...flow()]) {
+    node.getBoundingClientRect = () => ({ top: flow().indexOf(node.dataset.cwnRailSection ? node.children[0] : node) * 20, height: 20 });
+  }
+  const row = key => list.querySelector(`[data-cwn-rail-name=${key}]`), grip = key => row(key).querySelector('button');
+  const centre = node => node.getBoundingClientRect().top + 10;
+  const pointer = (type, target, clientY, extra) => target.dispatchEvent({ type, target, clientY, pointerId: 1, button: 0, buttons: 1, ...extra });
+  const shown = () => primary.children.map(node => node.id);
+  const saved = () => Object.fromEntries(JSON.parse(storage.getItem('cw3:rail-order:me')).map(x => [x.key, x.section]));
+
+  // 拖到第二行下半边：换到它后面，松手才保存。
+  pointer('pointerdown', grip('presets'), centre(row('presets')));
+  pointer('pointermove', list, centre(row('presets')) + 2);
+  assert.deepEqual(captured, [], 'a tiny movement is still a click');
+  pointer('pointermove', list, centre(row('api')) + 5);
+  assert.deepEqual(captured, [1]);
+  assert.deepEqual(shown(), keys, 'the sidebar waits for the drop');
+  pointer('pointerup', list, 0);
+  assert.deepEqual(shown(), ['api', 'presets', 'world']);
+  grip('presets').dispatchEvent({ type: 'click', detail: 1 });
+  assert.equal(doc.querySelector('.cwn-compact'), null, 'the click after a drop does not open the menu');
+
+  // 拖进空的“已隐藏”；取消的拖动要还原。
+  pointer('pointerdown', grip('world'), centre(row('world')));
+  pointer('pointermove', list, 1000);
+  pointer('pointerup', list, 1000);
+  assert.deepEqual(shown(), ['api', 'presets']);
+  assert.equal(saved().world, 'hidden');
+  pointer('pointerdown', grip('api'), centre(row('api')));
+  pointer('pointermove', list, 1000);
+  pointer('pointercancel', list, 1000);
+  assert.deepEqual(shown(), ['api', 'presets']);
+  assert.equal(row('api').parentElement.dataset.cwnRailSection, 'main');
+
+  // 把手菜单能完成同样的调整。
+  const pick = label => doc.querySelector('.cwn-compact').querySelectorAll('button').find(b => b.children[1].textContent === label);
+  grip('presets').click();
+  assert.ok(pick('下移').disabled && !pick('上移').disabled);
+  pick('上移').click();
+  assert.deepEqual(shown(), ['presets', 'api']);
+  assert.ok(pick('上移').disabled, 'the menu stays open and follows the new position');
+  pick('更多').click();
+  assert.deepEqual([shown(), secondary.children.map(node => node.id)], [['api'], ['presets']]);
+  assert.equal(doc.querySelector('.cwn-compact'), null);
+
+  box.querySelector('.cwn-rail-sort-reset').click();
+  assert.deepEqual(shown(), keys);
+  assert.deepEqual(saved(), { presets: 'main', api: 'main', world: 'main' });
   order.dispose();
 });
 
@@ -1251,6 +1415,54 @@ test('motion: leave and slideMark respect the shared duration and never strand a
   assert.equal(tab.calls[0].pseudoElement, '::before');
 });
 
+test('motion: fold switches state at once, resumes from the current height and cleans up', async () => {
+  const make = (duration) => {
+    const styles = { rowGap: '2px', getPropertyValue: (k) => (k === '--cwn-dur' ? duration : 'ease') };
+    const attrs = new Set();
+    let live = null;
+    return {
+      calls: [], attrs, hidden: true, parentElement: {},
+      ownerDocument: { defaultView: { getComputedStyle: () => styles } },
+      get offsetHeight() { return live ? live.height : this.hidden ? 0 : 80; },
+      toggleAttribute: (name, on) => (on ? attrs.add(name) : attrs.delete(name)),
+      removeAttribute: (name) => attrs.delete(name),
+      getAnimations: () => (live ? [live] : []),
+      animate(frames) {
+        this.calls.push(frames);
+        const run = { height: parseFloat(frames[0].height) };
+        run.finished = new Promise((resolve, reject) => {
+          run.cancel = () => { live = null; reject(new Error('cancelled')); };
+          run.finish = () => { live = null; resolve(); };
+        });
+        live = run;
+        return run;
+      },
+    };
+  };
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+  const list = make('200ms');
+  fold(list, true);
+  assert.equal(list.hidden, false);
+  assert.deepEqual(list.calls[0].map((f) => [f.height, f.marginTop, f.opacity]), [['0px', '-2px', 0], ['80px', '0px', 1]]);
+
+  list.getAnimations()[0].height = 20;
+  fold(list, false);
+  await settle();
+  assert.equal(list.hidden, true, '状态立即切换，不等动画');
+  assert.deepEqual(list.calls[1].map((f) => [f.height, f.marginTop, f.opacity]), [['20px', '-1.5px', 0.25], ['0px', '-2px', 0]], '中途反向从当前高度接着走');
+  assert.ok(list.attrs.has('data-cwn-folding'), '被打断的那段动画不能提前收尾');
+  list.getAnimations()[0].finish();
+  await settle();
+  assert.equal(list.attrs.size, 0, '收完后清掉标记');
+  assert.equal(list.hidden, true, '收完后仍然隐藏');
+
+  const reduced = make('0ms');
+  fold(reduced, true);
+  assert.equal(reduced.hidden, false);
+  assert.equal(reduced.calls.length + reduced.attrs.size, 0, '减弱动态效果时直接到位');
+});
+
 test('recents: favorites follow chat rename and delete even before the rail is opened', async () => {
   const key = 'cw3:chat-tools:me:favorites';
   const star = (avatar, file) => ({ group: '', avatar, file_name: file + '.jsonl' });
@@ -1307,6 +1519,61 @@ test('native-port: an updated extension runs its own update hook, and a broken h
     await run({ js: 'index.js', hooks: { update: 'missing' } });
   } finally { console.warn = warn; }
   assert.equal(warned, 2);
+});
+
+test('account menu: personas open beside the menu, and replace it only when there is no room', async () => {
+  for (const { width, beside } of [{ width: 1280, beside: true }, { width: 375, beside: false }]) {
+    const { doc, win, storage } = createFakeDom();
+    win.innerWidth = width; win.innerHeight = 800; win.addEventListener = () => {};
+    win.getComputedStyle = () => ({ getPropertyValue: () => '0' });
+    const rail = doc.createElement('aside'), persona = doc.createElement('button'), input = doc.createElement('textarea');
+    input.id = 'send_textarea';
+    rail.append(persona); doc.body.append(rail, input);
+    const create = doc.createElement;
+    doc.createElement = tag => {
+      const node = create(tag);
+      if (tag === 'div') node.getBoundingClientRect = () => ({ top: 0, left: 8, right: 256, bottom: 300, width: 248, height: 300 });
+      return node;
+    };
+    const picked = [], went = [], life = new AbortController();
+    const api = { user_avatar: 'b.png', getUserAvatars: async () => ['a.png', 'b.png'], getUserAvatar: x => x, setUserAvatar: x => picked.push(x) };
+    const account = attachCapabilities({
+      doc, win, root: doc.documentElement, rail, chat: null, persona, editRail() {}, prefs: createPrefs({ localStorage: storage }),
+      port: { info: () => ({ persona: '我' }), context: () => ({ powerUserSettings: { personas: { 'a.png': '甲', 'b.png': '乙' } } }), importHostModule: async () => api },
+      go: key => went.push(key), setRail() {}, appearance() {}, refreshClawd() {}, signal: life.signal,
+    });
+    const menu = () => rail.querySelector('.c87-account'), side = () => rail.querySelector('.c87-side');
+    const rows = box => box.querySelectorAll('.c87-opt'), names = box => rows(box).map(n => n.textContent);
+    const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+    const escape = () => doc.documentElement.dispatchEvent({ type: 'keydown', key: 'Escape' });
+
+    persona.click();
+    const switcher = rows(menu())[0];
+    switcher.click();
+    await settle();
+    if (beside) {
+      assert.equal(names(menu())[0], '切换用户角色', 'the menu stays visible');
+      assert.deepEqual(names(side()), ['甲', '乙']);
+      assert.equal(side().style.left, '260px');
+      assert.equal(switcher.getAttribute('aria-expanded'), 'true');
+      assert.ok(rows(side())[1]._focused, 'the current persona takes focus');
+      escape();
+      assert.ok(menu() && !side(), 'Escape closes one level at a time');
+      assert.equal(switcher.getAttribute('aria-expanded'), 'false');
+      switcher.click();
+      await settle();
+      rows(side())[0].dispatchEvent({ type: 'pointerdown' });
+      assert.ok(side(), 'pressing inside the side panel keeps it open');
+      rows(side())[0].click();
+    } else {
+      assert.equal(side(), null);
+      assert.deepEqual(names(menu()), ['‹  切换用户角色', '甲', '乙', '管理用户角色']);
+      rows(menu())[1].click();
+    }
+    assert.deepEqual(picked, ['a.png']);
+    assert.equal(menu(), null, 'choosing a persona closes everything');
+    account.dispose(); life.abort();
+  }
 });
 
 test('native-port: any recent chat can be renamed, exported or deleted without disturbing the open chat or other owners', async () => {
@@ -1638,4 +1905,62 @@ test('suggest-list: filters by label or value, and hands the native list attribu
   const range = field('range');
   handlers.focusin({ target: range });
   assert.equal(range.getAttribute('list'), 'models', '滑块的刻度不接管');
+});
+
+test('outside-close: a press outside cancels a popup, but never one that was typed in, is loading or has a list open', () => {
+  const { doc, win } = createFakeDom();
+  const handlers = {};
+  const { signal } = new AbortController();
+  doc.addEventListener = (type, fn, options) => {
+    handlers[type] = fn;
+    assert.deepEqual(options, { capture: true, passive: true, signal }, '监听跟着 signal 一起卸载');
+  };
+  mountOutsideClose({ doc, win, signal });
+
+  let cancelled = 0;
+  const popup = ({ transparent = false, closing = false, list = '' } = {}) => {
+    const node = doc.createElement('dialog');
+    node.matches = sel => sel === 'dialog' || !(transparent && sel.includes('.transparent_dialogue_popup')) && !(closing && sel.includes('[closing]'));
+    node.list = list; // '' 没有列表，'open' 开着，'leaving' 正在淡出
+    node.querySelector = sel => node.list === 'open' || node.list === 'leaving' && !sel.includes('.cwn-compact:not([inert])') ? {} : null;
+    node.getBoundingClientRect = () => ({ left: 100, top: 100, right: 300, bottom: 200 });
+    node.addEventListener('cancel', () => cancelled++);
+    return node;
+  };
+  const press = (target, from, to = from) => {
+    handlers.pointerdown({ target, clientX: from, clientY: 150 });
+    handlers.click({ target, clientX: to, clientY: 150 });
+  };
+  const type = (target, kind) => handlers.input({
+    target: { closest: () => target, matches: sel => sel.includes(`[type=${kind}]`) },
+  });
+
+  const plain = popup();
+  press(plain, 150);
+  press(plain, 150, 20);
+  assert.equal(cancelled, 0, '点内边距，或从里面拖到外面，都不关');
+  type(plain, 'checkbox');
+  press(plain, 20);
+  assert.equal(cancelled, 1, '只拨过开关，点外面照常关');
+
+  const typed = popup();
+  type(typed, 'text');
+  press(typed, 20);
+  press(popup({ transparent: true }), 20);
+  press(popup({ closing: true }), 20);
+  const listed = popup({ list: 'open' });
+  press(listed, 20);
+  assert.equal(cancelled, 1, '打过字、加载中、正在关闭、下拉列表开着时都不关');
+  listed.list = 'leaving';
+  press(listed, 20);
+  assert.equal(cancelled, 2, '第一下收起列表，紧接着的第二下就能关弹窗');
+
+  let closed = 0;
+  const cross = doc.createElement('div'); cross.id = 'select_chat_cross'; doc.body.append(cross);
+  cross.addEventListener('click', () => closed++);
+  const history = doc.createElement('div'); history.id = 'shadow_select_chat_popup';
+  press(doc.createElement('div'), 20);
+  assert.equal(closed, 0, '点历史对话窗口里面不关');
+  press(history, 20);
+  assert.equal(closed, 1, '历史对话窗口也能点外面关');
 });

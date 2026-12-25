@@ -168,7 +168,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c115-world] .c114-world-tool
 /* R116: let book/content be primary; secondary operations share one overflow. */
 html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-toolbar{gap:var(--cwn-sp-md);padding:0 0 var(--cwn-sp-lg)}
 html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-book{padding-bottom:0;border-bottom:0;gap:var(--cwn-sp-sm)}
-html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-filter{grid-template-columns:minmax(0,1fr) 144px var(--cwn-ctl);gap:var(--cwn-sp-sm)}
+html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-filter{grid-template-columns:minmax(0,1fr) 144px var(--cwn-ctl) var(--cwn-ctl);gap:var(--cwn-sp-sm)}
 html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-order{background:none;border-color:transparent}
 html[data-cwn] #WorldInfo[data-c116-world] .c115-wi-order > span{color:var(--cwn-muted);font-weight:450}
 html[data-cwn] #WorldInfo[data-c116-world] :is(.c116-wi-more,.c116-card-more){
@@ -233,7 +233,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head
 
 /* R117: the real switcher and its secondary actions share one aligned control row. */
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-book{
- grid-template-rows:var(--cwn-ctl);column-gap:var(--cwn-sp-sm);
+ grid-template-rows:var(--cwn-ctl);column-gap:var(--cwn-sp-sm);padding-inline-end:var(--r6close);
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-book .c115-wi-picker{
  grid-column:1/3;grid-row:1;height:100%;min-width:0;max-width:100%;justify-self:start;display:flex;align-items:center
@@ -257,24 +257,24 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c117-wi-chevron
  color:var(--cwn-muted);pointer-events:none
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c117-wi-chevron svg{display:block;width:17px;height:17px;stroke-width:2}
-html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-book>.c116-wi-more{
- grid-column:3;grid-row:1;display:grid;place-items:center;box-sizing:border-box;
+html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] :is(.c115-wi-book,.c115-wi-filter)>.c116-wi-more{
+ grid-column:-2;grid-row:1;display:grid;place-items:center;box-sizing:border-box;
  width:var(--cwn-ctl);height:var(--cwn-ctl);min-height:var(--cwn-ctl);padding:0;color:var(--cwn-ink);
  border:1px solid color-mix(in srgb,var(--cwn-muted) 32%,var(--cwn-line));border-radius:var(--cwn-r-sm);
 }
-html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-book>.c116-wi-more svg{
+html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] :is(.c115-wi-book,.c115-wi-filter)>.c116-wi-more svg{
  display:block;width:19px;height:19px
 }
-html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-book>.c116-wi-more:is(:hover,[aria-expanded=true]){
+html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] :is(.c115-wi-book,.c115-wi-filter)>.c116-wi-more:is(:hover,[aria-expanded=true]){
  background:var(--cwn-hover)
 }
-html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-book>.c116-wi-more:focus-visible,
+html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] :is(.c115-wi-book,.c115-wi-filter)>.c116-wi-more:focus-visible,
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-picker :is(select,.select2-selection):focus-visible{
  outline:2px solid var(--cwn-muted);outline-offset:-2px
 }
 
 /* R118: emphasis belongs to the current sort value, not the book overflow. */
-html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-book>.c116-wi-more{
+html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] :is(.c115-wi-book,.c115-wi-filter)>.c116-wi-more{
  background:transparent;border-color:transparent
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter .c115-wi-order{
@@ -289,8 +289,11 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter 
 }
 @media(max-width:560px){
  html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter{
-  grid-template-columns:minmax(0,1fr) clamp(111px,32%,144px) var(--cwn-ctl)
+  grid-template-columns:minmax(0,1fr) clamp(111px,32%,144px) var(--cwn-ctl) var(--cwn-ctl)
  }
+ /* 这一行有四个控件，窄屏省掉放大镜，留出打字的宽度。 */
+ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter .c115-wi-query{padding-inline:var(--cwn-sp-sm)}
+ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter .c115-wi-search{display:none}
 }
 
 
@@ -337,11 +340,8 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] :is(.c113-wo
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] summary.c113-world-line::after{transform:translateY(-2px) rotate(45deg)}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] details[open]>summary.c113-world-line::after{transform:translateY(2px) rotate(225deg)}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options{display:grid;gap:var(--cwn-sp-sm);max-height:260px;overflow:auto;padding:var(--cwn-sp-xs) var(--cwn-sp-lg) var(--cwn-sp-lg)}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:var(--cwn-sp-lg);box-sizing:border-box;min-height:var(--cwn-ctl);margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-lg);border:1px solid var(--hair);border-radius:var(--cwn-r-sm);background:var(--r6paper);font-weight:400;overflow-wrap:anywhere;cursor:pointer;transition:background-color var(--cwn-dur-fast) var(--cwn-ease),border-color var(--cwn-dur-fast) var(--cwn-ease)}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label:hover{background:var(--r6hi)}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label:has(>input:checked){border-color:color-mix(in oklab,var(--cwn-sw-on) 45%,var(--hair))}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options input[type=checkbox]{flex:none;width:16px;height:16px;margin:0}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options{display:grid;max-height:240px;overflow:auto;padding:0 var(--cwn-sp-lg) var(--cwn-sp-md) var(--cwn-sp-2xl)}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:var(--cwn-sp-lg);min-height:var(--cwn-ctl);margin:0;font-weight:400;overflow-wrap:anywhere}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6worldtitle small{margin-inline-start:var(--cwn-sp-sm)}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6book>span:not(.r6svg){flex:1}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6books:not(:has(>.r6book:not([hidden])))::before{content:"没有世界书";display:block;padding-block:var(--cwn-sp-2xl);text-align:center;color:var(--muted);font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)}

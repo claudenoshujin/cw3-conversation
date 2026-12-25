@@ -1,4 +1,5 @@
 import {motion} from '../core/motion.js';
+import {icons} from '../core/ui-icons.js';
 /** Floor navigation: local picker UI; host is sole owner of loading/scrolling. */
 export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent}){
  const active=new AbortController(), signal=active.signal, view=win.visualViewport;
@@ -47,7 +48,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent}){
    const labels=mk('div',''), title=mk('h2','c91-floor-title','跳到楼层');title.id='c91-floor-title';
    let cursor=port.floorEnd();
    const subtitle=mk('div','c91-floor-hint',cursor>1?'本段对话 · 最高 #'+(cursor-1):'本段对话');labels.append(title,subtitle);
-   const dismiss=mk('button','c91-floor-close','×');dismiss.type='button';dismiss.setAttribute('aria-label','关闭楼层选择');dismiss.setAttribute('autofocus','');
+   const dismiss=mk('button','c91-floor-close');dismiss.innerHTML=icons.close;dismiss.type='button';dismiss.setAttribute('aria-label','关闭楼层选择');dismiss.setAttribute('autofocus','');
    dismiss.addEventListener('click',()=>close(true),{signal:scope});top.append(labels,dismiss);
    const form=mk('form','c91-floor-form'),field=mk('label','c91-floor-field'),prefix=mk('span','','#'),input=mk('input','cwn-floor-input'),submit=mk('button','cwn-floor-submit','跳转');
    input.type='text';input.inputMode='numeric';input.enterKeyHint='go';input.autocomplete='off';input.placeholder='输入楼层号';input.setAttribute('aria-label','楼层号');submit.type='submit';

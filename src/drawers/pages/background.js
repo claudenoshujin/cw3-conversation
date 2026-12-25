@@ -1,6 +1,9 @@
+// 键是酒馆背景按钮的 data-action。
+const TILE_ICONS={lock:'pin',unlock:'pin',copy:'clone',edit:'edit',delete:'erase',folder:'plus','set-cover':'image','rename-folder':'edit','delete-folder':'erase'};
+
 export function mountBackground(kit){
  const {$,win,panel,menu,root,phone,prefs,changePref,heading,simpleAction,native,more,D,section,field,btn,choice,switcher,el,on,watch,row,tab,borrow,resolveButton,many,registerCleanup,trackLocal}=kit;
- const h=heading('背景');simpleAction(h,'plus','添加背景',()=>native('add_background_button_top'));more(h,'背景操作',[['新建文件夹','bg_add_folder_button'],['批量管理',()=>toggleBackgroundBatch()],['回到顶部',()=>panel.scrollTo({top:0,behavior:'instant'})]]);
+ const h=heading('背景');simpleAction(h,'plus','添加背景',()=>native('add_background_button_top'));more(h,'背景操作',[['新建文件夹','bg_add_folder_button','plus'],['批量管理',()=>toggleBackgroundBatch(),'list'],['回到顶部',()=>panel.scrollTo({top:0,behavior:'instant'}),'up']]);
  const options=D(root,'r6card r6bgoptions');field(options,'填充方式','background_fitting');
  btn(row(options,'按聊天内容自动选择','让 AI 选一张适合的背景'),'自动选择',()=>native('auto_background'));
 
@@ -88,7 +91,7 @@ export function mountBackground(kit){
  for(const node of [add,remove,bgcount])watch(node,syncBatch,{attributes:true,attributeFilter:['style'],childList:true});
  registerCleanup(()=>{if(control.classList.contains('active'))native(control)});
 
- on(tabs,'click',e=>{const t=e.target.closest('.r6photo');if(!t)return;e.stopPropagation();e.preventDefault();const n=t.closest('.bg_example');menu.open(t,'背景操作',()=>many(n,'.jg-button').filter(x=>win.getComputedStyle(x).display!=='none').map(x=>({label:x.title,run:()=>native(x)})))},{capture:true});
+ on(tabs,'click',e=>{const t=e.target.closest('.r6photo');if(!t)return;e.stopPropagation();e.preventDefault();const n=t.closest('.bg_example');menu.open(t,'背景操作',()=>many(n,'.jg-button').filter(x=>win.getComputedStyle(x).display!=='none').map(x=>({label:x.title,icon:TILE_ICONS[x.dataset.action],warn:/^delete/.test(x.dataset.action),run:()=>native(x)})))},{capture:true});
  function decorate(){for(const x of many(tabs,'.bg_example')){if(x.querySelector('.r6photo'))continue;const k=el('button','r6btn r6photo','⋯',x);k.type='button';k.setAttribute('aria-label','背景操作');trackLocal(k)}}
  decorate();for(const n of [$('bg_menu_content'),$('bg_custom_content')])watch(n,decorate);
 }

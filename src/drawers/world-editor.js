@@ -10,13 +10,18 @@ export function presentWorldEditor(doc,win,panel,picker,back){
  const tag=(n,key,value='')=>{const old=n.getAttribute(key);n.setAttribute(key,value);attrs.push(()=>old===null?n.removeAttribute(key):n.setAttribute(key,old))};
  const el=(parent,kind,cl,text)=>{const n=doc.createElement(kind);n.className=cl;if(text)n.textContent=text;parent.append(n);return n};
  const loan=(n,p)=>{const m=doc.createComment('CW world toolbar');n.before(m);p.append(n);loans.push(()=>m.replaceWith(n))};
+ // 新建和导入在“全部世界书”页，这里只放对当前这本书的操作；null 是分隔线。
  const book=[
-  ['world_create_button','新建世界书','plus'],['world_import_button','导入世界书','fileImport'],['world_popup_export','导出世界书','download'],
-  ['world_popup_name_button','重命名','edit'],['world_duplicate','复制世界书','clone'],['world_popup_delete','删除世界书','erase',true]];
+  ['world_popup_name_button','重命名','edit'],['world_duplicate','复制世界书','clone'],['world_popup_export','导出世界书','download'],
+  null,['world_popup_delete','删除世界书','erase',true]];
  const entry=[
   ['OpenAllWIEntries','展开全部条目','down'],['CloseAllWIEntries','收起全部条目','up'],['world_refresh','刷新条目','reset'],
   ['world_backfill_memos','用关键词补全空标题','edit'],['world_apply_current_sorting','将当前排序写入条目顺序','list']];
- const rows=items=>items.map(([id,label,icon,warn])=>({label,icon,warn,run:()=>doc.getElementById(id).click()}));
+ const rows=items=>items.map(item=>{
+  if(!item)return null;
+  const [id,label,icon,warn]=item;
+  return {label,icon,warn,run:()=>doc.getElementById(id).click()};
+ });
  const overflow=(parent,label,cl)=>{
   const b=el(parent,'button',cl,'⋯');b.type='button';b.title=label;
   b.setAttribute('aria-label',label);b.setAttribute('aria-haspopup','menu');return b;
@@ -43,12 +48,12 @@ export function presentWorldEditor(doc,win,panel,picker,back){
  }
  const chevron=el(slot,'span','c117-wi-chevron');
  chevron.setAttribute('aria-hidden','true');chevron.innerHTML=icons.v;
- const all=overflow(hero,'世界书与条目操作','c116-wi-more');
- all.innerHTML=icons.more;all.setAttribute('aria-expanded','false');
- all.addEventListener('click',()=>menus.open(all,'世界书与条目操作',()=>[
-  {label:'书籍操作',icon:'book',menu:()=>rows(book)},
-  {label:'条目操作',icon:'list',menu:()=>rows(entry)}
- ]),{signal});
+ const more=(parent,label,items)=>{
+  const b=overflow(parent,label,'c116-wi-more');
+  b.innerHTML=icons.more;b.setAttribute('aria-expanded','false');
+  b.addEventListener('click',()=>menus.open(b,label,()=>rows(items)),{signal});
+ };
+ more(hero,'世界书操作',book);
  const filters=el(bar,'div','c115-wi-filter');
  const query=el(filters,'div','c115-wi-query');const mag=el(query,'span','c115-wi-search');
  mag.innerHTML=icons.search;mag.setAttribute('aria-hidden','true');loan(search,query);
@@ -56,6 +61,7 @@ export function presentWorldEditor(doc,win,panel,picker,back){
  const addEntry=el(filters,'button','c125-wi-add');addEntry.type='button';addEntry.innerHTML=icons.add;
  addEntry.setAttribute('aria-label','新建条目');addEntry.title='新建条目';
  addEntry.addEventListener('click',()=>newEntry.click(),{signal});
+ more(filters,'条目操作',entry);
  popup.prepend(bar);
  const entries=doc.getElementById('world_popup_entries_list');
  const entryLayouts=new WeakMap();

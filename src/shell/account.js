@@ -3,6 +3,8 @@ import {icons as menuGlyphs} from '../core/ui-icons.js';
 import {routeIcon} from '../core/route-icons.js';
 import {leave} from '../core/motion.js';
 const PAGE_ROWS=[['persona','用户角色设置'],['preferences','偏好设置'],['extensions','扩展'],['formatting','格式化'],['background','背景']];
+// 二级面板和菜单的间距，和面板内边距一致，展开后第一项正好对齐触发行。
+const SIDE_GAP=4,EDGE=8;
 export function scheduleDay(prefs) {
  const now=new Date(),t=now.toTimeString().slice(0,5),a=prefs.get('dawn'),b=prefs.get('dusk');
  return a<=b?t>=a&&t<b:t>=a||t<b
@@ -10,44 +12,65 @@ export function scheduleDay(prefs) {
 export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port,prefs,go,setRail,appearance,refreshClawd,signal}){
  const $=q=>doc.querySelector(q);
  const on=(n,event,call,cfg={})=>n.addEventListener(event,call,{signal,...cfg});
- let menu=null,lease=null,alarm=0;
- function close(focus=false){if(!menu)return;lease.abort();leave(menu);menu=null;persona.setAttribute('aria-expanded','false');if(focus&&!rail.hidden)persona.focus({preventScroll:true})}
+ let menu=null,side=null,lease=null,alarm=0;
+ function closeSide(focus=false){if(!side)return;leave(side);side=null;const from=menu.querySelector('[aria-expanded=true]');from.setAttribute('aria-expanded','false');if(focus)from.focus({preventScroll:true})}
+ function close(focus=false){if(!menu)return;closeSide();lease.abort();leave(menu);menu=null;persona.setAttribute('aria-expanded','false');if(focus&&!rail.hidden)persona.focus({preventScroll:true})}
  function show(){
    if(menu){close();return}
    lease=new AbortController();const scope=lease.signal;
    menu=doc.createElement('div');menu.className='c87-account';menu.setAttribute('role','group');menu.setAttribute('aria-label','个人菜单');rail.append(menu);
    persona.setAttribute('aria-expanded','true');
    const r=persona.getBoundingClientRect();
-   menu.style.bottom='auto';menu.style.left=Math.max(8,Math.min(r.left,win.innerWidth-260))+'px';menu.style.top='0px';const align=()=>{const n=menu.getBoundingClientRect();menu.style.top=(parseFloat(menu.style.top)-n.top+Math.max(8,r.top-8-n.height))+'px'};const resize=new ResizeObserver(align);resize.observe(menu);scope.addEventListener('abort',()=>resize.disconnect(),{once:true});
-   const row=(title,fn,desc)=>{const b=doc.createElement('button');b.type='button';b.className='c87-opt';b.textContent=title;
+   // topFor 按面板高度算出上边缘；内容增减后会重新对齐。
+   const pin=(panel,left,topFor)=>{
+     Object.assign(panel.style,{bottom:'auto',left:left+'px',top:'0px'});
+     const align=()=>{const n=panel.getBoundingClientRect();panel.style.top=(parseFloat(panel.style.top)-n.top+Math.max(EDGE,topFor(n.height)))+'px'};
+     const resize=new win.ResizeObserver(align);resize.observe(panel);scope.addEventListener('abort',()=>resize.disconnect(),{once:true});align()
+   };
+   const row=(title,fn,desc,box=menu)=>{const b=doc.createElement('button');b.type='button';b.className='c87-opt';b.textContent=title;
      if(desc){const mark=doc.createElement('small');mark.textContent=desc;b.append(mark)}
-     b.addEventListener('click',fn,{signal:scope});menu.append(b);return b};
-   const glyphRow=(glyph,title,fn,desc)=>{const mark=doc.createElement('span');mark.className='cwn-svg';mark.innerHTML=menuGlyphs[glyph];row(title,fn,desc).prepend(mark)};
+     b.addEventListener('click',fn,{signal:scope});box.append(b);return b};
+   const glyphRow=(glyph,title,fn,desc)=>{const mark=doc.createElement('span');mark.className='cwn-svg';mark.innerHTML=menuGlyphs[glyph];const b=row(title,fn,desc);b.prepend(mark);return b};
    const pageRow=([key,title])=>row(title,()=>{close(true);go(key)}).prepend(routeIcon(doc,key));
-   const enter=(title,fn)=>{menu.replaceChildren();const back=row('‹  '+title,home);back.classList.add('c87-subhead');back.focus();fn()};
-   const people=async()=>{const label=row('读取中…',()=>{});label.disabled=true;
+   const enter=(title,fn)=>{menu.replaceChildren();const back=row('‹  '+title,home);back.classList.add('c87-subhead');back.focus();fn(menu)};
+   // 右边放得下就在旁边展开，放不下（手机）才在原处切换。
+   const expand=(from,title,fn)=>{
+     const opened=from.getAttribute('aria-expanded')==='true';closeSide();if(opened)return;
+     const m=menu.getBoundingClientRect();
+     if(win.innerWidth-m.right<m.width+SIDE_GAP+EDGE){enter(title,fn);return}
+     const box=side=doc.createElement('div');box.className='c87-account c87-side';box.setAttribute('role','group');box.setAttribute('aria-label',title);rail.append(box);
+     from.setAttribute('aria-expanded','true');
+     const top=from.getBoundingClientRect().top-SIDE_GAP;
+     void fn(box).then(()=>{if(side===box)(box.querySelector('[aria-current]')??box.querySelector('button'))?.focus()});
+     pin(box,m.right+SIDE_GAP,height=>Math.min(top,win.innerHeight-EDGE-height))
+   };
+   const people=async box=>{const label=row('读取中…',()=>{},'',box);label.disabled=true;
     try{
      const api=await port.importHostModule('scripts/personas.js');
      const data=await api.getUserAvatars(false);
      if(scope.aborted||!label.isConnected)return;label.remove();
      for(const item of data){
       const user=port.context().powerUserSettings.personas[item]||item.replace(/\.[^/.]+$/,'');
-      const b=row(user,()=>{close(true);void api.setUserAvatar(item)},item===api.user_avatar?'✓':'');
+      const b=row(user,()=>{close(true);void api.setUserAvatar(item)},item===api.user_avatar?'✓':'',box);if(item===api.user_avatar)b.setAttribute('aria-current','true');
       const image=doc.createElement('img');image.alt='';image.src=api.getUserAvatar(item);b.prepend(image)
      }
-     row('管理用户角色',()=>{close();go('persona')})
-    }catch{label.remove();if(!scope.aborted)row('打开用户角色设置',()=>{close();go('persona')})}
+     // 在旁边展开时，菜单里的“用户角色设置”就在眼前，不重复放入口。
+     if(box===menu)row('管理用户角色',()=>{close();go('persona')})
+    }catch{label.remove();if(!scope.aborted)row('打开用户角色设置',()=>{close();go('persona')},'',box)}
    };
+   const branch=(glyph,title,fn)=>{const b=glyphRow(glyph,title,()=>expand(b,title,fn),'›');b.setAttribute('aria-expanded','false')};
    function home(){menu.replaceChildren();
      const small=doc.createElement('small');small.textContent=port.info().persona;menu.append(small);
-     glyphRow('users','切换用户角色',()=>enter('切换用户角色',people),'›');
+     branch('users','切换用户角色',people);
      PAGE_ROWS.forEach(pageRow);
-     glyphRow('edit','编辑侧栏',()=>{close();void editRail()});
+     branch('edit','编辑侧栏',editRail);
      menu.querySelector('button').focus({preventScroll:true})
    }
-   home();align();
-   on(doc,'pointerdown',e=>{if(!menu.contains(e.target)&&!persona.contains(e.target))close()},{capture:true,signal:scope});
-   on(doc,'keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close(true)}},{capture:true,signal:scope});
+   home();pin(menu,Math.max(EDGE,Math.min(r.left,win.innerWidth-260)),height=>r.top-EDGE-height);
+   // 二级面板里弹出的小菜单开着时，点外面和 Esc 只收小菜单，由它自己处理。
+   const popup=()=>doc.querySelector('.cwn-compact:not([inert])');
+   on(doc,'pointerdown',e=>{if(!popup()&&![menu,side,persona].some(n=>n?.contains(e.target)))close()},{capture:true,signal:scope});
+   on(doc,'keydown',e=>{if(e.key==='Escape'&&!popup()){e.stopPropagation();if(side)closeSide(true);else close(true)}},{capture:true,signal:scope});
    on(win,'resize',()=>close(),{signal:scope})
  }
  on(persona,'click',show);persona.setAttribute('aria-expanded','false');persona.setAttribute('aria-label','个人菜单');

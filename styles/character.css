@@ -17,9 +17,6 @@ html[data-cwn] #character_popup[data-cwn-character-advanced] #character_cross {p
  padding:0;border:0;border-radius:var(--cwn-r-sm);background:transparent;
  color:var(--c97-ink);font-size:var(--cwn-fs-xl);opacity:1;line-height:1;
 }
-html[data-cwn] #character_popup[data-cwn-character-advanced] #character_cross::before {
- content:"×";font:400 var(--cwn-fs-2xl)/1 var(--cwn-sans);
-}
 html[data-cwn] #character_popup[data-cwn-character-advanced] #character_cross:hover {background:var(--c97-hover);}
 html[data-cwn] #character_popup[data-cwn-character-advanced] > :is([data-cwn-character-section],#personality_div,#scenario_div,#depth_prompt_div,#talkativeness_div,#mes_example_div) {
  box-sizing:border-box;flex:1 0 100%;min-inline-size:0;max-inline-size:100%;

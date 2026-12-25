@@ -1,4 +1,5 @@
 import {leave} from '../core/motion.js';
+import {icons} from '../core/ui-icons.js';
 /** Search workers exist only while the rail search is open; stale queries are abortable. */
 export function mountRailSearch({doc,win,port,rail,brand,lane,onChoose}){
  const mk=(tag,cls,text)=>{const el=doc.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el;};
@@ -17,7 +18,8 @@ export function mountRailSearch({doc,win,port,rail,brand,lane,onChoose}){
    button.setAttribute('aria-expanded','true');
    // 与按钮共用 cwn-search 外观，点开时位置和大小都不变。
    box=mk('div','cwn-search cwn-rail-search-head');box.setAttribute('role','search');
-   const input=mk('input','cwn-rail-search-input'), dismiss=mk('button','cwn-search-back','×');
+   const input=mk('input','cwn-rail-search-input'), dismiss=mk('button','cwn-search-back');
+   dismiss.innerHTML=icons.close;
    input.type='search';input.placeholder='搜索对话';input.setAttribute('aria-label','搜索对话内容');dismiss.type='button';dismiss.setAttribute('aria-label','退出搜索');
    const note=mk('div','cwn-rail-search-note','输入要找的文字'), list=mk('div','cwn-rail-search-results');
    box.append(button.querySelector('svg').cloneNode(true),input,dismiss);button.after(box);button.hidden=true;

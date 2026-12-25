@@ -55,8 +55,7 @@ export function createPageKit(view){
  function glyph(b,iconKey,label){
   b.replaceChildren();
   b.classList.add('c125-simple-action');
-  if(iconKey==='grid')b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>';
-  else if(iconKey==='expand')b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>';
+  if(iconKey==='expand')b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>';
   else svg(b,iconKey);
   b.title=label;
   b.setAttribute('aria-label',label);
@@ -91,10 +90,15 @@ export function createPageKit(view){
   return D(r,'r6control');
  }
  function field(p,text,id,note,cl){return borrow(row(p,text,note,cl),id)}
+ // items 每项是 [文字, 动作或原生按钮 id, 图标, 是否危险]，null 是分隔线。
  function more(p,label,items){
   const b=btn(p,'⋯',anchor=>{
    const list=typeof items==='function'?items():items;
-   menu.open(anchor,label,()=>list.map(([name,f])=>({label:name,run:()=>typeof f==='function'?f():native(f)})));
+   menu.open(anchor,label,()=>list.map(item=>{
+    if(!item)return null;
+    const [name,f,icon,warn]=item;
+    return {label:name,icon,warn,run:()=>typeof f==='function'?f():native(f)};
+   }));
   },'r6more');
   b.title=label;b.setAttribute('aria-label',label);return b;
  }

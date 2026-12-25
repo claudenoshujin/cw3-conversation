@@ -1,6 +1,11 @@
-import {leave} from '../core/motion.js';
-/** Access to an actual native destination never depends on a browser-wide observer. */
-export function mountRailOrdering({doc,win,rail,primary,secondary,port,actionNodes,defaults}){
+// 侧栏入口的顺序和分组：渲染到侧栏，并在个人菜单里提供可拖动的编辑列表。
+import {makeMenu} from '../core/compact.js';
+import {icons} from '../core/ui-icons.js';
+import {routeIcon} from '../core/route-icons.js';
+const SECTIONS=[['main','主菜单'],['more','更多'],['hidden','已隐藏']];
+// 移动超过这个距离才算拖动，否则当作点击。
+const DRAG_START=4;
+export function mountRailOrdering({doc,win,primary,secondary,port,actionNodes,defaults}){
  const rowsByKey=new Map(defaults.map(([key,name,section])=>[key,{key,name,section}]));
  const mk=(tag,cls,text)=>{const n=doc.createElement(tag);n.className=cls;if(text!=null)n.textContent=text;return n;};
  /** 旧记录里可能有已经下线的入口，也可能缺新加的入口。 */
@@ -8,7 +13,8 @@ export function mountRailOrdering({doc,win,rail,primary,secondary,port,actionNod
   const known=saved.filter(r=>rowsByKey.has(r.key)), added=[...rowsByKey.values()].filter(v=>!known.some(r=>r.key===v.key));
   return [...known,...added].map(({key,section})=>({key,section}));
  };
- let entries=normalize([]), draft=null, panel=null, dialogLife=null, storageKey=null, gesture=null, reading=null;
+ const menu=makeMenu(doc);
+ let entries=normalize([]), storageKey=null, reading=null;
  function render(){
    const main=doc.createDocumentFragment(),more=doc.createDocumentFragment();
    for(const {key,section} of entries){
@@ -17,11 +23,6 @@ export function mountRailOrdering({doc,win,rail,primary,secondary,port,actionNod
    primary.replaceChildren(main);secondary.replaceChildren(more);
    doc.documentElement.toggleAttribute('data-c111-rail-character',primary.contains(actionNodes.get('characters')));
  }
- function close(refocus=true){
-   if(!panel)return;
-   gesture=null;dialogLife.abort();leave(panel);panel=null;
-   if(refocus&&!rail.hidden)rail.querySelector('.cwn-persona').focus({preventScroll:true});
- }
  function init(){
    return reading??=port.currentAccount().then(account=>{
      storageKey='cw3:rail-order:'+account;
@@ -29,64 +30,74 @@ export function mountRailOrdering({doc,win,rail,primary,secondary,port,actionNod
      render();
    });
  }
- async function edit(){
-   if(panel)return close();
+ function save(next){
+   entries=next;
+   try{win.localStorage.setItem(storageKey,JSON.stringify(entries));}catch{win.toastr.warning('侧栏当前有效，无法保存到本机。');}
+   render();
+ }
+ /** 在 box 里画出编辑列表。行的位置就是结果，每次改动立即生效并保存。 */
+ async function edit(box){
+   const list=mk('div','cwn-rail-sort'),reset=mk('button','c87-opt cwn-rail-sort-reset','恢复默认'),mark=mk('span','cwn-svg');
+   mark.innerHTML=icons.reset;reset.type='button';reset.prepend(mark);box.append(list,reset);
    await init();
-   const scope=(dialogLife=new AbortController()).signal;
-   draft=entries.map(x=>({...x}));
-   panel=mk('section','cwn-rail-editor');panel.setAttribute('role','dialog');panel.setAttribute('aria-label','编辑侧栏');
-   const head=mk('div','cwn-rail-edit-top','编辑侧栏'), closeButton=button('返回','返回，不保存',()=>close()), list=mk('div','cwn-rail-edit-list');
-   head.prepend(closeButton);panel.append(head,list);
-   const foot=mk('div','cwn-rail-edit-foot');
-   foot.append(button('恢复默认','恢复默认排列',()=>{draft=normalize([]);paint();}),button('完成','保存侧栏顺序',()=>{
-     entries=draft;
-     try{win.localStorage.setItem(storageKey,JSON.stringify(entries));}catch{win.toastr.warning('侧栏当前有效，无法保存到本机。');}
-     render();close();
+   const commit=()=>save([...list.querySelectorAll('[data-cwn-rail-name]')].map(row=>({key:row.dataset.cwnRailName,section:row.parentElement.dataset.cwnRailSection})));
+   const rowFor=({key})=>{
+     const {name}=rowsByKey.get(key),row=mk('div','cwn-rail-sort-row'),grip=mk('button','cwn-rail-sort-grip');
+     row.dataset.cwnRailName=key;grip.type='button';grip.innerHTML=icons.grip;
+     grip.setAttribute('aria-label','调整 '+name);grip.setAttribute('aria-haspopup','menu');
+     row.append(routeIcon(doc,key),mk('span','cwn-rail-sort-label',name),grip);
+     return row;
+   };
+   const paint=()=>list.replaceChildren(...SECTIONS.map(([section,title])=>{
+     const group=mk('section','cwn-rail-sort-group');group.dataset.cwnRailSection=section;
+     group.append(mk('h4','',title),...entries.filter(x=>x.section===section).map(rowFor));
+     return group;
    }));
-   panel.append(foot);rail.append(panel);paint();closeButton.focus();
-   function button(text,label,fn){const b=mk('button','',text);b.type='button';b.setAttribute('aria-label',label);b.addEventListener('click',fn,{signal:scope});return b;}
-   function order(key,idx,section){
-     const [row]=draft.splice(draft.findIndex(x=>x.key===key),1);
-     if(section)row.section=section;
-     draft.splice(idx,0,row);
-   }
-   function paint(){
-     const fragment=doc.createDocumentFragment();
-     for(const [section,title] of [['main','主菜单'],['more','更多'],['hidden','已隐藏']]){
-       const block=mk('section','cwn-rail-sort-group');block.dataset.cwnRailSection=section;block.append(mk('h4','',title));
-       const current=draft.filter(it=>it.section===section);
-       for(const [j,{key}] of current.entries()){
-         const row=mk('div','cwn-rail-sort-row');row.dataset.cwnRailName=key;
-         const label=mk('span','cwn-rail-sort-label',rowsByKey.get(key).name),handle=mk('span','cwn-rail-sort-handle','⠿');
-         handle.dataset.cwnRailHandle='';handle.setAttribute('aria-hidden','true');
-         const up=button('↑','上移 '+label.textContent,()=>{order(key,draft.findIndex(x=>x.key===current[j-1].key));paint();});
-         const down=button('↓','下移 '+label.textContent,()=>{order(key,draft.findIndex(x=>x.key===current[j+1].key));paint();});
-         up.disabled=j===0;down.disabled=j===current.length-1;
-         const choose=mk('select','cwn-rail-sort-position');choose.setAttribute('aria-label','位置 '+label.textContent);
-         for(const [k,name] of [['main','主菜单'],['more','更多'],['hidden','已隐藏']]){const opt=mk('option','',name);opt.value=k;opt.selected=k===section;choose.append(opt);}
-         choose.addEventListener('change',()=>{draft.find(x=>x.key===key).section=choose.value;paint();},{signal:scope});
-         row.append(handle,label,up,down,choose);block.append(row);
-       }
-       fragment.append(block);
-     }
-     list.replaceChildren(fragment);
-   }
+   // 不方便拖动时，点把手用菜单完成同样的调整。
+   const options=row=>{
+     const group=row.parentElement,at=[...group.children].indexOf(row);
+     const move=(to,before)=>{to.insertBefore(row,before);commit();};
+     return [
+       {icon:'up',label:'上移',keep:true,disabled:at<2,run:()=>move(group,group.children[at-1])},
+       {icon:'down',label:'下移',keep:true,disabled:at===group.children.length-1,run:()=>move(group,group.children[at+2]??null)},
+       null,
+       ...SECTIONS.map(([,title],i)=>{const to=list.children[i];return {label:title,checked:to===group,run:()=>{if(to!==group)move(to,null);row.querySelector('button').focus();}};}),
+     ];
+   };
+   let drag=null,dragged=false;
+   list.addEventListener('click',e=>{
+     const grip=e.target.closest('.cwn-rail-sort-grip');
+     // 拖完松手时，有的浏览器还会补一次点击；键盘触发的点击 detail 为 0。
+     if(!grip||(dragged&&e.detail))return;
+     const row=grip.parentElement;menu.open(grip,rowsByKey.get(row.dataset.cwnRailName).name,()=>options(row));
+   });
    list.addEventListener('pointerdown',e=>{
-      const grip=e.target.closest('[data-cwn-rail-handle]');if(!grip||e.button>0)return;
-      grip.setPointerCapture(e.pointerId);gesture={id:e.pointerId,key:grip.closest('[data-cwn-rail-name]').dataset.cwnRailName};
-   },{signal:scope});
-   list.addEventListener('pointerup',e=>{
-      if(gesture?.id!==e.pointerId)return;
-      const {key}=gesture;gesture=null;
-      const target=doc.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cwn-rail-section],[data-cwn-rail-name]');
-      if(!target||!list.contains(target))return;
-      const section=target.closest('[data-cwn-rail-section]').dataset.cwnRailSection;
-      const toKey=target.dataset.cwnRailName;
-      if(toKey!==key){const pos=toKey?draft.findIndex(r=>r.key===toKey):draft.length;order(key,pos,section);paint();}
-   },{signal:scope});
-   list.addEventListener('pointercancel',()=>gesture=null,{signal:scope});
-   panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close();}},{signal:scope});
+     const grip=e.target.closest('.cwn-rail-sort-grip');dragged=false;
+     drag=grip&&!e.button?{id:e.pointerId,y:e.clientY,row:grip.parentElement}:null;
+   });
+   list.addEventListener('pointermove',e=>{
+     if(drag?.id!==e.pointerId)return;
+     // 没拖起来就在列表外松了手，收不到 pointerup。
+     if(!e.buttons){drag=null;return}
+     const {row}=drag;
+     if(!dragged){
+       if(Math.abs(e.clientY-drag.y)<DRAG_START)return;
+       // 由列表接管指针：行会在拖动中换位置，换位会让它自己丢掉指针。
+       dragged=true;menu.close();list.setPointerCapture(e.pointerId);row.toggleAttribute('data-cwn-dragging',true);
+     }
+     const groups=[...list.children],group=groups.findLast(g=>g.getBoundingClientRect().top<=e.clientY)??groups[0];
+     const before=[...group.children].slice(1).find(n=>{const b=n.getBoundingClientRect();return n!==row&&e.clientY<b.top+b.height/2})??null;
+     if(row.parentElement!==group||row.nextElementSibling!==before)group.insertBefore(row,before);
+   });
+   const drop=keep=>e=>{
+     if(drag?.id!==e.pointerId)return;
+     drag.row.removeAttribute('data-cwn-dragging');drag=null;
+     if(dragged)keep?commit():paint();
+   };
+   list.addEventListener('pointerup',drop(true));list.addEventListener('pointercancel',drop(false));
+   reset.addEventListener('click',()=>{save(normalize([]));paint()});
+   paint();
  }
  render();
- return {edit,close,show(on){if(on)void init();},dispose(){close(false);doc.documentElement.removeAttribute('data-c111-rail-character');}};
+ return {edit,close:()=>menu.close(),show(on){if(on)void init();},dispose(){menu.close();doc.documentElement.removeAttribute('data-c111-rail-character');}};
 }

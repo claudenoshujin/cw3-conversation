@@ -2,6 +2,7 @@ import { mountDrawerSurface } from '../drawers/drawers.js';
 import { mountLocalSettings } from '../drawers/local-settings.js';
 import { mountPresetPane } from '../drawers/preset-pane.js';
 import { motion } from '../core/motion.js';
+import { icons } from '../core/ui-icons.js';
 
 // Coordinates opening/closing native ST drawers, CW drawer surfaces, preset overlay,
 // local extension settings lease, and third-party topbar extension drawers.
@@ -25,7 +26,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   function addClose(panel, label, action) {
     const button = doc.createElement('button');
     button.className = 'cwn-native-drawer-close';
-    button.textContent = '×';
+    button.innerHTML = icons.close;
     button.type = 'button';
     button.addEventListener('click', action);
     button.setAttribute('aria-label', label);

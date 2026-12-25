@@ -3,9 +3,9 @@ html[data-cwn]{
  --c112-face:var(--cwn-card);--c112-quiet:var(--cwn-muted);--c112-ink:var(--cwn-ink);
  --c112-line:var(--cwn-line);--c112-wash:var(--cwn-quote);--c112-danger:#a33440;
  --c112-shade:rgba(22,20,18,.28);--c112-modal-shadow:0 18px 62px #17130f24,0 2px 8px #17130f10;
- --c112-pad:24px;--c112-fit:calc(100vw - 2 * var(--cwn-sp-lg));
+ --c112-pad:var(--cwn-sp-xl);--c112-fit:calc(100vw - 2 * var(--cwn-sp-lg));
 }
-html[data-cwn-mode=mobile]{--c112-pad:20px}
+html[data-cwn-mode=mobile]{--c112-pad:var(--cwn-sp-lg)}
 html[data-cwn][data-cwn-theme=night]{--c112-danger:#f79ba4;--c112-shade:rgba(0,0,0,.53);--c112-modal-shadow:0 17px 56px #0007,0 2px 9px #0005}
 
 /* The composer menus are actual host popovers, not copied button lists. */
@@ -63,7 +63,7 @@ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content{
 }
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content :is(.popup-header,h3,h4):first-child,
 html[data-cwn] #dialogue_popup #dialogue_popup_text>:is(h3,h4):first-child{
- font:600 var(--cwn-fs-xl)/1.3 var(--cwn-sans);
+ font:600 var(--cwn-fs-lg)/1.3 var(--cwn-sans);
  color:var(--c112-ink);letter-spacing:-.02em;
 }
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content>p{margin:0 0 var(--cwn-sp-sm)}
@@ -85,37 +85,30 @@ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-controls,
 html[data-cwn] #dialogue_popup_controls{
  display:flex;flex-wrap:wrap;align-self:stretch;justify-content:flex-end;flex:0 0 auto;
 }
-html[data-cwn] #select_chat_popup [name=selectChatPopupHeader] .menu_button{
- min-height:var(--cwn-ctl);max-width:100%;padding:var(--cwn-sp-xs) var(--cwn-sp-lg);box-sizing:border-box;margin:0;
- border:1px solid var(--c112-line);border-radius:var(--cwn-r-sm);box-shadow:none;
- background:var(--c112-face);color:var(--c112-ink);font:500 var(--cwn-fs-sm)/1.3 var(--cwn-sans);white-space:normal;
-}
 html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls .menu_button,
- #dialogue_popup_controls .menu_button,#dialogue_del_mes .menu_button){
- min-height:38px;max-width:100%;padding:var(--cwn-sp-xs) 18px;box-sizing:border-box;margin:0;
- border:1px solid var(--c112-line);border-radius:10px;box-shadow:none!important;text-shadow:none!important;filter:none!important;
- background:var(--c112-face);color:var(--c112-ink);font:500 var(--cwn-fs-md)/1.3 var(--cwn-sans);white-space:normal;
+ #dialogue_popup_controls .menu_button,#select_chat_popup [name=selectChatPopupHeader] .menu_button,#dialogue_del_mes .menu_button){
+ min-height:var(--cwn-ctl);max-width:100%;padding:var(--cwn-sp-xs) var(--cwn-sp-lg);box-sizing:border-box;margin:0;
+ border:1px solid var(--c112-line);border-radius:var(--cwn-r-sm);box-shadow:none!important;text-shadow:none!important;filter:none!important;
+ background:var(--c112-face);color:var(--c112-ink);font:500 var(--cwn-fs-sm)/1.3 var(--cwn-sans);white-space:normal;
  transition:background-color var(--cwn-dur-fast) var(--cwn-ease),border-color var(--cwn-dur-fast) var(--cwn-ease);
 }
-html[data-cwn-mode=mobile] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls .menu_button,
- #dialogue_popup_controls .menu_button,#dialogue_del_mes .menu_button){min-height:var(--cwn-ctl)}
 html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls .menu_button,
  #dialogue_popup_controls .menu_button,#dialogue_del_mes .menu_button):hover{
  background:var(--cwn-hover);border-color:color-mix(in oklab,var(--c112-ink) 18%,var(--c112-line));color:var(--c112-ink);filter:none!important;
 }
 html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls .popup-button-ok,
  #dialogue_popup_controls #dialogue_popup_ok){
- background:var(--c112-ink)!important;color:var(--c112-face)!important;border-color:transparent!important;font-weight:600;order:10;
+ background:var(--c112-ink)!important;color:var(--c112-face)!important;border-color:transparent!important;order:10;
 }
 html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls .popup-button-ok,
  #dialogue_popup_controls #dialogue_popup_ok):hover{
  background:color-mix(in oklab,var(--c112-ink) 84%,var(--c112-face))!important;color:var(--c112-face)!important;border-color:transparent!important;filter:none!important;
 }
-html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls :is(.popup-button-ok[data-i18n=Delete],.popup-button-ok[data-cwn-destructive],.popup-button-ok.redWarningBG),
+html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls .popup-button-ok:is([data-i18n=Delete],[data-i18n=删除],[data-cwn-destructive],.redWarningBG),
  #dialogue_popup_controls #dialogue_popup_ok[data-i18n=Delete],#dialogue_del_mes_ok){
  background:#a3323f!important;color:#fff!important;border-color:transparent!important;
 }
-html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls :is(.popup-button-ok[data-i18n=Delete],.popup-button-ok[data-cwn-destructive],.popup-button-ok.redWarningBG),
+html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls .popup-button-ok:is([data-i18n=Delete],[data-i18n=删除],[data-cwn-destructive],.redWarningBG),
  #dialogue_popup_controls #dialogue_popup_ok[data-i18n=Delete],#dialogue_del_mes_ok):hover{
  background:#8c2834!important;color:#fff!important;filter:none!important;
 }
@@ -346,7 +339,7 @@ html[data-cwn] #select_chat_popup .select_chat_block:focus-within{outline:1px so
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup){
  --c114-sheet:var(--cwn-card);--c114-ink:var(--cwn-ink);--c114-mute:var(--cwn-muted);--c114-line:var(--cwn-line);
  --c114-fill:var(--cwn-card);
- width:min(468px,var(--c112-fit));border-radius:var(--cwn-r-lg);padding:var(--c112-pad);
+ width:min(438px,var(--c112-fit));border-radius:var(--cwn-r-lg);padding:var(--c112-pad);
  background:var(--c114-sheet)!important;color:var(--c114-ink)!important;
  box-shadow:0 12px 36px #16140f1a,0 2px 6px #16140f0c!important;
  font-family:var(--cwn-sans);font-size:var(--cwn-fs-md);font-weight:400;letter-spacing:normal;
@@ -367,29 +360,31 @@ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content{
  color:inherit;text-align:start;
 }
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content :is(.popup-header,h3,h4):first-child{
- font-size:var(--cwn-fs-xl);font-weight:600;line-height:1.3;margin:0 0 var(--cwn-sp-sm);letter-spacing:-.02em;
+ font-size:var(--cwn-fs-lg);font-weight:600;line-height:1.3;margin:0 0 var(--cwn-sp-sm);letter-spacing:-.02em;
 }
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content>:is(p,h3,h4,.popup-header):last-child{margin-bottom:0}
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) :is(.popup-input,.popup-inputs .text_pole,#chat_scenario,.chat_scenario,.chat_examples,.chat_system_prompt){
  background:var(--c114-fill)!important;color:inherit!important;border:1px solid var(--c114-line)!important;
- border-radius:10px;box-shadow:none;
+ border-radius:var(--cwn-r-sm);box-shadow:none;
 }
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-input,
 html[data-cwn] #dialogue_popup #dialogue_popup_input{
- width:100%;min-height:44px;padding:10px 14px;border-radius:10px;margin-block:var(--cwn-sp-lg) 0;resize:vertical;
+ width:100%;margin-block:var(--cwn-sp-md) 0;resize:vertical;
 }
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) textarea.popup-input[rows="1"]{resize:none}
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) :is(.chat_scenario,.chat_examples,.chat_system_prompt):is(:disabled,[readonly]){
  color:var(--c114-mute)!important;opacity:1!important;background:var(--c114-fill)!important
 }
 html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls,#dialogue_popup_controls){
- margin-top:var(--cwn-sp-lg);padding-top:0;border-top:0;gap:var(--cwn-sp-sm);
+ margin-top:var(--cwn-sp-xl);padding-top:0;border-top:0;gap:var(--cwn-sp-sm);
 }
+/* 新建对话和删除角色的弹窗以开关行收尾，这一行自带上下留白，按钮要近一档。 */
+html[data-cwn] dialog.popup:has(#del_chat_checkbox,#del_char_checkbox):not(.transparent_dialogue_popup) .popup-controls{margin-top:var(--cwn-sp-lg)}
 html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls .popup-button-cancel,#dialogue_popup_cancel){
- background:var(--c112-face)!important;color:var(--c112-ink)!important;border:1px solid var(--c112-line)!important;font-weight:500;
+ background:transparent!important;color:var(--cwn-muted)!important;border-color:transparent!important
 }
 html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls .popup-button-cancel,#dialogue_popup_cancel):hover{
- background:var(--cwn-hover)!important;border-color:color-mix(in oklab,var(--c112-ink) 18%,var(--c112-line))!important;color:var(--c112-ink)!important;filter:none!important;
+ background:var(--cwn-hover)!important;color:var(--cwn-ink)!important
 }
 html[data-cwn] :is(#dialogue_del_mes,#floatingPrompt,#cfgConfig,#logprobsViewer,#bulk_tag_popup){
  box-shadow:0 10px 28px #16140f16,0 1px 3px #16140f0c!important;
@@ -459,7 +454,6 @@ html[data-cwn] #select_chat_popup #selectChatPopupHeaderText{
 }
 html[data-cwn] #select_chat_popup #selectChatPopupHeaderText .notes-link{color:var(--cwn-muted);margin-left:var(--cwn-sp-xs)}
 html[data-cwn] #select_chat_popup #select_chat_cross{width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);margin-inline-end:calc(-1 * var(--cwn-sp-sm));background:transparent;color:var(--cwn-muted)}
-html[data-cwn] #select_chat_popup #select_chat_cross::before{content:"×";font:400 var(--cwn-fs-xl)/1 var(--cwn-sans)}
 html[data-cwn] #select_chat_popup #select_chat_search{
  width:100%!important;max-width:100%!important;box-sizing:border-box;border-radius:var(--cwn-r-sm);
 }
@@ -481,7 +475,7 @@ html[data-cwn] #right-nav-panel .r6-characters #rm_print_characters_block:not(.b
 }
 
 html[data-cwn] #WorldInfo .c114-world-toolbar{min-height:var(--cwn-ctl);margin-bottom:var(--cwn-sp-xs)}
-html[data-cwn] #bulk_tag_popup #bulk_tag_popup_cancel{border-color:var(--cwn-line);color:var(--cwn-ink);background:var(--cwn-card)}
+html[data-cwn] #bulk_tag_popup #bulk_tag_popup_cancel{border-color:transparent;color:var(--cwn-muted);background:transparent}
 html[data-cwn] #bulk_tag_popup #bulk_tag_popup_cancel:hover{color:var(--cwn-ink);background:var(--cwn-hover)}
 
 /* R154 secondary surfaces: tags are assigned only to the exact native instances. */
@@ -509,7 +503,6 @@ html[data-cwn] #floatingPrompt[data-c154-author-note] :is(#floatingPromptheader,
 html[data-cwn] #floatingPrompt[data-c154-author-note] #ANClose{
  display:grid;place-items:center;width:var(--cwn-ctl);min-height:var(--cwn-ctl);margin:0 calc(-1 * var(--cwn-sp-md)) 0 0!important;border:1px solid transparent;background:none;border-radius:var(--cwn-r-sm);cursor:pointer;font:var(--cwn-fs-xl)/1 var(--cwn-sans);box-shadow:none;
 }
-html[data-cwn] #floatingPrompt[data-c154-author-note] #ANClose::before{content:'×';font:var(--cwn-fs-xl)/1 var(--cwn-sans);}
 html[data-cwn] #floatingPrompt[data-c154-author-note] #ANClose:hover{background:var(--s154-hover);color:var(--s154-ink);}
 html[data-cwn] :is(#floatingPrompt[data-c154-author-note],dialog.popup[data-c154-dialog]) .c154-title{
  margin:0;color:var(--s154-ink);font:600 var(--cwn-fs-xl)/28px var(--cwn-sans);overflow-wrap:anywhere;

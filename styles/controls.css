@@ -1,10 +1,11 @@
 /* 原生开关和图标共用滑轨。多选及固定面板保留原控件。 */
+/* 预设、弹窗、群聊管理和作者注释直接按酒馆原有的节点选：等脚本打上标记再生效，开关会从原生样子过渡过来，打开时闪一下。 */
 html[data-cwn] body{--cwn-seg-face:var(--cwn-card);--cwn-sw-w:35px;--cwn-sw-h:20px;--cwn-sw-off:#cbc9bf;--cwn-sw-on:#64a5c9}
 html[data-cwn][data-cwn-theme=night] body{--cwn-seg-face:color-mix(in oklab,var(--cwn-ink) 24%,var(--cwn-card));--cwn-sw-off:#575752}
 html[data-cwn] :is(
- :is(.cwn-r86-page,.cwn-reading-pane,.cwn-local-settings,#left-nav-panel.cwn-preset,#completion_prompt_manager_popup,[data-cwn-group-manager],#floatingPrompt[data-c154-author-note],dialog.popup:not(.transparent_dialogue_popup,[data-cwn-ext-manager]) .popup-inputs,dialog.popup[data-cwn-new-dialog],dialog.popup :is(#regex_editor_template,#qr--modalEditor,label[for=del_char_checkbox])) input[type=checkbox]:not(.c113-world-options input,.regex_bulk_checkbox,.bulk_select_checkbox,[id$=panel_pin]),
+ :is(.cwn-r86-page,.cwn-reading-pane,.cwn-local-settings,#left-nav-panel.drawer-content,#completion_prompt_manager_popup,#rm_group_chats_block,#floatingPrompt,dialog.popup:not(.transparent_dialogue_popup,[data-cwn-ext-manager]) .popup-inputs,dialog.popup :is(#regex_editor_template,#qr--modalEditor,label[for=del_chat_checkbox],label[for=del_char_checkbox])) input[type=checkbox]:not(.regex_bulk_checkbox,.bulk_select_checkbox,[id$=panel_pin]),
  .r6-preferences .c173-quote-switch,
- #left-nav-panel.cwn-preset #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off),
+ #left-nav-panel.drawer-content #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off),
  #WorldInfo .killSwitch:is(.fa-toggle-on,.fa-toggle-off),
  [data-extension-detail=regex] #regex_container .regex_settings :is(.regex-toggle-on,.regex-toggle-off)
 ){
@@ -29,8 +30,6 @@ html[data-cwn] :is(
  &:focus-visible{outline:2px solid var(--cwn-muted)!important;outline-offset:2px}
 }
 html[data-cwn] .prompt-manager-toggle-action{--sw-pad:2px}
-html[data-cwn] .c113-world-options input[type=checkbox]{appearance:auto!important;accent-color:var(--cwn-sw-on);filter:none!important;transform:none!important}
-html[data-cwn] .c113-world-options input[type=checkbox]::before{content:none!important}
 /* 正则用两个图标轮流显示表示开关，只露出当前那一个。 */
 html[data-cwn] [data-extension-detail=regex] #regex_container .regex_settings :is(
  .enable_scoped:checked~.regex-toggle-off,.enable_scoped:not(:checked)~.regex-toggle-on,
@@ -39,7 +38,9 @@ html[data-cwn] [data-extension-detail=regex] #regex_container .regex_settings :i
 /* 借到设置行里的勾选框，原生可能是藏起来的，这里要露出来。 */
 html[data-cwn] .cwn-r86-page :is(.r6control,.r6toolbar label)>input[type=checkbox]{display:inline-block!important}
 html[data-cwn] :is(.cwn-r86-page,#left-nav-panel.cwn-preset,#completion_prompt_manager_popup) label:has(>input[type=checkbox]:not([style*=none])){align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl)}
-html[data-cwn] dialog.popup #regex_editor_template label:has(>input[type=checkbox]){align-items:center;min-height:var(--cwn-ctl)}
+html[data-cwn] dialog.popup :is(#regex_editor_template,.popup-content:has(#del_chat_checkbox,#del_char_checkbox)) label:has(>input[type=checkbox]){align-items:center;min-height:var(--cwn-ctl)}
+/* 酒馆把小字调成半透明，放在开关行里会像不能点。 */
+html[data-cwn] dialog.popup label:has(>:is(#del_chat_checkbox,#del_char_checkbox)){font-weight:400;>:is(small,span){opacity:1}}
 /* 正则编辑器分两列：每行撑满本列，两列拉开，免得左列的开关像是右列文字的。 */
 html[data-cwn] dialog.popup #regex_editor_template .wi-enter-footer-text{align-items:stretch!important}
 html[data-cwn] dialog.popup #regex_editor_template .flex-container:has(>.wi-enter-footer-text){column-gap:var(--cwn-sp-xl)}
@@ -53,6 +54,7 @@ html[data-cwn] :is(
  #top-settings-holder .c113-extras,
  #top-settings-holder .c113-api-host,
  dialog.popup #regex_editor_template,
+ dialog.popup .popup-content:has(#del_chat_checkbox,#del_char_checkbox),
  #floatingPrompt[data-c154-author-note],
  #completion_prompt_manager_popup[data-cwn-inline-editor],
  [data-cwn-group-manager] #rm_group_chats_block #GroupFavDelOkBack
@@ -66,7 +68,7 @@ html[data-cwn] :is(
 html[data-cwn] #top-settings-holder [data-extension-detail]:not([data-extension-detail^="third-party/"],[data-extension-detail=regex]) .c153-settings label:has(>input[type=checkbox]:not([style*=none])){min-height:calc(var(--cwn-ctl) + var(--cwn-sp-sm))}
 
 /* 手机上轨道大小不变，四周留透明边框，凑够点按面积。 */
-html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off){
+html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.drawer-content #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off){
  box-sizing:content-box!important;border:10px solid transparent!important;border-inline-width:5px!important;border-radius:16px/20px!important;background-clip:padding-box!important;
 }
 
@@ -105,3 +107,10 @@ html[data-cwn] :is([data-cwn-world-editor],[data-cwn-group-manager],#left-nav-pa
 
 /* 键盘焦点：自己画的界面统一用一圈中性细环，不用系统强调色。整条都是低优先级，单独写过焦点样式的不受影响。 */
 :where(html[data-cwn]) :where(#cwn-rail,.cwn-header,.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.cwn-reading-pane,.cwn-quotes-pane,.cwn-preset-sidebar,.cwn-preset-top,.cwn-inline) button:focus-visible{outline:2px solid var(--cwn-muted);outline-offset:-1px}
+
+/* 酒馆自带窗口的关闭按钮不能换节点，用遮罩画成和 icons.close 一样的图标。 */
+html[data-cwn] #select_chat_popup #select_chat_cross::before,
+html[data-cwn] #floatingPrompt[data-c154-author-note] #ANClose::before{
+ content:"";display:block;width:20px;height:20px;background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='m5 5 14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;
+}

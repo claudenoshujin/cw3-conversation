@@ -47,9 +47,9 @@ export function mountCharacter(kit){
   borrow(actions,'favorite_button');
   const action=id=>{const x=$('char-management-dropdown');x.selectedIndex=$(id).index;x.dispatchEvent(new win.Event('change',{bubbles:true}))};
   more(actions,'角色操作',()=>[
-   ['更换头像','add_avatar_button'],['改名',()=>action('renameCharButton')],['导出角色','export_button'],['复制角色','dupe_button'],
-   ...[['import_character_info','导入角色卡世界书'],['convert_to_persona','转换为用户角色'],['character_source','来源链接'],['replace_update','替换／更新'],['import_tags','导入标签'],['set_as_assistant','切换欢迎页助手']].filter(([id])=>$(id).style.display!=='none').map(([id,label])=>[label,()=>action(id)]),
-   ['删除角色','delete_button']
+   ['更换头像','add_avatar_button','image'],['改名',()=>action('renameCharButton'),'edit'],['导出角色','export_button','download'],['复制角色','dupe_button','clone'],
+   ...[['import_character_info','导入角色卡世界书','book'],['convert_to_persona','转换为用户角色','user'],['character_source','来源链接','link'],['replace_update','替换／更新','redo'],['import_tags','导入标签','bookmark'],['set_as_assistant','切换欢迎页助手','chat']].filter(([id])=>$(id).style.display!=='none').map(([id,label,icon])=>[label,()=>action(id),icon]),
+   null,['删除角色','delete_button','erase',true]
   ]);
   const navtabs=D(root,'r6tabs');navtabs.setAttribute('role','tablist');navtabs.setAttribute('aria-label','角色卡设置');
   const basicTab=btn(navtabs,'基本',()=>choose(false),'r6tab on');

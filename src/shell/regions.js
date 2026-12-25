@@ -6,6 +6,7 @@ import { mountRail } from './rail.js';
 import { mountCompactMenus } from './compact-menus.js';
 import { mountSelectMenu } from './select-menu.js';
 import { mountSuggestList } from './suggest-list.js';
+import { mountOutsideClose } from './outside-close.js';
 import { mountWelcome } from './welcome.js';
 import { mountQuickPeople } from './quick-people.js';
 import { makeGenerationClock } from '../chat/generation-clock.js';
@@ -136,6 +137,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   off.push(people.dispose, menus.dispose);
   mountSelectMenu({ doc, signal });
   mountSuggestList({ doc, signal });
+  mountOutsideClose({ doc, win, signal });
 
   kit = attachCapabilities({
     doc, win, root, rail: rail.rail, chat, persona: rail.persona,
@@ -163,7 +165,8 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
     const actor = model.name || 'Claude';
     const full = port.shortTitle(model.file, model.name, model.group) || 'Claude';
     const prefix = model.name ? model.name + ' · ' : '';
-    const sub = full === actor ? '' : full.startsWith(prefix) ? full.slice(prefix.length) : full;
+    // 角色名只在长文排版里单独占一行，关掉时要留在标题里。
+    const sub = !root.hasAttribute('data-c90') ? full : full === actor ? '' : full.startsWith(prefix) ? full.slice(prefix.length) : full;
     if (titleActor.textContent !== actor) titleActor.textContent = actor;
     if (titleName.textContent !== sub) titleName.textContent = sub;
     temp.hidden = !port.canTemporary();
@@ -236,7 +239,6 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
 
   const composer = mountComposer({
     doc, win, root, chat, port, lane,
-    go: drawerHost.go,
     scrollEpoch: scroll.epoch,
     mountCompanion: ({ form, textarea, listen: composerListen, owned }) => {
       const clawd = mountClawd({ doc, win, form, textarea, port, listen: composerListen, owned, root, chat, header, rail: rail.rail });

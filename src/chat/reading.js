@@ -1,4 +1,5 @@
 import {leave} from '../core/motion.js';
+import {icons} from '../core/ui-icons.js';
 /** Reading overlay is scoped and live only when opened. */
 export function mountReading({doc, win, chat, port, header, prefs, beforeOpen}) {
  const root=doc.documentElement;
@@ -42,7 +43,7 @@ export function mountReading({doc, win, chat, port, header, prefs, beforeOpen}) 
    lease=new AbortController();const signal=lease.signal;
    pane=mk('aside','cwn-reading-pane');pane.id='cwn-reading-pane';pane.setAttribute('role','dialog');pane.setAttribute('aria-label','阅读外观');
    toggle.setAttribute('aria-controls',pane.id);toggle.setAttribute('aria-expanded','true');
-   const title=mk('header','cwn-reading-head','阅读外观'), close=button('×','cwn-reading-close',()=>dismiss(),signal);
+   const title=mk('header','cwn-reading-head','阅读外观'), close=button('','cwn-reading-close',()=>dismiss(),signal);close.innerHTML=icons.close;
    close.setAttribute('aria-label','收起阅读外观');title.append(close);pane.append(title);
    const font=mk('section','cwn-reading-row'), label=mk('span','','字号'), steps=mk('div','cwn-reading-steps');
    const change=delta=>{port.adjustFont(delta);paintFont();};

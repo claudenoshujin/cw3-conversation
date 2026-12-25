@@ -3,7 +3,7 @@ import { mountComposerViewport } from './composer-viewport.js';
 import { attachImePin } from '../host/tauritavern.js';
 
 // Owns busy/draft state, mobile native menu measurement, QR slot, viewport, and IME pin.
-export function mountComposer({ doc, win, root, chat, port, lane, go, scrollEpoch, mountCompanion }) {
+export function mountComposer({ doc, win, root, chat, port, lane, scrollEpoch, mountCompanion }) {
   const { form, textarea } = port.nodes();
   const life = new AbortController(), signal = life.signal, owned = new Set();
   const listen = (node, event, fn, options = {}) => node.addEventListener(event, fn, { ...options, signal });
@@ -12,16 +12,6 @@ export function mountComposer({ doc, win, root, chat, port, lane, go, scrollEpoc
     form.toggleAttribute('data-cwn-busy', port.isBusy());
     form.toggleAttribute('data-cwn-draft', !!textarea.value.trim());
   }
-
-  const offline = doc.createElement('button');
-  offline.className = 'c109-offline';
-  offline.textContent = 'API';
-  offline.type = 'button';
-  offline.title = '未连接，打开 API 连接';
-  offline.setAttribute('aria-label', offline.title);
-  listen(offline, 'click', () => go('api'));
-  form.querySelector('#rightSendForm').append(offline);
-  owned.add(offline);
 
   listen(textarea, 'input', () => lane.request('composer', paintComposer));
 

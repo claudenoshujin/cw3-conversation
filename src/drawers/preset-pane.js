@@ -12,7 +12,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const make=(name,cls,text)=>{const e=doc.createElement(name);e.className=cls;if(text!=null)e.textContent=text;return e;};
  const button=(cls,name,action)=>{const e=make('button',cls,name);e.type='button';e.addEventListener('click',action,{signal:active});return e;};
  const header=make('div','cwn-preset-head'),title=make('strong','','预设');
- const close=button('cwn-preset-close','×',onClose);close.setAttribute('aria-label','关闭预设');
+ const close=button('cwn-preset-close','',onClose);close.innerHTML=icons.close;close.setAttribute('aria-label','关闭预设');
  const tabs=make('div','cwn-preset-tabs'), search=make('input','cwn-preset-filter');
  search.type='search';search.setAttribute('aria-label','搜索提示词名称');search.placeholder='搜索提示词';
  const head=make('div','cwn-preset-top');header.append(title,close);
@@ -84,8 +84,8 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    ...(query('.tt-request-preview-button')?[invoke('paper','预览请求','.tt-request-preview-button')]:[]),
    invoke('edit','重命名当前预设','[data-preset-manager-rename="openai"]'),
    invoke('clone','另存为','#new_oai_preset'),
-   invoke('download','导入预设','#import_oai_preset'),
-   invoke('paper','导出预设','#export_oai_preset'),
+   invoke('fileImport','导入预设','#import_oai_preset'),
+   invoke('download','导出预设','#export_oai_preset'),
    invoke('plug','绑定到连接','#bind_preset_to_connection'),null,
    {...invoke('erase','删除预设','#delete_oai_preset',true),disabled:select.options.length<2}
  ]));
@@ -117,7 +117,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const add=button('','',()=>query('.completion_prompt_manager_footer .fa-plus-square')?.click());add.innerHTML=icons.plus;add.setAttribute('aria-label','新建提示词');
  const more=button('','',()=>menu.open(more,'提示词操作',()=>[
    {icon:'list',label:panel.hasAttribute('data-cwn-arrange')?'收起排序和插入工具':'排序和插入已有提示词',run:()=>panel.toggleAttribute('data-cwn-arrange')},
-   invoke('download','导入列表','#prompt-manager-import'),invoke('paper','导出列表','#prompt-manager-export'),
+   invoke('fileImport','导入列表','#prompt-manager-import'),invoke('download','导出列表','#prompt-manager-export'),
    invoke('reset','重置列表','#prompt-manager-reset-character',true),
    ...removeItems(currentPrompt(),'移除当前提示词')
  ]));more.innerHTML=icons.more;more.setAttribute('aria-label','提示词操作');

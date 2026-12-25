@@ -1,13 +1,17 @@
 function templateActions(kit,p,kind){
  const {by,more,native}=kit;
- const labels=[['update','更新'],['rename','重命名'],['new','另存为'],['import','导入'],['export','导出'],['restore','恢复默认'],['delete','删除']];
- more(p,'模板管理',labels.map(([action,label])=>[label,()=>native(by('[data-preset-manager-'+action+'="'+kind+'"]'))]));
+ const labels=[['update','更新','check'],['rename','重命名','edit'],['new','另存为','clone'],['import','导入','fileImport'],['export','导出','download'],['restore','恢复默认','reset'],null,['delete','删除','erase',true]];
+ more(p,'模板管理',labels.map(item=>{
+  if(!item)return null;
+  const [action,label,icon,warn]=item;
+  return [label,()=>native(by('[data-preset-manager-'+action+'="'+kind+'"]')),icon,warn];
+ }));
 }
 
 export function mountFormatting(kit){
  const {by,root,phone,openNative,heading,more,D,el,resolveButton,btn,native,borrow,tab,cols,section,field,checkbox,row,simpleAction}=kit;
  const h=heading('格式化');
- const transfer=[['导入设置','af_master_import'],['导出设置','af_master_export']];
+ const transfer=[['导入设置','af_master_import','fileImport'],['导出设置','af_master_export','download']];
  if(phone)more(h,'全部格式化设置',transfer).classList.add('r6mobile');
  else for(const [label,id] of transfer)resolveButton(h,id,label);
  if(by(':scope > #tt-assistant')){

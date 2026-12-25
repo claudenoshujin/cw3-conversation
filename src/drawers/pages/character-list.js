@@ -23,7 +23,14 @@ export function mountCharacterList(kit,{openCharacter,openGroup,showCurrentChara
   // Start at the collection, not the edit form of the active conversation.
   if(!$('rm_print_characters_block').getClientRects().length)native('rm_button_characters');
   const h=heading('角色卡'),search=borrow(h,'character_search_bar');search.placeholder='搜索角色名、标签、创作者备注';
-  simpleAction(h,'fileImport','导入角色',()=>native('character_import_button'),'r6desk');more(h,'角色卡操作',[['导入角色','character_import_button'],['从 URL 导入','external_import_button'],['新建群聊',()=>stageCreation('group')],['批量管理',()=>toggleBulk()],['切换网格／列表',()=>native('charListGridToggle')]]);
+  const importer=simpleAction(h,'fileImport','导入角色',()=>native('character_import_button'),'r6desk');
+  // 导入和网格按钮在窄屏会隐藏，看不见时才放进菜单，不重复。
+  const hidden=n=>!n.getClientRects().length;
+  more(h,'角色卡操作',()=>[
+   ...(hidden(importer)?[['导入角色','character_import_button','fileImport']]:[]),
+   ['从 URL 导入','external_import_button','link'],['批量管理',()=>toggleBulk(),'list'],
+   ...(hidden(mode)?[[mode.title,'charListGridToggle',mode.getAttribute('aria-pressed')==='true'?'list':'grid']]:[])
+  ]);
   const bar=D(root,'r6charbar r6flex');
   const actor=port.info();
   if(actor.group)btn(bar,'当前群聊 · 成员管理',()=>openGroup(actor.group),'r6primary');
@@ -91,7 +98,7 @@ export function mountCharacterList(kit,{openCharacter,openGroup,showCurrentChara
     const gid=r.dataset.grid;
     // SillyTavern 1.18 flashes a newly created group using its legacy [grid] selector.
     if(gid)r.setAttribute('grid',gid);
-    const b=gid?more(r,'群聊操作',[['管理成员',()=>openGroup(gid)]]):more(r,'角色操作',[['查看角色卡',()=>openCharacter(Number(r.dataset.chid))]]);
+    const b=gid?more(r,'群聊操作',[['管理成员',()=>openGroup(gid),'users']]):more(r,'角色操作',[['查看角色卡',()=>openCharacter(Number(r.dataset.chid)),'card']]);
     b.classList.add('r6charactions');b.setAttribute('aria-label',n.textContent.trim()+'，更多操作');trackLocal(b);
    }
   };
