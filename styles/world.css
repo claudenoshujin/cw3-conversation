@@ -472,7 +472,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edi
   min-height:var(--cwn-ctl-sm);justify-content:flex-start;padding:0;line-height:1.45;
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit textarea[name=content] {
-  min-height:160px;margin-top:var(--cwn-sp-xs)!important;padding:var(--cwn-sp-sm) var(--cwn-sp-md)!important;
+  min-height:160px;height:196px;max-height:none!important;resize:vertical!important;margin-top:var(--cwn-sp-xs)!important;padding:var(--cwn-sp-sm) var(--cwn-sp-md)!important;
 }
 @media(max-width:560px){
   html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .world_entry_edit [name=perEntryOverridesBlock] > .flex1{flex-basis:calc(50% - var(--cwn-sp-sm))}

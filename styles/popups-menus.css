@@ -15,9 +15,10 @@ html[data-cwn] :is(#options,#extensionsMenu){
  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
  backdrop-filter:none!important;
 }
-html[data-cwn] #options>.options-content{padding:0!important;max-height:none!important;overflow:visible!important;}
+html[data-cwn] #options>.options-content,
+html[data-cwn] #extensionsMenu>:is(.list-group,.extension_container){position:relative;z-index:0!important;padding:0!important;max-height:none!important;overflow:visible!important;}
 html[data-cwn] :is(#options,#extensionsMenu)::before{
- display:block;position:sticky;z-index:1;flex:none;
+ display:block;position:sticky;z-index:10!important;flex:none;
  pointer-events:none;
 }
 html[data-cwn] #options::before{content:"酒馆选项"}
@@ -136,6 +137,23 @@ html[data-cwn] dialog.popup[opening] .character_world .character_extra_world_inf
  display:block!important;height:var(--cwn-ctl)!important;min-height:var(--cwn-ctl)!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;
 }
 html[data-cwn] dialog.popup .character_world .character_extra_world_info_selector option[value=""]:not(:only-child){display:none}
+/* 原生角色头像大图：酒馆默认挂在 body 左侧且层级低于侧栏和对话层，抬到顶层并居中显示，保留原生拖拽与关闭按钮。 */
+html[data-cwn] body>.zoomed_avatar[forChar]{
+ position:fixed;z-index:68;top:max(68px,8dvh);left:max(16px,calc(50vw - min(220px,42vw)));right:auto!important;bottom:auto!important;
+ width:auto!important;height:auto!important;min-height:0!important;
+ max-width:min(calc(100vw - 32px),calc(84dvh * .75),480px);max-height:84dvh!important;
+ background:transparent!important;border:0!important;padding:0!important;
+ border-radius:var(--cwn-r-lg);box-shadow:var(--c112-modal-shadow);overflow:visible;
+}
+html[data-cwn] body>.zoomed_avatar[forChar] .zoomed_avatar_container{
+ height:auto!important;border-radius:var(--cwn-r-lg);overflow:hidden;
+}
+html[data-cwn] body>.zoomed_avatar[forChar] img{display:block!important;max-height:84dvh!important}
+html[data-cwn] body>.zoomed_avatar[forChar] .panelControlBar{
+ position:absolute;top:8px;right:8px;left:auto;z-index:2;
+ background:rgb(0 0 0 / .52);border-radius:999px;padding:3px 7px;color:#fff;gap:6px;
+}
+html[data-cwn-mode=mobile] body>.zoomed_avatar[forChar] .panelControlBar{opacity:1}
 /* 弹窗里的普通输入框和带图标的按钮跟按钮行等高。用 :where 压低优先级，扩展自己的排版照样优先。 */
 html[data-cwn] :where(dialog.popup:not(.transparent_dialogue_popup) .popup-content) :where(input,select).text_pole{min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-md);border-radius:var(--cwn-r-sm)}
 html[data-cwn] :where(dialog.popup:not(.transparent_dialogue_popup) .popup-content) :where(select).text_pole{padding-inline-end:var(--cwn-sp-xl)}
@@ -299,8 +317,12 @@ html[data-cwn] :is(#options,#extensionsMenu){
  box-shadow:0 8px 24px rgb(0 0 0 / .08),0 2px 4px rgb(0 0 0 / .04)!important
 }
 html[data-cwn] :is(#options,#extensionsMenu)::before{
- top:calc(-1 * var(--cwn-sp-xs));margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-md) var(--cwn-sp-xs);border:0;
- background:var(--cwn-card);color:var(--cwn-muted);
+ top:calc(-1 * var(--cwn-sp-xs))!important;
+ margin:calc(-1 * var(--cwn-sp-xs)) calc(-1 * var(--cwn-sp-xs)) var(--cwn-sp-xs)!important;
+ padding:calc(var(--cwn-sp-sm) + var(--cwn-sp-xs)) calc(var(--cwn-sp-md) + var(--cwn-sp-xs)) var(--cwn-sp-sm)!important;
+ border:0;border-bottom:1px solid color-mix(in oklab,var(--cwn-line) 70%,transparent)!important;
+ border-radius:var(--cwn-r-md) var(--cwn-r-md) 0 0;
+ background:var(--cwn-card)!important;color:var(--cwn-muted);
  font:500 var(--cwn-fs-xs)/1.4 var(--cwn-sans);letter-spacing:.045em
 }
 html[data-cwn] :is(#options>.options-content>a,#extensionsMenu .list-group-item,#extensionsMenu>.extension_container>div,#extensionsMenu>div:not(.extension_container)){

@@ -1,7 +1,7 @@
 /** Paint only ST-owned plain paragraphs. Never replace message HTML or touch
  * the chat model, tokenizer or composer. Reuse the existing code-decoration
  * lane on mount, history extension and affected-message lifecycle events. */
-export function mountStory({chat,root,people,prefs,signal}){
+export function mountStory({chat,root,prefs,signal}){
  const enabled=()=>root.hasAttribute('data-c90');
  const valid='.mes[is_system="false"]';
  // 思考卡片要盖住左边头像和时间那一栏。头像、时间或窗口宽度变了，这一栏也会变，展开期间要一直量。
@@ -29,14 +29,6 @@ export function mountStory({chat,root,people,prefs,signal}){
    const details=row.querySelector(':scope>.mes_block>.mes_reasoning_details[open]');
    if(details)track(details);
  }
- function handle(e){
-   if(!enabled()||e.shiftKey||e.altKey||e.metaKey||e.ctrlKey)return;
-   const face=e.target.closest(valid+'[is_user=false]>.mesAvatarWrapper>.avatar');
-   if(!face)return;
-   e.stopPropagation();e.preventDefault();
-   people.open(face);
- }
- chat.addEventListener('click',handle,{capture:true,signal});
  chat.addEventListener('toggle',e=>{
    if(!enabled())return;
    const details=e.target;

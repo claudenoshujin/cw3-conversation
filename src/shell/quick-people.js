@@ -23,7 +23,7 @@ export function mountQuickPeople({doc,win,chat,header,port,root,lane}){
    if(key===id)return;
    key=id;close(false);reset();chat.parentElement.toggleAttribute('data-cwn-face',!hide);
    pictures.replaceChildren(...(portraits.length?portraits:[{name}]).map(portrait));label.textContent=name;
-   face.setAttribute('aria-label',name+'，快速切换角色卡');
+   face.setAttribute('aria-label',name);
  }
  function close(focus=true){
    if(!panel)return;
@@ -79,7 +79,7 @@ export function mountQuickPeople({doc,win,chat,header,port,root,lane}){
    motion.setAttribute('data-looking-back','');stopTimer=win.setTimeout(reset,180);
  }
  reduce.addEventListener('change',reset,{signal});win.addEventListener('blur',reset,{signal});
- face.addEventListener('click',()=>open(),{signal});
+ face.addEventListener('click',()=>{chat.querySelector('.mes[is_user="false"] .mesAvatarWrapper .avatar')?.click();},{signal});
  const obs=new win.MutationObserver(paint);obs.observe(chat,{attributes:true,attributeFilter:['data-cwn-avatars']});
  const off=port.subscribe(['CHAT_CHANGED','CHARACTER_EDITED','APP_READY','GROUP_UPDATED'],()=>lane.request('header-avatar',paint));
  paint();

@@ -193,7 +193,8 @@ html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset .
  box-shadow:-64px 0 0 var(--r6paper,var(--cwn-card)),64px 0 0 var(--r6paper,var(--cwn-card));clip-path:inset(0 -64px);
 }
 html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] :is(.r6heading,.c153-detail-header){clip-path:inset(0 -64px calc(-1*var(--cwn-sp-md)))}
-html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list{
+html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list,
+html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset[data-cwn-preset=parameters] :is(.range-block:not(#completion_prompt_manager *,:has(#completion_prompt_manager),.range-block .range-block),.inline-drawer){
  background:var(--c87-glass-card)!important;border-color:var(--c87-glass-line)!important;
 }
 html[data-cwn][data-c87-image] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) :is(select:not([name=entryStateSelector]),input.text_pole,textarea:not(.select2-search__field),.select2-selection,.menu_button:not(.fa-toggle-on,.fa-toggle-off)),
@@ -212,8 +213,8 @@ html[data-cwn][data-c87-image] #chat>.mes[data-cwn-actions] .mes_buttons>.extraM
 }
 html[data-cwn][data-c87-image] :is(#options,#extensionsMenu)::before{
  position:static!important;background:transparent!important;
- color:var(--c87-glass-muted);border-bottom:1px solid var(--c87-glass-line);
- margin-bottom:var(--cwn-sp-xs);padding-bottom:var(--cwn-sp-sm);
+ color:var(--c87-glass-muted);border-bottom:1px solid var(--c87-glass-line)!important;
+ margin:0 0 var(--cwn-sp-xs)!important;padding:var(--cwn-sp-sm) var(--cwn-sp-md)!important;border-radius:0;
 }
 html[data-cwn][data-c87-image] .c87-account :is(.c87-opt:last-child:not(:only-child,.c87-side>*),.cwn-rail-sort-reset)::before{background:transparent;border-top-color:var(--c87-glass-line)}
 html[data-cwn][data-c87-image] .c87-account .cwn-rail-sort-reset{background:color-mix(in oklab,var(--cwn-card) 92%,transparent)}
