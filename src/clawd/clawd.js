@@ -1,7 +1,7 @@
-import { installClawdPointer } from './clawd-pointer.js';
-import { createIdleBlink } from './clawd-idle-blink.js';
-// 闲着时随机播的小动作和时长，和 clawd-ambient-art.css 里的一致。
-const ambientMs={around:2100,spin:1200,lean:1900,hide:2900,tramp:1600,scratch:1300,crouch:1300,heart:1900,point:1500,facepalm:1900};
+import {installClawdPointer} from './clawd-pointer.js';
+import {createIdleBlink} from './clawd-idle-blink.js';
+import {createAmbient} from './clawd-ambient.js';
+import {bindRhythm} from './clawd-rhythm.js';
 export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,header,rail}){
  const style=doc.createElement('link');style.rel='stylesheet';style.href=new URL('./clawd-art.css',import.meta.url);doc.head.append(style);owned.add(style);
  const button=doc.createElement('button');button.type='button';button.className='cwn-clawd';button.title='Clawd';button.setAttribute('aria-label','Clawd');
@@ -16,78 +16,170 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    hat=doc.createElement('i');hat.className='clr-p clr-p-hat';flex.append(hat);
  }
  setCostume(root.dataset.cwnHalloween==='on');
- let playTimer=0,typingTimer=0,state='',writing=false,holdingArt=null;
- const clearTyping=()=>{if(typingTimer)win.clearTimeout(typingTimer);typingTimer=0;};
- const prepare=()=>{
-   if(holdingArt)return;
-   holdingArt=doc.createElement('link');holdingArt.rel='stylesheet';holdingArt.href=new URL('clawd-input-art.css',import.meta.url);
-   doc.head.append(holdingArt);owned.add(holdingArt);
- };
- const passive=()=>root.dataset.cwnMotion==='off'||win.matchMedia('(prefers-reduced-motion: reduce)').matches;
- function play(next,until=0,onEnd){
-   if(state===next)return;
-   win.clearTimeout(ambientTimer);ambientTimer=0;
-   state=next;
-   if(playTimer)win.clearTimeout(playTimer);
-   if(!next)delete button.dataset.clawdClip;else button.dataset.clawdClip=next;
-   idleBlink.update();
-   if(until)playTimer=win.setTimeout(()=>onEnd?onEnd():play(''),until);
-   if(!next)ambient();
- }
+ const halloween=()=>root.dataset.cwnHalloween==='on';
  const systemMotion=win.matchMedia('(prefers-reduced-motion: reduce)');
- let ambientTimer=0, ambientCSS=null, ambientFirst=true, ambientLast='', disposed=false;
- let scrollPaused=false,scrollHidden=false;
+ const passive=()=>root.dataset.cwnMotion==='off'||systemMotion.matches;
+ let scrollPaused=false,scrollHidden=false,disposed=false,state='',playTimer=0,sleepTimer=0;
+ let letterPending=false,slumped=false;
+ let generation=null,sitTimer=0,writing='',ambientClip=false;
+ const active=()=>!disposed&&!passive()&&!doc.hidden&&!scrollHidden&&!root.hasAttribute('data-cwn-no-pet');
+ const art=new Map();
+ function load(group){
+   const costume=halloween();
+   if(costume&&group==='ambient')group='activity';
+   const name=(costume?'halloween-':'')+group;
+   if(!art.has(name)){
+     const link=doc.createElement('link');link.rel='stylesheet';
+     link.href=new URL('clawd-'+name+'-art.css',import.meta.url);
+     art.set(name,new Promise(resolve=>{
+       link.onload=()=>resolve(true);
+       link.onerror=()=>{art.delete(name);owned.delete(link);link.remove();resolve(false);};
+     }));
+     doc.head.append(link);owned.add(link);
+   }
+   return art.get(name);
+ }
+ const prepare=()=>{if(!halloween())load('input');load('gesture');};
+ const seated=()=>button.hasAttribute('data-c155-seated');
  const idleBlink=createIdleBlink({win,eye:flex.querySelector('.clr-p-eyes'),
-   allowed:()=>!disposed&&!scrollPaused&&!scrollHidden&&!state&&!passive()&&!doc.hidden&&root.dataset.cwnHalloween!=='on'});
- idleBlink.update();
- const quietRider=new Set(['around','point','scratch','facepalm']);
- const ambientAllowed=()=>!disposed&&!scrollPaused&&!passive()&&!doc.hidden&&!state&&
-   !port.isBusy()&&doc.activeElement!==textarea&&!textarea.value.trim()&&root.dataset.cwnHalloween!=='on';
- function ambient(){
-   win.clearTimeout(ambientTimer);ambientTimer=0;if(!ambientAllowed())return;
-   ambientTimer=win.setTimeout(async()=>{
-     ambientTimer=0;if(!ambientAllowed())return;
-     ambientFirst=false;
-     if(!ambientCSS){
-       const link=doc.createElement('link');link.rel='stylesheet';link.href=new URL('clawd-ambient-art.css',import.meta.url);
-       ambientCSS=new Promise(resolve=>{link.onload=()=>resolve(true);link.onerror=()=>{ambientCSS=null;link.remove();resolve(false);};});
-       doc.head.append(link);owned.add(link);
+   allowed:()=>active()&&!scrollPaused&&!state});
+ const ambient=createAmbient({win,load,walk:()=>pointer.walk(),riders:()=>seated()||pile?.riders(),
+   allowed:()=>active()&&!scrollPaused&&!state&&!generation&&!port.isBusy()&&doc.activeElement!==textarea,
+   play(next,ms){play(next,ms);ambientClip=true;}});
+ const rhythm=bindRhythm({win,textarea,flex,listen,port,active:()=>active()&&!scrollPaused,writing:()=>!!generation,compose});
+ // Snapshot only visible props on pickup. Their animation ends independently of the drag.
+ function dropProps(){
+   if(!state||root.hasAttribute('data-cwn-no-decoration')||(!ambientClip&&!generation))return;
+   const mirrored=button.hasAttribute('data-mirror');
+   const pieces=[];
+   for(const part of flex.querySelectorAll('.clr-p-propA,.clr-p-propB')){
+     const css=win.getComputedStyle(part);
+     if(css.boxShadow==='none'||css.opacity==='0')continue;
+     const rect=part.getBoundingClientRect(),piece=doc.createElement('span');
+     Object.assign(piece.style,{position:'fixed',pointerEvents:'none',zIndex:10,width:'3px',height:'3px',
+       left:rect.left+'px',top:rect.top+'px',boxShadow:css.boxShadow,opacity:css.opacity,
+       scale:mirrored?'-1 1':'1',transform:css.transform,transformOrigin:css.transformOrigin});
+     pieces.push(piece);
+   }
+   for(const piece of pieces){
+     doc.body.append(piece);owned.add(piece);
+     const x=mirrored?-24:24;
+     const frames=state==='butterfly'?[{translate:x+'px -52px',opacity:0}]:
+       state.startsWith('plant')?[{translate:'0 12px',opacity:0}]:
+       ['onFire','siren','sirenBlue'].includes(state)?[{opacity:0}]:
+       [{translate:'0 0'},{offset:.3,translate:x/2+'px -12px'},{translate:x+'px 42px',rotate:'35deg',opacity:0}];
+     const fx=piece.animate(frames,{duration:460,easing:'ease-out'});
+     fx.oncancel=fx.onfinish=()=>{piece.remove();owned.delete(piece);};
+   }
+ }
+ function play(next,ms=0,end=resume){
+   if(disposed)return;
+   if(next!==state){
+     if(state==='walkLoop')pointer.stopWalk();
+     if(next==='press'&&active())dropProps();
+     if(['done','wake','wow','tilt','pet'].includes(next)&&!seated()&&pile?.riders())pile.dismount();
+     const directional=/^(write|sitWrite|done|stopped|error|plant|point|glowstick|butterfly|letter)/.test(next);
+     if(directional&&!/^(write|sitWrite)/.test(state)){
+       const rect=button.getBoundingClientRect();
+       button.toggleAttribute('data-mirror',rect.right+66>form.getBoundingClientRect().right);
+     }else if(!directional)button.removeAttribute('data-mirror');
+     rhythm.reset();ambient.cancel();ambientClip=false;
+     state=next;
+     if(next)button.dataset.clawdClip=next;else delete button.dataset.clawdClip;
+     idleBlink.update();
+     if(/^(write|sitWrite)/.test(next))rhythm.slow();
+   }
+   win.clearTimeout(playTimer);
+   if(ms)playTimer=win.setTimeout(end,ms);
+   if(!next)ambient.schedule();
+ }
+ function resume(){
+   if(generation)return play(active()?(seated()?'writeHeld':writing):'');
+   play(active()&&doc.activeElement===textarea&&textarea.value?'compose':'');
+ }
+ function compose(next){
+   if(generation||port.isBusy()||pointer.busy()||!active())return false;
+   if(!next){if(['compose','wow','tilt','untilt'].includes(state))play('');return false;}
+   if(next==='tilt')play('tilt',3800,()=>play('untilt',400));
+   else if(next==='wow')play('wow',2700);
+   else if(!['tilt','wow','untilt'].includes(state))play('compose');
+   return state==='compose';
+ }
+ function activity(){
+   win.clearTimeout(sleepTimer);
+   if(!active())return;
+   if(state==='sleep')play('wake',3700);
+   else if(state==='drowsy')resume();
+   sleepTimer=win.setTimeout(()=>{
+     if(!active()||generation||scrollPaused||pointer.busy())return;
+     play('drowsy',1900,()=>play('sleep'));
+   },180000);
+ }
+ function reconcile(){
+   pointer.suspend(scrollHidden||root.hasAttribute('data-cwn-no-pet'));
+   pointer.reduce();
+   if(!active()&&!pointer.busy())play('');
+   else if(active()){
+     load('reaction');
+     if(!halloween()){slumped=false;if(writing.startsWith('writeSend'))writing='write';}
+     if(!pointer.busy())resume();
+   }
+   idleBlink.update();ambient.schedule();activity();
+ }
+ listen(textarea,'focus',()=>{if(!generation&&!pointer.busy()&&(ambientClip||!state))resume();});
+ listen(textarea,'blur',()=>{if(state==='compose')play('');else ambient.schedule();});
+ for(const event of ['pointerdown','keydown','input'])listen(doc,event,activity,{capture:true,passive:true});
+ listen(button,'pointerdown',()=>ambient.poke());
+ listen(doc,'visibilitychange',()=>{
+   if(doc.hidden)pointer.interrupt();
+   reconcile();
+   if(!doc.hidden&&letterPending){
+     letterPending=false;
+     if(active()&&!state&&!seated()&&!pile?.riders()){load('activity');play('letter',8800);ambientClip=true;}
+   }
+ });
+ listen(systemMotion,'change',reconcile);
+ function snapshot(){
+   const list=port.context().chat,last=list?.at(-1);
+   return {length:list?.length,text:last?.mes,count:last?.swipes?.length,user:last?.is_user};
+ }
+ function finish(outcome){
+   if(!generation)return;
+   win.clearTimeout(sitTimer);generation=null;activity();
+   if(pointer.busy()||!active())return;
+   const special=halloween();
+   if(special&&outcome==='error'&&!seated()){
+     slumped=true;play('errorFall',2100,()=>play('errorSlump',5800));return;
+   }
+   if(special&&slumped&&outcome==='done'&&!seated()){
+     slumped=false;play('recover',1900,()=>play('done',1900));return;
+   }
+   const times=special?{done:1900,stopped:1800,error:2100}:{done:1800,stopped:1700,error:2200};
+   play(outcome+(seated()?'Held':''),times[outcome]);
+ }
+ const cleanup=[
+   port.subscribe(['GENERATION_STARTED'],(type,_,dry)=>{
+     if(dry===true||['quiet','impersonate'].includes(type))return;
+     generation=snapshot();writing='write';win.clearTimeout(sitTimer);
+     if(!pointer.busy()&&active()){
+       if(halloween()&&state==='compose')writing=pile?.riders()?'writeSendQuiet':'writeSend';
+       resume();
      }
-     if(!await ambientCSS||!ambientAllowed())return;
-     const choices=Object.keys(ambientMs).filter(x=>x!==ambientLast&&(!pile?.riders()||quietRider.has(x)));
-     const next=choices[Math.floor(Math.random()*choices.length)];
-     if(!next)return;ambientLast=next;play(next,ambientMs[next]);
-   },ambientFirst?18000:22000+Math.round(Math.random()*14000));
- }
- function reconcileAmbient(){
-   idleBlink.update();
-   if(ambientMs[state]&&(!motionReady()))play('');
-   else ambient();
- }
- function motionReady(){return !passive()&&!doc.hidden&&root.dataset.cwnHalloween!=='on';}
- for(const event of ['focusin','focusout'])listen(textarea,event,reconcileAmbient);
- listen(doc,'visibilitychange',()=>{if(doc.hidden)pointer?.interrupt();reconcileAmbient();});
- listen(systemMotion,'change',()=>{pointer?.reduce();reconcileAmbient();});
- ambient();
- const cleanup=[];
- cleanup.push(port.subscribe(['GENERATION_STARTED'],(type,_,dry)=>{
-   if(dry===true||['quiet','impersonate'].includes(type))return;
-   clearTyping();writing=true;pointer?.interrupt(true);pile?.dismount();play('write');
- }));
- cleanup.push(port.subscribe(['GENERATION_STOPPED'],()=>{if(writing){writing=false;play('stopped',1050);}}));
- cleanup.push(port.subscribe(['GENERATION_ENDED'],()=>{if(writing){writing=false;play('done',1300);}}));
- // Native draft updates continue during conversion. Animate once on commit.
- function typing(){
-   reconcileAmbient();
-   if(passive()||writing||port.isBusy()||!textarea.value)return;
-   pointer?.interrupt();play('compose');clearTyping();
-   typingTimer=win.setTimeout(()=>{
-     typingTimer=0;
-     if(!writing&&state==='compose'&&!port.isBusy())play('');
-   },450);
- }
- listen(textarea,'input',e=>{if(!e.isComposing)typing();});
- listen(textarea,'compositionend',e=>{if(e.data)typing();else reconcileAmbient();});
+     sitTimer=win.setTimeout(()=>{writing='sitWrite';if(active()&&!pointer.busy())resume();},12000);
+   }),
+   port.subscribe(['GENERATION_STOPPED'],()=>finish('stopped')),
+   port.subscribe(['GENERATION_ENDED'],()=>{
+     if(!generation)return;
+     const last=snapshot();
+     const replied=!last.user&&last.text?.trim()&&(last.length>generation.length||last.text!==generation.text||last.count!==generation.count);
+     finish(replied?'done':'error');
+   }),
+   port.subscribe(['MESSAGE_RECEIVED'],()=>{if(doc.hidden)letterPending=true;}),
+   port.subscribe(['CHAT_CHANGED'],()=>{
+     letterPending=slumped=false;
+     win.clearTimeout(sitTimer);generation=null;pointer.interrupt(true);resume();activity();
+   }),
+ ];
  // Geometry is sampled on press or viewport changes, not motion frames.
  function measure(){
    const body=button.getBoundingClientRect(),frame=chat.getBoundingClientRect();
@@ -100,17 +192,37 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    return {body,frame,form:deck,viewport,header:bar.height?bar:null,rail:side?.width?side:null,qr,companions};
  }
  pointer=installClawdPointer({win,button,form,listen,prepare,play,isMotionOff:passive,measure,
-   resume:()=>play(port.isBusy()?'write':''),ride:{
+   resume,ride:{
+     riders:()=>pile?.riders(),
      capture:(...args)=>pile?.capture(...args),start:(...args)=>pile?.start(...args),
      move:(...args)=>pile?.move(...args),aim:(...args)=>pile?.aim(...args),contact:(...args)=>pile?.contact(...args),finish:(...args)=>pile?.finish(...args)}});
- cleanup.push(()=>pointer.dispose());
+
+ reconcile();
  function setScrollState(paused,hidden){
    if(scrollPaused===paused&&scrollHidden===hidden)return;
    scrollPaused=paused;scrollHidden=hidden;
    button.toggleAttribute('data-cwn-scroll-pause',paused);
    button.toggleAttribute('data-cwn-scroll-hidden',hidden);
-   pointer.suspend(hidden||root.hasAttribute('data-cwn-no-pet'));idleBlink.update();
-   ambient();
+   pointer.suspend(hidden||root.hasAttribute('data-cwn-no-pet'));
+   idleBlink.update();ambient.schedule();
+   if(hidden||!active()){if(state==='peek'||ambientClip)play('');return;}
+   if(paused){
+     if(!generation&&!pointer.busy()&&!seated()&&(!state||ambientClip||state==='peekOut'))play('peek');
+   }else{
+     if(state==='peek')play('peekOut',600);
+     else if(generation&&!state)resume();
+     activity();
+   }
  }
- return {button,setScrollState,supportLost:()=>pointer.supportLost(),setCostume(on){setCostume(on);reconcileAmbient();},setMotion(){pointer.suspend(scrollHidden||root.hasAttribute('data-cwn-no-pet'));pointer.reduce();reconcileAmbient();},setPile(next){if(!next&&pile)pointer.supportLost();pile=next;},dispose(){disposed=true;idleBlink.stop();win.clearTimeout(ambientTimer);cleanup.forEach(f=>f());pile=null;win.clearTimeout(playTimer);clearTyping();setCostume(false);}};
+ return {
+   button,setScrollState,supportLost:()=>pointer.supportLost(),
+   setCostume(on){setCostume(on);reconcile();},setMotion:reconcile,
+   setPile(next){if(!next&&pile)pointer.supportLost();pile=next;},
+   dispose(){
+     disposed=true;idleBlink.stop();ambient.cancel();rhythm.dispose();pointer.dispose();
+     cleanup.forEach(f=>f());pile=null;
+     for(const timer of [sleepTimer,sitTimer,playTimer])win.clearTimeout(timer);
+     setCostume(false);
+   },
+ };
 }

@@ -262,7 +262,9 @@ html[data-cwn-mode=desktop] #form_sheld #send_form[data-cwn-draft] #send_but{--c
 html[data-cwn-mode=mobile] .cwn-quotes-pane{left:0;right:0;top:20dvh;height:80dvh;width:auto;max-height:none;border-radius:18px 18px 0 0;}
 @media(max-width:700px) { .cwn-floor-pane{top:max(62px,env(safe-area-inset-top));bottom:auto;max-height:min(360px,calc(100dvh - 76px));} }
 .cwn-clawd{touch-action:none;}
-.cwn-clawd[data-clawd-clip=drag]{z-index:10;cursor:grabbing;}
+.cwn-clawd[data-clawd-clip=peek] .clawd-rig *{animation-delay:-400ms!important;}
+.cwn-clawd:is([data-walk-right],[data-mirror])>.clawd-rig{scale:-1 1;}
+.cwn-clawd:is([data-clawd-clip=drag],[data-clawd-clip=dragSwing],[data-clawd-clip=grab]){z-index:10;cursor:grabbing;}
 .cwn-main-list{display:flex;flex-direction:column;gap:2px;}
 .cwn-order-bar{align-items:center;justify-content:space-between;}
 /* 「更多」只装用户移进来的入口和第三方扩展的抽屉，里面没东西就不显示。 */
@@ -535,6 +537,17 @@ html[data-cwn-theme=night] .cwn-header{color:var(--cwn-ink);}
 html[data-cwn-theme=night] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{color:#b0aea5;}
 /* Real .192 after-reply output: unknown native/plugin actions retain their event and layout ownership. */
 .cwn-pile{top:1px;}
+.cwn-pile-piece[data-ground]::before{content:"";position:absolute;left:3px;bottom:0;width:26px;height:3px;border-radius:50%;background:rgba(20,20,19,.14)}
+.cwn-pile-star,.cwn-pile-piece[data-puff]::after{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.cwn-pile-star{background:white;box-shadow:-2px 0 #ffc747,2px 0 #ffc747,0 -2px #ffc747,0 2px #ffc747}
+.cwn-pile[data-resting]:not([data-peek]) [data-puff]::after{content:"";left:24px;top:6px;color:var(--cl-ink,#6b6560);box-shadow:0 0,2px 0,4px 0,6px 0,4px 2px,2px 4px,0 6px,2px 6px,4px 6px,6px 6px;animation:cwn-puff 4200ms linear}
+.cwn-pile [data-small-z]::after{scale:.75}
+@keyframes cwn-puff{0%{opacity:0;translate:0 0}12%{opacity:1}80%{opacity:.9}100%{opacity:0;translate:12px -28px}}
+.cwn-pile[data-resting]:not([data-peek]) [data-pose=sleep] img{transform-origin:16px bottom;animation:cwn-pile-breathe 3100ms ease-in-out infinite}
+@keyframes cwn-pile-breathe{42%{scale:1.07 .91}58%{scale:.96 1.05}72%{scale:1.015 .985}}
+.cwn-pile[data-peek] img{translate:0 8px;clip-path:inset(0 0 8px)}
+.cwn-pile[data-peek] [data-riding] img{translate:0 12px;clip-path:none}
+.cwn-pile[data-peek] .cwn-pile-piece::before{opacity:0}
 .cwn-clawd{translate:calc(var(--cwn-clawd-rest-x,0px) + var(--cwn-clawd-x,0px)) calc(var(--cwn-clawd-rest-y,0px) + var(--cwn-clawd-y,0px));}
 /* The reference welcome is the Claude prompt; the same native routes remain reachable from the rail. */
 html[data-cwn] #sheld[data-cwn-welcome]>#chat>:is(.welcomePanel,.mes[type="assistant_message"],.mes[type="welcome_prompt"]){display:none!important;}

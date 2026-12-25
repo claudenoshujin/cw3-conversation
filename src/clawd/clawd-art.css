@@ -23,7 +23,7 @@ html[data-cwn-motion="off"] button.cwn-clawd{--cw-clawd-passive-blink:none;--cw-
 @keyframes clr-breathe-claw{0%{transform:translate(0,0)}43.75%{transform:translate(0,-3px)}81.25%{transform:translate(0,0)}100%{transform:translate(0,0)}}
 button.cwn-clawd .clr-p-eyes{animation:var(--cw-clawd-passive-blink, clr-blink 4400ms step-end infinite)}
 /* Ordinary idle only: schedule the original eye-shadow pose changes locally. */
-html:where(:not([data-cwn-halloween="on"])) button.cwn-clawd:not([data-clawd-clip]) .clr-p-eyes{animation:none}
+button.cwn-clawd:not([data-clawd-clip]) .clr-p-eyes{animation:none}
 html:where(:not([data-cwn-halloween="on"])) button.cwn-clawd:not([data-clawd-clip]) .clr-p-eyes[data-cwn-idle-eye="closed"]{box-shadow:12px 27px 0 .3px var(--cl-clawd-eye, #000),33px 27px 0 .3px var(--cl-clawd-eye, #000)}
 html:where(:not([data-cwn-halloween="on"])) button.cwn-clawd:not([data-clawd-clip]) .clr-p-eyes[data-cwn-idle-eye="wide"]{box-shadow:9px 27px 0 .3px var(--cl-clawd-eye, #000),12px 27px 0 .3px var(--cl-clawd-eye, #000),33px 27px 0 .3px var(--cl-clawd-eye, #000),36px 27px 0 .3px var(--cl-clawd-eye, #000)}
 button.cwn-clawd .clr-p-sym{transform-origin:22.5px -1.5px}
@@ -46,12 +46,12 @@ button.cwn-clawd[data-clawd-clip] .clr-p-eyes{animation:var(--cw-clawd-passive-b
 @keyframes clr-compose-sym-t{0%{left:0px;top:0px}18.75%{left:0px;top:3px}31.25%{left:0px;top:0px}50%{left:0px;top:3px}62.5%{left:0px;top:0px}100%{left:0px;top:0px}}
 @keyframes clr-compose-root-i{0%{transform:translate(0px,0px)}100%{transform:translate(0px,0px)}}
 @keyframes clr-compose-root{0%{transform:translate(0px,0px)}100%{transform:translate(0px,0px)}}
-button.cwn-clawd[data-clawd-clip="compose"] .clr-p-body{animation:clr-compose-body-t-i 200ms step-end 1 forwards, clr-compose-body-t 1600ms step-end 200ms infinite}
-button.cwn-clawd[data-clawd-clip="compose"] .clr-p-eyes{animation:var(--cw-clawd-passive-blink, clr-blink 4400ms step-end infinite), clr-compose-eyes-t-i 200ms step-end 1 forwards, clr-compose-eyes-t 1600ms step-end 200ms infinite, clr-compose-eyes-f-i 200ms step-end 1 forwards, clr-compose-eyes-f 1600ms step-end 200ms infinite}
-button.cwn-clawd[data-clawd-clip="compose"] .clr-p-clawL{animation:clr-compose-clawL-t-i 200ms step-end 1 forwards, clr-compose-clawL-t 1600ms step-end 200ms infinite}
-button.cwn-clawd[data-clawd-clip="compose"] .clr-p-clawR{animation:clr-compose-clawR-t-i 200ms step-end 1 forwards, clr-compose-clawR-t 1600ms step-end 200ms infinite}
-button.cwn-clawd[data-clawd-clip="compose"] .clr-p-sym{animation:clr-compose-sym-t-i 200ms step-end 1 forwards, clr-compose-sym-t 1600ms step-end 200ms infinite}
-button.cwn-clawd[data-clawd-clip="compose"] .clr-root{animation:clr-compose-root-i 200ms step-end 1 forwards, clr-compose-root 1600ms step-end 200ms infinite}
+button.cwn-clawd[data-clawd-clip="compose"] .clr-p-body{animation:clr-compose-body-t-i 200ms step-end 1 forwards}
+button.cwn-clawd[data-clawd-clip="compose"] .clr-p-eyes{animation:var(--cw-clawd-passive-blink, clr-blink 4400ms step-end infinite), clr-compose-eyes-t-i 200ms step-end 1 forwards, clr-compose-eyes-f-i 200ms step-end 1 forwards}
+button.cwn-clawd[data-clawd-clip="compose"] .clr-p-clawL{animation:clr-compose-clawL-t-i 200ms step-end 1 forwards}
+button.cwn-clawd[data-clawd-clip="compose"] .clr-p-clawR{animation:clr-compose-clawR-t-i 200ms step-end 1 forwards}
+button.cwn-clawd[data-clawd-clip="compose"] .clr-p-sym{animation:clr-compose-sym-t-i 200ms step-end 1 forwards}
+button.cwn-clawd[data-clawd-clip="compose"] .clr-root{animation:clr-compose-root-i 200ms step-end 1 forwards}
 
 @keyframes clr-write-body-t-i{0%{left:0px;top:0px}100%{left:0px;top:0px}}
 @keyframes clr-write-body-t{0%{left:0px;top:0px}83.333%{left:0px;top:3px}88.889%{left:0px;top:0px}100%{left:0px;top:0px}}
