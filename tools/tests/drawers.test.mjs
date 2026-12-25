@@ -1,0 +1,378 @@
+// src/drawers 的测试：角色页、偏好设置页和路由。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { createFakeDom } from './fake-dom.mjs';
+import { createPrefs } from '../../src/core/prefs.js';
+import { createPageKit } from '../../src/drawers/pages/page-kit.js';
+import { mountCharacter } from '../../src/drawers/pages/character.js';
+import { mountPreferences } from '../../src/drawers/pages/preferences.js';
+import * as routes from '../../src/drawers/routes.js';
+
+test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoiler-free masking on desktop and mobile', () => {
+  function runCase({ phone, spoilerSetting = false }) {
+    const { doc, win } = createFakeDom({ mode: phone ? 'mobile' : 'desktop' });
+    const panel = doc.createElement('div');
+    panel.id = 'right-nav-panel';
+
+    // Put a group block BEFORE character block to ensure .tags_view does not bind to group's button
+    const groupBlock = doc.createElement('div');
+    groupBlock.id = 'rm_group_chats_block';
+    const groupTagsView = doc.createElement('button');
+    groupTagsView.className = 'tags_view';
+    groupBlock.append(groupTagsView);
+
+    const chBlock = doc.createElement('div');
+    chBlock.id = 'rm_ch_create_block';
+    const form = doc.createElement('form');
+    form.id = 'form_create';
+    form.setAttribute('actiontype', 'editcharacter');
+    const pole = doc.createElement('input');
+    pole.id = 'avatar_url_pole';
+    pole.value = 'alice.png';
+
+    const descWrap = doc.createElement('div');
+    descWrap.id = 'descriptionWrapper';
+    const expand1 = doc.createElement('button');
+    expand1.className = 'editor_maximize';
+    const desc = doc.createElement('textarea');
+    desc.id = 'description_textarea';
+    desc.value = 'TOP SECRET DESCRIPTION';
+    descWrap.append(expand1, desc);
+
+    const firstWrap = doc.createElement('div');
+    firstWrap.id = 'firstMessageWrapper';
+    const first = doc.createElement('textarea');
+    first.id = 'firstmessage_textarea';
+    first.value = 'TOP SECRET FIRST MESSAGE';
+    const expand2 = doc.createElement('button');
+    expand2.className = 'editor_maximize';
+    firstWrap.append(expand2, first);
+
+    const counters = ['description_textarea', 'firstmessage_textarea'].map(id => {
+      const counter = doc.createElement('span');
+      counter.setAttribute('data-token-counter', id);
+      return counter;
+    });
+    const favorite = doc.createElement('div');
+    favorite.id = 'favorite_button';
+
+    const tagInput = doc.createElement('input');
+    tagInput.id = 'tagInput';
+    const charTagsView = doc.createElement('button');
+    charTagsView.className = 'tags_view';
+    const tagList = doc.createElement('div');
+    tagList.id = 'tagList';
+
+    form.append(pole, favorite, descWrap, firstWrap, ...counters);
+    chBlock.append(form, tagInput, charTagsView, tagList);
+    panel.append(groupBlock, chBlock);
+    doc.body.append(panel);
+
+    const root = doc.createElement('div');
+    panel.append(root);
+    const ctx = {
+      characterId: 0,
+      groupId: null,
+      characters: [{ name: 'Alice', avatar: 'alice.png', data: {} }],
+      chatMetadata: {},
+      powerUserSettings: { spoiler_free_mode: spoilerSetting },
+    };
+    const kit = createPageKit({
+      doc, win, panel, phone, root,
+      port: { avatarUrl: () => '', context: () => ctx },
+      menu: { close() {} },
+    });
+
+    mountCharacter(kit);
+    return { kit, root, chBlock, groupBlock, tagList, charTagsView, groupTagsView, desc, first };
+  }
+
+  // Desktop with spoiler_free_mode = true
+  {
+    const s = runCase({ phone: false, spoilerSetting: true });
+    // Bug 4: #tagList borrowed and character's .tags_view chosen (not group's)
+    assert.equal(s.root.contains(s.tagList), true);
+    assert.equal(s.root.contains(s.charTagsView), true);
+    assert.equal(s.groupBlock.contains(s.groupTagsView), true);
+
+    // Bug 15 desktop masking
+    assert.equal(s.desc.hidden, true);
+    assert.equal(s.first.hidden, true);
+    const reveals = s.root.querySelectorAll('.c87-excerpt');
+    assert.equal(reveals.length, 2);
+    assert.equal(reveals[0].textContent, '已开启无剧透模式 · 点击显示');
+
+    // Expand button is hidden until revealed
+    const expandBtn = s.root.querySelector('.c125-simple-action');
+    assert.ok(expandBtn);
+    assert.equal(expandBtn.hidden, true);
+
+    reveals[0].click();
+    assert.equal(s.desc.hidden, false);
+    assert.equal(reveals[0].hidden, true);
+    assert.equal(expandBtn.hidden, false);
+    assert.equal(s.desc._focused, true);
+
+    s.kit.reset();
+    assert.equal(s.desc.hidden, false);
+    assert.equal(s.first.hidden, false);
+    assert.equal(s.chBlock.contains(s.tagList), true);
+  }
+
+  // Mobile with spoiler_free_mode = true masks preview text without leaking n.value
+  {
+    const s = runCase({ phone: true, spoilerSetting: true });
+    assert.equal(s.desc.hidden, true);
+    const previews = s.root.querySelectorAll('.c87-excerpt');
+    assert.equal(previews[0].textContent, '已隐藏 · 点击显示');
+    assert.equal(previews[0].textContent.includes('TOP SECRET'), false);
+    previews[0].click();
+    assert.equal(s.desc.hidden, false);
+    s.kit.reset();
+    assert.equal(s.desc.hidden, false);
+  }
+
+  // Desktop with spoiler_free_mode = false leaves textareas directly visible
+  {
+    const s = runCase({ phone: false, spoilerSetting: false });
+    assert.equal(s.desc.hidden, false);
+    assert.equal(s.first.hidden, false);
+    assert.equal(s.root.querySelectorAll('.c87-excerpt').length, 0);
+    s.kit.reset();
+  }
+});
+
+test('preferences page: every registered field gets a control, including ones added later', () => {
+  const ALL_CATEGORIES = ['外观', '界面', 'Clawd', '消息', '聊天', '角色', '高级', '账户和语言'];
+  const buildStock = doc => {
+    const ids = [
+      'themes', 'color-picker-block', 'ui_preset_import_button', 'ui_preset_export_button',
+      'ui-preset-update-button', 'ui-preset-save-button', 'ui-preset-delete-button',
+      'smooth_streaming_control', 'smooth_streaming_no_think_control', 'smooth_streaming_speed_control',
+      'UI-language-block', 'account_controls', 'version_display',
+    ];
+    const nodes = ids.map(id => { const n = doc.createElement('div'); n.id = id; return n; });
+    const names = ['themeToggles', 'AvatarAndChatDisplay', 'FontBlurChatWidthBlock', 'CharacterHandlingToggles', 'ChatMessageHandlingToggles', 'MiscellaneousToggles', 'STscriptToggles', 'AutoCompleteToggle'];
+    for (const nm of names) {
+      const box = doc.createElement('div');
+      box.setAttribute('name', nm);
+      const item = doc.createElement('label');
+      item.textContent = nm;
+      box.append(item);
+      nodes.push(box);
+    }
+    const control = id => { const n = doc.createElement('input'); n.id = id; const wrap = doc.createElement('div'); wrap.append(n); return wrap; };
+    const named = name => nodes.find(n => n.getAttribute('name') === name);
+    named('themeToggles').append(...['zoomed_avatar_magnification', 'hotswapEnabled', 'hideChatAvatarsEnabled', 'tmpUnknown'].map(control));
+    const pair = doc.createElement('div');
+    pair.append(control('chat_truncation'), control('streaming_fps'));
+    named('ChatMessageHandlingToggles').append(pair);
+    return nodes;
+  };
+
+  for (const phone of [false, true]) {
+    const { doc, win } = createFakeDom({ mode: phone ? 'mobile' : 'desktop' });
+    win.getComputedStyle = () => ({ getPropertyValue: () => '#112233' });
+    const prefs = createPrefs(win);
+    const coreGroups = prefs.groups();
+
+    const extend = (id, row, deps = {}) => {
+      const group = prefs.groups().find(g => g.id === id);
+      const fields = group.fields.map(f => [f.key, f.label, f.default, f.type, f]);
+      prefs.registerGroup(id, { ...group, fields: [...fields, row], deps: { ...group.deps, ...deps } });
+    };
+    extend('appearance', ['tmpLook', '临时外观项', false], { tmpLook: s => s.theme === 'night' });
+    extend('components', ['tmpFlag', '临时组件开关', false], { tmpFlag: s => s.genTimer });
+    extend('components', ['tmpSize', '临时组件选项', 'a', [['a', '甲'], ['b', '乙']]]);
+    prefs.registerGroup('tmp-group', {
+      label: '临时分组', order: 90,
+      fields: [['tmpOn', '临时分组开关', true], ['tmpText', '临时分组文本', '', 'text']],
+      deps: { tmpText: s => s.tmpOn },
+    });
+    prefs.registerGroup('tmp-theme', {
+      label: '临时主题', order: 80,
+      theme: [{ key: 'tmpTheme', label: '雪夜' }],
+      fields: [['tmpTheme', '雪夜主题', false], ['tmpSnow', '启用雪花', true], ['tmpGlow', '微光', false], ['tmpDress', '临时换装', false, null, { costume: true }]],
+      deps: { tmpGlow: s => s.tmpSnow, tmpDress: s => s.tmpTheme },
+    });
+
+    const panel = doc.createElement('div');
+    const nav = doc.createElement('nav');
+    const navItem = doc.createElement('button');
+    navItem.dataset.path = 'preferences';
+    nav.append(navItem);
+    const root = doc.createElement('div');
+    panel.append(nav, root, ...buildStock(doc));
+    doc.body.append(panel);
+
+    const writes = [];
+    const kit = createPageKit({ doc, win, panel, nav, root, phone, prefs, changePref: key => writes.push(key), menu: { close() {} } });
+    mountPreferences(kit);
+
+    const openPage = name => {
+      if (!phone) {
+        const btn = nav.querySelectorAll('.r6subnav button').find(b => b.textContent === name);
+        assert.ok(btn, `desktop nav has ${name}`);
+        btn.click();
+      } else {
+        const sel = root.querySelector('.r6prefsel select');
+        assert.ok(sel, `mobile select present before switching to ${name}`);
+        const opt = sel.querySelectorAll('option').find(o => o.textContent === name);
+        assert.ok(opt, `mobile select has ${name}`);
+        if (sel.value !== opt.value) {
+          sel.value = opt.value;
+          sel.dispatchEvent({ type: 'change' });
+        }
+      }
+      assert.equal(root.querySelector('.c113-pref-title')?.textContent, name, `${phone ? 'mobile' : 'desktop'} title is ${name}`);
+    };
+
+    // 遍历全部 8 个分类，统计每个设置项实际被绘制的次数（既不能漏画，也不能画两次）。
+    const totalCounts = new Map();
+    const pages = {};
+    for (const name of ALL_CATEGORIES) {
+      openPage(name);
+      writes.length = 0;
+      for (const node of root.querySelectorAll('.r6cols input, .r6cols select')) {
+        if (node.type !== 'file') node.dispatchEvent({ type: 'change' });
+      }
+      if (phone) {
+        for (const sw of root.querySelectorAll('.r6cols button.c173-quote-switch')) {
+          sw.click();
+          sw.click(); // 恢复初始 aria-checked，仅记作 1 个控件
+          writes.pop();
+        }
+      }
+      const pageCounts = new Map();
+      for (const key of writes) {
+        pageCounts.set(key, (pageCounts.get(key) || 0) + 1);
+        totalCounts.set(key, (totalCounts.get(key) || 0) + 1);
+      }
+      pages[name] = pageCounts;
+    }
+
+    const modeTag = phone ? 'mobile' : 'desktop';
+    for (const group of coreGroups) {
+      for (const { key } of group.fields) {
+        const expected = group.id === 'background' ? 0 : 1;
+        assert.equal(totalCounts.get(key) || 0, expected, `${modeTag} ${group.id}.${key} rendered count`);
+      }
+    }
+    for (const key of ['tmpLook', 'tmpTheme', 'tmpSnow', 'tmpGlow']) {
+      assert.equal(pages['外观'].get(key) || 0, 1, `${modeTag} 外观.${key} once`);
+      assert.equal(totalCounts.get(key) || 0, 1, `${modeTag} total.${key} once`);
+    }
+    for (const [key, page] of [['tmpDress', 'Clawd'], ['tmpFlag', '消息'], ['tmpSize', '消息'], ['tmpOn', '界面'], ['tmpText', '界面']]) {
+      assert.equal(pages[page].get(key) || 0, 1, `${modeTag} ${page}.${key} once`);
+      assert.equal(totalCounts.get(key) || 0, 1, `${modeTag} total.${key} once`);
+    }
+    // 酒馆原生项：认识的进指定页，不认识的（酒馆或扩展新增）进“高级”，每项只出现一次。
+    for (const [id, page] of [['zoomed_avatar_magnification', '消息'], ['hotswapEnabled', '角色'], ['chat_truncation', '聊天'], ['streaming_fps', '消息'], ['tmpUnknown', '高级']]) {
+      const seen = ALL_CATEGORIES.filter(name => { openPage(name); return root.querySelector('#' + id); });
+      assert.deepEqual(seen, [page], `${modeTag} native ${id}`);
+    }
+    openPage('外观');
+    assert.ok(!root.querySelector('#hideChatAvatarsEnabled'), `${modeTag} replaced native toggle stays out`);
+
+    const control = label => root.querySelectorAll('input, select, button[role=switch]').find(n => n.getAttribute('aria-label') === label);
+    openPage('外观');
+    // 主题自带选项与依赖显隐 + 从别处改动时的反向同步
+    const themeSel = control('主题');
+    assert.ok(themeSel.querySelectorAll('option').some(o => o.value === 'tmpTheme' && o.textContent === '雪夜'), `${modeTag} theme pack option`);
+    const snowRow = control('启用雪花').closest('.r6row');
+    const glowRow = control('微光').closest('.r6row');
+    assert.equal(snowRow.hidden, true, `${modeTag} theme field hidden when pack off`);
+    const packCard = root.querySelectorAll('h3').find(n => n.textContent === '临时主题').parentElement;
+    assert.equal(packCard.hidden, true, `${modeTag} theme card hidden when pack off`);
+    assert.equal(glowRow.hidden, true, `${modeTag} nested theme dep hidden when pack off`);
+    prefs.set('tmpTheme', true);
+    assert.equal(themeSel.value, 'tmpTheme', `${modeTag} reverse sync theme select`);
+    assert.equal(snowRow.hidden, false, `${modeTag} theme field visible when pack on`);
+    assert.equal(packCard.hidden, false, `${modeTag} theme card visible when pack on`);
+    assert.equal(glowRow.hidden, false, `${modeTag} nested theme dep visible when pack & snow on`);
+    prefs.set('tmpSnow', false);
+    assert.equal(control('启用雪花').checked, false, `${modeTag} reverse sync theme checkbox`);
+    assert.equal(glowRow.hidden, true, `${modeTag} nested theme dep reacts to snow off`);
+    prefs.set('tmpTheme', false);
+    assert.equal(snowRow.hidden, true, `${modeTag} theme field hides again`);
+
+    const look = control('临时外观项').closest('.r6row');
+    assert.equal(look.hidden, true);
+    prefs.set('theme', 'night');
+    assert.equal(look.hidden, false, `${modeTag} appearance deps`);
+
+    prefs.set('reading-face', 'serif');
+    assert.equal(control('正文字体').value, 'serif', `${modeTag} reverse sync reading-face`);
+    prefs.set('reading-weight', '600');
+    assert.equal(control('文字粗细').value, '600', `${modeTag} reverse sync reading-weight`);
+    prefs.set('weightScope', 'all');
+    assert.equal(control('作用范围').value, 'all', `${modeTag} reverse sync weightScope`);
+    const quoteCtl = control('引号内文字变色');
+    const nextQuote = !prefs.get('quote-tone');
+    prefs.set('quote-tone', nextQuote);
+    if (phone) {
+      assert.equal(quoteCtl.classList.contains('c173-quote-switch'), true, 'mobile quote uses button switch');
+      assert.equal(quoteCtl.getAttribute('aria-checked'), String(nextQuote), 'mobile reverse sync quote-tone');
+    } else {
+      assert.equal(quoteCtl.checked, nextQuote, 'desktop reverse sync quote-tone');
+    }
+
+    openPage('消息');
+    const flag = control('临时组件开关').closest('label');
+    assert.equal(flag.hidden, true);
+    prefs.set('genTimer', true);
+    assert.equal(flag.hidden, false, `${modeTag} components deps`);
+    prefs.set('tmpFlag', true);
+    assert.equal(control('临时组件开关').checked, true, `${modeTag} reverse sync tmpFlag`);
+    prefs.set('tmpSize', 'b');
+    assert.equal(control('临时组件选项').value, 'b', `${modeTag} reverse sync tmpSize`);
+
+    openPage('界面');
+    assert.ok(root.querySelectorAll('h3').some(n => n.textContent === '临时分组'), `${modeTag} unknown group has its own card`);
+    const text = control('临时分组文本').closest('.r6row');
+    assert.equal(text.hidden, false);
+    prefs.set('tmpOn', false);
+    assert.equal(text.hidden, true, `${modeTag} unknown group deps`);
+
+    openPage('Clawd');
+    const dress = control('临时换装').closest('.r6row');
+    assert.equal(dress.hidden, true, `${modeTag} theme costume hidden when pack off`);
+    prefs.set('tmpTheme', true);
+    assert.equal(dress.hidden, false, `${modeTag} theme costume shown when pack on`);
+    const nextClawd = !prefs.get('clawd');
+    prefs.set('clawd', nextClawd);
+    assert.equal(control('显示 Clawd').checked, nextClawd, `${modeTag} reverse sync clawd`);
+
+    const search = control('搜索偏好设置');
+    const hits = value => {
+      search.value = value;
+      search.dispatchEvent({ type: 'input' });
+      return root.querySelectorAll('.c129-pref-result button').map(b => b.textContent);
+    };
+    assert.deepEqual(hits('临时外观项'), ['外观']);
+    assert.deepEqual(hits('雪夜'), ['外观']);
+    assert.deepEqual(hits('启用雪花'), ['外观']);
+    assert.deepEqual(hits('临时换装'), ['Clawd']);
+    for (const word of ['临时分组', '临时分组文本']) assert.deepEqual(hits(word), ['界面'], `${modeTag} ${word}`);
+    assert.deepEqual(hits('临时组件选项'), ['消息'], `${modeTag} component search`);
+    kit.reset();
+  }
+});
+
+test('routes: exports only hostActions returning { scope, reveal } without dead code', () => {
+  assert.equal('mountHostCommands' in routes, false);
+  assert.deepEqual(Object.keys(routes), ['hostActions']);
+
+  let wentTo = null;
+  const { doc, win } = createFakeDom();
+  const actions = routes.hostActions({
+    doc, win,
+    port: { context: () => ({ groupId: 'g-1' }) },
+    panel: doc.createElement('div'),
+    go: dest => { wentTo = dest; },
+  });
+  assert.deepEqual(Object.keys(actions).sort(), ['reveal', 'scope']);
+  actions.scope('character');
+  assert.equal(wentTo, 'characters');
+});

@@ -56,7 +56,9 @@
 ├── icons/  fonts/         # 静态图标与随附字体（SIL OFL 1.1）
 ├── docs/                  # 项目构思、架构与演进文档
 ├── tools/
-│   └── check.mjs          # 零依赖 Node 静态守门脚本（路径存在性 + 单向依赖校验）
+│   ├── check.mjs          # 零依赖 Node 静态守门脚本（路径存在性 + 单向依赖校验）
+│   ├── test.mjs           # 回归测试总入口，自动运行 tests/ 下所有 *.test.mjs
+│   └── tests/             # 按 src/ 分区拆开的测试，共用 fake-dom.mjs 里的迷你 DOM
 ├── styles/                # 按顺序拆解并逐步合并的组件样式表
 └── src/
     ├── core/              # 纯工具与统一设置中心（prefs/lane/icons/clipboard/compact），不认识酒馆

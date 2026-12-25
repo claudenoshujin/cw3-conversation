@@ -1,0 +1,112 @@
+// src/themes 的测试：圣诞主题。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { createPrefs } from '../../src/core/prefs.js';
+import { isChristmasSeason, mountNoel } from '../../src/themes/noel/noel-v95.js';
+import { createStorage, createFakeDom, createImmediateLane } from './fake-dom.mjs';
+
+test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, and clean dispose()', () => {
+  // Exact boundary checks for isChristmasSeason
+  assert.equal(isChristmasSeason(new Date(2026, 11, 19)), false);
+  assert.equal(isChristmasSeason(new Date(2026, 11, 20)), true);
+  assert.equal(isChristmasSeason(new Date(2026, 11, 24)), true);
+  assert.equal(isChristmasSeason(new Date(2026, 11, 26)), true);
+  assert.equal(isChristmasSeason(new Date(2026, 11, 27)), false);
+  assert.equal(isChristmasSeason(new Date(2026, 0, 1)), false);
+  assert.equal(isChristmasSeason(new Date(2026, 6, 15)), false);
+
+  // Unsaved localStorage uses live isChristmasSeason() default via mountNoel -> prefs.registerGroup
+  {
+    const { doc, win } = createFakeDom({ storage: createStorage() });
+    const header = doc.createElement('header'); header.className = 'cwn-header';
+    const sheld = doc.createElement('div'); sheld.id = 'sheld';
+    const chat = doc.createElement('div'); chat.id = 'chat';
+    doc.body.append(header, sheld, chat);
+    const prefs = createPrefs(win);
+    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs, welcome: { onPaint: () => () => {} }, dressPile() {} });
+    assert.equal(prefs.hasStored('noel'), false);
+    assert.equal(prefs.get('noel'), isChristmasSeason());
+    assert.deepEqual(prefs.groups().flatMap(g => g.theme || []), [{ key: 'noel', label: '圣诞' }], 'theme packs are listed for the preferences page');
+    dispose();
+  }
+
+  // Explicit localStorage override wins over seasonal default (test 'off' and 'on')
+  for (const [saved, expected] of [['off', false], ['on', true]]) {
+    const { doc, win } = createFakeDom({ storage: createStorage({ 'cw3:noel': saved }) });
+    const header = doc.createElement('header'); header.className = 'cwn-header';
+    const sheld = doc.createElement('div'); sheld.id = 'sheld';
+    const chat = doc.createElement('div'); chat.id = 'chat';
+    doc.body.append(header, sheld, chat);
+    const prefs = createPrefs(win);
+    const dispose = mountNoel({ doc, port: { subscribe: () => () => {} }, lane: createImmediateLane(), prefs, welcome: { onPaint: () => () => {} }, dressPile() {} });
+    assert.equal(prefs.get('noel'), expected);
+    dispose();
+  }
+
+  // Full mount + load + welcome paint + folio + dispose cleanup
+  const { doc, win } = createFakeDom({ storage: createStorage({ 'cw3:noel': 'on' }) });
+  const header = doc.createElement('header'); header.className = 'cwn-header';
+  const sheld = doc.createElement('div'); sheld.id = 'sheld';
+  const chat = doc.createElement('div'); chat.id = 'chat';
+  const msg = doc.createElement('div');
+  msg.className = 'mes';
+  msg.setAttribute('is_user', 'false');
+  msg.setAttribute('is_system', 'false');
+  chat.append(msg);
+  const hero = doc.createElement('div');
+  hero.className = 'cwn-welcome-hero';
+  doc.body.append(header, sheld, chat, hero);
+
+  const prefs = createPrefs(win);
+  let welcomeListener = null;
+  const welcome = {
+    onPaint: fn => {
+      welcomeListener = fn;
+      fn({ hero, show: true, person: '哥哥' });
+      return () => { welcomeListener = null; };
+    },
+  };
+  let dress = null;
+  const dispose = mountNoel({
+    doc,
+    port: { subscribe: () => () => {} },
+    lane: createImmediateLane(),
+    prefs,
+    welcome,
+    dressPile: load => { dress = load; },
+  });
+
+  // Trigger stylesheet load event to mount Noel DOM
+  const link = doc.head.querySelector('link');
+  assert.ok(link, 'noel stylesheet link should be appended');
+  link.dispatchEvent({ type: 'load', bubbles: false });
+
+  assert.equal(doc.documentElement.dataset.cwNoel, 'r9i');
+  assert.equal(msg.hasAttribute('data-n179-letter'), true);
+  assert.ok(hero.querySelector('.nv95-cover-issue'));
+  assert.ok(hero.querySelector('.nv95-cover-greeting').textContent.includes('哥哥'));
+  assert.ok(header.querySelector('.nv95-led-host'));
+  assert.ok(sheld.querySelector('.nv95-snow'));
+
+  // 小 Clawd 跟着主题换装，选了不换装、关了装饰或关了主题就脱掉。
+  assert.equal(typeof dress, 'function');
+  for (const [key, off, on] of [['noelClawd', 'off', 'santa'], ['decorations', false, true], ['noel', false, true]]) {
+    prefs.set(key, off);
+    assert.equal(dress, null, key + ' 关掉后要脱掉');
+    prefs.set(key, on);
+    if (key === 'noel') doc.head.querySelector('link').dispatchEvent({ type: 'load', bubbles: false });
+    assert.equal(typeof dress, 'function', key + ' 打开后要穿回');
+  }
+
+  dispose();
+  assert.equal(dress, null);
+  assert.equal(doc.head.querySelector('link'), null, 'dispose removes stylesheet link');
+  assert.equal(hero.querySelector('.nv95-cover-issue'), null, 'dispose removes welcome nodes');
+  assert.equal(header.querySelector('.nv95-led-host'), null);
+  assert.equal(sheld.querySelector('.nv95-snow'), null);
+  assert.equal(msg.hasAttribute('data-n179-letter'), false, 'dispose removes data-n179-letter');
+  assert.equal(doc.documentElement.dataset.cwNoel, undefined);
+  assert.equal(prefs.groups().some(g => g.id === 'noel'), false, 'dispose unregisters noel prefs group');
+  assert.equal(welcomeListener, null);
+});
