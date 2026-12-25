@@ -314,31 +314,6 @@ html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #leftSendForm
  display:inline-flex;align-items:center;justify-content:center;
  flex:none;height:var(--cwn-ctl);min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-md);margin-block:0;line-height:1;white-space:nowrap;
 }
-/* First-time settings are still QR Assistant's original select, menu, input,
-   and confirmation. Only the row geometry changes. */
-html[data-cwn] #qr-assistant #qr-assistant-onboarding-header{
- --c94-qr-control:34px;
- box-sizing:border-box;gap:8px;align-items:center;min-width:0;padding:8px 12px;
- &>.qr-ob-group{
-   min-width:0;min-height:var(--c94-qr-control);align-items:center;gap:6px;
-   &>label{min-width:0;white-space:nowrap;align-items:center}
-   & input[type=checkbox]{margin:0}
- }
- & :is(.qr-ob-select,.qr-ob-icon-btn,.qr-ob-btn){
-   min-height:var(--c94-qr-control);max-width:100%;box-sizing:border-box;white-space:nowrap;
- }
- & .qr-ob-icon-btn{display:inline-flex;gap:6px;align-items:center;justify-content:center}
- & >.qr-ob-btn{min-width:max-content;flex:none}
-}
-@media(max-width:480px){
- html[data-cwn] #qr-assistant #qr-assistant-onboarding-header{
-   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:8px 10px;
-   &>.qr-ob-group:not(.qr-ob-icon-source) .qr-ob-select{flex:1 1 auto;min-width:0}
-   & .qr-ob-icon-btn{width:100%}
-   & >.qr-ob-btn{width:100%}
- }
-}
-
 /* CW's explicit mobile disclosure supersedes QR's native hover-only height.
    Stay above the story floor toolbar and measure the real wrapped rows. */
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form[data-cwn-qr-fold=open] > #qr--bar:not(.displayNone){
