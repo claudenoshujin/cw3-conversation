@@ -1,3 +1,5 @@
+const UPDATE_HOOK_TIMEOUT = 5000;
+
 /** ST owns its data, native nodes, attachment lifecycle, writes, and generation. */
 export function createNativePort(doc, context) {
   const by = id => doc.getElementById(id);
@@ -47,6 +49,20 @@ export function createNativePort(doc, context) {
   }
   function importHostModule(relPath) {
     return import(new URL(relPath, doc.baseURI).href);
+  }
+  // 有些扩展更新后要执行自己的升级步骤。酒馆没有导出这个调用，这里照它的规则做，超时也一致。
+  async function runExtensionUpdateHook(id, manifest) {
+    const hook = manifest?.hooks?.update;
+    if (!hook || !manifest.js) return;
+    let timer;
+    try {
+      const module = await importHostModule(`scripts/extensions/${id}/${manifest.js}`);
+      await Promise.race([module[hook](), new Promise(done => { timer = setTimeout(done, UPDATE_HOOK_TIMEOUT); })]);
+    } catch (error) {
+      console.warn('[CW] 扩展的升级步骤出错', id, error);
+    } finally {
+      clearTimeout(timer);
+    }
   }
   function subscribe(names, callback) {
     const {eventSource, eventTypes} = context();
@@ -398,7 +414,7 @@ export function createNativePort(doc, context) {
       const { auto_scroll_chat_to_bottom: enabled, waifuMode } = context().powerUserSettings;
       return { enabled, waifuMode };
     },
-    importHostModule, warnMissing, invoke, extraDrawers,
+    importHostModule, runExtensionUpdateHook, warnMissing, invoke, extraDrawers,
     closeOtherDrawers: keep => {
       for (const [key, id] of Object.entries(endpoint)) {
         if (key !== keep && by(id).querySelector(':scope > .drawer-content.openDrawer')) drawer(key);

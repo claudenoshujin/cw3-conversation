@@ -1269,6 +1269,34 @@ test('recents: favorites follow chat rename and delete even before the rail is o
   recents.dispose();
 });
 
+test('native-port: an updated extension runs its own update hook, and a broken hook does not fail the update', async () => {
+  const { doc } = createFakeDom();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cw3-hook-'));
+  const home = path.join(dir, 'scripts/extensions/third-party/demo');
+  fs.mkdirSync(home, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
+  fs.writeFileSync(path.join(home, 'index.js'), 'export const migrate=async()=>{globalThis.__hookRuns++};export const broken=()=>{throw Error("boom")};');
+  doc.baseURI = pathToFileURL(dir + '/').href;
+  globalThis.__hookRuns = 0;
+  const port = createNativePort(doc, () => ({}));
+  const run = manifest => port.runExtensionUpdateHook('third-party/demo', manifest);
+
+  await run({ js: 'index.js' });
+  await run(undefined);
+  assert.equal(globalThis.__hookRuns, 0, '没有升级步骤就什么都不做');
+  await run({ js: 'index.js', hooks: { update: 'migrate' } });
+  assert.equal(globalThis.__hookRuns, 1);
+
+  const warn = console.warn;
+  let warned = 0;
+  console.warn = () => warned++;
+  try {
+    await run({ js: 'index.js', hooks: { update: 'broken' } });
+    await run({ js: 'index.js', hooks: { update: 'missing' } });
+  } finally { console.warn = warn; }
+  assert.equal(warned, 2);
+});
+
 test('native-port: leaving a temporary chat asks first once anything has been said', async () => {
   const { doc } = createFakeDom();
   let answer = 0, asked = 0, closed = 0;

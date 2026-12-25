@@ -42,7 +42,7 @@ html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[da
  background:transparent!important;border:0!important;box-shadow:none!important;justify-content:flex-start!important;
  padding:0 var(--cwn-sp-lg);min-height:var(--cwn-row);
 }
-html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .cwn-r86-page :is(.r6row,.c130-ext-action)+button.c130-ext-action {border-top:1px solid var(--x-line)!important;}
+html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .cwn-r86-page :is(.r6row,.c130-ext-action)+button.c130-ext-action {border-top:1px solid var(--x-line)!important;border-radius:0;}
 
 
 html[data-cwn] .c130-ext-detail-main .c114-plugin-pane>.r6card>.inline-drawer>.inline-drawer-header>.inline-drawer-icon {
