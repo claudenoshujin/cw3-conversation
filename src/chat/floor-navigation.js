@@ -5,7 +5,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent}){
  const active=new AbortController(), signal=active.signal, view=win.visualViewport;
  const mk=(tag,cls,text)=>{const el=doc.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el;};
  const previous=mk('button','cwn-floor-previous');previous.type='button';
- previous.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 20V5m-3 3 3-3 3 3M12 9h9M12 14h7M12 19h5"/></svg>';
+ previous.innerHTML=icons.up;
  previous.setAttribute('aria-label','上一条我说的 · 长按选择楼层');previous.setAttribute('aria-expanded','false');previous.title=previous.getAttribute('aria-label');
  const picker=mk('button','c90-floor','楼层');picker.type='button';picker.setAttribute('aria-label','选择楼层');
  picker.setAttribute('aria-haspopup','dialog');picker.setAttribute('aria-expanded','false');
