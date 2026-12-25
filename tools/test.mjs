@@ -1935,6 +1935,9 @@ test('select-menu: rows follow option state, groups become headings, hidden opti
   assert.equal(rows[3].disabled, true, '分组停用时组内选项也停用');
   select.options = [{ label: '🔵', title: '永久', parentElement: select }, { label: '甲', title: '说明', parentElement: select }];
   assert.deepEqual(optionRows(select, () => {}).map(r => r.label), ['🔵 永久', '甲'], '只有图标的选项补上提示文字');
+  select.multiple = true;
+  select.options = [{ label: '-- 未找到 --', value: '', parentElement: select }, { label: '甲', value: '0', parentElement: select }];
+  assert.deepEqual(optionRows(select, () => {}).map(r => r.label), ['甲'], '多选不列空值占位项');
   select.options = [];
   assert.deepEqual(optionRows(select, () => {}), [{ label: '没有可选项', disabled: true }]);
 });
@@ -1965,6 +1968,7 @@ test('select-menu: takes over dropdowns only, and leaves card content and list b
   const labelled = { getAttribute: () => '名称' };
   assert.equal(press(fakeSelect(labelled)), true);
   assert.equal(press(fakeSelect({ ...labelled, multiple: true })), false, '摊开的多选列表不接管');
+  assert.equal(press(fakeSelect({ ...labelled, multiple: true, parentElement: { hasAttribute: n => n === 'data-cwn-picked' } })), true, '收成一行的多选框用鼠标也能点开');
   assert.equal(press(fakeSelect({ ...labelled, closest: s => s === '.mes_text' })), false, '角色卡正文不接管');
   assert.equal(press(fakeSelect({ ...labelled, matches: () => true })), false, '停用的不接管');
   assert.equal(press({ tagName: 'INPUT' }), false);
