@@ -323,6 +323,21 @@ html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #leftSendForm
  display:inline-flex;align-items:center;justify-content:center;
  flex:none;height:var(--cwn-ctl);min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-md);margin-block:0;line-height:1;white-space:nowrap;
 }
+/* QR 助手选“跟随酒馆”时，面板底色取自酒馆的 --SmartThemeBlurTintColor，美化主题常把它设为透明；改用我们的配色。
+   它的其他主题自带底色，不动。 */
+html[data-cwn] body.qra-theme-system{
+ --qp-bg:var(--cwn-card);--qp-border:var(--cwn-line);--qp-text:var(--cwn-ink);--qp-accent:var(--cwn-ink);
+ --qp-item-bg:color-mix(in oklab,var(--cwn-ink) 5%,transparent);
+ --qp-item-hover:color-mix(in oklab,var(--cwn-ink) 10%,transparent);
+ --qp-item-active:color-mix(in oklab,var(--cwn-ink) 16%,transparent);
+ /* 开了毛玻璃或背景图时用的半透明层 */
+ --qp-glass-bg:color-mix(in oklab,var(--cwn-card) 72%,transparent);
+ --qp-glass-item-bg:color-mix(in oklab,var(--cwn-card) 46%,transparent);
+ --qp-glass-header-bg:color-mix(in oklab,var(--cwn-card) 60%,transparent);
+ --qp-bg-veil:color-mix(in oklab,var(--cwn-card) 54%,transparent);
+ --qp-bg-item-bg:color-mix(in oklab,var(--cwn-card) 72%,transparent);
+ --qp-bg-header-bg:color-mix(in oklab,var(--cwn-card) 68%,transparent);
+}
 /* QR 助手的面板默认在窗口正中，会压住侧栏和输入框；改成贴在输入框上方。不支持的旧浏览器仍在正中。 */
 @supports(position-area:top center){
  html[data-cwn] #send_form{anchor-name:--cwn-composer}
