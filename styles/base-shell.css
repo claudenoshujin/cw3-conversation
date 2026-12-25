@@ -93,6 +93,8 @@ html[data-cwn] .drawer-content.openDrawer{z-index:30}
 /* Interaction/surface corrections from the first paired capture. */
 html[data-cwn] #top-settings-holder{z-index:35!important;pointer-events:none!important;}
 html[data-cwn] #top-settings-holder>.drawer>.drawer-toggle{visibility:hidden!important;pointer-events:none!important;}
+/* 酒馆美化常给顶部图标栏上底色和底线；图标已经藏了，不清掉就会在设置窗口上方露出一条空色带。 */
+html[data-cwn] #top-settings-holder,html[data-cwn] #top-settings-holder>.drawer{background:none!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;}
 /* 菜单清理类脚本会隐藏原生入口，页面在入口里面；从侧栏打开时仍要显示。 */
 html[data-cwn] #top-settings-holder>.drawer:has(>.drawer-content.openDrawer){display:flex!important}
 /* 酒馆图标带 transition:all，隐藏也会走过渡，刷新后的第一帧会露出残影。 */

@@ -91,6 +91,44 @@ html[data-cwn] input[type=range]:hover{--cwn-slider:color-mix(in oklab,var(--cwn
 html[data-cwn] .cwn-compact.cwn-options{inset:auto;margin:0;z-index:99999;width:max-content;max-width:min(420px,calc(100vw - 18px))}
 html[data-cwn] .cwn-options>button{width:100%}
 html[data-cwn] .cwn-options>button[aria-selected=true]{background:var(--cwn-hover)}
+/* 取色面板（color-panel.js）：渐变是颜色本身，不跟主题走；其余部分跟主题。
+   跳过 --user-* 自定义色：正在调的可能就是面板自己的底色或字色，跟着变会看不清。 */
+html[data-cwn] .cwn-compact.cwn-color{
+ --cwn-card:var(--theme-card,var(--base-card));--cwn-ink:var(--theme-ink,var(--base-ink));--cwn-muted:var(--theme-muted,var(--base-muted));
+ --cwn-line:var(--theme-line,var(--base-line));--cwn-hover:var(--theme-hover,var(--base-hover));
+ width:236px;padding:var(--cwn-sp-md);gap:var(--cwn-sp-md)}
+html[data-cwn] .cwn-color-area{
+ position:relative;flex:none;height:148px;border-radius:var(--cwn-r-sm);cursor:crosshair;touch-action:none;user-select:none;outline-offset:2px;
+ background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--hue) 100% 50%));
+}
+html[data-cwn] .cwn-color-area>i{
+ position:absolute;left:var(--x);top:var(--y);width:16px;height:16px;margin:-8px;box-sizing:border-box;pointer-events:none;
+ border:2px solid #fff;border-radius:50%;background:var(--pick);box-shadow:0 0 0 1px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.3);
+}
+html[data-cwn] input.cwn-color-hue{
+ appearance:none!important;flex:none;box-sizing:border-box;width:100%!important;height:12px!important;min-height:0!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:6px!important;box-shadow:none!important;filter:none!important;cursor:pointer;touch-action:none;outline-offset:2px;
+ background:linear-gradient(to right,red,#ff0,lime,cyan,blue,#f0f,red)!important;
+ &::-webkit-slider-runnable-track{height:12px;border:0;background:none}
+ &::-moz-range-track{background:none}
+ &::-webkit-slider-thumb{appearance:none!important;box-sizing:border-box;width:16px!important;height:16px!important;margin:-2px 0 0!important;border:2px solid #fff!important;border-radius:50%!important;background:hsl(var(--hue) 100% 50%)!important;box-shadow:0 0 0 1px rgba(0,0,0,.3)!important}
+ &::-moz-range-thumb{box-sizing:border-box;width:16px!important;height:16px!important;border:2px solid #fff!important;border-radius:50%!important;background:hsl(var(--hue) 100% 50%)!important;box-shadow:0 0 0 1px rgba(0,0,0,.3)!important}
+}
+html[data-cwn] .cwn-color :is(.cwn-color-area,.cwn-color-hue,button):focus-visible{outline:2px solid var(--cwn-muted)!important}
+html[data-cwn] .cwn-color-foot{
+ display:flex;align-items:center;gap:var(--cwn-sp-sm);
+ &>i{flex:none;width:28px;height:28px;box-sizing:border-box;border:1px solid var(--cwn-line);border-radius:50%;background:var(--pick)}
+ &>input{
+  flex:1;box-sizing:border-box;min-width:0;height:var(--cwn-ctl)!important;margin:0!important;padding:0 var(--cwn-sp-sm)!important;
+  border:1px solid var(--cwn-line)!important;border-radius:var(--cwn-r-sm)!important;background:transparent!important;color:var(--cwn-ink)!important;box-shadow:none!important;
+  font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)!important;font-variant-numeric:tabular-nums;
+  &:focus{outline:0!important;border-color:var(--cwn-muted)!important}
+ }
+ &>button{
+  flex:none;display:grid;place-items:center;width:var(--cwn-ctl);height:var(--cwn-ctl);padding:0;border:0;border-radius:var(--cwn-r-sm);background:transparent;color:var(--cwn-muted);cursor:pointer;
+  &:hover{background:var(--cwn-hover);color:var(--cwn-ink)}
+ }
+}
 /* 输入框的建议由 suggest-list.js 显示，浏览器自带的小箭头不再需要；日期类输入框的日历按钮保留。 */
 html[data-cwn] input[list]:not(.mes_text *,[type^=date],[type=month],[type=week],[type=time])::-webkit-calendar-picker-indicator{display:none!important}
 /* 鼠标点开时浏览器会给第一项画焦点框，用过键盘才显示。 */

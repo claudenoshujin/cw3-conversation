@@ -262,9 +262,8 @@ export function mountExtensions(kit){
     for(const item of items){
      const b=D(parent,'r6row r6app');b.dataset.extensionId=item.id;
      const icon=D(b,'r6appicon');icon.setAttribute('aria-hidden','true');
-     if(nativeIcons[item.id]){icon.classList.add('c178-native-mark');svg(icon,nativeIcons[item.id])}
+     if(nativeIcons[item.id])svg(icon,nativeIcons[item.id]);
      else icon.textContent=item.label.slice(0,1);
-     if(item.third&&item.id!==core)icon.style.background=item.label.includes('QR')?'#9c6836':'#388362';
      const goTo=btn(b,'',()=>openItem(item),'r6flat r6apptitle c153-identity');
      el('span','',item.label,goTo);if(item.version)el('small','','v'+item.version,goTo);
      if(!item.component&&item.id!==core){

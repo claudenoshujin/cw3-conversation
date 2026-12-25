@@ -822,3 +822,49 @@ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup):has(:is(.character_
   background:var(--cwn-hover)!important;color:var(--c112-ink)!important;
  }
 }
+
+/* 提示条（Toast）：只换外观。位置、停留时长、点一下关闭和扩展的调用都走酒馆原有的 toastr。 */
+html[data-cwn]{--cwn-tone-ok:#4a7350;--cwn-tone-warn:#96671c}
+html[data-cwn][data-cwn-theme=night]{--cwn-tone-ok:#93b894;--cwn-tone-warn:#d9b065}
+/* 上方的放在顶栏下面，不挡标题；下方的用整屏高的容器靠底，酒馆手机版里 bottom 的参照高度是 0，会跑出屏幕。 */
+html[data-cwn] #toast-container{margin:0}
+html[data-cwn] #toast-container[class*=toast-top]{top:60px}
+html[data-cwn][data-cwn-mode=mobile] #toast-container[class*=toast-top]{top:64px}
+html[data-cwn] #toast-container[class*=toast-bottom]{
+ inset-block:0 auto;height:100dvh;box-sizing:border-box;padding-bottom:var(--cwn-sp-xs);
+ display:flex;flex-direction:column;justify-content:flex-end;
+ &>.toast{flex:none}
+}
+html[data-cwn] #toast-container>.toast{
+ --toast-tone:var(--cwn-muted);--toast-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8v.01'/%3E%3C/svg%3E");
+ width:fit-content;max-width:min(400px,calc(100vw - 2*var(--cwn-gutter)));max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;
+ margin-block:0 var(--cwn-sp-sm);padding:10px 14px 10px 40px;
+ background:var(--cwn-card)!important;color:var(--cwn-ink);
+ border:1px solid var(--cwn-line);border-radius:var(--cwn-r-md);
+ box-shadow:0 8px 28px #17130f1f,0 1px 3px #17130f14;
+ font:400 var(--cwn-fs-md)/20px var(--cwn-sans);text-align:start;overflow-wrap:anywhere;
+ &::before{
+  content:'';position:absolute;inset:11px auto auto 13px;width:18px;height:18px;
+  background:var(--toast-tone);-webkit-mask:var(--toast-icon) center/contain no-repeat;mask:var(--toast-icon) center/contain no-repeat;
+ }
+ &.toast-success{--toast-tone:var(--cwn-tone-ok);--toast-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12.3 2.7 2.7L16 9.5'/%3E%3C/svg%3E")}
+ &.toast-warning{--toast-tone:var(--cwn-tone-warn);--toast-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 3 19.5h18L12 4ZM12 10v4.5M12 17v.01'/%3E%3C/svg%3E")}
+ &.toast-error{--toast-tone:var(--c112-danger);--toast-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6m0-6-6 6'/%3E%3C/svg%3E")}
+ &:hover{border-color:color-mix(in oklab,var(--cwn-ink) 14%,var(--cwn-line));box-shadow:0 8px 28px #17130f1f,0 1px 3px #17130f14}
+ &:focus{outline:0}
+ &:focus-visible{outline:2px solid var(--cwn-muted);outline-offset:2px}
+ & .toast-title{font-weight:600}
+ & .toast-title+.toast-message{margin-top:2px;color:var(--cwn-muted)}
+ & .toast-message :is(a,label){color:inherit}
+ & .toast-message a{text-decoration:underline;text-underline-offset:2px}
+ & .toast-progress{height:2px;background:var(--toast-tone);opacity:.6}
+ & .toast-close-button{
+  inset:auto;margin:-2px -6px 0 var(--cwn-sp-sm);padding:0;width:24px;height:24px;border-radius:var(--cwn-r-sm);
+  font-size:0;text-shadow:none;opacity:1;color:var(--cwn-muted);
+  &::before{content:'';display:block;width:16px;height:16px;margin:4px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E") center/contain no-repeat}
+  &:is(:hover,:focus-visible){background:var(--cwn-hover);color:var(--cwn-ink)}
+ }
+ & .action-loader-stop{font-size:var(--cwn-fs-lg);color:var(--cwn-muted);opacity:1;&:hover{color:var(--c112-danger)}}
+}
+html[data-cwn][data-cwn-theme=night] #toast-container>.toast,html[data-cwn][data-cwn-theme=night] #toast-container>.toast:hover{box-shadow:0 8px 28px #0006,0 1px 3px #0004}
+html[data-cwn] #toast-container:is(.toast-top-right,.toast-bottom-right)>.toast{margin-inline-start:auto}
