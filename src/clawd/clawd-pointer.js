@@ -52,7 +52,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    if(y!==pose.y){if(y)button.style.setProperty('--cwn-clawd-y',y+'px');else button.style.removeProperty('--cwn-clawd-y');}
    pose={x,y};ride.move(x,y);
  }
- function finish(x,y=0,id=null,animate=true){
+ function finish(x,y=0,id=null,animate=true,quiet=false){
    clearFlight();parkedOn=id;button.toggleAttribute('data-c155-seated',Boolean(id));
    setPoint(x,y);ride.finish(pose.x,pose.y,id);
    if(animate&&physics()){
@@ -60,7 +60,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
      if(throws>=5)throws=0;
      play(next,clipMs[next],resume);
    }
-   else resume();
+   else if(!quiet)resume();
    trackSize();
  }
  function measureNow(){
@@ -117,7 +117,8 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
      bounds=next;
      if(prior&&Math.max(Math.abs(prior.minX-next.minX),Math.abs(prior.maxX-next.maxX),Math.abs(prior.minY-next.minY))<1&&JSON.stringify(prior.ground)===JSON.stringify(next.ground))return;
      if(!flight&&parkedOn&&pose.x>=next.minX&&pose.x<=next.maxX&&pose.y>=next.minY)return;
-     if(flight||pose.y||groundX(next,pose.x)!==pose.x)finish(groundX(next,pose.x),0,null,false);
+     const still=!flight&&!pose.y; // 站在地上只是被挤开一点，不打断正在播的动作
+     if(!still||groundX(next,pose.x)!==pose.x)finish(groundX(next,pose.x),0,null,false,still);
    });
  }
  function interrupt(force=false){

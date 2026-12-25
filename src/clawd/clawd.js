@@ -41,10 +41,11 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
  }
  const prepare=()=>{if(!halloween())load('input');load('gesture');};
  const seated=()=>button.hasAttribute('data-c155-seated');
+ const drafting=()=>doc.activeElement===textarea&&!!textarea.value;
  const idleBlink=createIdleBlink({win,eye:flex.querySelector('.clr-p-eyes'),
    allowed:()=>active()&&!scrollPaused&&!state});
  const ambient=createAmbient({win,load,walk:()=>pointer.walk(),riders:()=>seated()||pile?.riders(),
-   allowed:()=>active()&&!scrollPaused&&!state&&!generation&&!port.isBusy()&&doc.activeElement!==textarea,
+   allowed:()=>active()&&!scrollPaused&&!state&&!generation&&!drafting(),
    play(next,ms){play(next,ms);ambientClip=true;}});
  const rhythm=bindRhythm({win,textarea,flex,listen,port,active:()=>active()&&!scrollPaused,writing:()=>!!generation,compose});
  // Snapshot only visible props on pickup. Their animation ends independently of the drag.
@@ -97,7 +98,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
  }
  function resume(){
    if(generation)return play(active()?(seated()?'writeHeld':writing):'');
-   play(active()&&doc.activeElement===textarea&&textarea.value?'compose':'');
+   play(active()&&drafting()?'compose':'');
  }
  function compose(next){
    if(generation||port.isBusy()||pointer.busy()||!active())return false;
@@ -115,7 +116,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    sleepTimer=win.setTimeout(()=>{
      if(!active()||generation||scrollPaused||pointer.busy())return;
      play('drowsy',1900,()=>play('sleep'));
-   },180000);
+   },300000);
  }
  function reconcile(){
    pointer.suspend(scrollHidden||root.hasAttribute('data-cwn-no-pet'));
@@ -198,6 +199,10 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
      capture:(...args)=>pile?.capture(...args),start:(...args)=>pile?.start(...args),
      move:(...args)=>pile?.move(...args),aim:(...args)=>pile?.aim(...args),contact:(...args)=>pile?.contact(...args),finish:(...args)=>pile?.finish(...args)}});
 
+ // 快捷回复按钮出现或增减时表单大小不变，要单独看着，免得大只挡住它们。
+ const formWatch=new win.MutationObserver(()=>pointer.reframe());
+ formWatch.observe(form,{childList:true,subtree:true});
+ cleanup.push(()=>formWatch.disconnect());
  reconcile();
  function setScrollState(paused,hidden){
    if(scrollPaused===paused&&scrollHidden===hidden)return;

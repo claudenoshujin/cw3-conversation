@@ -13,7 +13,7 @@
   <a href="LICENSE"><img alt="License GPL-3.0-only" src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF-GPL--3.0--only-3D3D3A?style=flat-square&labelColor=262624" /></a>
 </p>
 
-简体中文 | [English](README_EN.md)
+简体中文 | [English](README_EN.md) | [更新公告](NOTICE.md)
 
 </div>
 

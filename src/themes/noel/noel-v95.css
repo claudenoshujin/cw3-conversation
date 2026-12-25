@@ -302,6 +302,9 @@ html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=f
  overflow:visible!important;position:relative;
 }
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text::before{content:none}
+/* 角色卡自带的网页和面板按可用宽度排版，不能跟着短气泡缩窄；只有思考、没有正文时不画空气泡。 */
+html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text:has(iframe,div,details,table,section,img){width:100%!important}
+html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text:empty{display:none!important}
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text>p[data-c90-voice]{
  border-inline-start:2px solid var(--cw-rule);padding-inline-start:10px!important;
  font-weight:500!important;letter-spacing:.012em;text-indent:0!important

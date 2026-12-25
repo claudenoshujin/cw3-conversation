@@ -53,7 +53,7 @@ html[data-cwn] [data-cwn-world-editor] #world_popup_entries_list>.world_entry:ha
  border-color:var(--wi-hair)!important;
 }
 html[data-cwn] [data-cwn-world-editor] #world_popup_entries_list>.world_entry:has(.killSwitch.fa-toggle-off) :is(.WIEntryTitleAndStatus textarea[name=comment],.WIEnteryHeaderControls) {
- opacity:.58;
+ --wi-fg:var(--wi-mute); /* 换成次要文字色；调透明度会让小字看不清 */
 }
 html[data-cwn] [data-cwn-world-editor] #world_popup_entries_list:not(:has(>.world_entry))::before {
  content:'没有条目';display:block;padding-block:var(--cwn-sp-2xl);text-align:center;color:var(--wi-mute);font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans);

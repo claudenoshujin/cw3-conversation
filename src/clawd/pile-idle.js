@@ -1,5 +1,5 @@
 /** Owned, event-deadline choreography. No DOM reads, global sampling or idle polling. */
-export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,arrive,persist,disturb,descend,carrier,ready,puff}){
+export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,arrive,persist,disturb,descend,climb,carrier,ready,puff}){
  const actors=new Map(ids.map(id=>[id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep',rev:0}]));
  const jobs=new Map();let active=false,wakeTimer=null;
  const now=()=>clock.now();
@@ -34,7 +34,7 @@ export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,ar
  }
  function sleep(id,first=false){
    invalidate(id);state(id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep'});
-   later(id,'mode',first?range(8000,60000):range(40000,110000),()=>wake(id));
+   later(id,'mode',first?range(3000,20000):range(12000,40000),()=>wake(id));
  }
  function blink(id,count){
    if(!count)return;
@@ -55,8 +55,8 @@ export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,ar
  }
  function stroll(id){
    invalidate(id);
-   if(carrier(id)){state(id,{eyes:'open',face:0,mode:'sit'});blink(id,3);later(id,'mode',range(5000,9000),()=>doze(id));return;}
-   const move=descend(id);
+   const move=carrier(id)?'stay':descend(id);
+   if(move==='stay'){state(id,{eyes:'open',face:0,mode:'sit'});blink(id,3);later(id,'mode',range(5000,9000),()=>doze(id));return;}
    if(move==='defer'){later(id,'mode',1500,()=>stroll(id));return;}
    if(move==='none'){doze(id);return;}
    if(move==='hop'){state(id,{pose:'stand',eyes:'open',face:0,mode:'sit'});later(id,'mode',700,()=>wander(id,range(2,5)));return;}
@@ -64,7 +64,7 @@ export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,ar
  }
  function wander(id,left){
    invalidate(id);
-   if(left<=0){state(id,{pose:'crouch',mode:'sit',face:0});persist();later(id,'mode',range(1200,2500),()=>doze(id));return;}
+   if(left<=0){climb(id);state(id,{pose:'crouch',mode:'sit',face:0});persist();later(id,'mode',range(1200,2500),()=>doze(id));return;}
    const target=choose(id,()=>sign()*range(30,101));
    if(!target){pause(id,0);return;}
    state(id,{eyes:'open',face:target.direction,mode:'walk'});
