@@ -1,7 +1,7 @@
 /* R5: one active native panel with its own short-lived navigation. */
-/* 导航也会直接挂到 body，避开酒馆主题的文字阴影。 */
-html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar),
-html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar) *,
+/* 导航和菜单会直接挂到 body，避开酒馆主题的文字阴影。 */
+html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar,.cwn-compact),
+html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar,.cwn-compact) *,
 html[data-cwn] .cwn-preset-sidebar input::placeholder{text-shadow:none!important}
 html[data-cwn-mode=desktop] body>.cwn-preset-sidebar{display:flex;position:fixed;z-index:66;flex-direction:column;box-sizing:border-box;inset:var(--cwn-preset-bound-y) auto var(--cwn-preset-bound-y) var(--cwn-preset-bound-x);width:var(--cwn-preset-nav-w);padding:var(--cwn-sp-lg) var(--cwn-sp-md);background:var(--cwn-rail);border-right:1px solid var(--cwn-line);border-radius:var(--cwn-r-lg) 0 0 var(--cwn-r-lg);overflow:auto;scrollbar-width:thin;scrollbar-color:color-mix(in oklab,var(--cwn-ink) 22%,transparent) transparent;pointer-events:auto}
 html[data-cwn] .cwn-preset-sidebar .cwn-preset-side-link:not([hidden]){display:flex;gap:var(--cwn-sp-sm);align-items:center;min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-sm);border-radius:var(--cwn-r-sm)}
@@ -108,10 +108,7 @@ html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .complet
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .completion_prompt_manager_popup_entry_form>.flex-container.gap10px>.completion_prompt_manager_popup_entry_form_control{flex:1 1 150px;min-width:0}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .completion_prompt_manager_popup_entry_form>.flex-container.gap10px :is(input.text_pole,select.text_pole:not(.select2-hidden-accessible),.select2-selection){height:auto;min-height:var(--cwn-ctl);padding-block:0;padding-inline-start:var(--cwn-sp-md);margin-block:var(--cwn-sp-xs)}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .completion_prompt_manager_popup_entry_form_footer .menu_button{box-shadow:none;border-radius:var(--cwn-r-sm);background:var(--cwn-bg);color:var(--cwn-ink)}
-html[data-cwn] #completion_prompt_manager_popup .completion_prompt_manager_popup_entry_form_footer .cwn-prompt-remove{
- width:auto;min-height:var(--cwn-ctl);padding-inline:var(--cwn-sp-md);font:500 var(--cwn-fs-md)/1.4 var(--cwn-sans);white-space:nowrap;text-shadow:none;
- &[hidden]{display:none!important}
-}
+html[data-cwn] #left-nav-panel.cwn-preset li:has(.prompt-manager-detach-action) [data-pm-name]{-webkit-touch-callout:none;user-select:none}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .completion_prompt_manager_popup_entry_form_footer #completion_prompt_manager_popup_entry_form_save:after{content:'保存';font:500 var(--cwn-fs-md)/1.4 var(--cwn-sans);margin-left:5px}
 html[data-cwn-mode=mobile] #completion_prompt_manager_popup.openDrawer{background:var(--cwn-card);color:var(--cwn-ink);border:0;box-shadow:0 4px 20px #0002;max-width:calc(100vw - 16px);z-index:75!important;--SmartThemeBodyColor:var(--cwn-ink);--SmartThemeBorderColor:var(--cwn-line);--SmartThemeBlurTintColor:var(--cwn-bg)}
 

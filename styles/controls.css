@@ -94,7 +94,7 @@ html[data-cwn] input[list]:not(.mes_text *,[type^=date],[type=month],[type=week]
 /* 鼠标点开时浏览器会给第一项画焦点框，用过键盘才显示。 */
 html[data-cwn] .cwn-options:not([data-cwn-keys])>button{outline:0}
 html[data-cwn] .cwn-options .cwn-symbol{width:17px;flex:none}
-html[data-cwn] .cwn-menu-heading{flex:none;padding:8px 10px 3px;color:var(--cwn-muted);font-size:var(--cwn-fs-xs)}
+html[data-cwn] .cwn-menu-heading{flex:none;overflow-wrap:anywhere;padding:8px 10px 3px;color:var(--cwn-muted);font-size:var(--cwn-fs-xs)}
 
 /* 批量选择的勾 */
 html[data-cwn] .cwn-r86-page .bulk_select_checkbox{appearance:auto;accent-color:var(--cwn-ink);filter:none;border:0;box-shadow:none;background:none}
