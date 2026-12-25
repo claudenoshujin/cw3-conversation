@@ -1,8 +1,60 @@
 export function mountBackground(kit){
- const {$,win,panel,menu,root,phone,heading,simpleAction,native,more,D,field,btn,el,on,watch,row,tab,borrow,resolveButton,many,registerCleanup,trackLocal}=kit;
+ const {$,win,panel,menu,root,phone,prefs,changePref,heading,simpleAction,native,more,D,section,field,btn,choice,switcher,el,on,watch,row,tab,borrow,resolveButton,many,registerCleanup,trackLocal}=kit;
  const h=heading('背景');simpleAction(h,'plus','添加背景',()=>native('add_background_button_top'));more(h,'背景操作',[['新建文件夹','bg_add_folder_button'],['批量管理',()=>toggleBackgroundBatch()],['回到顶部',()=>panel.scrollTo({top:0,behavior:'instant'})]]);
  const options=D(root,'r6card r6bgoptions');field(options,'填充方式','background_fitting');
  btn(row(options,'按聊天内容自动选择','让 AI 选一张适合的背景'),'自动选择',()=>native('auto_background'));
+
+ const bgGroup=prefs.groups().find(g=>g.id==='background');
+ if(bgGroup){
+  const cwCard=section(root,'CW 背景层','c192-bg-cw');
+  const cwGrid=D(cwCard,'c192-bg-grid');
+  const bindings=new Map();
+  const depChecks=[];
+  const unitFor=k=>k==='opacity'||k==='dim'?'%':k==='radius'?'px':'';
+  for(const def of bgGroup.fields){
+   const {key:k,label,default:d,type:t}=def;
+   let control,output=null,line;
+   if(typeof d==='boolean'){
+    line=row(cwGrid,label,'','r6check');
+    control=switcher(line,label,Boolean(prefs.get(k)),v=>changePref(k,v));
+    const hostRow=line.closest('.r6row');
+    on(hostRow,'click',e=>{if(!e.target.closest('input,button,a,select,textarea,label'))control.click()});
+   }else if(Array.isArray(t)&&Array.isArray(t[0])){
+    line=row(cwGrid,label);
+    control=choice(line,label,t,prefs.get(k),v=>changePref(k,v));
+   }else if(Array.isArray(t)){
+    line=row(cwGrid,label,'','c192-range-row');
+    control=el('input','',null,line);
+    control.type='range';control.min=String(t[0]);control.max=String(t[1]);control.step=String(t[2]);
+    control.value=String(prefs.get(k));control.setAttribute('aria-label',label);
+    const unit=unitFor(k);
+    output=el('output','c192-range-val',control.value+unit,line);
+    on(control,'input',()=>{output.value=control.value+unit});
+    on(control,'change',()=>changePref(k,control.value));
+   }else{
+    line=row(cwGrid,label);
+    control=el('input','',null,line);
+    control.type=t||'text';control.value=String(prefs.get(k));control.setAttribute('aria-label',label);
+    on(control,'change',()=>changePref(k,control.value));
+   }
+   bindings.set(k,{control,output,unit:unitFor(k)});
+   const dep=bgGroup.deps?.[k];
+   const hostRow=line.closest('.r6row');
+   if(dep)depChecks.push(state=>{hostRow.hidden=!dep(state)});
+  }
+  const syncDeps=()=>{const state=prefs.all();for(const fn of depChecks)fn(state)};
+  syncDeps();
+  const offPrefs=prefs.subscribe('*',(key,val)=>{
+   const item=bindings.get(key);
+   if(item){
+    if(item.control.type==='checkbox')item.control.checked=Boolean(val);
+    else{item.control.value=String(val);if(item.output)item.output.value=String(val)+item.unit;}
+   }
+   syncDeps();
+  });
+  registerCleanup(offPrefs);
+ }
+
  const tools=D(root,'r6flex r6bgtools'),nav=D(tools,'r6flex r6seg'),tabs=$('bg_tabs');
  for(const [i,label] of ['全局','聊天'].entries()){
   const b=tab(nav,label,()=>native(many(tabs,'[role=tab] a')[i]));b.classList.toggle('on',many(tabs,'[role=tab]')[i].classList.contains('ui-tabs-active'))

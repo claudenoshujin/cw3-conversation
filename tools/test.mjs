@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { createPrefs, COLOR_LIST } from '../src/core/prefs.js';
 import { createNativePort } from '../src/host/native-port.js';
@@ -1181,9 +1181,21 @@ test('route-icons: every route icon file exists and routes without a file fall b
   assert.match(routeIcon(doc, 'persona').innerHTML, /^<svg/);
 });
 
-test('ui-icons: every preference card names an icon that exists', () => {
-  const source = fs.readFileSync(new URL('../src/drawers/pages/preferences.js', import.meta.url), 'utf8');
-  const used = [...source.matchAll(/\bcard\(\w+,'[^']+','(\w+)'/g)].map(m => m[1]);
+test('ui-icons: every referenced UI icon name exists', () => {
+  const used = [];
+  const walk = dir => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.js')) {
+        const src = fs.readFileSync(full, 'utf8');
+        if (!src.includes('ui-icons.js')) continue;
+        for (const m of src.matchAll(/(?<![-/\w])icons\.(\w+)/g)) if (m[1] !== 'js') used.push(m[1]);
+        for (const m of src.matchAll(/\bcard\(\w+,'[^']+','(\w+)'/g)) used.push(m[1]);
+      }
+    }
+  };
+  walk(fileURLToPath(new URL('../src', import.meta.url)));
   assert.ok(used.length);
   assert.deepEqual(used.filter(key => !icons[key]), []);
 });

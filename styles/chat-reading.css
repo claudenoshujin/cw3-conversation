@@ -11,9 +11,9 @@ html[data-cwn][data-cwn-mode=mobile] #sheld #chat{
     &>.mesAvatarWrapper,&>.mesAvatarWrapper :is(.avatar,img){width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important}
     &>.mes_block{min-width:0;margin-inline:0!important;gap:var(--cwn-sp-xs)!important}
     &>.mes_block>.mes_text{box-sizing:border-box;max-width:95%!important;line-height:1.65!important;border-radius:24px;padding:10px 17px!important}
-    &>.mes_block>.ch_name{gap:var(--cwn-sp-xs)!important;height:var(--cwn-ctl-sm);padding:0;margin:0}
+    &>.mes_block>.ch_name{gap:var(--cwn-sp-sm)!important;height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-xs) 0 0;margin:0}
     &>.mes_block>.ch_name .timestamp{font:400 var(--cwn-fs-xs)/15px var(--read-face)!important;color:var(--cwn-muted)}
-    &>.mes_block>.ch_name>.mes_buttons{padding:0;margin-inline:0 -8.5px!important;gap:var(--cwn-sp-xs);align-items:center}
+    &>.mes_block>.ch_name>.mes_buttons{padding:0;margin-inline:0!important;gap:var(--cwn-sp-xs);align-items:center}
     &>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint){font-size:0!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--cwn-ctl-sm)!important;height:var(--cwn-ctl-sm)!important;margin:0;padding:0;color:var(--cwn-muted);filter:none;opacity:1}
     &>.mes_block>.ch_name>.mes_buttons>.mes_edit{order:-1}
     &>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint)::before{content:"";width:15px;height:15px;background:currentColor;mask:var(--cwn-action-glyph) center/contain no-repeat}
@@ -33,19 +33,6 @@ html[data-cwn][data-cwn-mode=mobile] #sheld #chat{
     &>.ch_name>.mes_buttons>.cwn-row-variants button{display:grid;place-items:center;width:32px;height:var(--cwn-ctl-sm);padding:0}
     &>.ch_name>.mes_buttons>.cwn-row-variants output{font:400 var(--cwn-fs-xs)/16px var(--read-face)}
  }
- /* Real <details> is a sibling. Place both pieces on the same grid row,
-    size the first column from the real name/time, let open reasoning flow normally. */
- &>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block:has(>.mes_reasoning_details:not([open])):not(:has(>.edit_textarea)){
-    display:grid!important;grid-template-columns:fit-content(calc(100% - 112px)) minmax(106px,1fr);grid-auto-rows:max-content;align-items:start;gap:0;
-    &>:not(.ch_name),&>.ch_name>*{grid-column:1/-1;min-width:0}
-    &>.ch_name>.flex1{grid-area:1/1;height:33px;min-width:0;align-items:center}
-    &>.mes_reasoning_details:not([open]){grid-area:1/2;position:static;width:max-content;min-inline-size:100px;max-width:calc(100% - 8px);min-width:100px;margin:0 0 8px 8px!important;align-self:start}
-    &>.mes_reasoning_details:not([open]) :is(.mes_reasoning_summary,.mes_reasoning_header_block,.mes_reasoning_header){height:33px!important;min-width:100px!important;gap:5px;max-width:100%}
-    &>.mes_reasoning_details:not([open]) .mes_reasoning_header{font:400 var(--cwn-fs-xs)/16px var(--read-face)!important;padding-inline:10px 4px!important;position:relative;border:none!important;justify-content:flex-start;width:auto;padding-right:21px!important}
-    &>.mes_reasoning_details:not([open]) .mes_reasoning_header::before{content:"";position:absolute;left:0;top:10px;height:13px;width:1px;background:var(--cwn-line)}
-    &>.mes_reasoning_details:not([open]) .mes_reasoning_header_title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-    &>.mes_reasoning_details:not([open]) .mes_reasoning_arrow{font-size:9px!important;flex:none;right:4px!important;transform:translateY(-50%) rotate(90deg)!important}
- }
 }
 html[data-cwn-mode=mobile][data-cwn-font=system] #sheld #chat>.mes[is_system=false]>.mes_block>.mes_text{font-family:var(--read-face)!important}
 html[data-cwn-mode=mobile][data-cwn-theme=day][data-cwn-paper=classic] #sheld #chat>.mes[is_user=true][is_system=false]>.mes_block>.mes_text{background-color:var(--cwn-quote)}
@@ -54,16 +41,6 @@ html[data-cwn-mode=mobile][data-cwn-theme=day][data-cwn-paper=classic] #sheld #c
  html[data-cwn][data-cwn-mode=mobile] #sheld #chat>.mes[is_system=false]>.mes_block>.ch_name>.mes_buttons>.cwn-row-variants button{width:26px}
 }
 
-/* The expanded native reasoning tools remain separate from the disclosure. */
-html[data-cwn][data-cwn-mode=mobile] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_block>.mes_reasoning_details[open]{
- margin:0 0 12px!important;padding:0!important;min-width:0;width:100%;
- & .mes_reasoning_summary{margin:0 0 6px!important;min-height:33px;align-items:center;gap:6px}
- & .mes_reasoning_header{background:var(--cwn-hover)!important;border:0!important;box-shadow:none!important;border-radius:9px!important;padding:6px 22px 6px 9px!important;min-height:33px;color:var(--cwn-ink)!important;font:500 var(--cwn-fs-xs)/20px var(--read-face)!important}
- & .mes_reasoning_header_title{color:var(--cwn-ink)!important}
- & .mes_reasoning_arrow{right:5px!important;font-size:9px!important;color:var(--cwn-muted)}
- & .mes_reasoning{margin:0 0 4px 3px!important;padding:0 12px!important;border-left:2px solid var(--cwn-line)!important;color:var(--cwn-muted)!important;font-family:inherit;font-size:calc(14px * var(--fontScale,1));line-height:var(--cwn-reading-spacing,1.7)}
- & .mes_reasoning p{margin:0!important;white-space:normal;overflow-wrap:anywhere}
-}
 html[data-cwn-mode=mobile][data-cwn-font=system] #sheld #chat>.mes[is_system=false]>.mes_block>.mes_text>p>strong{font:600 1em/1.5 var(--read-face)}
 html[data-cwn-mode=mobile] .cwn-header[data-portrait]::after{height:20px;background:linear-gradient(var(--cwn-bg) 18%,transparent)}
 /* During a desktop edit the host inserts its own toolbar before details.
@@ -75,9 +52,9 @@ html[data-cwn][data-cwn-mode=desktop] #sheld #chat>.mes.reasoning[is_user=false]
 /* R90 | 雨后的旧栈道. The host retains message, avatar, details and action nodes. */
 .c90-floor{display:none}
 html[data-cwn][data-c90][data-cwn-mode] {
- --r90-ui:"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--r90-voice:490;--cwn-col:648px;
+ --r90-ui:"Segoe UI Variable Text","Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--r90-voice:400;--cwn-col:840px;
  --r90-gutter:var(--cwn-gutter);
- &[data-cwn-mode=mobile]{--r90-voice:500;--r90-lead:8px;--r90-prose:16px;--r90-user:15px;--r90-bubble:10px 15px;--r90-multi:11px 15px}
+ &[data-cwn-mode=mobile]{--r90-voice:400;--r90-lead:8px;--r90-prose:16px;--r90-user:15px;--r90-bubble:10px 15px;--r90-multi:11px 15px}
  &[data-cwn-theme=day][data-cwn-paper=classic]:not([data-c87-image]){
     --r90-ink:var(--user-ink,var(--theme-r90-ink,var(--theme-ink,var(--base-ink))));--r90-muted:var(--cwn-muted);--r90-card:var(--cwn-quote);
  }
@@ -102,14 +79,15 @@ html[data-cwn][data-c90][data-cwn-mode] {
     & .cwn-floor-nav{display:flex;align-items:center;justify-content:center;width:100%;height:var(--cwn-ctl);gap:var(--cwn-sp-xs);
       &>button:not([hidden]){position:static;display:inline-flex;align-items:center;justify-content:center;gap:var(--cwn-sp-xs);margin:0;padding:0 var(--cwn-sp-sm);width:max-content;height:var(--cwn-ctl-sm);color:var(--r90-muted,var(--cwn-muted));border:0;border-radius:var(--cwn-r-sm);background:none;box-shadow:none;font:400 var(--cwn-fs-xs)/1.2 var(--r90-ui)}
       &>button:hover{background:var(--cwn-hover)}
-      &>button svg{width:14px;height:14px}
+      &>button .cwn-svg{width:14px;height:14px;display:grid;place-items:center}
+      &>button svg{width:14px;height:14px;display:block;flex:none}
       &>.cwn-bottom-jump::after{content:'回到底部'}
       &>.cwn-floor-previous:not([hidden]){min-width:29px}
     }
 
  }
  &[data-cwn-mode=mobile] body .cwn-header:not([data-cwn-welcome-head])>.cwn-title{font-size:var(--cwn-fs-md)}
- &[data-cwn-mode=desktop] {--cwn-rail-width:242px}
+ &[data-cwn-mode=desktop] {--cwn-rail-width:260px}
  &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome]) #form_sheld{
    padding-bottom:calc(var(--cwn-ctl-sm) + 2*var(--cwn-sp-sm))!important;
    & .cwn-floor-nav{position:absolute;inset:auto auto var(--cwn-sp-sm) 50%;transform:translateX(-50%);width:max-content;height:var(--cwn-ctl-sm)}
@@ -125,7 +103,7 @@ html[data-cwn][data-c90][data-cwn-mode] {
       color:var(--r90-ink,var(--cwn-ink));line-break:strict;overflow-wrap:anywhere;word-break:normal;
       &>p{white-space:normal;line-height:var(--cwn-reading-spacing,inherit)!important;overflow-wrap:anywhere;word-break:normal;text-wrap:pretty}
       &>p:last-child{margin-bottom:0!important}
-      &>p[data-c90-voice]{text-indent:-.32em;font-weight:var(--r90-weight,var(--r90-voice));font-size:.98em;letter-spacing:.006em}
+      &>p[data-c90-voice]{text-indent:0;font-weight:var(--r90-weight,400);color:var(--r90-ink,var(--cwn-ink))}
    }
    &[is_user=true]:not(:has(.edit_textarea)){
      &>.mesAvatarWrapper{display:none!important}
@@ -148,20 +126,9 @@ html[data-cwn][data-c90][data-cwn-mode] {
        &>.ch_name>.flex1 .timestamp{flex:none;font:400 var(--cwn-fs-xs)/16px var(--r90-ui)!important;color:var(--r90-muted,var(--cwn-muted));margin:0}
        &>.mes_text{padding:0!important;margin:0!important;font-size:calc(var(--r90-prose) * var(--fontScale,1))!important;line-height:var(--r90-line)!important}
        &>.mes_text>p:not(:last-child){margin:0 0 var(--r90-para)!important}
-       
-     }
-     &.reasoning>.mes_block:has(>.mes_reasoning_details:not([open])){
-        display:grid;grid-auto-rows:max-content;align-items:start;gap:0;
-        &>:not(.ch_name),&>.ch_name>*{grid-column:1/-1;min-width:0}
-        &>.ch_name>.flex1{grid-area:1/1;max-width:100%}
-        &>.mes_reasoning_details:not([open]){position:static;min-inline-size:0!important;min-width:0!important;width:max-content;align-self:start}
-        &>.mes_reasoning_details:not([open]) :is(.mes_reasoning_summary,.mes_reasoning_header_block,.mes_reasoning_header){height:var(--r90-author)!important;min-width:0!important;gap:4px;max-width:100%;color:var(--r90-muted,var(--cwn-muted))!important}
-        &>.mes_reasoning_details:not([open]) .mes_reasoning_header{font:400 var(--cwn-fs-xs)/16px var(--r90-ui)!important;position:relative;border:none!important;justify-content:flex-start;width:auto}
-        &>.mes_reasoning_details:not([open]) .mes_reasoning_header_title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit!important;min-width:0}
-        &>.mes_reasoning_details:not([open]) .mes_reasoning_arrow{font-size:9px!important;right:4px!important;transform:translateY(-50%) rotate(90deg)!important}
-     }
-   }
- }
+      }
+    }
+  }
  & body:not(.hideChatAvatars) #sheld #chat:not([data-cwn-avatars=off])>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea))>.mesAvatarWrapper,
  & body #sheld #chat[data-cwn-avatars=on]>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea))>.mesAvatarWrapper{display:grid!important}
  & body.hideChatAvatars #sheld #chat:not([data-cwn-avatars=on])>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea)),
@@ -196,43 +163,44 @@ html[data-cwn] .cwn-reading-pane>.cwn-reading-avatars{min-height:34px}
 html[data-cwn][data-c90][data-cwn-mode] {
  --p2-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;
  --p2-ui:"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
- --p2-accent:var(--cwn-accent);--p2-bubble:var(--user-quote,var(--theme-bubble,var(--base-quote)));--p2-bubble-border:transparent;
- --p2-line:var(--cwn-line);--p2-head-ink:var(--r90-ink,var(--cwn-ink));--p2-quiet:var(--cwn-muted);
- --r90-head:68px;--r90-gap:16px;--r90-face:38px;--r90-author:38px;--r90-lead:var(--cwn-sp-md);
- --r90-bubble:10px 16px;--r90-multi:11px 16px;--r90-max:88%;--r90-user:15px;
- --r90-prose:16px;--r90-line:1.8;--r90-para:.75em;
- &[data-cwn-mode=mobile]{--r90-head:65px;--r90-gap:12px;--r90-face:36px;--r90-author:36px;--r90-max:90%;--r90-line:1.76;--r90-para:.7em}
- @media(max-width:370px){&[data-cwn-mode=mobile]{--r90-bubble:9px 13px;--r90-multi:10px 13px;--r90-face:33px;--r90-author:34px}}
+ --p2-accent:var(--cwn-accent);--p2-bubble:var(--user-quote,var(--theme-bubble,var(--base-quote)));--p2-bubble-border:color-mix(in oklab,var(--cwn-line) 75%,transparent);
+ --p2-line:var(--cwn-line);--p2-head-ink:var(--r90-ink,var(--cwn-ink));--p2-quiet:var(--cwn-muted);--p2-narration:color-mix(in oklab,var(--cwn-ink) 80%,var(--cwn-muted));
+ --r90-head:68px;--r90-gap:16px;--r90-face:34px;--r90-author:34px;--r90-lead:var(--cwn-sp-md);
+ --r90-bubble:11px 17px;--r90-multi:12px 17px;--r90-max:86%;--r90-user:15px;
+ --r90-prose:16px;--r90-line:1.84;--r90-para:.85em;
+ &[data-cwn-mode=mobile]{--r90-head:65px;--r90-gap:12px;--r90-face:34px;--r90-author:34px;--r90-max:90%;--r90-line:1.78;--r90-para:.75em}
+ @media(max-width:370px){&[data-cwn-mode=mobile]{--r90-bubble:9px 13px;--r90-multi:10px 13px;--r90-face:32px;--r90-author:32px}}
  @media(max-height:510px){&[data-cwn-mode]{--r90-head:54px;--r90-gap:5px}}
  & body .cwn-header:not([data-cwn-welcome-head]){
     align-items:flex-start;padding-top:10px!important;isolation:isolate;border-bottom-color:transparent;
     &>.cwn-title{
        z-index:1;position:absolute;display:flex!important;inset:8px auto auto 50%;left:50%;transform:translateX(-50%);height:auto!important;
-       margin:0!important;padding:2px 9px 4px;gap:3px;align-items:center;justify-content:center;flex-direction:column;
+       margin:0!important;padding:2px 9px 4px;gap:3px;align-items:center;justify-content:center;flex-direction:column;text-align:center;
        width:max-content;min-width:74px;max-width:45%;background:transparent;
        &:hover{background:var(--cwn-hover)}
        &::after{content:"";height:2px;width:22px;background:var(--p2-accent);opacity:.62;border-radius:2px;margin-top:2px}
-       &>.c91-title-actor{display:block;font:600 var(--cwn-fs-lg)/1.12 var(--p2-serif);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--p2-head-ink)}
-       &>.c91-title-line{color:var(--p2-quiet);font:400 var(--cwn-fs-xs)/1.25 var(--p2-ui)}
+       &>.c91-title-actor{display:block;font:600 var(--cwn-fs-lg)/1.12 var(--p2-serif);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--p2-head-ink);text-align:center}
+       &>.c91-title-line{justify-content:center;gap:3px;color:var(--p2-quiet);font:400 var(--cwn-fs-xs)/1.25 var(--p2-ui)}
+       &>.c91-title-line:has(>.cwn-title-text:not(:empty)){padding-inline-start:13px}
+       &>.c91-title-line .cwn-svg{width:10px;height:10px;display:grid;place-items:center}
        &>.c91-title-line svg{width:10px;height:10px}
-       &>.c91-title-line .cwn-svg{display:grid;align-content:center}
     }
     &>.cwn-reading-trigger{margin-inline-start:auto;font:600 var(--cwn-fs-xl)/1 Georgia,serif;color:var(--cwn-muted)}
     &::after{content:"";position:absolute;top:100%;inset-inline:0;height:16px;pointer-events:none;background:linear-gradient(var(--cwn-bg) 8%,transparent)}
  }
- &[data-cwn-mode=desktop] body .cwn-header:not([data-cwn-welcome-head])>.cwn-reading-trigger{margin-inline-start:0}
+ &[data-cwn-mode=desktop]:not([data-cwn-rail][data-c111-rail-character]) body .cwn-header:not([data-cwn-welcome-head])>.cwn-reading-trigger,
+ &[data-cwn-mode=desktop] body .cwn-header:not([data-cwn-welcome-head]):has(>.cwn-temp:not([hidden]))>.cwn-reading-trigger{margin-inline-start:0}
  &[data-cwn-mode=mobile] body .cwn-header:not([data-cwn-welcome-head])>.cwn-title{margin-inline-end:0!important}
- /* One active role title, neutral paper, blush user bubble. Default body
-    follows the P2 sample without overriding explicit user font/weight. */
+ /* 对话与旁白均采用清爽 400 字重，仅以极克制的炭墨微色差拉开层次，告别粗笨黑体。 */
  &[data-cwn-font=system] #sheld #chat>.mes[is_system=false]:not(:has(.edit_textarea))>.mes_block>.mes_text{
     font-family:var(--p2-ui)!important;
-    &>p[data-c90-voice]{font-family:inherit!important;font-size:1em;text-indent:0;letter-spacing:inherit;font-weight:var(--r90-weight,600)}
+    &>p[data-c90-voice]{font-family:inherit!important;font-size:1em;text-indent:0;letter-spacing:inherit;font-weight:var(--r90-weight,400);color:var(--p2-head-ink)}
  }
  & body #sheld #chat>.mes[is_system=false]:not(:has(.edit_textarea)){
-    &>.mes_block>.mes_text{letter-spacing:0}
+    &>.mes_block>.mes_text{letter-spacing:.008em;color:var(--p2-narration)}
     &[is_user=true]>.mes_block>.mes_text{
        max-width:78%!important;background:var(--p2-bubble);border:1px solid var(--p2-bubble-border);border-radius:18px 18px 6px 18px!important;
-       font-weight:var(--r90-weight,400)!important;line-height:1.68!important
+       color:var(--p2-head-ink);font-weight:var(--r90-weight,400)!important;line-height:1.7!important
     }
     &[is_user=true][data-c90-wide]>.mes_block>.mes_text{max-width:var(--r90-max)!important;line-height:1.71!important}
     &[is_user=false][data-cwn-actions]{
@@ -241,20 +209,12 @@ html[data-cwn][data-c90][data-cwn-mode] {
        &>.mesAvatarWrapper .avatar img{outline:1px solid rgb(110 105 100 / .11);outline-offset:-1px}
        &>.mes_block>.ch_name>.flex1 .name_text{font:600 var(--cwn-fs-sm)/1.36 var(--p2-ui)!important}
        &>.mes_block>.ch_name>.flex1 .timestamp{color:var(--p2-quiet);font-size:var(--cwn-fs-xs)!important}
-       &.reasoning>.mes_block:has(>.mes_reasoning_details:not([open])){
-          &>.mes_reasoning_details:not([open]){margin:0 32px var(--r90-lead) 8px!important}
-          &>.mes_reasoning_details:not([open]) .mes_reasoning_header{padding-inline:12px 16px!important}
-          &>.mes_reasoning_details:not([open]) .mes_reasoning_header::before{position:absolute}
-          &>.mes_reasoning_details:not([open]){margin-inline-end:0!important}
-       }
     }
  }
  /* The role lives in the centered title for a solo thread. Keep it next to the
     real avatar in groups and in the native edit state. */
  & #sheld #chat:not([data-cwn-group])>.mes[is_user=false][data-cwn-actions]:not(:has(.edit_textarea))>.mes_block>.ch_name .name_text{
    position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;clip-path:inset(50%)
- }
- &[data-cwn-mode=mobile] body #sheld #chat>.mes.reasoning[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea))>.mes_block:has(>.mes_reasoning_details:not([open]))::before{height:1px;background:var(--p2-line);grid-area:1/2;align-self:center;margin:0 3px var(--r90-lead) 12px;min-width:0
  }
  /* Edit mode styles the original six/seven controls. No replacement click proxy. */
  & body #sheld #chat>.mes[is_system=false]>.mes_block:has(#curEditTextarea){

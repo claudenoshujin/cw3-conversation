@@ -27,7 +27,31 @@ html[data-cwn] .c130-ext-detail-grid>* {min-width:0;}
 html[data-cwn] .c130-ext-detail-main .c114-plugin-pane>.r6card>.inline-drawer>.inline-drawer-toggle.inline-drawer-header {
  background:transparent!important;box-shadow:none!important;filter:none!important;border:0;color:var(--x-ink);
 }
-html[data-cwn] .c130-ext-detail-main .cwn-local-settings {min-width:0;max-width:100%;margin:0;border:0;background:transparent;}
+html[data-cwn] .c130-ext-detail-main .c114-plugin-pane>.r6card:has(>.cwn-local-settings) {padding:0;overflow:clip;}
+html[data-cwn] .c130-ext-detail-main .cwn-local-settings {min-width:0;max-width:100%;margin:0;padding:0;border:0;background:transparent;}
+html[data-cwn] .c130-ext-detail-main .cwn-local-settings>summary {display:none;}
+html[data-cwn] .c130-ext-detail-main .cwn-local-settings .c87-settings {margin:0;max-width:none;}
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c130-ext-detail-main .cwn-local-settings .c87-field {
+ padding:var(--cwn-sp-md) var(--cwn-sp-lg);font:400 var(--cwn-fs-md)/1.4 var(--cwn-sans);cursor:pointer;
+}
+html[data-cwn] .cwn-local-settings .c87-settings-note {
+ margin:0;padding:var(--cwn-sp-md) 0;border-top:1px solid var(--cwn-line);
+ color:var(--cwn-muted);font:400 var(--cwn-fs-xs)/1.5 var(--cwn-sans);
+}
+html[data-cwn] .c130-ext-detail-main .cwn-local-settings .c87-settings-note {padding:var(--cwn-sp-md) var(--cwn-sp-lg);}
+html[data-cwn] .cwn-local-settings .c87-nav-row {
+ display:flex;align-items:center;justify-content:space-between;gap:var(--cwn-sp-md);
+ width:100%;min-height:var(--cwn-row);padding:var(--cwn-sp-md) 0;margin:0;
+ border:0;border-top:1px solid var(--cwn-line);border-radius:0;background:transparent;
+ color:var(--cwn-ink);text-align:start;cursor:pointer;box-shadow:none;
+ font:400 var(--cwn-fs-md)/1.4 var(--cwn-sans);
+}
+html[data-cwn] .c130-ext-detail-main .cwn-local-settings .c87-nav-row {padding:var(--cwn-sp-md) var(--cwn-sp-lg);}
+html[data-cwn] .cwn-local-settings .c87-nav-row:hover {background:var(--cwn-hover);}
+html[data-cwn] .cwn-local-settings .c87-nav-copy {display:flex;flex-direction:column;gap:2px;min-width:0;}
+html[data-cwn] .cwn-local-settings .c87-nav-title {font-weight:500;color:var(--cwn-ink);}
+html[data-cwn] .cwn-local-settings .c87-nav-desc {font-size:var(--cwn-fs-xs);color:var(--cwn-muted);line-height:1.4;}
+html[data-cwn] .cwn-local-settings .c87-nav-arrow {flex:none;color:var(--cwn-muted);font-size:var(--cwn-fs-lg);line-height:1;}
 html[data-cwn] .c130-ext-list :is(button,input):focus-visible {outline-offset:-2px;
 }
 @media(max-width:700px){
