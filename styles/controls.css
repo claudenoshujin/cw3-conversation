@@ -39,7 +39,9 @@ html[data-cwn] [data-extension-detail=regex] #regex_container .regex_settings :i
 /* 借到设置行里的勾选框，原生可能是藏起来的，这里要露出来。 */
 html[data-cwn] .cwn-r86-page :is(.r6control,.r6toolbar label)>input[type=checkbox]{display:inline-block!important}
 html[data-cwn] :is(.cwn-r86-page,#left-nav-panel.cwn-preset,#completion_prompt_manager_popup) label:has(>input[type=checkbox]:not([style*=none])){align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl)}
-html[data-cwn] dialog.popup #regex_editor_template label:has(>input[type=checkbox]){align-items:center;min-height:var(--cwn-ctl)}
+html[data-cwn] dialog.popup :is(#regex_editor_template,.popup-content:has(#del_chat_checkbox,#del_char_checkbox)) label:has(>input[type=checkbox]){align-items:center;min-height:var(--cwn-ctl)}
+/* 酒馆把小字调成半透明，放在开关行里会像不能点。 */
+html[data-cwn] dialog.popup label:has(>:is(#del_chat_checkbox,#del_char_checkbox)){font-weight:400;>:is(small,span){opacity:1}}
 /* 正则编辑器分两列：每行撑满本列，两列拉开，免得左列的开关像是右列文字的。 */
 html[data-cwn] dialog.popup #regex_editor_template .wi-enter-footer-text{align-items:stretch!important}
 html[data-cwn] dialog.popup #regex_editor_template .flex-container:has(>.wi-enter-footer-text){column-gap:var(--cwn-sp-xl)}
@@ -53,6 +55,7 @@ html[data-cwn] :is(
  #top-settings-holder .c113-extras,
  #top-settings-holder .c113-api-host,
  dialog.popup #regex_editor_template,
+ dialog.popup .popup-content:has(#del_chat_checkbox,#del_char_checkbox),
  #floatingPrompt[data-c154-author-note],
  #completion_prompt_manager_popup[data-cwn-inline-editor],
  [data-cwn-group-manager] #rm_group_chats_block #GroupFavDelOkBack

@@ -66,13 +66,8 @@ html[data-cwn] dialog.popup[data-cwn-new-dialog]{
  color:var(--cwn-ink)!important;background:var(--cwn-card)!important;border:1px solid var(--cwn-line);
  isolation:isolate
 }
-html[data-cwn] dialog.popup[data-cwn-new-dialog] .popup-content,
-html[data-cwn] dialog.popup[data-cwn-new-dialog] label.c110-delete-choice,
-html[data-cwn] dialog.popup[data-cwn-new-dialog] label.c110-delete-choice small{
+html[data-cwn] dialog.popup[data-cwn-new-dialog] .popup-content{
  color:var(--cwn-ink)!important;opacity:1!important;text-shadow:none;
-}
-html[data-cwn] dialog.popup[data-cwn-new-dialog] label.c110-delete-choice{
- margin:0;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl);cursor:pointer;
 }
 html[data-cwn] dialog.popup[data-cwn-new-dialog] .popup-controls .menu_button{
  border:1px solid var(--cwn-line);

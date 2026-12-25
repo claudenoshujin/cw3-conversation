@@ -20,7 +20,6 @@ export function createNewChat({ doc, win, port, canLeaveChat }) {
         ok.textContent = choice.checked ? '新建并删除旧对话' : '新建';
         ok.toggleAttribute('data-cwn-destructive', choice.checked);
       });
-      d.querySelector('label[for=del_chat_checkbox]').classList.add('c110-delete-choice');
     });
     watcher.observe(doc.body, { childList: true });
     const timer = win.setTimeout(() => releaseNew(), 6000);
