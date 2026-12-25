@@ -348,3 +348,101 @@ html[data-cwn][data-c90][data-cwn-mode=mobile] #sheld #form_sheld #send_form[dat
  bottom:calc(100% + var(--cwn-ctl) + var(--cwn-sp-sm));
 }
 
+/* 自定义接口的图标是个问号，看不出模型，不显示；其他模型图标由“消息模型图标”开关决定。思考标题旁会重复同一个图标，只留时间旁边那个。 */
+html[data-cwn] #sheld #chat>.mes .ch_name .timestamp-icon:is([src$="/custom.svg"],[data-inject-url$="/custom.svg"]),
+html[data-cwn] #sheld #chat>.mes .mes_reasoning_header .thinking-icon{display:none!important}
+
+/* 正在思考时不限高：酒馆只滚动整个对话，限高会让新内容停在框外。 */
+html[data-cwn] #chat>.mes[data-reasoning-state=thinking]{--think-max:none}
+/* 思考过程：标题和头像、时间同一行，点开后在下方展开成整栏宽的卡片。 */
+html[data-cwn] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_block:not(:has(.edit_textarea))>.mes_reasoning_details{
+ box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;margin:0 0 var(--cwn-sp-md)!important;padding:0!important;
+ &>.mes_reasoning_summary{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:var(--cwn-sp-xs)!important;
+  min-height:var(--cwn-ctl-sm)!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;
+ }
+ & .mes_reasoning_header_block{
+  order:1;flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;
+  height:auto!important;min-height:0!important;align-items:center!important;margin:0!important;padding:0!important;background:none!important;
+ }
+ & .mes_reasoning_header{
+  align-items:center!important;gap:5px!important;
+  height:var(--cwn-ctl-sm)!important;min-height:0!important;min-width:0!important;width:auto!important;
+  margin:0!important;padding:0 var(--cwn-sp-sm)!important;border:0!important;border-radius:var(--cwn-r-sm)!important;
+  background:transparent!important;box-shadow:none!important;filter:none!important;
+  color:var(--cwn-muted)!important;font:400 var(--cwn-fs-xs)/1.3 var(--cwn-sans)!important;cursor:pointer;
+  transition:background-color var(--cwn-dur-fast) var(--cwn-ease),color var(--cwn-dur-fast) var(--cwn-ease);
+ }
+ & .mes_reasoning_header:hover{background:var(--cwn-hover)!important;color:var(--cwn-ink)!important}
+ & .mes_reasoning_header::before{content:none!important}
+ & .mes_reasoning_header_title{color:inherit!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+ & .mes_reasoning_arrow{
+  position:static!important;inset:auto!important;flex:none;width:auto!important;height:auto!important;
+  margin:0!important;font-size:9px!important;color:currentColor!important;opacity:.7;
+  transform:rotate(90deg)!important;transition:transform var(--cwn-dur-fast) var(--cwn-ease);
+ }
+ &[open] .mes_reasoning_arrow{transform:rotate(180deg)!important}
+ & .mes_reasoning_actions{order:2;align-items:center;gap:2px;margin:0!important;padding:0!important}
+ & .mes_reasoning_actions>:is(.mes_button,.edit_button){
+  box-sizing:border-box;width:var(--cwn-ctl-sm)!important;height:var(--cwn-ctl-sm)!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:var(--cwn-r-sm)!important;
+  background:transparent!important;box-shadow:none!important;filter:none!important;
+  color:var(--cwn-muted)!important;opacity:.65!important;font-size:var(--cwn-fs-xs)!important;line-height:var(--cwn-ctl-sm)!important;text-align:center;cursor:pointer;
+  transition:background-color var(--cwn-dur-fast) var(--cwn-ease),color var(--cwn-dur-fast) var(--cwn-ease),opacity var(--cwn-dur-fast) var(--cwn-ease);
+ }
+ & .mes_reasoning_actions>:is(.mes_button,.edit_button):hover{background:var(--cwn-hover)!important;color:var(--cwn-ink)!important;opacity:1!important}
+ & .mes_reasoning{
+  box-sizing:border-box;width:100%!important;max-width:100%!important;margin:var(--cwn-sp-sm) 0 0!important;
+  padding:var(--cwn-sp-md) var(--cwn-sp-lg)!important;border:1px solid var(--cwn-line)!important;border-radius:var(--cwn-r-md)!important;
+  background:color-mix(in oklab,var(--cwn-quote) 68%,var(--cwn-bg))!important;color:var(--cwn-muted)!important;
+  font:400 calc(var(--cwn-fs-sm)*var(--fontScale,1))/var(--cwn-reading-spacing,1.74) var(--cwn-sans)!important;max-height:var(--think-max,min(46dvh,420px));overflow-y:auto;
+  & p{margin:0 0 .65em!important;color:inherit!important;white-space:normal;overflow-wrap:anywhere}
+  & p:last-child{margin-bottom:0!important}
+ }
+ & .reasoning_edit_textarea{
+  box-sizing:border-box;width:100%!important;margin:var(--cwn-sp-sm) 0 0!important;padding:var(--cwn-sp-md)!important;
+  border:1px solid var(--cwn-line)!important;border-radius:var(--cwn-r-md)!important;
+  background:var(--cwn-card)!important;color:var(--cwn-ink)!important;font:400 calc(var(--cwn-fs-sm)*var(--fontScale,1))/1.65 var(--cwn-sans)!important;
+ }
+}
+html[data-cwn][data-c90][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block:has(>.mes_reasoning_details):not(:has(.edit_textarea)){
+ display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;grid-auto-rows:max-content;align-items:start;gap:0;
+ &::before{content:none!important}
+ &>:not(.ch_name),&>.ch_name>*{grid-column:1/-1;min-width:0}
+ &>.ch_name>.flex1{
+  grid-area:1/1!important;align-self:start;width:max-content;max-width:min(62vw,420px)!important;
+  margin:0 0 var(--r90-lead)!important;
+ }
+ &>.mes_reasoning_details{
+  grid-area:1/2!important;position:static!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0 0 var(--r90-lead)!important;padding:0!important;
+  &>.mes_reasoning_summary{
+   min-height:var(--r90-author)!important;padding-inline-start:10px!important;
+   &::before{content:"·";color:var(--cwn-line);font-weight:700;margin-inline-end:2px;user-select:none}
+  }
+  & .mes_reasoning_header_block{height:var(--r90-author)!important}
+  &[open]>.mes_reasoning,&[open]>.reasoning_edit_textarea{
+   margin-inline-start:calc(-1 * var(--cwn-head-w,0px))!important;
+   width:calc(100% + var(--cwn-head-w,0px))!important;
+   max-width:none!important;
+  }
+ }
+}
+html[data-cwn][data-c90][data-cwn-mode=mobile] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block:has(>.mes_reasoning_details):not(:has(.edit_textarea)){
+ &>.ch_name>.flex1{max-width:58vw!important}
+ &>.mes_reasoning_details>.mes_reasoning_summary{padding-inline-start:6px!important;flex-wrap:wrap}
+ &>.mes_reasoning_details .mes_reasoning{padding:var(--cwn-sp-sm) var(--cwn-sp-md)!important}
+ /* 标题那行放不下操作图标，改放进卡片顶部靠右，和卡片连成一块。生成时酒馆会藏起图标，卡片保持原样。 */
+ &>.mes_reasoning_details[open]{
+  --think-face:color-mix(in oklab,var(--cwn-quote) 68%,var(--cwn-bg));
+  & .mes_reasoning_actions{
+   box-sizing:border-box;flex:0 0 calc(100% + var(--cwn-head-w,0px) + 6px);justify-content:flex-end;
+   margin:var(--cwn-sp-sm) 0 0 calc(-6px - var(--cwn-head-w,0px))!important;padding:var(--cwn-sp-xs) var(--cwn-sp-xs) 0!important;
+   border:1px solid var(--cwn-line);border-bottom:0;border-radius:var(--cwn-r-md) var(--cwn-r-md) 0 0;background:var(--think-face);
+  }
+  &:has(.reasoning_edit_textarea){--think-face:var(--cwn-card)}
+ }
+}
+html[data-cwn][data-c90][data-cwn-mode=mobile] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning:not(body:is([data-generating=true],[data-swiping=true]) .last_mes)>.mes_block:not(:has(.edit_textarea))>.mes_reasoning_details[open]>:is(.mes_reasoning,.reasoning_edit_textarea){
+ margin-block-start:0!important;padding-block-start:0!important;border-block-start:0!important;border-radius:0 0 var(--cwn-r-md) var(--cwn-r-md)!important;
+}

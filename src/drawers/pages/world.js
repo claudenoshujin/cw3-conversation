@@ -21,7 +21,7 @@ export function mountWorld(kit){
    if(!options.length)el('small','','尚无世界书',fields);
    for(const option of options){
     const label=el('label','',null,fields),tick=el('input','',null,label);
-    tick.type='checkbox';tick.checked=option.selected;
+    tick.type='checkbox';tick.role='switch';tick.checked=option.selected;
     el('span','',option.textContent,label);
     on(tick,'change',()=>{option.selected=tick.checked;primary.dispatchEvent(new win.Event('change',{bubbles:true}));summary.textContent=values()});
    }

@@ -1,8 +1,8 @@
 @font-face{font-family:CWN Hanken;src:url("../fonts/hanken-grotesk-latin.woff2") format("woff2");font-display:swap;font-style:normal;font-weight:100 900}
 @font-face{font-family:CWN Newsreader;src:url("../fonts/newsreader-latin.woff2") format("woff2");font-display:swap;font-style:normal;font-weight:200 800}
 /* 暖纸柔墨色板：中区略亮通透（#f7f5f0），侧栏沉半阶（#ece8df），正文温炭墨告别刺眼白底黑字。 */
-html[data-cwn]{--base-bg:#f7f5f0;--base-ink:#22201d;--base-muted:#6e6a61;--base-line:#e3dfd4;--base-rail:#ece8df;--base-card:#fcfbf8;--base-quote:#ede9df;--base-hover:#e4dfd4;--base-fg:#3b3833;--base-accent:#b85d3d;--cwn-rail-width:294px;}
-html[data-cwn-theme=night]{--base-bg:#1d1c1a;--base-ink:#ece9e1;--base-muted:#989489;--base-line:#363430;--base-rail:#242320;--base-card:#2b2a27;--base-quote:#292724;--base-hover:#34322e;--base-fg:#cfcbc0;--base-accent:#d97757}
+html[data-cwn]{--base-bg:#f7f5f0;--base-ink:#22201d;--base-muted:#645f57;--base-line:#e3dfd4;--base-rail:#ece8df;--base-card:#fcfbf8;--base-quote:#ede9df;--base-hover:#e4dfd4;--base-fg:#3b3833;--base-accent:#b85d3d;--cwn-rail-width:294px;}
+html[data-cwn-theme=night]{--base-bg:#1d1c1a;--base-ink:#ece9e1;--base-muted:#a19d92;--base-line:#363430;--base-rail:#242320;--base-card:#2b2a27;--base-quote:#292724;--base-hover:#34322e;--base-fg:#cfcbc0;--base-accent:#d97757}
 /* 字号分级：xs 说明、时间、角标；sm 按钮、输入框、小标题；md 正文、列表；lg 分区标题、聊天输入框；xl 页面标题；2xl 品牌；hero 欢迎语 */
 html[data-cwn]{--cwn-fs-xs:12px;--cwn-fs-sm:13px;--cwn-fs-md:14px;--cwn-fs-lg:16px;--cwn-fs-xl:20px;--cwn-fs-2xl:24px;--cwn-fs-hero:40px}
 /* 间距、控件高度和圆角只用这几档，用法在 docs/DESIGN.md。手机控件高一档，方便点按。 */
@@ -361,8 +361,6 @@ html[data-cwn-mode=desktop] #send_form #qr--bar .qr--button{height:28px;min-heig
 /* In mobile WebViews an out-of-flow auto-height aside can collapse despite painted children. */
 html[data-cwn-mode=mobile] .cwn-rail:not([hidden]){box-sizing:border-box;height:100dvh;bottom:auto!important;}
 html[data-cwn-mode=mobile] .cwn-header .cwn-head-actions{display:none;}
-html[data-cwn-mode=mobile] .cwn-header .cwn-compose-new{margin-inline-start:auto;}
-.cwn-compose-new svg{width:21px;height:21px;display:block;}
 html[data-cwn-mode=mobile] #form_sheld #send_form #send_textarea{resize:none!important;text-align:start!important;}
 /* Native menus retain their own hidden/visible state and actions. */
 html[data-cwn] :is(#options,#extensionsMenu){box-sizing:border-box;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line)!important;font:400 var(--cwn-fs-md)/1.35 var(--cwn-sans);}

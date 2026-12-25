@@ -391,7 +391,8 @@ html[data-cwn] #cwn-rail .cwn-recent-wrap .cwn-history-face>img{position:absolut
 html[data-cwn] #cwn-rail .cwn-history-face>img:not(:only-child){clip-path:inset(0 50% 0 0)}
 html[data-cwn] #cwn-rail .cwn-recent-wrap .cwn-history-face{grid-template-columns:1fr}
 html[data-cwn] #cwn-rail .cwn-recent-group{font:500 var(--cwn-fs-xs)/1.4 var(--cwn-sans);margin:0 0 var(--cwn-sp-xs);padding:0 var(--cwn-rail-pad)}
-@media(hover:hover){html[data-cwn-mode=desktop] #cwn-rail .cwn-recent-wrap .cwn-recent-more{opacity:0;color:var(--cwn-muted);transition:opacity var(--cwn-dur-fast) var(--cwn-ease),background-color var(--cwn-dur-fast) var(--cwn-ease)}html[data-cwn-mode=desktop] #cwn-rail .cwn-recent-wrap:is(:hover,:focus-within) .cwn-recent-more,html[data-cwn-mode=desktop] #cwn-rail .cwn-recent-wrap .cwn-recent-more[aria-expanded=true]{opacity:1}}
+/* 带触屏的电脑用手指点时没有悬停，“⋯”要一直显示。 */
+@media(hover:hover) and (not (any-pointer:coarse)){html[data-cwn-mode=desktop] #cwn-rail .cwn-recent-wrap .cwn-recent-more{opacity:0;color:var(--cwn-muted);transition:opacity var(--cwn-dur-fast) var(--cwn-ease),background-color var(--cwn-dur-fast) var(--cwn-ease)}html[data-cwn-mode=desktop] #cwn-rail .cwn-recent-wrap:is(:hover,:focus-within) .cwn-recent-more,html[data-cwn-mode=desktop] #cwn-rail .cwn-recent-wrap .cwn-recent-more[aria-expanded=true]{opacity:1}}
 html[data-cwn] #cwn-rail .cwn-recent-name{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.mes_text{font-size:calc(16px * var(--fontScale,1))!important;font-weight:var(--cwn-weight,400)!important}
 html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.mes_text>p:last-child{margin-bottom:0!important}
@@ -532,18 +533,16 @@ html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-
 html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] {
  & .r6heading:has(.c87-sort-toggle){justify-content:flex-start}
  & .r6heading .c87-sort-toggle{align-items:center;display:flex;min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-sm)!important;white-space:nowrap}
- & .cwn-local-settings label:not([hidden]):has(select){display:grid!important;grid-template-columns: minmax(88px,auto) minmax(0,1fr)!important}
- & .cwn-local-settings select{min-width:0!important}
 }
 html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6app .r6appicon{display:grid!important;flex:0 0 31px!important;width:31px;height:31px;font-size:var(--cwn-fs-md);margin-right:4px}
 html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .r6app .r6apptitle{min-width:0;line-height:1.25}
 
 
-.c87-account,.c87-tools,.c87-settings,.c87-group{box-sizing:border-box;color:var(--cwn-ink);font:400 var(--cwn-fs-md)/1.5 var(--cwn-sans)}
+.c87-account,.c87-settings{box-sizing:border-box;color:var(--cwn-ink);font:400 var(--cwn-fs-md)/1.5 var(--cwn-sans)}
 .c87-account{position:fixed;z-index:3900;display:grid;width:min(248px,calc(100vw - 16px));border:1px solid var(--cwn-line);border-radius:var(--cwn-r-md);padding:var(--cwn-sp-xs);background:var(--cwn-card);max-height:60dvh;overflow:auto;box-shadow:0 4px 24px #0001,0 1px 5px #0001}
 .c87-account small{font-size:var(--cwn-fs-xs);opacity:1}
 .c87-account>small{padding:var(--cwn-sp-sm) var(--cwn-sp-md);color:var(--cwn-muted)}
-.c87-account .c87-opt,.c87-tools .c87-button{background:transparent;color:inherit;font:inherit;min-width:0;min-height:var(--cwn-ctl);padding:var(--cwn-sp-xs) var(--cwn-sp-md);border:0;border-radius:var(--cwn-r-sm);text-align:start;display:flex;align-items:center;gap:var(--cwn-sp-sm);cursor:pointer;overflow-wrap:anywhere}
+.c87-account .c87-opt{background:transparent;color:inherit;font:inherit;min-width:0;min-height:var(--cwn-ctl);padding:var(--cwn-sp-xs) var(--cwn-sp-md);border:0;border-radius:var(--cwn-r-sm);text-align:start;display:flex;align-items:center;gap:var(--cwn-sp-sm);cursor:pointer;overflow-wrap:anywhere}
 .c87-account .c87-opt small{color:var(--cwn-muted);margin-inline-start:auto}
 .c87-account .cwn-svg,.c87-account .cwn-svg svg{width:20px;height:20px}
 :is(.c87-account .cwn-svg,.cwn-svg[data-cwn-route]) svg{stroke-width:1.2}
@@ -552,26 +551,16 @@ html[data-cwn] .cwn-symbol :is(.cwn-icon,.cwn-svg){width:17px;height:17px;color:
 .c87-opt img:not(.cwn-icon){width:26px;height:26px;border-radius:50%;object-fit:cover}
 .c87-account .c87-opt[aria-expanded=true]{background:var(--cwn-hover)}
 /* 触屏点完会留下悬停状态，换出来的新一行会莫名带底色。 */
-@media(hover:hover){.c87-account .c87-opt:hover,.c87-tools .c87-button:hover{background:var(--cwn-hover)}}
+@media(hover:hover){.c87-account .c87-opt:hover{background:var(--cwn-hover)}}
 /* 分隔线单独画，画成边框会跟着圆角弯下去。 */
 .c87-account .c87-opt{position:relative}
 .c87-account :is(.c87-opt:last-child:not(:only-child,.c87-side>*),.cwn-rail-sort-reset){margin-top:calc(var(--cwn-sp-xs)*2)}
 .c87-account :is(.c87-opt:last-child:not(:only-child,.c87-side>*),.cwn-rail-sort-reset)::before{content:'';position:absolute;inset:calc(var(--cwn-sp-xs)*-1) 0 100%;border-top:1px solid var(--cwn-line);background:var(--cwn-card)}
 /* 矮屏放不下整个列表时，“恢复默认”留在底部。 */
 .c87-account .cwn-rail-sort-reset{position:sticky;bottom:0;background:var(--cwn-card)}
-.c87-tools{display:flex;flex-wrap:wrap;gap:var(--cwn-sp-sm);align-items:center;margin:var(--cwn-sp-xs) auto var(--cwn-sp-md)}
-.c87-tools .c87-button{background:var(--cwn-hover);box-shadow:0 0 0 1px var(--cwn-line)}
 .c87-settings{margin:var(--cwn-sp-sm) auto;max-width:680px}
-.c87-group{margin:var(--cwn-sp-md) 0;background:var(--cwn-card);border:1px solid var(--cwn-line);border-radius:var(--cwn-r-md);padding:0 var(--cwn-sp-lg)}
-.c87-group>summary{font-weight:500;cursor:pointer;padding:var(--cwn-sp-md) 0}
-.c87-field:not([hidden]){display:flex;gap:var(--cwn-sp-lg);align-items:center;padding:var(--cwn-sp-md) 0;min-height:var(--cwn-row)}
-.c87-field[hidden],.c87-tools input[hidden]{display:none!important}
-.c87-group .c87-field{border-top:1px solid var(--cwn-line)}
-.c87-field>:is(select,input){margin:0 0 0 auto!important;max-width:53%;min-width:0}
-.c87-field>:is(select,input[type=text],input[type=time]){font:inherit;color:inherit;background:var(--cwn-hover);border:0;border-radius:var(--cwn-r-sm);min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-md);width:auto}
-.c87-field input[type=range]{flex:0 1 44%}
-.c87-field output{font-variant-numeric:tabular-nums}
-.c87-field input[type=color]{width:40px;height:28px;border:0;padding:0}
+.c87-field{display:flex;gap:var(--cwn-sp-lg);align-items:center;padding:var(--cwn-sp-md) 0;min-height:var(--cwn-row)}
+.c87-field>input{margin:0 0 0 auto!important}
 html[data-cwn] #cwn-rail[data-c87-size=s]{--cwn-recent-face:22px}
 html[data-cwn] #cwn-rail[data-c87-size=m]{--cwn-recent-face:24px}
 html[data-cwn] #cwn-rail[data-c87-size=l]{--cwn-recent-face:26px}
@@ -605,7 +594,6 @@ html[data-cwn][data-c87-image][data-c87-veil] #chat{background:color-mix(in srgb
 
 /* R88 · mobile. Preserve the host header and the transcript's layout bounds.
    Only the portrait and its caption change coordinates. */
-html[data-cwn-mode=mobile] .cwn-header .cwn-compose-new{display:none!important}
 html[data-cwn-mode=mobile] .cwn-header .cwn-toggle{margin-inline-end:auto!important}
 @media (min-height:541px){
  html[data-cwn-mode=mobile] .cwn-header[data-portrait] .cwn-face{--size:clamp(53px,6.8dvh,59px);top:10px;max-width:31%}
