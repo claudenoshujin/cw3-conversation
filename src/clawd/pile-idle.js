@@ -1,7 +1,7 @@
 /** Owned, event-deadline choreography. No DOM reads, global sampling or idle polling. */
 export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,arrive,persist,disturb,descend,climb,carrier,ready,puff}){
  const actors=new Map(ids.map(id=>[id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep',rev:0}]));
- const jobs=new Map();let active=false,wakeTimer=null;
+ const jobs=new Map(),reserved=new Set();let active=false,wakeTimer=null;
  const now=()=>clock.now();
  const range=(lo,hi)=>Math.floor(lo+(hi-lo)*rand());
  const sign=()=>rand()<.5?-1:1;
@@ -26,7 +26,7 @@ export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,ar
    if(!puff||!active)return;
    jobs.set('puff',{due:now()+5000,run(){
      if(ready()){
-       const free=ids.filter(id=>actors.get(id).mode==='sleep'&&!carrier(id));
+       const free=ids.filter(id=>actors.get(id).mode==='sleep'&&!reserved.has(id)&&!carrier(id));
        if(free.length)puff(free[range(0,free.length)]);
      }
      schedulePuff();
@@ -34,7 +34,7 @@ export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,ar
  }
  function sleep(id,first=false){
    invalidate(id);state(id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep'});
-   later(id,'mode',first?range(3000,20000):range(12000,40000),()=>wake(id));
+   later(id,'mode',first?range(8000,60000):range(40000,110000),()=>wake(id));
  }
  function blink(id,count){
    if(!count)return;
@@ -59,7 +59,7 @@ export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,ar
    if(move==='stay'){state(id,{eyes:'open',face:0,mode:'sit'});blink(id,3);later(id,'mode',range(5000,9000),()=>doze(id));return;}
    if(move==='defer'){later(id,'mode',1500,()=>stroll(id));return;}
    if(move==='none'){doze(id);return;}
-   if(move==='hop'){state(id,{pose:'stand',eyes:'open',face:0,mode:'sit'});later(id,'mode',700,()=>wander(id,range(2,5)));return;}
+   if(move==='hop'){state(id,{pose:'stand',eyes:'open',face:0,mode:'sit'});later(id,'mode',520,()=>{state(id,{pose:'crouch'});later(id,'mode',400,()=>wander(id,range(2,5)));});return;}
    wander(id,range(2,5));
  }
  function wander(id,left){
@@ -90,13 +90,15 @@ export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,ar
    later(id,'mode',range(1500,4000),()=>wander(id,left));
  }
  return {
-   start(){if(active)return;active=true;schedulePuff();for(const id of ids)sleep(id,true);},
+   start(){if(active)return;active=true;schedulePuff();for(const id of ids)if(!reserved.has(id))sleep(id,true);},
    stop(){if(!active)return;active=false;jobs.clear();if(wakeTimer!==null)clock.cancel(wakeTimer);wakeTimer=null;
      for(const id of ids)state(id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep'});},
-   poke(id){if(!active)return false;
+   reserve(id){reserved.add(id);invalidate(id);arm();},
+   release(id){if(!reserved.delete(id))return;if(active)sleep(id);else state(id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep'});},
+   poke(id){if(!active||reserved.has(id))return false;
      const was=actors.get(id), sleeping=was.mode==='sleep', pose=was.pose==='crouch'?'crouch':'stand';
      invalidate(id);state(id,{pose,eyes:'open',face:0,mode:'sit'});
      later(id,'mode',1000,()=>sleeping?doze(id):stroll(id));return true;},
-   glance(id){if(!active||actors.get(id)?.mode!=='sleep')return;state(id,{eyes:'half'});later(id,'glance',700,()=>{if(actors.get(id).mode==='sleep')state(id,{eyes:'shut'});});},
+   glance(id){if(!active||reserved.has(id)||actors.get(id)?.mode!=='sleep')return;state(id,{eyes:'half'});later(id,'glance',700,()=>{if(actors.get(id).mode==='sleep')state(id,{eyes:'shut'});});},
  };
 }

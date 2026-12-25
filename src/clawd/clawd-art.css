@@ -24,6 +24,10 @@ html[data-cwn-motion="off"] button.cwn-clawd{--cw-clawd-passive-blink:none;--cw-
 button.cwn-clawd .clr-p-eyes{animation:var(--cw-clawd-passive-blink, clr-blink 4400ms step-end infinite)}
 /* Ordinary idle only: schedule the original eye-shadow pose changes locally. */
 button.cwn-clawd:not([data-clawd-clip]) .clr-p-eyes{animation:none}
+button.cwn-clawd:not([data-clawd-clip])[data-cwn-look="l"] .clr-p-eyes{translate:-3px 0}
+button.cwn-clawd:not([data-clawd-clip])[data-cwn-look="r"] .clr-p-eyes{translate:3px 0}
+button.cwn-clawd:not([data-clawd-clip])[data-cwn-look="u"] .clr-p-eyes{translate:0 -3px}
+button.cwn-clawd:not([data-clawd-clip])[data-cwn-look="d"] .clr-p-eyes{translate:0 3px}
 html:where(:not([data-cwn-halloween="on"])) button.cwn-clawd:not([data-clawd-clip]) .clr-p-eyes[data-cwn-idle-eye="closed"]{box-shadow:12px 27px 0 .3px var(--cl-clawd-eye, #000),33px 27px 0 .3px var(--cl-clawd-eye, #000)}
 html:where(:not([data-cwn-halloween="on"])) button.cwn-clawd:not([data-clawd-clip]) .clr-p-eyes[data-cwn-idle-eye="wide"]{box-shadow:9px 27px 0 .3px var(--cl-clawd-eye, #000),12px 27px 0 .3px var(--cl-clawd-eye, #000),33px 27px 0 .3px var(--cl-clawd-eye, #000),36px 27px 0 .3px var(--cl-clawd-eye, #000)}
 button.cwn-clawd .clr-p-sym{transform-origin:22.5px -1.5px}

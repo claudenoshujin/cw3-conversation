@@ -736,7 +736,7 @@ html[data-cwn] .cwn-clawd>.c155-pet-hit{
 }
 html[data-cwn] .cwn-clawd[data-c155-seated]{pointer-events:none}
 html[data-cwn] .cwn-clawd[data-c155-seated] .clr-p-shadow{visibility:hidden}
-html[data-cwn] .cwn-clawd[data-clawd-clip=fly]{z-index:10}
+html[data-cwn] .cwn-clawd:is([data-clawd-clip=fly],[data-clawd-ballistic]){z-index:10}
 
 /* 世界书绑定弹窗（角色 / 聊天 / 用户角色）：统一左对齐标题、清晰分区层次与下拉控件外观。 */
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup):has(:is(.character_world,.chat_world,.persona_world)){

@@ -59,3 +59,57 @@ export function flightPath(p,velocity,bounds,clock,quiet=false,target=null){
  }};
 }
 
+
+// Big Clawd: CW 2.0.198 feel=0.64. Pointer velocities are px/ms;
+// the legacy physics uses px per ~16ms sample and a 60Hz reference frame.
+const FEEL=.64, T=(FEEL-.55)/.95, FRAME=1000/60;
+const P={g:.26+T*.40,rest:.50-T*.42,drag:.985+T*.010,thr:.78-T*.12,
+ fric:.86-T*.20,spin:.55-T*.38,maxRot:16-T*8,sq:.10-T*.03};
+export function sampleThrow(previous,point){
+ const dt=Math.max(12,point.at-previous.at);
+ return {...point,vx:previous.vx*.45+(point.x-previous.x)/dt*.55,
+   vy:previous.vy*.45+(point.y-previous.y)/dt*.55};
+}
+export function releaseThrow(sample,at){
+ return at-sample.at>85?{x:0,y:0}:{x:sample.vx,y:sample.vy};
+}
+export const dragTilt=vx=>clamp(-vx*16*.7/FEEL,-14,14);
+export function beginBallistic(p,velocity){
+ const initial=v=>clamp(v*16,-24,24)*P.thr;
+ return {x:p.x,y:p.y,vx:initial(velocity.x),vy:initial(velocity.y),
+   rot:p.rot??0,squash:0,squashLeft:0,bounces:0,landed:false,done:false,seat:null};
+}
+// Bounded catch-up, no DOM measurements. Substeps at low refresh rates
+// preserve the 60Hz integration order and detect live support crossings.
+export function advanceBallistic(s,elapsed,bounds,contact){
+ let remaining=elapsed>0?clamp(elapsed,.5*FRAME,3*FRAME):0;
+ while(remaining>1e-6&&!s.done){
+   const ms=Math.min(FRAME,remaining),k=ms/FRAME;
+   remaining-=ms;
+   s.squashLeft=Math.max(0,s.squashLeft-ms);
+   if(!s.squashLeft)s.squash=0;
+   const previousY=s.y;
+   s.vy+=P.g*k;
+   const drag=Math.pow(P.drag,k);
+   s.vx*=drag;s.vy*=drag;
+   s.x+=s.vx*k;s.y+=s.vy*k;
+   const x=clamp(s.x,bounds.minX,bounds.maxX);
+   if(x!==s.x){s.x=x;s.vx*=-.45;}
+   if(s.y<bounds.minY){s.y=bounds.minY;s.vy*=-.45;}
+   const hit=s.vy>0?contact?.(s.x,previousY,s.y):null;
+   const seat=hit&&hit.x>=bounds.minX&&hit.x<=bounds.maxX&&hit.y>=bounds.minY&&hit.y<=0?hit:null;
+   const floor=seat?.y??0;
+   if(s.y>=floor){
+     s.y=floor;s.landed=true;
+     if(Math.abs(s.vy)>.7&&s.bounces<6){
+       s.vy*=-P.rest;s.vx*=P.fric;s.bounces++;
+       s.squash=P.sq*Math.min(1,Math.abs(s.vy)/7);s.squashLeft=110;
+     }else{
+       s.vx=s.vy=s.rot=s.squash=s.squashLeft=0;
+       s.seat=seat;s.done=true;break;
+     }
+   }
+   s.rot=clamp(-s.vx*P.spin,-P.maxRot,P.maxRot);
+ }
+ return s;
+}

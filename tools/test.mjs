@@ -1,4 +1,5 @@
 import test from 'node:test';
+import './clawd-lifecycle.test.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -15,6 +16,10 @@ import { mountPreferences } from '../src/drawers/pages/preferences.js';
 import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
 import { bindRhythm } from '../src/clawd/clawd-rhythm.js';
+import { beginBallistic, advanceBallistic, sampleThrow, releaseThrow, dragTilt } from '../src/clawd/clawd-kinetics.js';
+import { installClawdPointer } from '../src/clawd/clawd-pointer.js';
+import { createClawdEmotion } from '../src/clawd/clawd-emotion.js';
+import { createClawdGaze } from '../src/clawd/clawd-gaze.js';
 import { createAmbient } from '../src/clawd/clawd-ambient.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
 import { createClawdScroll, pauseIdleArt } from '../src/clawd/clawd-scroll.js';
@@ -2026,6 +2031,193 @@ test('Clawd reading history pauses idle motion without hiding either pet group',
   scroll.dispose();
 });
 
+test('Clawd emotions: random non-repeat, lazy decay, hover/hold pet, generation exemption and throw lock', () => {
+  let t=0;
+  const e=createClawdEmotion(()=>t,()=>0);
+  assert.equal(e.poke(true),'poke1Shy');
+  assert.equal(e.poke(true),'poke2');
+  for(let i=0;i<8;i++)assert.ok(!['rage','sulk'].includes(e.poke(true)));
+  const picks=Array.from({length:4},()=>e.poke(false));
+  assert.ok(picks.every((p,i)=>i===0||p!==picks[i-1]));
+  assert.equal(e.poke(false),'sulk');assert.ok(e.locked());
+  assert.equal(e.poke(false),null);assert.equal(e.pet(),false);
+  t+=3400;assert.equal(e.locked(),false);
+  for(let i=0;i<4;i++)e.poke(false);
+  t+=2200;assert.ok(!['rage','sulk'].includes(e.poke(false)));
+  assert.equal(e.pet(),true);assert.equal(e.pet(),false);
+  for(let i=0;i<4;i++)assert.ok(!['sulk','rage'].includes(e.poke(false)));
+  assert.equal(e.poke(false),'sulk');t+=3401;
+  e.thrown();e.thrown();assert.equal(e.landed(),null);
+  e.thrown();assert.equal(e.landed(),'stomp');
+  e.thrown();e.thrown();assert.equal(e.landed(),'sulk');
+  assert.equal(e.locked(),true);e.cancel();assert.equal(e.locked(),false);
+  t+=16000;assert.equal(e.landed(),null);
+});
+
+test('Clawd gaze: hysteresis, cardinal direction, cached geometry, idle glance and no hidden writes', () => {
+  let t=0,id=0,rectReads=0,allowed=true,observed=0,disconnect=0;
+  const handlers=new Map(),attrs=new Map(),timers=new Map();
+  const button={setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k),
+    getBoundingClientRect(){rectReads++;return {left:0,top:0,width:50,height:50};}};
+  const win={performance:{now:()=>t},ResizeObserver:class{constructor(fn){this.fn=fn;}observe(){observed++;}disconnect(){disconnect++;}},
+    setTimeout(fn,ms){timers.set(++id,{at:t+ms,fn});return id;},clearTimeout:key=>timers.delete(key)};
+  const gaze=createClawdGaze({win,button,form:{},allowed:()=>allowed,listen:(_,n,f)=>handlers.set(n,f),rand:()=>0});
+  const move=(x,y,buttons=0)=>handlers.get('pointermove')({clientX:x,clientY:y,pointerType:'mouse',buttons});
+  const state=()=>attrs.get('data-cwn-look')||'';
+  move(120,25);assert.equal(state(),'r');
+  move(85,25);assert.equal(state(),'r');move(60,25);assert.equal(state(),'');
+  move(25,-80);assert.equal(state(),'u');move(-80,25);assert.equal(state(),'l');
+  move(25,130);assert.equal(state(),'d');move(300,25,1);assert.equal(state(),'d');
+  assert.equal(rectReads,1);gaze.invalidate();move(25,25);assert.equal(rectReads,2);
+  assert.equal(state(),'');move(25,130);assert.equal(state(),'d');move(25,25);assert.equal(state(),'');
+  t=8000;for(const [key,v] of [...timers])if(v.at<=t&&timers.delete(key))v.fn();assert.equal(state(),'l');
+  t=8900;for(const [key,v] of [...timers])if(v.at<=t&&timers.delete(key))v.fn();assert.equal(state(),'');
+  allowed=false;gaze.sync();move(400,25);assert.equal(state(),'');assert.equal(rectReads,2);
+  assert.equal(observed,1);assert.equal(timers.size,0);gaze.dispose();assert.equal(disconnect,1);
+});
+
+test('big Clawd ballistic: legacy reference trajectories at 60Hz', () => {
+  const box={minX:-1500,maxX:1500,minY:-1500,ground:[[-1500,1500]]};
+  function run(y,vx,vy,hz=60){
+    const p=beginBallistic({x:0,y},{x:vx,y:vy});
+    let ms=0,first=null,min=y,lastBounce=0,previous=0,squash=false;
+    for(let i=0;i<1200&&!p.done;i++){
+      advanceBallistic(p,1000/hz,box);
+      ms+=1000/hz;min=Math.min(min,p.y);
+      if(p.landed&&!first)first={t:ms,x:p.x,rise:y-min};
+      if(p.bounces!==previous){
+        const speed=Math.abs(p.vy);assert.ok(!previous||speed<lastBounce);
+        lastBounce=speed;previous=p.bounces;
+      }
+      if(p.squash>0)squash=true;
+      assert.ok(p.y<=0&&p.y>=box.minY);
+    }
+    assert.ok(p.done);assert.equal(p.y,0);assert.equal(p.vx,0);assert.equal(p.vy,0);
+    assert.equal(p.rot,0);assert.equal(p.squash,0);assert.ok(p.bounces<=6);
+    return {first,squash};
+  }
+  const cases=[[-200,0,0,667,0,0],[-200,0,1,267,0,0],[-200,0,-1,1500,0,179],
+    [-200,.8,0,667,298,0],[-50,.8,0,317,163,0]];
+  for(const [y,vx,vy,t,x,rise] of cases){
+    const {first,squash}=run(y,vx,vy);
+    assert.ok(Math.abs(first.t-t)<2,JSON.stringify(first));
+    assert.ok(Math.abs(first.x-x)<1,JSON.stringify(first));
+    assert.ok(Math.abs(first.rise-rise)<1.5,JSON.stringify(first));assert.ok(squash);
+    for(const hz of [30,120]){
+      const {first:other}=run(y,vx,vy,hz);
+      assert.ok(Math.abs(first.t-other.t)<=40,JSON.stringify({hz,first,other}));
+    }
+  }
+});
+
+test('big Clawd ballistic: walls, ceiling, raw motion and live support', () => {
+  const box={minX:-20,maxX:20,minY:-120,ground:[[-20,20]]};
+  let p=beginBallistic({x:19,y:-70},{x:1,y:0});
+  advanceBallistic(p,1000/60,box);assert.equal(p.x,20);assert.ok(p.vx<0);
+  p=beginBallistic({x:0,y:-119},{x:0,y:-1});
+  advanceBallistic(p,1000/60,box);assert.equal(p.y,-120);assert.ok(p.vy>0);
+  let sample={at:0,x:0,y:0,vx:0,vy:0};
+  sample=sampleThrow(sample,{at:16,x:16,y:0});
+  assert.equal(sample.vx,.55);
+  sample=sampleThrow(sample,{at:32,x:0,y:0});
+  assert.ok(sample.vx<0);assert.ok(dragTilt(sample.vx)>0);
+  assert.deepEqual(releaseThrow(sample,118),{x:0,y:0});
+  const seat={id:'wizard',x:0,y:-25};
+  let active=true,crossings=0;
+  const contact=(x,from,to)=>active&&from<=seat.y&&to>=seat.y&&(crossings++,seat);
+  p=beginBallistic({x:0,y:-90},{x:0,y:0});
+  while(!p.landed)advanceBallistic(p,1000/60,box,contact);
+  assert.equal(p.y,seat.y);assert.ok(p.bounces>0);assert.equal(p.done,false);
+  active=false; // the small Clawd is picked up during the bounce
+  for(let i=0;i<400&&!p.done;i++)advanceBallistic(p,1000/60,box,contact);
+  assert.equal(p.y,0);assert.equal(p.seat,null);assert.equal(crossings,1);
+  active=true;p=beginBallistic({x:0,y:-90},{x:0,y:0});
+  for(let i=0;i<400&&!p.done;i++)advanceBallistic(p,1000/60,box,contact);
+  assert.equal(p.done,true);assert.equal(p.seat,seat);assert.equal(p.y,-25);
+});
+
+
+test('big Clawd gesture lease: regrab, quiet release, cancel, support loss, resize and land before anger', () => {
+  let t=0,next=1,capture=null,clip='',clipTimer=0,off=false,width=700,support=false,finishId=null;
+  const frames=new Map(),timers=new Map(),handlers=new Map(),attrs=new Set(),properties=new Map(),clips=[];
+  const style={setProperty:(k,v)=>properties.set(k,v),removeProperty:k=>properties.delete(k)};
+  const rig={style:{transform:'',removeProperty(){this.transform='';}}};
+  const button={style,querySelector:()=>rig,setAttribute:k=>attrs.add(k),removeAttribute:k=>attrs.delete(k),
+    toggleAttribute(k,v){v?attrs.add(k):attrs.delete(k);},setPointerCapture:id=>capture=id,
+    hasPointerCapture:id=>capture===id,releasePointerCapture:()=>capture=null};
+  const form={},win={performance:{now:()=>t},visualViewport:{},ResizeObserver:class{observe(){}disconnect(){}},
+    requestAnimationFrame(fn){const id=next++;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),
+    setTimeout(fn,ms){const id=next++;timers.set(id,{at:t+ms,fn});return id;},clearTimeout:id=>timers.delete(id)};
+  const listen=(el,event,fn)=>{if(el===button)handlers.set(event,fn);};
+  const play=(name,ms=0,end=()=>play(''))=>{
+    if(name!==clip){clips.push([t,name]);clip=name;}
+    timers.delete(clipTimer);if(ms)clipTimer=win.setTimeout(end,ms);
+  };
+  const resume=()=>play('');
+  function advance(ms){
+    const end=t+ms;
+    while(t<end-1e-6){
+      t=Math.min(end,t+1000/60);
+      for(const [id,info] of [...timers])if(info.at<=t&&timers.delete(id))info.fn();
+      for(const [id,fn] of [...frames])if(frames.delete(id))fn(t);
+    }
+  }
+  const point=()=>({x:parseFloat(properties.get('--cwn-clawd-x'))||0,y:parseFloat(properties.get('--cwn-clawd-y'))||0});
+  function send(type,x,y){handlers.get(type)({pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y,timeStamp:t});}
+  const rect=(left,top,w,h)=>({left,top,right:left+w,bottom:top+h,width:w,height:h});
+  const seat={id:'wizard',x:0,y:-40};
+  const api=installClawdPointer({button,form,win,listen,play,resume,isMotionOff:()=>off,prepare(){},
+    measure:p=>({body:rect(100+p.x,500+p.y,42,34),frame:rect(0,0,width,550),
+      form:rect(20,534,width-40,80),viewport:rect(0,0,width,620),header:rect(0,0,width,40)}),
+    ride:{capture(){},move(){},start(){},riders:()=>0,contact:(x,from,to)=>support&&Math.abs(x)<=16&&from<=seat.y&&to>=seat.y?seat:null,
+      finish(x,y,id){finishId=id;}}});
+  function lift(x=0){send('pointerdown',200,500);advance(16);send('pointermove',200+x,300);advance(100);}
+  lift();send('pointerup',200,300);advance(200);
+  const mid=point();assert.ok(mid.y<0);assert.equal(clip,'fly');
+  send('pointerdown',200,300);advance(100);assert.deepEqual(point(),mid);
+  send('pointerup',200,300);advance(3000);
+  assert.equal(point().y,0);assert.equal(point().x,0);assert.equal(frames.size,0);
+  assert.equal(clips.filter(([,c])=>c==='land').length,1);
+  assert.equal(rig.style.transform,'');
+  lift();send('pointercancel',200,300);advance(3000);
+  assert.equal(point().y,0);assert.equal(frames.size,0);
+  // Support is live and its removal after parking starts another fall.
+  support=true;lift();send('pointerup',200,300);advance(3500);
+  assert.equal(finishId,'wizard');assert.equal(point().y,-40);
+  support=false;api.supportLost();advance(2500);
+  assert.equal(finishId,null);assert.equal(point().y,0);
+  // Re-frame while flying, then reduced motion cancels all remaining work.
+  lift();send('pointerup',200,300);advance(100);width=210;api.reframe();advance(35);
+  assert.ok(point().y<0);off=true;api.reduce();assert.equal(point().y,0);assert.equal(frames.size,0);
+  off=false;width=700;
+  // Pet is not a throw, and its timeout is cancelled on a new press.
+  send('pointerdown',200,500);advance(700);assert.equal(clip,'pet');send('pointerup',200,500);advance(2500);
+  advance(16000); // Isolate the next three throws from earlier intentional drops.
+  for(let i=0;i<3;i++){
+    send('pointerdown',200,500);advance(16);send('pointermove',250,300);advance(16);send('pointermove',270,300);
+    send('pointerup',270,300);
+    let landed;for(let j=0;j<300&&api.busy();j++)advance(16);
+    assert.equal(point().y,0);assert.equal(clip,'land');landed=t;
+    advance(800);assert.equal(clip,'land');
+    advance(100);
+    if(i===2){
+      assert.ok(clip==='stomp'||clip==='stompSlap');
+      const anger=clips.at(-1);assert.ok(anger[0]-landed>=800);
+    }
+    advance(900);
+  }
+  advance(16000);
+  const hover=x=>handlers.get('pointermove')({pointerType:'mouse',buttons:0,clientX:x,clientY:20});
+  for(const x of [200,210,198,210,198]){hover(x);advance(100);}
+  assert.equal(clip,'pet');advance(2300);
+  // Five rapid pokes build the shared irritability, then locked pet/drag is ignored.
+  for(let i=0;i<5;i++){send('pointerdown',200,500);send('pointerup',200,500);advance(80);}
+  assert.ok(clip==='sulk'||clip==='rage');const lockedClip=clip;
+  send('pointerdown',200,500);advance(50);send('pointermove',260,300);assert.equal(clip,lockedClip);
+  assert.equal(api.busy(),false);advance(3500);
+  assert.equal(frames.size,0);api.dispose();assert.equal(rig.style.transform,'');
+});
+
 test('clawd-pile: a released piece and the piece it was holding fall instead of jumping', () => {
   const setup = motion => {
     const { doc, win } = createFakeDom({ storage: createStorage() });
@@ -2034,7 +2226,7 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
     win.performance = { now: () => 0 };
     win.setTimeout = () => 1;
     win.clearTimeout = () => {};
-    const falls = [];
+    const falls = [], impacts = [];
     const create = doc.createElement.bind(doc);
     doc.createElement = tag => {
       const node = create(tag);
@@ -2044,6 +2236,10 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
         falls.push(flight);
         return flight;
       };
+      if(tag==='img')node.animate=(frames,options)=>{
+        const fx={frames,options,playState:'running',cancel(){this.playState='idle';}};
+        impacts.push(fx);return fx;
+      };
       return node;
     };
     const form = doc.createElement('form');
@@ -2051,10 +2247,10 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
     const pile = mountClawdPile({ doc, win, form, lane: createImmediateLane(), large: null, motion });
     const grip = id => [...form.querySelectorAll('.cwn-pile-piece')].find(n => n.dataset.clawdId === id).querySelector('button');
     const send = (id, type, x, y, timeStamp) => grip(id).dispatchEvent({ type, bubbles: false, button: 0, pointerId: 1, clientX: x, clientY: y, timeStamp });
-    return { win, pile, falls, send };
+    return { win, pile, falls, impacts, send, form };
   };
 
-  const { win, pile, falls, send } = setup(true);
+  const { win, pile, falls, impacts, send, form } = setup(true);
   // 默认布局里 wizard 坐在另外两只身上，两只都被拿走才会掉下来。
   send('cowboy', 'pointerdown', 500, 0);
   send('cowboy', 'pointermove', 300, -100);
@@ -2089,6 +2285,13 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
   assert.equal(flight.playState, 'idle', 'catching it stops the flight');
   send('cowboy', 'pointerup', 222, -40, 900);
   assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate]), [['cowboy', '0px -40px']], 'it falls again from where it was caught');
+  falls[0].onfinish();
+  assert.equal(impacts.at(-1).options.duration,320,'landing squash owns the costume artwork');
+  assert.equal(impacts.at(-1).frames[1].scale,'1.12 .86');
+  const cowboy=[...form.querySelectorAll('.cwn-pile-piece')].find(n=>n.dataset.clawdId==='cowboy');
+  assert.equal(cowboy.dataset.pose,'sit','landing recovers to an awake crouch');
+  send('cowboy','pointerdown',222,0,950);
+  assert.equal(impacts.at(-1).playState,'idle','a new grab cancels impact art');
   pile.dispose();
 
   const still = setup(false);
