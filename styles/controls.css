@@ -107,3 +107,10 @@ html[data-cwn] :is([data-cwn-world-editor],[data-cwn-group-manager],#left-nav-pa
 
 /* 键盘焦点：自己画的界面统一用一圈中性细环，不用系统强调色。整条都是低优先级，单独写过焦点样式的不受影响。 */
 :where(html[data-cwn]) :where(#cwn-rail,.cwn-header,.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.cwn-reading-pane,.cwn-quotes-pane,.cwn-preset-sidebar,.cwn-preset-top,.cwn-inline) button:focus-visible{outline:2px solid var(--cwn-muted);outline-offset:-1px}
+
+/* 酒馆自带窗口的关闭按钮不能换节点，用遮罩画成和 icons.close 一样的图标。 */
+html[data-cwn] #select_chat_popup #select_chat_cross::before,
+html[data-cwn] #floatingPrompt[data-c154-author-note] #ANClose::before{
+ content:"";display:block;width:20px;height:20px;background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='m5 5 14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;
+}
