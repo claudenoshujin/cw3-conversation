@@ -86,6 +86,8 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
      rhythm.reset();ambient.cancel();ambientClip=false;
      state=next;
      if(next)button.dataset.clawdClip=next;else delete button.dataset.clawdClip;
+     // 第一次做动作时才加载，不占首屏。
+     if(next&&active())load('reaction');
      idleBlink.update();
      if(/^(write|sitWrite)/.test(next))rhythm.slow();
    }
@@ -120,7 +122,6 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    pointer.reduce();
    if(!active()&&!pointer.busy())play('');
    else if(active()){
-     load('reaction');
      if(!halloween()){slumped=false;if(writing.startsWith('writeSend'))writing='write';}
      if(!pointer.busy())resume();
    }
