@@ -93,6 +93,8 @@ html[data-cwn] .drawer-content.openDrawer{z-index:30}
 /* Interaction/surface corrections from the first paired capture. */
 html[data-cwn] #top-settings-holder{z-index:35!important;pointer-events:none!important;}
 html[data-cwn] #top-settings-holder>.drawer>.drawer-toggle{visibility:hidden!important;pointer-events:none!important;}
+/* 菜单清理类脚本会隐藏原生入口，页面在入口里面；从侧栏打开时仍要显示。 */
+html[data-cwn] #top-settings-holder>.drawer:has(>.drawer-content.openDrawer){display:flex!important}
 /* 酒馆图标带 transition:all，隐藏也会走过渡，刷新后的第一帧会露出残影。 */
 html[data-cwn] #top-settings-holder>.drawer>.drawer-toggle>.drawer-icon{transition:none;}
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer{pointer-events:auto!important;visibility:visible!important;}
@@ -189,6 +191,8 @@ html[data-cwn] #chat>.mes[data-cwn-actions] .mes_copy{order:2}
 html[data-cwn] #chat>.mes[data-cwn-actions] .mes_narrate{order:3}
 html[data-cwn] #chat>.mes[data-cwn-actions] .mes_edit{order:4}
 html[data-cwn] #chat>.mes[data-cwn-actions] .cwn-row-roll{order:5}
+/* 删除、分支等操作只在这个菜单里；菜单清理类脚本见原生项目都藏了会把入口也藏掉，所以强制显示。 */
+html[data-cwn] #chat>.mes .extraMesButtonsHint{display:inline-flex!important}
 html[data-cwn] #chat>.mes[data-cwn-actions] .extraMesButtonsHint{order:6}
 .cwn-row-variants{display:flex;align-items:center;gap:1px;order:1}
 .cwn-row-variants[hidden]{display:none!important}
