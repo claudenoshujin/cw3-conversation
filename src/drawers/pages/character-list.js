@@ -1,5 +1,5 @@
 export function mountCharacterList(kit,{openCharacter,openGroup,showCurrentCharacter}){
- const {$,many,doc,win,panel,head,phone,root,port,reset,registerCleanup,trackLocal,native,heading,borrow,el,simpleAction,more,D,btn,defer,watch,glyph,on,section}=kit;
+ const {$,many,doc,win,panel,head,phone,root,port,reset,registerCleanup,native,heading,borrow,el,simpleAction,more,D,btn,defer,watch,glyph,on,section}=kit;
 
  // Keep the actual right-menu forms in their original DOM and run ST's
  // create-mode transition. Native upload, validation, save and back stay live.
@@ -93,20 +93,17 @@ export function mountCharacterList(kit,{openCharacter,openGroup,showCurrentChara
    const rows=many(list,':scope > :is(.character_select,.group_select)');
    updateCount(rows.length);
    for(const r of rows){
-    if(r.querySelector('.r6charactions'))continue;
     const n=r.querySelector('.ch_name');n.title=n.textContent.trim();
     const gid=r.dataset.grid;
     // SillyTavern 1.18 flashes a newly created group using its legacy [grid] selector.
     if(gid)r.setAttribute('grid',gid);
-    const b=gid?more(r,'群聊操作',[['管理成员',()=>openGroup(gid),'users']]):more(r,'角色操作',[['查看角色卡',()=>openCharacter(Number(r.dataset.chid)),'card']]);
-    b.classList.add('r6charactions');b.setAttribute('aria-label',n.textContent.trim()+'，更多操作');trackLocal(b);
    }
   };
   decorate();watch(list,decorate);
   watch(pagination,syncCount,{childList:true,subtree:true});
   syncFilters();watch(tags,syncFilters,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
   on(search,'input',()=>defer(syncCount,200));
-  on(list,'click',e=>{if(list.classList.contains('bulk_select')||e.target.closest('.r6charactions'))return;const group=e.target.closest('.group_select[data-grid]');if(group){e.preventDefault();e.stopPropagation();openGroup(group.dataset.grid);return}const character=e.target.closest('.character_select[data-chid]');if(character){e.preventDefault();e.stopPropagation();openCharacter(Number(character.dataset.chid))}},{capture:true});
+  on(list,'click',e=>{if(list.classList.contains('bulk_select'))return;const group=e.target.closest('.group_select[data-grid]');if(group){e.preventDefault();e.stopPropagation();openGroup(group.dataset.grid);return}const character=e.target.closest('.character_select[data-chid]');if(character){e.preventDefault();e.stopPropagation();openCharacter(Number(character.dataset.chid))}},{capture:true});
  }
 
  render();

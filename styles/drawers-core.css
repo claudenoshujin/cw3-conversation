@@ -261,7 +261,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  #rm_print_characters_block{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cwn-sp-md)!important;margin:0!important;padding:1px 0!important;height:auto!important;overflow:visible!important;align-content:start!important;width:100%!important}
  #rm_print_characters_block.solo{grid-template-columns:minmax(0,1fr)}
  #rm_print_characters_block>:is(.character_select,.group_select),#user_avatar_block .avatar-container{
-   display:grid!important;grid-template-columns:42px minmax(0,1fr) var(--cwn-ctl)!important;grid-template-rows:auto!important;align-items:center!important;column-gap:var(--cwn-sp-md)!important;min-width:0!important;max-width:100%!important;width:100%!important;padding:var(--cwn-sp-lg) var(--cwn-sp-md) var(--cwn-sp-lg) var(--cwn-sp-lg)!important;margin:0!important;height:auto!important;min-height:var(--cwn-row)!important;border:1px solid var(--edge)!important;border-radius:var(--cwn-r-md)!important;background:var(--r6base)!important;color:var(--r6ink)!important;box-shadow:none!important;overflow:hidden!important
+   display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;grid-template-rows:auto!important;align-items:center!important;column-gap:var(--cwn-sp-md)!important;min-width:0!important;max-width:100%!important;width:100%!important;padding:var(--cwn-sp-lg)!important;margin:0!important;height:auto!important;min-height:var(--cwn-row)!important;border:1px solid var(--edge)!important;border-radius:var(--cwn-r-md)!important;background:var(--r6base)!important;color:var(--r6ink)!important;box-shadow:none!important;overflow:hidden!important
  }
  :is(#rm_print_characters_block,#user_avatar_block) :is(.avatar,.group_avatar){grid-area:1/1;display:block;position:relative;inset:auto;width:42px!important;height:42px!important;border-radius:50%!important;overflow:hidden;box-shadow:none!important;margin:0!important}
  :is(#rm_print_characters_block,#user_avatar_block) .avatar img{object-fit:cover;width:100%!important;height:100%!important}
@@ -270,9 +270,9 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  :is(#rm_print_characters_block,#user_avatar_block) .ch_name{font-size:var(--cwn-fs-md)!important;font-weight:500!important;color:var(--r6ink)!important}
  :is(#rm_print_characters_block,#user_avatar_block) .ch_description{font-size:var(--cwn-fs-sm)!important;color:var(--muted)!important;height:18px!important;line-height:18px!important}
  :is(#rm_print_characters_block,#user_avatar_block) :is(.tags_inline,.avatar_container_states,.buttons_block,.group_select_counter,.ch_additional_info,.character_version){display:none!important}
- #rm_print_characters_block .r6charactions{grid-area:1/3;align-self:center;justify-self:center;width:var(--cwn-ctl);height:var(--cwn-ctl);position:static}
  #user_avatar_block{display:grid!important;gap:var(--cwn-sp-sm);padding-inline:0;margin:0!important;min-width:0;width:100%;max-width:100%;overflow:visible}
- #user_avatar_block .avatar-container{padding-block:var(--cwn-sp-md)!important}
+ /* 第三列放当前角色的“✓”。 */
+ #user_avatar_block .avatar-container{grid-template-columns:42px minmax(0,1fr) var(--cwn-ctl)!important;padding:var(--cwn-sp-md) var(--cwn-sp-md) var(--cwn-sp-md) var(--cwn-sp-lg)!important}
  #user_avatar_block .avatar-container.selected:after{content:'✓';color:var(--r6accent);justify-self:center}
  .r6persona-head{margin-bottom:var(--cwn-sp-lg);gap:var(--cwn-sp-md)}
  .r6persona :is(.r6persona-head,.r6current) img{width:57px;height:57px;border-radius:50%;object-fit:cover}
@@ -372,7 +372,7 @@ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDr
  .r6-characters .r6worldtitle{margin-block:var(--cwn-sp-md)}
  .r6-characters .r6worldtitle h3{font:500 var(--cwn-fs-sm)/18px var(--cwn-sans);color:var(--muted)}
  #rm_print_characters_block{grid-template-columns:minmax(0,1fr)!important;gap:var(--cwn-sp-sm)!important}
- #rm_print_characters_block>:is(.character_select,.group_select){grid-template-columns:38px minmax(0,1fr) var(--cwn-ctl)!important;padding:var(--cwn-sp-md)!important}
+ #rm_print_characters_block>:is(.character_select,.group_select){grid-template-columns:38px minmax(0,1fr)!important;padding:var(--cwn-sp-md)!important}
  .r6persona .r6search #persona_sort_order{max-width:30%!important}
  .r6-persona:not(.editing) .r6persona>.r6col:last-child,.r6-persona.editing .r6persona>.r6col:first-child,.r6-persona:not(.editing) .r6persona-head,.r6-persona:not(.editing) .r6person-desc,.r6-persona:not(.editing) .r6persona-options>.r6sect:first-child,.r6-persona.editing .r6persona-options>.r6sect:last-child{display:none!important}
  .r6-persona:not(.editing) .r6persona>.r6col:last-child:has(.r6persona-options){display:contents!important}

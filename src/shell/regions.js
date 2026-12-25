@@ -6,6 +6,7 @@ import { mountRail } from './rail.js';
 import { mountCompactMenus } from './compact-menus.js';
 import { mountSelectMenu } from './select-menu.js';
 import { mountSuggestList } from './suggest-list.js';
+import { mountDeleteConfirm } from './delete-confirm.js';
 import { mountOutsideClose } from './outside-close.js';
 import { mountWelcome } from './welcome.js';
 import { mountQuickPeople } from './quick-people.js';
@@ -138,6 +139,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   mountSelectMenu({ doc, signal });
   mountSuggestList({ doc, signal });
   mountOutsideClose({ doc, win, signal });
+  mountDeleteConfirm({ doc, win, signal });
 
   kit = attachCapabilities({
     doc, win, root, rail: rail.rail, chat, persona: rail.persona,
