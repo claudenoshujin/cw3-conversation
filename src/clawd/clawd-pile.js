@@ -168,7 +168,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
          const dist=Math.min(76,baseDist+idx*10);
          let target=clamp(oldX+dir*dist,size);
          if(Math.abs(target-oldX)<30){dir=-dir;target=clamp(oldX+dir*dist,size);}
-         dropPile(state,id,besideFloor(target),0,size,{big:bx});
+         dropPile(state,id,target,0,size,{big:bx});
          specs.set(id,{kind:'knock',dir,delay:0,hopHeight:Math.round(26+clampNum(speedMag/1.4,0,1)*18)});
        });
        customized=true;save();
@@ -230,26 +230,6 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  function queuePaint(){lane.request('pile-paint',()=>{if(!signal.aborted)all();});}
  function save(){if(!state||!size)return;try{win.localStorage.setItem(key,JSON.stringify(savePile(state,size)));}catch{}}
  // Measure once per layout change, never during an idle animation step.
- const floorButtons=[...(form.parentElement?.querySelectorAll('.cwn-floor-nav button')??[])];
- let floor=null;
- function measureFloor(area){
-   floor=null;
-   if(doc.documentElement.dataset.cwnMode!=='mobile')return;
-   for(const b of floorButtons){
-     const r=b.getBoundingClientRect();
-     if(!r.width||!r.height||r.bottom<=area.top-36||r.top>=area.top)continue;
-     const left=r.left-area.left-44,right=r.right-area.left;
-     floor=floor?{left:Math.min(floor.left,left),right:Math.max(floor.right,right)}:{left,right};
-   }
- }
- function besideFloor(x){
-   if(!floor||x<=floor.left||x>=floor.right)return x;
-   const a=clamp(Math.floor(floor.left/2)*2,size),b=clamp(Math.ceil(floor.right/2)*2,size);
-   if(a>floor.left)return b;
-   if(b<floor.right)return a;
-   return x-a<b-x?a:b;
- }
-
  function geometry(){
    if(suspended||signal.aborted||!root.isConnected)return;
    const area=root.getBoundingClientRect(),w=Math.round(area.width);
@@ -261,8 +241,6 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      if(!state)customized=Boolean(saved);
      size=w;state=saved?loadPile(saved,w):home(w);
    }
-   measureFloor(area);
-   if(floor&&!drag)for(const id of ids)if(!rides(id))state[id].x=besideFloor(state[id].x);
    qrRects=[...form.querySelectorAll('#qr--bar .qr--button,#qr--popoutTrigger,#quick-reply-rocket-button')]
      .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({left:r.left-area.left,top:r.top-area.top,right:r.right-area.left,bottom:r.bottom-area.top}));
    bigRect=large?.isConnected?(()=>{const b=large.getBoundingClientRect();return {l:b.left-area.left-largeX,r:b.right-area.left-largeX};})():null;
@@ -543,7 +521,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      let target=null,dir=prefDir;
      for(const d of [prefDir,-prefDir]){
        for(let dist=want;dist>=48;dist-=6){
-         const cand=besideFloor(clamp(oldX+d*dist,size));
+         const cand=clamp(oldX+d*dist,size);
          if(Math.abs(cand-oldX)>=44&&!occupied(id,cand,oldX)){target=cand;dir=d;break;}
        }
        if(target!==null)break;
@@ -656,7 +634,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
            const reboundDist=Math.round(42+clampNum((bonkHit.speed-.45)/1.1,0,1)*18);
            let reboundX=clamp(bonkHit.x-bonkHit.dir*reboundDist,size);
            if(Math.abs(reboundX-big)<40)reboundX=clamp(big+bonkHit.dir*(40+reboundDist),size);
-           dropPile(state,id,besideFloor(reboundX),0,size,{big});
+           dropPile(state,id,reboundX,0,size,{big});
            plans.set(id,{kind:'bonk',sim,hit:bonkHit});
            bonkPayload={dir:bonkHit.dir,speed:round(bonkHit.speed),by:id};
          }else{
@@ -689,20 +667,20 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
                const dist=Math.min(72,baseDist+idx*12);
                let target=clamp(oldX+dir*dist,size);
                if(Math.abs(target-oldX)<30){dir=-dir;target=clamp(oldX+dir*dist,size);}
-               dropPile(state,v,besideFloor(target),0,size,{big:floorBig,absent:id});
+               dropPile(state,v,target,0,size,{big:floorBig,absent:id});
                plans.set(v,{kind:'knock',dir,delay:impactAt,hopHeight:Math.round(24+clampNum(impSpeed/1.4,0,1)*16)});
                glanced.push(v);victimSparks.push([v,impactAt]);
              });
-             dropPile(state,id,besideFloor(landX),0,size,{big:floorBig});
+             dropPile(state,id,landX,0,size,{big:floorBig});
              plans.set(id,{speed,bounce:true,sim});
            }else{
-             dropPile(state,id,besideFloor(landX),hand.y,size,{big});
+             dropPile(state,id,landX,hand.y,size,{big});
              plans.set(id,{speed,bounce:true,sim});
            }
          }
        }else{
          const landX=isThrown?clamp(sim.end,size):clamp(ballistics({x:hand.x,y:-hand.y},speed,-ceiling()).x,size);
-         dropPile(state,id,besideFloor(landX),hand.y,size,{big});
+         dropPile(state,id,landX,hand.y,size,{big});
          plans.set(id,{speed,bounce:isThrown,sim});
        }
      }
@@ -738,7 +716,6 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    if(qr){ro.observe(qr);qrWatch.observe(qr,{childList:true,subtree:true});}
    queueGeometry();
  });
- for(const b of floorButtons)ro.observe(b);
  ro.observe(root);qr=form.querySelector('#qr--bar');
  if(qr){ro.observe(qr);qrWatch.observe(qr,{childList:true,subtree:true});}
  outer.observe(form,{childList:true});
@@ -746,7 +723,6 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  on(win.visualViewport,['resize','scroll'],queueGeometry,{passive:true});
 
  function occupied(id,x,from=x){
-   if(floor&&x>floor.left&&x<floor.right)return "floor";
    return ids.find(other=>other!==id&&!state[other].on.length&&Math.abs(state[other].x-x)<36&&Math.abs(state[other].x-x)<=Math.abs(state[other].x-from))
      ??(bigRect&&!largeStart&&x+32>bigRect.l+largeX&&x<bigRect.r+largeX&&Math.abs(x+16-(bigRect.l+bigRect.r)/2-largeX)<=Math.abs(from+16-(bigRect.l+bigRect.r)/2-largeX)?'big':null);
  }

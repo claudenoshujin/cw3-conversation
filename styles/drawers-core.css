@@ -520,7 +520,6 @@ html[data-cwn-mode=mobile] #cwn-rail .cwn-nav{min-height:60px;max-height:calc(10
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recents{min-height:60px;display:flex;flex-direction:column;overflow:hidden}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recents .cwn-recent-filter{flex:none}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-recents .cwn-recent-items{overflow-y:auto;min-height:0;flex:1}
-html[data-cwn-mode=mobile] #sheld .cwn-floor-nav{right:12px;bottom:auto;top:-89px}
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters] #rm_print_characters_pagination :is(#charListGridToggle,#bulkEditButton,#bulkSelectedCount,.J-paginationjs-nav){display:none!important}
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters] #rm_print_characters_pagination{width:auto!important;padding:0!important;flex:none!important}
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters] .r6worldtitle{flex-wrap:wrap}

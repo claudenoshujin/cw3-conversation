@@ -211,12 +211,6 @@ html[data-cwn][data-cwn-mode=mobile] .cwn-header>.cwn-toggle,
 html[data-cwn][data-cwn-mode=mobile] .cwn-header>.cwn-temp{
  min-width:var(--cwn-ctl);min-height:var(--cwn-ctl)!important;justify-content:center;
 }
-/* Keep floor actions above roaming companions, leaving gaps available for dragging. */
-html[data-cwn][data-c90][data-cwn-mode=mobile] body #sheld:not([data-cwn-welcome]) .cwn-floor-nav{
- position:relative;inset:auto;pointer-events:none;z-index:8;
- &>button:not([hidden]){pointer-events:auto;background:var(--cwn-bg)}
- &>button:hover{background:var(--cwn-hover)}
-}
 html[data-cwn] #sheld #send_form #rightSendForm>#quick-reply-rocket-button{
  color:var(--cwn-ink)!important;background-color:var(--cwn-quote);border-radius:50%;
 }

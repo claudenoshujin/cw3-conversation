@@ -76,31 +76,31 @@ html[data-cwn][data-c90][data-cwn-mode] {
     & #form_sheld{padding-inline:var(--r90-gutter)!important;padding-bottom:max(7px,env(safe-area-inset-bottom))!important}
     & #send_form{max-width:var(--cwn-col)!important;margin-inline:auto!important}
     & #send_textarea{font-family:var(--r90-ui)}
-    & .cwn-floor-nav{display:flex;align-items:center;justify-content:center;width:100%;height:var(--cwn-ctl);gap:var(--cwn-sp-xs);
-      &>button:not([hidden]){position:static;display:inline-flex;align-items:center;justify-content:center;gap:var(--cwn-sp-xs);margin:0;padding:0 var(--cwn-sp-sm);width:max-content;height:var(--cwn-ctl-sm);color:var(--r90-muted,var(--cwn-muted));border:0;border-radius:var(--cwn-r-sm);background:none;box-shadow:none;font:400 var(--cwn-fs-xs)/1.2 var(--r90-ui)}
-      &>button:hover{background:var(--cwn-hover)}
+    /* 竖排悬浮在对话右侧。最下面一格固定留给“回到底部”，它出现时另外两个不会跳动。 */
+    & .cwn-floor-nav{--nav-size:var(--cwn-ctl-sm);--nav-gap:var(--cwn-sp-xs);--nav-lift:var(--cwn-sp-md);
+      position:absolute;inset:auto var(--cwn-sp-xs) calc(100% + var(--nav-lift) + var(--nav-size) + var(--nav-gap)) auto;z-index:8;
+      display:flex;flex-direction:column;gap:var(--nav-gap);width:var(--nav-size);height:auto;
+      &>button:not([hidden]){position:relative;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0;width:var(--nav-size);min-width:0;height:var(--nav-size);color:var(--r90-muted,var(--cwn-muted));border:1px solid var(--cwn-line);border-radius:50%;background:var(--cwn-card);box-shadow:none;font-size:0}
+      &>button:hover{background:var(--cwn-hover);color:var(--cwn-ink)}
       &>button .cwn-svg{width:14px;height:14px;display:grid;place-items:center}
       &>button svg{width:14px;height:14px;display:block;flex:none}
-      &>.cwn-bottom-jump::after{content:'回到底部'}
-      &>.cwn-floor-previous:not([hidden]){min-width:29px}
+      &>.cwn-bottom-jump:not([hidden]){position:absolute;top:calc(100% + var(--nav-gap));left:0}
     }
-
  }
  &[data-cwn-mode=mobile] body .cwn-header:not([data-cwn-welcome-head])>.cwn-title{font-size:var(--cwn-fs-md)}
  /* 两侧留白至少放得下右边的悬浮按钮，窄窗口里也不压正文。 */
  &[data-cwn-mode=desktop] {--cwn-rail-width:260px;--r90-gutter:calc(var(--cwn-ctl-sm) + 2*var(--cwn-sp-xs))}
  &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome]) #form_sheld{
    padding-bottom:calc(var(--cwn-ctl-sm) + 2*var(--cwn-sp-sm))!important; /* 这一行放“+”和“≡” */
-   /* 竖排悬浮在对话右侧的空白里。最下面一格固定留给“回到底部”，它出现时另外两个不会跳动。 */
-   & .cwn-floor-nav{position:absolute;inset:auto var(--cwn-sp-xs) calc(100% + var(--cwn-sp-md) + var(--cwn-ctl-sm) + var(--cwn-sp-xs)) auto;flex-direction:column;width:var(--cwn-ctl-sm);height:auto;
-     &>button:not([hidden]){width:var(--cwn-ctl-sm);min-width:0;padding:0;font-size:0;border:1px solid var(--cwn-line);border-radius:50%;background:var(--cwn-card)}
-     &>button:hover{background:var(--cwn-hover);color:var(--cwn-ink)}
-     &>.cwn-bottom-jump:not([hidden]){position:absolute;top:calc(100% + var(--cwn-sp-xs));left:0;
-       &::after{content:none}
-     }
-   }
  }
  &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome])>#chat{padding-bottom:40px!important}
+ /* 手机右侧空白窄，按钮收小贴边，点按范围另外撑大；整列抬高，让开小 Clawd 和最后一条消息的翻页箭头。 */
+ &[data-cwn-mode=mobile] body #sheld:not([data-cwn-welcome]){
+   &>#chat{padding-bottom:48px!important}
+   & .cwn-floor-nav{--nav-size:28px;--nav-gap:var(--cwn-sp-sm);--nav-lift:56px;right:2px;
+     &>button::before{content:"";position:absolute;inset:-4px -2px -4px -8px}
+   }
+ }
  &[data-cwn-font=system] #sheld #chat>.mes[is_system=false]:not(:has(.edit_textarea))>.mes_block>.mes_text{
     &>p[data-c90-voice]{font-family:var(--r90-ui)!important}
  }
