@@ -89,8 +89,10 @@ html[data-cwn][data-c87-image] #sheld{
 }
 html[data-cwn][data-c87-image] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.mes_text{
  background:var(--c87-glass-bubble)!important;border:1px solid var(--c87-glass-line)!important;
- backdrop-filter:var(--c87-item-blur,blur(16px) saturate(1.25))!important;-webkit-backdrop-filter:var(--c87-item-blur,blur(16px) saturate(1.25))!important;
  box-shadow:0 2px 12px rgb(0 0 0 / .08);
+}
+html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.mes_text{
+ backdrop-filter:var(--c87-item-blur,blur(16px) saturate(1.25))!important;-webkit-backdrop-filter:var(--c87-item-blur,blur(16px) saturate(1.25))!important;
 }
 html[data-cwn][data-c87-image] #sheld #chat>.mes :is(.timestamp,.mes_reasoning_header,.mes_reasoning_header_title,.cwn-row-count){
  color:var(--c87-glass-muted)!important;
@@ -155,7 +157,7 @@ html[data-cwn][data-c87-image] #cwn-rail :is(.cwn-history,.cwn-recent-group,.cwn
 html[data-cwn][data-c87-image] .cwn-preset-backdrop{background:rgb(0 0 0 / .32)}
 html[data-cwn][data-c87-image] body>.cwn-preset-sidebar{
  background:var(--c87-glass-rail)!important;
- backdrop-filter:blur(28px) saturate(1.35)!important;-webkit-backdrop-filter:blur(28px) saturate(1.35)!important;
+ backdrop-filter:blur(18px) saturate(1.3)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;
  border-right-color:var(--c87-glass-line)!important;
  box-shadow:inset 0 1px 0 var(--c87-glass-highlight);
 }
@@ -166,7 +168,7 @@ html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[d
 html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live],
 html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset.openDrawer{
  background:var(--c87-glass-sheet)!important;
- backdrop-filter:blur(28px) saturate(1.35)!important;-webkit-backdrop-filter:blur(28px) saturate(1.35)!important;
+ backdrop-filter:blur(18px) saturate(1.3)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;
  border-color:var(--c87-glass-line)!important;
  box-shadow:var(--c87-glass-shadow),inset 0 1px 0 var(--c87-glass-highlight)!important;
 }

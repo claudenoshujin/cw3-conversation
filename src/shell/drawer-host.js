@@ -20,7 +20,10 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   function clearExtra() {
     extraWatch?.disconnect(); extraWatch = null;
     extraClose?.remove(); extraClose = null;
-    if (!panelKey) holder.removeAttribute('data-cwn-native-open');
+    if (!panelKey) {
+      holder.removeAttribute('data-cwn-native-open');
+      root.removeAttribute('data-cwn-native-open');
+    }
   }
 
   function addClose(panel, label, action) {
@@ -118,6 +121,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
       const open = panel.classList.contains('openDrawer');
       panelKey = open ? key : null;
       holder.toggleAttribute('data-cwn-native-open', open);
+      root.toggleAttribute('data-cwn-native-open', open);
       onPanelChange(panelKey);
       if (open && !releasePanel) {
         releasePanel = dressPanel(panel, key, initialPlugin, from);
@@ -143,7 +147,9 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
     if (panel) {
       const reflectExtra = () => {
         const open = panel.classList.contains('openDrawer');
-        holder.toggleAttribute('data-cwn-native-open', open || !!panelKey);
+        const active = open || !!panelKey;
+        holder.toggleAttribute('data-cwn-native-open', active);
+        root.toggleAttribute('data-cwn-native-open', active);
         if (!open) clearExtra();
         else extraClose ??= addClose(panel, '关闭当前扩展面板', () => toggle.click());
       };
@@ -160,6 +166,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
     releasePanel?.();
     clearExtra();
     holder.removeAttribute('data-cwn-native-open');
+    root.removeAttribute('data-cwn-native-open');
   }
 
   return { go, openExtra, currentKey: () => panelKey, dispose };

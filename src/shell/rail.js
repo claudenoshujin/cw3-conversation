@@ -179,6 +179,7 @@ export function mountRail({
     const mobile = root.dataset.cwnMode === 'mobile';
     // Keep the desktop partition contract. Mobile only shifts the two visible siblings.
     root.toggleAttribute('data-cwn-rail', open && !mobile);
+    root.toggleAttribute('data-cwn-rail-mobile', open && mobile);
     header.toggleAttribute('data-cwn-rail-shift', open && mobile);
     chatShell.toggleAttribute('data-cwn-rail-shift', open && mobile);
     veil.hidden = !(open && mobile);
@@ -222,6 +223,7 @@ export function mountRail({
       recent.dispose();
       port.closeArchiveHint();
       chatShell.removeAttribute('data-cwn-rail-shift');
+      root.removeAttribute('data-cwn-rail-mobile');
       rail.remove();
       veil.remove();
     },

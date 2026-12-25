@@ -206,6 +206,8 @@ html[data-cwn] .r6-extensions .c153-group h3.r6label{gap:var(--cwn-sp-sm);}
 html[data-cwn] .r6-extensions .c153-group .c153-count{font-size:var(--cwn-fs-xs);font-weight:400;color:var(--muted);}
 html[data-cwn] .r6-extensions .r6app .c153-identity{align-self:stretch;}
 html[data-cwn] .r6-extensions .r6app .c153-identity>span{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+/* 扩展行已整行可点，去掉文字按钮悬停时的局部灰底块。 */
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .r6app .r6apptitle:hover{background:none!important;}
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .r6app{cursor:pointer;gap:var(--cwn-sp-xs);padding:var(--cwn-sp-sm) var(--cwn-sp-sm) var(--cwn-sp-sm) var(--cwn-sp-lg);}
 html[data-cwn] .r6-extensions .c153-detail .c153-detail-header{display:grid;align-items:center;gap:var(--cwn-sp-sm);min-width:0;}
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading{min-width:0;flex-wrap:wrap;}

@@ -521,7 +521,7 @@ html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-
  & .pref-titles{display:none}
  & .pref-grid{grid-template-columns:minmax(0,1fr);gap:var(--cwn-sp-xl);margin-top:var(--cwn-sp-lg)}
  & .r6prefsel:has(+.pref-heading){border:0;padding-bottom:var(--cwn-sp-sm)}
- & .r6heading.pref-heading{display:block!important;padding:0;border:0}
+ & .r6heading.pref-heading{display:block!important;margin-top:calc(-1*var(--cwn-sp-sm));padding:var(--cwn-sp-sm) 0 0;border:0}
  & .pref-heading .c129-pref-search{width:100%;margin-bottom:0}
  & .pref-group>.r6card{padding-inline:var(--cwn-sp-lg)}
  & .c192-color-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

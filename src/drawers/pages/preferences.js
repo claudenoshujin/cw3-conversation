@@ -1,14 +1,69 @@
 import {COLOR_LIST,colorOK} from '../../core/prefs.js';
 import {slideMark} from '../../core/motion.js';
 
+const PAGES=['外观','界面','Clawd','消息','聊天','角色','高级','账户和语言'];
+// 酒馆原生设置放在哪：[页, 列, 卡片标题, 控件 id, 卡片样式]。同一页按这里的顺序从上往下排。
+// 没写进来的原生项（酒馆或扩展新增的）自动归到“高级 → 其他”，避免漏掉。
+const GROUP='pref-group',SLIDERS='pref-group pref-layout',STOCK='c113-stock-prefs';
+const NATIVE_CARDS=[
+ ['界面',0,'尺寸','chat_width_slider font_scale',SLIDERS],
+ ['界面',0,'通知与声音','toastr_position play_message_sound play_sound_unfocused',GROUP],
+ ['界面',1,'动效与模糊','reduced_motion fast_ui_mode noShadowsmode background_thumbnails_animation blur_strength shadow_width',SLIDERS],
+ ['界面',1,'面板与滑块','movingUImode MovingUI-presets-block enableZenSliders enableLabMode',STOCK],
+ ['消息',0,'显示样式','chat_display media_display waifuMode pin_styles',GROUP],
+ ['消息',0,'头像','avatar_style zoomed_avatar_magnification',GROUP],
+ ['消息',0,'流式显示','smooth_streaming_control smooth_streaming_no_think_control smooth_streaming_speed_control stream_fade_in streaming_fps',STOCK],
+ ['消息',1,'消息信息','messageTimerEnabled messageTimestampsEnabled messageModelIconEnabled mesIDDisplayEnabled messageTokensEnabled messageFirstTokenEnabled messageTokenRateEnabled messageCacheEnabled show_swipe_num_all_messages',GROUP],
+ ['消息',1,'编辑与操作','click_to_edit expandMessageActions auto_save_msg_edits confirm_message_delete',GROUP],
+ ['消息',1,'内容与格式','auto_fix_generated_markdown encode_tags forbid_external_media allow_name2_display allow_name1_display',GROUP],
+ ['聊天',0,'发送与输入','send_on_enter continue_on_send quick_continue quick_impersonate restore_user_input enable_auto_select_input enable_md_hotkeys compact_input_area',GROUP],
+ ['聊天',1,'加载与滚动','chat_truncation auto-load-chat-checkbox auto_scroll_chat_to_bottom',SLIDERS],
+ ['聊天',1,'备选回复','swipes-checkbox gestures-checkbox image_overswipe',GROUP],
+ ['聊天',1,'自动滑动与续写','auto_swipe auto_continue_enabled',STOCK],
+ ['聊天',1,'群聊','disable_group_trimming show_group_chat_queue',GROUP],
+ ['角色',0,'角色列表','aux_field fuzzy_search_checkbox hotswapEnabled bogus_folders spoiler_free_mode',GROUP],
+ ['角色',1,'导入','tag_import_setting world_import_dialog',GROUP],
+ ['角色',1,'提示词','prefer_character_prompt prefer_character_jailbreak example_messages_behavior',GROUP],
+ ['角色',0,'图片','never_resize_avatars show_card_avatar_urls',GROUP],
+ ['高级',0,'维护','reload_chat',GROUP],
+ ['高级',0,'调试与实验','console_log_prompts request_token_probabilities experimental_macro_engine relaxed_api_urls',GROUP],
+ ['高级',1,'脚本','stscript_parser_flag_strict_escaping stscript_autocomplete_state',STOCK],
+ ['高级',0,'其他','',GROUP],
+ ['高级',1,'自定义样式','CustomCSS-block',STOCK],
+ ['账户和语言',0,'语言','UI-language-block',STOCK],
+ ['账户和语言',1,'酒馆账户','account_controls',STOCK],
+ ['账户和语言',1,'宿主版本','version_display',STOCK],
+];
+
 export function mountPreferences(kit){
  const {by,many,doc,win,panel,nav,host,phone,root,prefs,changePref,reset,registerCleanup,heading,D,btn,choice,filter,el,on,watch,cols,section,borrow,row,tab,switcher,field,resolveButton,trackLocal}=kit;
- const names=['外观','界面','Clawd','角色处理','聊天','生成与流式','高级','账户和语言'];
+ const names=PAGES;
  // 这些分组各有固定位置；不在表里的新分组由“界面”页兜底显示，避免漏画。
  const PLACED=['appearance','layout','clawd','components','background'];
  // “外观”里有专门排版的字段，其余字段自动补在“风格”卡片末尾。
  const HAND_DRAWN=['theme','dawn','dusk','reading-face','fontFamily','reading-weight','weightScope','quote-tone'];
  const fold=value=>String(value||'').toLocaleLowerCase().replace(/\s+/g,'');
+
+ // 每个原生项只归一张卡片。
+ function nativeCards(){
+  const rows=name=>[...(by('[name="'+name+'"]')?.children||[])].filter(n=>!n.matches('h4,hr,br,script,style'));
+  const pool=[
+   ...['themeToggles','AvatarAndChatDisplay','FontBlurChatWidthBlock','CharacterHandlingToggles','ChatMessageHandlingToggles','MiscellaneousToggles'].flatMap(rows)
+    .flatMap(n=>n.matches('.checkbox-container')||n.querySelector('#chat_truncation')?[...n.children]:[n]),
+   ...['[name="STscriptToggles"]','[name="AutoCompleteToggle"]','#UI-language-block','#account_controls','#version_display'].map(by).filter(Boolean)
+  // “显示头像”由我们自己的开关代替。
+  ].filter(n=>!n.matches('#hideChatAvatarsEnabled')&&!n.querySelector('#hideChatAvatarsEnabled'));
+  const cards=NATIVE_CARDS.map(([page,col,label,ids,cl])=>{
+   const nodes=[];
+   for(const id of ids.split(' ').filter(Boolean)){
+    const i=pool.findIndex(n=>n.id===id||n.querySelector('#'+id));
+    if(i>=0)nodes.push(...pool.splice(i,1));
+   }
+   return {page,col,label,nodes,cl};
+  });
+  cards.find(c=>c.label==='其他').nodes.push(...pool);
+  return cards;
+ }
 
  function render(active){
   function hop(i){
@@ -112,32 +167,31 @@ export function mountPreferences(kit){
   const allGroups=prefs.groups();
   const extraGroups=allGroups.filter(g=>!g.theme&&!PLACED.includes(g.id));
   const groupText=ids=>allGroups.filter(g=>ids.includes(g.id)).flatMap(g=>[g.label,...g.fields.map(f=>f.label)]).join(' ');
-  const themeGroupTags=allGroups.filter(g=>g.theme).flatMap(g=>[g.label,...[g.theme].flat().map(t=>t.label),...g.fields.map(f=>f.label)]).join(' ');
-  const prefAnchors=[
-   ['风格、主题、官网、纯白、明暗、日间、夜间、按时段、字体、文字粗细、引号、CW自定义配色、导入导出配色、酒馆原生UI主题、主题文件、主题调色 '+groupText(['appearance'])+' '+themeGroupTags,'#UI-Theme-Block'],
-   ['界面、显示、CW布局、侧栏、设备布局、输入框高度、最近对话大小、滑动打开侧栏、头像、显示样式、窗口布局、尺寸、动效、消息信息、生成计时、滑块模式 '+groupText(['layout','components',...extraGroups.map(g=>g.id)]),'[name="themeToggles"],[name="AvatarAndChatDisplay"],[name="FontBlurChatWidthBlock"]'],
-   ['Clawd、堆叠、待机动效、装饰、万圣节、节日动画 '+groupText(['clawd']),''],
-   ['角色处理、角色列表、角色卡优先级、头像与背景、标签、模糊搜索','[name="CharacterHandlingToggles"]'],
-   ['聊天、消息、续写、自动滑动、备选回复','[name="ChatMessageHandlingToggles"]'],
-   ['生成、流式、帧率','#smooth_streaming_control,#smooth_streaming_no_think_control,#smooth_streaming_speed_control,div:has(>#streaming_fps)'],
-   ['高级、自定义 CSS、脚本编辑器、自动补全','[name="MiscellaneousToggles"],[name="AutoCompleteToggle"],[name="STscriptToggles"]'],
-   ['账户、语言、版本','[name="UserSettingsRowTwo"],#UI-language-block,#version_display']
-  ];
+  const themeGroupTags=allGroups.filter(g=>g.theme).flatMap(g=>[g.label,...[g.theme].flat().map(t=>t.label),...g.fields.filter(f=>!f.costume).map(f=>f.label)]).join(' ');
+  const cards=nativeCards();
+  // 自绘内容和别称；酒馆原生项的文字由 cards 提供。
+  const keywords={
+   外观:'风格、主题、官网、纯白、明暗、日间、夜间、按时段、文字粗细、引号、CW自定义配色、导入导出配色、酒馆原生UI主题、主题文件、主题调色 '+groupText(['appearance'])+' '+themeGroupTags+' '+(by('#color-picker-block')?.textContent||''),
+   界面:'显示、CW布局、侧栏、窗口布局 '+groupText(['layout',...extraGroups.map(g=>g.id)]),
+   Clawd:'堆叠、待机动效、装饰、万圣节、节日动画 '+groupText(['clawd'])+' '+allGroups.flatMap(g=>g.fields.filter(f=>f.costume).map(f=>f.label)).join(' '),
+   消息:'显示头像、生成计时、生成、流式、帧率 '+groupText(['components']),
+   聊天:'续写、自动滑动',
+   角色:'角色处理、角色卡优先级、标签、模糊搜索',
+   高级:'自定义 CSS、自动补全',
+   账户和语言:'版本'
+  };
+  const searchText=names.map(name=>fold([name,keywords[name],...cards.filter(c=>c.page===name).flatMap(c=>[c.label,...c.nodes.map(n=>n.textContent)])].join(' ')));
 
   const prefSearch=D(h,'c129-pref-search');
   const result=D(null,'c129-pref-result');
   h.after(result);
   result.hidden=true;
   const search=filter(prefSearch,'搜索偏好设置',searchFor);
-  const activeSel=prefAnchors[active][1];
-  const stockText=activeSel?many(panel,activeSel).map(n=>n.textContent):[];
 
   function searchFor(value){
    result.replaceChildren();result.hidden=!value;if(!value)return;
    const needle=fold(value);let count=0;
-   for(const [i,[tags,selector]] of prefAnchors.entries()){
-    const domText=i===active?stockText:(selector?many(panel,selector).map(n=>n.textContent):[]);
-    const hay=fold([names[i],tags,...domText].join(' '));
+   for(const [i,hay] of searchText.entries()){
     if(!hay.includes(needle))continue;
     count++;
     btn(result,names[i],()=>{
@@ -163,14 +217,6 @@ export function mountPreferences(kit){
     for(const {key} of packs)changePref(key,key===v);
     if(!packs.some(t=>t.key===v))changePref('surface',v);
    });
-   for(const g of themeGroups){
-    const ownKeys=new Set([g.theme].flat().map(t=>t.key));
-    for(const f of g.fields){
-     if(ownKeys.has(f.key))continue;
-     const dep=g.deps?.[f.key];
-     cwField(style,f,state=>[...ownKeys].some(k=>Boolean(state[k]))&&(dep?dep(state):true));
-    }
-   }
    const timingMode=()=>['auto','schedule'].includes(prefs.get('theme'))?prefs.get('theme'):'manual';
    const timing=choice(row(style,'明暗切换'),'明暗切换',[['manual','关闭（手动）'],['auto','跟随系统'],['schedule','按时段']],timingMode(),v=>changePref('theme',v==='manual'?host.dataset.cwnTheme:v));
    const appGroup=allGroups.find(g=>g.id==='appearance');
@@ -186,6 +232,18 @@ export function mountPreferences(kit){
    }
    for(const f of appGroup?.fields||[]){
     if(!HAND_DRAWN.includes(f.key))cwField(style,f,appGroup.deps?.[f.key]);
+   }
+   // 主题自带的选项各成一张卡片，只在选中该主题时出现。
+   for(const g of themeGroups){
+    const ownKeys=[g.theme].flat().map(t=>t.key),fields=g.fields.filter(f=>!ownKeys.includes(f.key)&&!f.costume);
+    if(!fields.length)continue;
+    const inUse=state=>ownKeys.some(k=>Boolean(state[k]));
+    const box=section(L,g.label);
+    depChecks.push(state=>{box.parentElement.hidden=!inUse(state)});
+    for(const f of fields){
+     const dep=g.deps?.[f.key];
+     cwField(box,f,state=>inUse(state)&&(dep?dep(state):true));
+    }
    }
    const syncStyle=()=>{
     themeSelect.value=currentTheme();
@@ -310,105 +368,45 @@ export function mountPreferences(kit){
    const clawdGroup=allGroups.find(g=>g.id==='clawd');
    const baseCard=section(L,'常规');
    const holidayCard=section(R,'节日换装');
-   for(const f of clawdGroup?.fields||[]){
-    const target=f.key==='halloween'||f.key==='halloweenMotion'?holidayCard:baseCard;
-    cwField(target,f,clawdGroup.deps?.[f.key]);
-   }
+   for(const f of clawdGroup?.fields||[])if(!f.costume)cwField(baseCard,f,clawdGroup.deps?.[f.key]);
+   for(const g of allGroups)for(const f of g.fields)if(f.costume)cwField(holidayCard,f,g.deps?.[f.key]);
    syncDeps();
    return;
   }
 
-  const [left,right]=cols(root,'pref-grid');
-  function group(col,label,selectors){
-   const inner=section(col,label,'c113-stock-prefs');
-   for(const selector of selectors){const node=by(selector);if(node)borrow(inner,node);}
-  }
-  function rows(name){
-   return [...(by('[name="'+name+'"]')?.children||[])].filter(n=>!n.matches('h4,hr,br,script,style'));
-  }
-  function take(pool,ids){
-   const selectors=ids.split(' ').map(id=>'#'+id).join(',');
-   const picked=pool.filter(n=>n.matches(selectors)||n.querySelector(selectors));
-   for(const n of picked)pool.splice(pool.indexOf(n),1);
-   return picked;
-  }
-  function card(col,label,nodes,cl=''){
-   if(!nodes.length)return null;
-   const box=section(col,label,'pref-group '+cl);
-   for(const node of nodes)borrow(box,node);
-   return box;
-  }
-
+  const columns=cols(root,'pref-grid');
   if(active===1){
    const layoutGroup=allGroups.find(g=>g.id==='layout');
-   const cwLayout=section(left,'CW 布局与侧栏');
+   const cwLayout=section(columns[0],'布局与侧栏');
    for(const f of layoutGroup?.fields||[]){
-    if(f.key==='avatars')continue;
-    cwField(cwLayout,f,layoutGroup.deps?.[f.key]);
+    if(f.key!=='avatars')cwField(cwLayout,f,layoutGroup.deps?.[f.key]);
    }
-   const toggles=rows('themeToggles');
-   const people=take(toggles,'hotswapEnabled hideChatAvatarsEnabled zoomed_avatar_magnification bogus_folders click_to_edit')
-    .filter(n=>!n.matches('#hideChatAvatarsEnabled')&&!n.querySelector('#hideChatAvatarsEnabled'));
-   const modes=take(toggles,'enableZenSliders enableLabMode');
-   const messages=take(toggles,'messageTimerEnabled messageTimestampsEnabled messageModelIconEnabled mesIDDisplayEnabled messageTokensEnabled messageFirstTokenEnabled messageTokenRateEnabled messageCacheEnabled show_swipe_num_all_messages');
-
-   card(left,'界面与显示',toggles);
-   card(left,'显示样式',rows('AvatarAndChatDisplay'));
-
-   card(right,'窗口布局',rows('FontBlurChatWidthBlock'),'pref-layout');
-   const peopleBox=section(right,'角色与头像','pref-group');
-   prefToggle(peopleBox,'avatars','显示头像');
-   for(const node of people)borrow(peopleBox,node);
-   const msgBox=card(right,'消息信息',messages)||section(right,'消息信息','pref-group');
-   const components=allGroups.find(g=>g.id==='components');
-   for(const f of components?.fields||[]){
-    const dep=components.deps?.[f.key];
-    if(typeof f.default==='boolean')prefToggle(msgBox,f.key,f.label,dep);
-    else cwField(msgBox,f,dep);
+  }
+  // 这两张卡片里还有我们自己的选项，排在酒馆原生项前面。
+  const own={
+   头像:box=>prefToggle(box,'avatars','显示头像'),
+   消息信息:box=>{
+    const components=allGroups.find(g=>g.id==='components');
+    for(const f of components?.fields||[]){
+     const dep=components.deps?.[f.key];
+     if(typeof f.default==='boolean')prefToggle(box,f.key,f.label,dep);
+     else cwField(box,f,dep);
+    }
    }
-   card(right,'滑块模式',modes);
+  };
+  for(const {page,col,label,nodes,cl} of cards){
+   if(page!==names[active]||!nodes.length&&!own[label])continue;
+   const box=section(columns[col],label,cl);
+   own[label]?.(box);
+   for(const node of nodes)borrow(box,node);
+  }
+  if(active===1){
    for(const g of extraGroups){
-    const box=section(left,g.label);
+    const box=section(columns[0],g.label);
     for(const f of g.fields)cwField(box,f,g.deps?.[f.key]);
    }
-   syncDeps();
-  }else if(active===3){
-   const characters=rows('CharacterHandlingToggles');
-   const priority=take(characters,'prefer_character_prompt prefer_character_jailbreak');
-   const images=take(characters,'never_resize_avatars background_thumbnails_animation show_card_avatar_urls');
-   card(left,'角色列表',characters);
-   card(right,'角色卡优先级',priority);
-   card(right,'头像与背景',images);
-  }else if(active===4){
-   const chatPool=rows('ChatMessageHandlingToggles').flatMap(n=>
-    n.matches('.checkbox-container')||n.querySelector('#chat_truncation')
-     ?[...n.children].filter(c=>!c.querySelector('#streaming_fps'))
-     :[n]
-   );
-   const chatSend=take(chatPool,'send_on_enter continue_on_send quick_continue quick_impersonate swipes-checkbox gestures-checkbox');
-   const chatLoad=take(chatPool,'chat_truncation auto-load-chat-checkbox auto_scroll_chat_to_bottom auto_save_msg_edits confirm_message_delete');
-   const chatAuto=take(chatPool,'auto_swipe auto_continue_enabled');
-   const chatFormat=take(chatPool,'example_messages_behavior image_overswipe auto_fix_generated_markdown forbid_external_media allow_name2_display allow_name1_display encode_tags pin_styles');
-   card(left,'发送与操作',chatSend);
-   card(left,'加载与编辑',chatLoad,'pref-layout');
-   if(chatAuto.length){
-    const autoBox=section(left,'自动滑动与续写','c113-stock-prefs');
-    for(const node of chatAuto)borrow(autoBox,node);
-   }
-   card(right,'消息内容与格式',chatFormat);
-   card(right,'群聊与高级消息',chatPool);
-  }else if(active===5){
-   group(left,'流式显示',['#smooth_streaming_control','#smooth_streaming_no_think_control','#smooth_streaming_speed_control']);
-   group(right,'流式刷新',['div:has(>#streaming_fps)']);
-  }else if(active===6){
-   group(left,'高级设置',['[name="MiscellaneousToggles"]']);
-   group(right,'脚本编辑器设置',['[name="STscriptToggles"]']);
-   group(right,'脚本自动补全',['[name="AutoCompleteToggle"]']);
-  }else{
-   group(left,'语言',['#UI-language-block']);
-   group(right,'酒馆账户',['#account_controls']);
-   group(right,'宿主版本',['#version_display']);
   }
+  syncDeps();
  }
 
  render(0);

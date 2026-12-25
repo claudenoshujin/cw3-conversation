@@ -1,29 +1,12 @@
 import { makeMenu } from '../core/compact.js';
 
-// Composer, header title, and keyboard shortcut menus built on core/compact.js.
-export function mountCompactMenus({doc,win,port,chat,people,go,openNewChat,header,temp}){
+// Header title menu and attachment keyboard shortcut built on core/compact.js.
+// Native composer controls (#extensionsMenuButton, #options_button) open SillyTavern's menus directly.
+export function mountCompactMenus({doc,win,port,chat,people,go,openNewChat,temp}){
  const life=new AbortController(),signal=life.signal,menu=makeMenu(doc);
- const find=s=>doc.querySelector(s),select=(icon,label,selector)=>({icon,label,disabled:!find(selector)||find(selector).matches(':disabled,.disabled'),run:()=>find(selector).click()});
- let fallback=false;
- const nativeButton=(icon,label,s)=>({icon,label,run:()=>{
-  // Defer until the compact-menu click has bubbled. ST's outside-click handler
-  // otherwise closes its just-opened menu in the same event.
-  win.setTimeout(()=>{
-   const trigger=find(s);trigger.focus({preventScroll:true});
-   fallback=true;trigger.click();fallback=false;
-  },0);
- }});
+ const find=s=>doc.querySelector(s);
  const hasFloors=()=>port.floorEnd()>0&&!chat.parentElement.matches('[data-cwn-empty-chat],[data-cwn-welcome]');
- const gen=(icon,label,selector)=>{const item=select(icon,label,selector),offline=find('#send_form').classList.contains('no-connection');item.disabled||=offline||!hasFloors()||port.isBusy();if(offline)item.detail='未连接 API';return item};
  const locate={icon:'level',label:'定位楼层',run:()=>find('.cwn-floor-previous').dispatchEvent(new win.KeyboardEvent('keydown',{key:'ArrowDown',altKey:true}))};
- function showTools(anchor,add){
-  const qr=()=>[...doc.querySelectorAll('#qr--bar .qr--button,#qr--popout .qr--button')].filter(n=>!n.closest('[hidden],.displayNone,.qr--hidden,.qrq-hidden-by-plugin')).flatMap(n=>{const label=n.querySelector('.qr--button-label')?.textContent.trim()||n.getAttribute('aria-label')||n.getAttribute('title');return label?[{icon:'chat',label,run:()=>n.click()}]:[]});
-  const quickAccess=()=>qr().length?{icon:'chat',label:'快捷回复',menu:qr}:find('#qr--settings')?{icon:'chat',label:'配置快捷回复',run:()=>go('extensions','quick-reply')}:{icon:'chat',label:'快捷回复',detail:'未启用',disabled:true};
-  const floors=()=>!hasFloors()?[]:[{...locate,detail:port.floorEnd()+' 条'},select('up','上一条我说的','.cwn-floor-previous'),select('down','回到底部','.cwn-bottom-jump')];
-  menu.open(anchor,add?'添加':'对话工具',add?()=>[
-    select('paper','添加文件或图片','#attachFile'),null,quickAccess(),nativeButton('plug','所有扩展工具','#extensionsMenuButton')
-  ]:()=>[...floors(),null,gen('reply','继续生成','#option_continue'),gen('redo','重新生成','#option_regenerate'),null,nativeButton('more','酒馆原生选项','#options_button')]);
- }
  function title(anchor){
   menu.open(anchor,'对话选项',()=>[
    {icon:'chat',label:'切换对话',run:port.nativeHistory},{icon:'user',label:'切换角色',run:()=>people.open(anchor)},null,
@@ -32,12 +15,6 @@ export function mountCompactMenus({doc,win,port,chat,people,go,openNewChat,heade
    {icon:'gear',label:'更多设置',run:()=>go('preferences')}
   ]);
  }
- doc.getElementById('form_sheld').addEventListener('click',e=>{
-   if(fallback||e.altKey)return;
-   const trigger=e.target.closest('#extensionsMenuButton,#options_button');
-   if(!trigger)return;
-   e.preventDefault();e.stopImmediatePropagation();showTools(trigger,trigger.id==='extensionsMenuButton');
- },{signal,capture:true});
  doc.addEventListener('keydown',e=>{
   if(e.ctrlKey&&!e.altKey&&e.key.toLowerCase()==='u'&&(e.target.id==='send_textarea'||menu.visible)&&find('#attachFile')){
     e.preventDefault();e.stopImmediatePropagation();menu.close();find('#attachFile').click()

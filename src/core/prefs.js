@@ -48,8 +48,9 @@ const CORE_GROUPS = [
    ['pile', '小 Clawd 堆叠', true, null, { legacy: ['clawd-pile'] }],
    ['motion', '待机动效', true, null, { legacy: ['motion'] }],
    ['decorations', '显示装饰', true, null, { legacy: ['decorations'] }],
-   ['halloween', '万圣节 Clawd', false, null, { legacy: ['halloween'] }],
-   ['halloweenMotion', '节日动画', true],
+   // costume 标记的字段显示在“Clawd → 节日换装”，主题包里的也一样。
+   ['halloween', '万圣节 Clawd', false, null, { legacy: ['halloween'], costume: true }],
+   ['halloweenMotion', '节日动画', true, null, { costume: true }],
   ],
   deps: {
    halloweenMotion: s => s.halloween === true,
