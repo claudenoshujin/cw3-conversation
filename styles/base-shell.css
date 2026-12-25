@@ -37,7 +37,12 @@ html[data-cwn]{
 }
 html[data-cwn] > body{background-color:var(--cwn-bg);color:var(--cwn-ink)}
 html[data-cwn] #sheld{left:0!important;right:0!important;margin:0!important;width:auto!important;max-width:none!important;border:0!important;box-shadow:none!important;background:var(--cwn-bg)!important;top:52px!important;}
-html[data-cwn] #chat{background:var(--cwn-bg)!important;scrollbar-gutter:stable both-edges;gap:0!important;color:var(--cwn-ink);padding-inline:var(--cwn-gutter)!important;}
+/* 不显示滚动条，滚动照常。角色卡正文可能自己画了滚动条，只处理里面的代码块；后一条给不认 scrollbar-width 的旧内核。 */
+html[data-cwn],html[data-cwn] :is(:not(.mes_text *),.mes_text pre,.mes_text pre code){
+ scrollbar-width:none!important;
+ &::-webkit-scrollbar{display:none!important}
+}
+html[data-cwn] #chat{background:var(--cwn-bg)!important;gap:0!important;color:var(--cwn-ink);padding-inline:var(--cwn-gutter)!important;}
 html[data-cwn] #chat>.mes{background:transparent;color:var(--cwn-ink);border:0;box-shadow:none;padding:12px 0 6px;}
 html[data-cwn] #chat>.mes .mes_text{color:var(--cwn-ink);font:400 var(--cwn-fs-lg)/1.62 var(--cwn-reading);overflow-wrap:anywhere;}
 html[data-cwn] #chat>.mes[is_user=true] .mes_text{width:fit-content;border-radius:17px;background:var(--cwn-quote);font:400 var(--cwn-fs-md)/1.6 var(--cwn-sans)}
@@ -115,7 +120,7 @@ html[data-cwn] #chat>.mes .mes_text{padding-inline:0;}
 html[data-cwn] .cwn-bottom-jump{right:16px;top:-39px;z-index:8;}
 html[data-cwn] #chat>.mes .mes_buttons{color:var(--cwn-muted);filter:none;}
 .cwn-nav{flex-shrink:0;}
-.cwn-recents{min-height:0;flex:1;scrollbar-width:thin;padding-bottom:var(--cwn-sp-md)}
+.cwn-recents{min-height:0;flex:1;padding-bottom:var(--cwn-sp-md)}
 .cwn-footer{flex-shrink:0;}
 .cwn-recent-items{display:flex;flex-direction:column;gap:var(--cwn-sp-lg);padding-top:var(--cwn-sp-sm)}
 .cwn-recent-group{color:var(--cwn-muted);}
@@ -127,7 +132,7 @@ html[data-cwn] #chat>.mes .mes_buttons{color:var(--cwn-muted);filter:none;}
 html[data-cwn-mode=mobile] .cwn-rail .cwn-recent-row{height:50px;font-size:var(--cwn-fs-lg)}
 html[data-cwn-mode=mobile] .cwn-recent-group{margin-inline:15px}
 /* Native prompt list lease: no clone, no duplicate sortable, no persistent listener. */
-html[data-cwn] #left-nav-panel.cwn-preset{color:var(--cwn-ink)!important;box-shadow:none!important;scrollbar-width:thin;font-family:var(--cwn-sans);padding:0 var(--cwn-sp-2xl) var(--cwn-sp-2xl)!important;border:1px solid var(--cwn-line);}
+html[data-cwn] #left-nav-panel.cwn-preset{color:var(--cwn-ink)!important;box-shadow:none!important;font-family:var(--cwn-sans);padding:0 var(--cwn-sp-2xl) var(--cwn-sp-2xl)!important;border:1px solid var(--cwn-line);}
 html[data-cwn-mode=mobile] #left-nav-panel.cwn-preset{position:fixed!important;inset:0!important;display:block!important;max-height:none!important;width:100%!important;max-width:100%!important;border:0!important;border-radius:0!important;}
 html[data-cwn-mode=mobile] .cwn-header[data-cwn-preset-overlay]{visibility:hidden;}
 .cwn-preset-top{position:sticky;top:0;z-index:5;color:var(--cwn-ink);padding-bottom:8px;}
@@ -169,18 +174,19 @@ html[data-cwn] #chat>.mes .mes_text>blockquote:not([class],[id],[style]){border-
 html[data-cwn] #chat>.mes[data-cwn-actions]>.mes_block{display:flex;flex-direction:column;}
 html[data-cwn] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name{display:contents;}
 html[data-cwn] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{order:10;display:flex;opacity:1;position:relative;inset:auto;}
-html[data-cwn] #chat>.mes[data-cwn-actions] .mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.mes_bookmark),.cwn-row-variants button{width:28px;height:29px;font-size:var(--cwn-fs-md);margin:0;padding:0;display:inline-flex;justify-content:center;align-items:center;line-height:1;border:0;box-shadow:none;background:none;color:var(--cwn-muted)!important;cursor:pointer;}
+html[data-cwn] #chat>.mes[data-cwn-actions] .mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.mes_bookmark,.cwn-row-roll),.cwn-row-variants button{width:28px;height:29px;font-size:var(--cwn-fs-md);margin:0;padding:0;display:inline-flex;justify-content:center;align-items:center;line-height:1;border:0;box-shadow:none;background:none;color:var(--cwn-muted)!important;cursor:pointer;}
 html[data-cwn] #chat>.mes[data-cwn-actions] .extraMesButtons{position:absolute;bottom:100%;top:auto;inset-inline-end:0;z-index:6;}
 html[data-cwn] #chat>.mes[data-cwn-actions] .mes_copy{order:2}
 html[data-cwn] #chat>.mes[data-cwn-actions] .mes_narrate{order:3}
 html[data-cwn] #chat>.mes[data-cwn-actions] .mes_edit{order:4}
+html[data-cwn] #chat>.mes[data-cwn-actions] .cwn-row-roll{order:5}
 html[data-cwn] #chat>.mes[data-cwn-actions] .extraMesButtonsHint{order:6}
 .cwn-row-variants{display:flex;align-items:center;gap:1px;order:1}
 .cwn-row-variants[hidden]{display:none!important}
-html[data-cwn] #chat>.mes:not(.last_mes)>.mes_block>.ch_name>.mes_buttons>.cwn-row-variants{display:none!important}
+html[data-cwn] #chat>.mes:not(.last_mes)>.mes_block>.ch_name>.mes_buttons>:is(.cwn-row-variants,.cwn-row-roll){display:none!important}
 .cwn-row-variants button{width:22px;touch-action:manipulation}
-.cwn-row-variants svg{width:16px;height:16px}
-.cwn-row-variants button:disabled{opacity:.35;cursor:default;}
+:is(.cwn-row-variants,.cwn-row-roll) svg{width:16px;height:16px}
+:is(.cwn-row-variants button,.cwn-row-roll):disabled{opacity:.35;cursor:default;}
 .cwn-row-count{font:400 var(--cwn-fs-sm)/1.3 var(--cwn-sans);}
 html[data-cwn] #chat>.mes[data-cwn-actions]:is(.last_mes) > :is(.swipe_left,.swipeRightBlock){position:absolute;width:0;min-width:0;height:0;overflow:hidden;}
 .cwn-quotes-trigger{background:var(--cwn-card)!important;}
@@ -188,6 +194,7 @@ html[data-cwn] #chat>.mes[data-cwn-actions]:is(.last_mes) > :is(.swipe_left,.swi
 .cwn-quotes-pane{position:fixed;z-index:50;right:var(--cwn-sp-sm);top:61px;width:min(360px,calc(100vw - 20px));max-height:min(550px,calc(100dvh - 80px));overflow:auto;box-sizing:border-box;border:1px solid var(--cwn-line);border-radius:var(--cwn-r-md);background:var(--cwn-card);color:var(--cwn-ink);padding:var(--cwn-sp-lg);box-shadow:0 8px 26px #0002;font:var(--cwn-fs-md)/1.5 var(--cwn-sans);}
 .cwn-quotes-head{display:flex;align-items:center;justify-content:space-between;gap:var(--cwn-sp-sm);margin-bottom:var(--cwn-sp-md);}
 .cwn-quotes-head:first-child{font-weight:600;font-size:var(--cwn-fs-lg);}
+.cwn-quotes-pane button{min-width:var(--cwn-ctl-sm);min-height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-sm)}
 .cwn-quotes-pane button,.cwn-quote-selection{border:0;border-radius:8px;box-shadow:none;background:var(--cwn-quote);color:var(--cwn-ink);font:500 var(--cwn-fs-md)/1.35 var(--cwn-sans);cursor:pointer;}
 .cwn-quote-selection{position:fixed;z-index:49;padding:7px 12px;background:var(--cwn-ink);color:var(--cwn-card);}
 .cwn-quotes-draft{border-bottom:1px solid var(--cwn-line);padding-bottom:10px;}
@@ -525,6 +532,24 @@ html[data-cwn] #sheld[data-cwn-welcome]>#chat>:is(.welcomePanel,.mes[type="assis
 html[data-cwn] #sheld[data-cwn-welcome] #qr--bar{display:none!important;}
 html[data-cwn] .cwn-header[data-cwn-welcome-head]>:not(.cwn-toggle,.cwn-temp){display:none!important;}
 html[data-cwn] .cwn-header[data-cwn-welcome-head] .cwn-temp{margin-inline-start:auto;}
+/* 临时聊天：按钮变成“退出”，酒馆的提示和加载、保存改成跟主题走的小字。 */
+html[data-cwn] .cwn-header>.cwn-temp[data-cwn-on]{gap:var(--cwn-sp-xs);padding-inline:var(--cwn-sp-sm);background:var(--cwn-hover);font:500 var(--cwn-fs-sm)/1 var(--cwn-sans)}
+.cwn-temp[data-cwn-on]::after{content:"退出"}
+html[data-cwn] #chat>.mes[type=assistant_note]{
+ & [data-type=assistant_note]{justify-content:center;flex-wrap:wrap;gap:var(--cwn-sp-xs);font-size:var(--cwn-fs-sm);color:var(--cwn-muted)}
+ & [data-type=assistant_note]>div{flex:0 1 auto;margin-inline-end:var(--cwn-sp-xs);text-align:center;text-wrap:balance}
+ & .menu_button{
+  width:auto;height:var(--cwn-ctl-sm);min-height:0;padding:0 var(--cwn-sp-sm);gap:var(--cwn-sp-xs);
+  border:0;border-radius:var(--cwn-r-sm);background:none;box-shadow:none;color:var(--cwn-ink);font:500 var(--cwn-fs-sm)/1 var(--cwn-sans);
+ }
+ & .menu_button:hover{background:var(--cwn-hover)}
+}
+/* 欢迎页里提示跟在输入框下方；手机的输入框贴着底边，要先让出位置。不支持锚点定位的旧内核留在原处。 */
+@supports(top:anchor(bottom)){
+ html[data-cwn] #sheld[data-cwn-welcome] #form_sheld{anchor-name:--cwn-form}
+ html[data-cwn] #sheld[data-cwn-welcome]>#chat>.mes[type=assistant_note]{position:absolute;position-anchor:--cwn-form;top:anchor(bottom);inset-inline:anchor(left) anchor(right);width:auto;margin-block:var(--cwn-sp-xs) 0}
+ html[data-cwn-mode=mobile] #sheld[data-cwn-welcome]:has(>#chat>.mes[type=assistant_note]) #form_sheld{margin-bottom:76px}
+}
 html[data-cwn] #sheld[data-cwn-welcome]>.cwn-bottom-jump{display:none!important;}
 .cwn-welcome-mark{display:block;flex:none;width:40px;height:40px;background:var(--user-accent,var(--theme-accent,#d97757));mask:url("../icons/welcome-mark.svg") center/contain no-repeat;}
 .cwn-welcome-line{display:block;}

@@ -28,7 +28,7 @@ html[data-cwn][data-cwn-mode=mobile] #sheld #chat{
     &>.mes_text>p:not(:last-child){margin:0 0 .65em!important}
     &>.mes_text>p:last-child{margin:0!important}
     &>.ch_name>.mes_buttons{box-sizing:border-box;width:calc(100% - var(--cwn-act-edge))!important;max-width:none!important;margin:var(--cwn-sp-sm) 0 0 var(--cwn-act-edge)!important;padding:0!important;min-height:var(--cwn-ctl-sm)!important;height:var(--cwn-ctl-sm)!important;gap:var(--tool-gap)!important;overflow:clip}
-    &>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.cwn-save-row){box-sizing:border-box;flex:0 1 var(--target-size);min-width:0;width:var(--target-size)!important;height:var(--cwn-ctl-sm)!important;margin:0!important;padding:0!important}
+    &>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.cwn-row-roll,.cwn-save-row){box-sizing:border-box;flex:0 1 var(--target-size);min-width:0;width:var(--target-size)!important;height:var(--cwn-ctl-sm)!important;margin:0!important;padding:0!important}
     &>.ch_name>.mes_buttons>.cwn-row-variants{gap:0;height:var(--cwn-ctl-sm);flex:none;align-items:center}
     &>.ch_name>.mes_buttons>.cwn-row-variants button{display:grid;place-items:center;width:32px;height:var(--cwn-ctl-sm);padding:0}
     &>.ch_name>.mes_buttons>.cwn-row-variants output{font:400 var(--cwn-fs-xs)/16px var(--read-face)}

@@ -1,5 +1,5 @@
 /* 原生开关和图标共用滑轨。多选及固定面板保留原控件。 */
-html[data-cwn] body{--cwn-seg-face:var(--cwn-card);--cwn-sw-w:35px;--cwn-sw-h:20px;--cwn-sw-off:#cbc9bf}
+html[data-cwn] body{--cwn-seg-face:var(--cwn-card);--cwn-sw-w:35px;--cwn-sw-h:20px;--cwn-sw-off:#cbc9bf;--cwn-sw-on:#64a5c9}
 html[data-cwn][data-cwn-theme=night] body{--cwn-seg-face:color-mix(in oklab,var(--cwn-ink) 24%,var(--cwn-card));--cwn-sw-off:#575752}
 html[data-cwn] :is(
  :is(.cwn-r86-page,.cwn-reading-pane,.cwn-local-settings,#left-nav-panel.cwn-preset,#completion_prompt_manager_popup,[data-cwn-group-manager],#floatingPrompt[data-c154-author-note],dialog.popup:not(.transparent_dialogue_popup,[data-cwn-ext-manager]) .popup-inputs,dialog.popup[data-cwn-new-dialog],dialog.popup :is(#regex_editor_template,#qr--modalEditor,label[for=del_char_checkbox])) input[type=checkbox]:not(.c113-world-options input,.regex_bulk_checkbox,.bulk_select_checkbox,[id$=panel_pin]),
@@ -22,14 +22,14 @@ html[data-cwn] :is(
  }
  &::after{content:none!important;display:none!important}
  &:is(:checked,.fa-toggle-on,[aria-checked=true]){
-  background-color:var(--sw-on,#2c74ec)!important;
+  background-color:var(--cwn-sw-on)!important;
   &::before{transform:translateX(calc(var(--cwn-sw-w) - var(--cwn-sw-h)))!important}
  }
  &:disabled{opacity:.5;cursor:not-allowed}
  &:focus-visible{outline:2px solid var(--cwn-muted)!important;outline-offset:2px}
 }
-html[data-cwn] .prompt-manager-toggle-action{--sw-pad:2px;--sw-on:#2878db}
-html[data-cwn] .c113-world-options input[type=checkbox]{appearance:auto!important;accent-color:#2c74ec;filter:none!important;transform:none!important}
+html[data-cwn] .prompt-manager-toggle-action{--sw-pad:2px}
+html[data-cwn] .c113-world-options input[type=checkbox]{appearance:auto!important;accent-color:var(--cwn-sw-on);filter:none!important;transform:none!important}
 html[data-cwn] .c113-world-options input[type=checkbox]::before{content:none!important}
 /* 正则用两个图标轮流显示表示开关，只露出当前那一个。 */
 html[data-cwn] [data-extension-detail=regex] #regex_container .regex_settings :is(

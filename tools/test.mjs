@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { createPrefs, COLOR_LIST } from '../src/core/prefs.js';
 import { createNativePort } from '../src/host/native-port.js';
@@ -19,6 +22,7 @@ import { mountRecents } from '../src/shell/recents.js';
 import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../src/shell/suggest-list.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
+import { icons } from '../src/core/ui-icons.js';
 import { leave, slideMark } from '../src/core/motion.js';
 
 // ---------------------------------------------------------------------------
@@ -1177,6 +1181,23 @@ test('route-icons: every route icon file exists and routes without a file fall b
   assert.match(routeIcon(doc, 'persona').innerHTML, /^<svg/);
 });
 
+test('ui-icons: every preference card names an icon that exists', () => {
+  const source = fs.readFileSync(new URL('../src/drawers/pages/preferences.js', import.meta.url), 'utf8');
+  const used = [...source.matchAll(/\bcard\(\w+,'[^']+','(\w+)'/g)].map(m => m[1]);
+  assert.ok(used.length);
+  assert.deepEqual(used.filter(key => !icons[key]), []);
+});
+
+// 类名是拼出来的，清理样式时直接搜搜不到，曾经被当成死规则删掉。
+test('message-actions: every generated button class still has a style rule', () => {
+  const source = fs.readFileSync(new URL('../src/chat/message-actions.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../styles/base-shell.css', import.meta.url), 'utf8');
+  const names = [...source.matchAll(/\bicon\('[^']+','(\w+)'\)/g)].map(m => m[1]);
+  assert.ok(names.includes('roll'));
+  // 左右翻页按钮在 .cwn-row-variants 里统一定样式。
+  for (const name of names.filter(name => !['left', 'right'].includes(name))) assert.ok(css.includes('.cwn-row-' + name), name);
+});
+
 test('motion: leave and slideMark respect the shared duration and never strand a node', async () => {
   const make = (duration) => {
     const calls = [];
@@ -1246,6 +1267,68 @@ test('recents: favorites follow chat rename and delete even before the rail is o
   await settle();
   assert.deepEqual(saved(), [star('Bob.png', 'B')]);
   recents.dispose();
+});
+
+test('native-port: an updated extension runs its own update hook, and a broken hook does not fail the update', async () => {
+  const { doc } = createFakeDom();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cw3-hook-'));
+  const home = path.join(dir, 'scripts/extensions/third-party/demo');
+  fs.mkdirSync(home, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
+  fs.writeFileSync(path.join(home, 'index.js'), 'export const migrate=async()=>{globalThis.__hookRuns++};export const broken=()=>{throw Error("boom")};');
+  doc.baseURI = pathToFileURL(dir + '/').href;
+  globalThis.__hookRuns = 0;
+  const port = createNativePort(doc, () => ({}));
+  const run = manifest => port.runExtensionUpdateHook('third-party/demo', manifest);
+
+  await run({ js: 'index.js' });
+  await run(undefined);
+  assert.equal(globalThis.__hookRuns, 0, '没有升级步骤就什么都不做');
+  await run({ js: 'index.js', hooks: { update: 'migrate' } });
+  assert.equal(globalThis.__hookRuns, 1);
+
+  const warn = console.warn;
+  let warned = 0;
+  console.warn = () => warned++;
+  try {
+    await run({ js: 'index.js', hooks: { update: 'broken' } });
+    await run({ js: 'index.js', hooks: { update: 'missing' } });
+  } finally { console.warn = warn; }
+  assert.equal(warned, 2);
+});
+
+test('native-port: leaving a temporary chat asks first once anything has been said', async () => {
+  const { doc } = createFakeDom();
+  let answer = 0, asked = 0, closed = 0;
+  globalThis.__tempAsk = () => { asked++; return answer; };
+  const popup = 'export const POPUP_RESULT={AFFIRMATIVE:1};export const Popup={show:{confirm:async()=>globalThis.__tempAsk()}};';
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cw3-popup-'));
+  fs.mkdirSync(path.join(dir, 'scripts'));
+  fs.writeFileSync(path.join(dir, 'scripts/popup.js'), popup);
+  fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
+  doc.baseURI = pathToFileURL(dir + '/').href;
+  const close = doc.createElement('a');
+  close.id = 'option_close_chat';
+  close.addEventListener('click', () => closed++);
+  doc.body.append(close);
+
+  const ctx = { name2: 'Assistant', chat: [{ extra: { type: 'assistant_note' } }] };
+  const port = createNativePort(doc, () => ctx);
+  assert.equal(port.inTemporary(), true);
+  await port.leaveTemporary();
+  assert.deepEqual([asked, closed], [0, 1], '没聊过就直接退出');
+
+  ctx.chat.push({ is_user: false });
+  await port.leaveTemporary();
+  assert.deepEqual([asked, closed], [1, 1], '取消后留在原处');
+  answer = 1;
+  await port.leaveTemporary();
+  assert.deepEqual([asked, closed], [2, 2]);
+
+  ctx.characterId = 0;
+  assert.equal(port.inTemporary(), false, '选了角色就不是临时聊天');
+  delete globalThis.__tempAsk;
+  fs.rmSync(dir, { recursive: true });
 });
 
 /** 迷你 DOM 没有下拉框的行为，这里用普通对象拼一个：两项直属，一个有名字的分组和一个没名字的分组，一项被酒馆藏起来。 */

@@ -100,18 +100,17 @@ export function mountExtensions(kit){
    el('p','c153-note r6status','当前没能接入这个扩展的设置。',settings);
    actionLine(settings,'查看酒馆原生扩展设置','gear',()=>bridge.reveal(source.native||$('extensions_settings')));
   }
-  const side=section(D(grid,'c130-ext-detail-actions'),'此扩展','c130-ext-options');
-  if(!item.component&&item.manifest){
+  const side=(item.manifest||item.third)&&section(D(grid,'c130-ext-detail-actions'),'此扩展','c130-ext-options');
+  if(item.manifest){
    const sw=switcher(row(side,'启用这个扩展','重新加载后生效'),'启用 '+item.label,!extensionDisabled(item),enabled=>changeExtension(item,enabled,sw));
    if(item.id!==visit.core){
     switcher(row(side,'在扩展列表显示','只影响列表，不会停用扩展'),'在扩展列表显示',!visit.hidden.has(item.id),shown=>visit.setHidden(item.id,!shown));
    }
   }
-  if(item.id===visit.core)actionLine(side,'更新 Claude Web','download',button=>updateSelf(item.id,button));
-  actionLine(side,'管理扩展','gear',()=>native('extensions_details'));
+  if(item.third)actionLine(side,'更新 '+item.label,'fileImport',button=>updateExtension(item,button));
   panel.scrollTop=0;title.focus({preventScroll:true});
  }
- async function updateSelf(id,button){
+ async function updateExtension({id,label:name,manifest},button){
   const label=button.querySelector('span:not(.r6svg)');
   button.disabled=true;
   label.textContent='正在更新…';
@@ -120,16 +119,18 @@ export function mountExtensions(kit){
     method:'POST',headers:port.context().getRequestHeaders(),
     body:JSON.stringify({extensionName:id.slice('third-party'.length),global:hostExtensions.extensionTypes[id]==='global'})
    });
+   if(response.status===403){win.toastr.error(name+' 是全局扩展，只有管理员可以更新。');return}
    if(!response.ok)throw Error('HTTP '+response.status);
    const data=await response.json();
    if(typeof data.isUpToDate!=='boolean')throw Error('Invalid update result');
-   win.toastr.success(data.isUpToDate?'Claude Web 已是最新版本。':'Claude Web 已更新，刷新页面后生效。');
+   if(!data.isUpToDate)await port.runExtensionUpdateHook(id,manifest);
+   win.toastr.success(name+(data.isUpToDate?' 已是最新版本。':' 已更新，刷新页面后生效。'));
   }catch(error){
    console.warn('[CW] 更新失败',error);
-   win.toastr.error('Claude Web 更新失败，请检查网络和安装方式，或在「管理扩展」中重试。');
+   win.toastr.error(name+' 更新失败，请检查网络和安装方式后重试。');
   }finally{
    button.disabled=false;
-   label.textContent='更新 Claude Web';
+   label.textContent='更新 '+name;
   }
  }
  function extensionDisabled(item){
@@ -185,7 +186,6 @@ export function mountExtensions(kit){
   paintSort();
 
   const [L,R]=phone?cols(root,'r6ratio'):[D(main,'r6col'),D(desktopLayout,'c130-ext-aside c132-ext-management')];
-  if(!phone)actionLine(section(R,'管理','c130-ext-launch'),'管理扩展','gear',()=>native('extensions_details'));
   const ctl=section(R,'选项',phone?'':'c130-ext-options');
   checkbox(ctl,'扩展有更新时通知我','extensions_notify_updates','打开酒馆时检查一次');
   const {m,core,orderId,write,hidden,setHidden,stockList}=extensionCatalog();
@@ -203,7 +203,6 @@ export function mountExtensions(kit){
   }
   if(phone){
    btn(row(ctl,'旧版 Extras API'),'打开',extras,'r6flat c131-old-extras').setAttribute('aria-label','旧版 Extras API');
-   btn(row(ctl,'管理扩展','使用酒馆原生启停与版本管理。'),'打开',()=>native('extensions_details'),'r6flat').setAttribute('aria-label','管理扩展');
   }else actionLine(ctl,'旧版 Extras API','plug',extras,'c131-old-extras');
   const names=['全部','已停用','已隐藏'];
   const tabsButtons=names.map((name,i)=>tab(tabs,name,()=>{mode=i;paintTabs();refresh()}));

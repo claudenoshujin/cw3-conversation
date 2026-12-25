@@ -394,6 +394,8 @@ html[data-cwn] #AdvancedFormatting .cwn-r86-page .r6raw {
  & #instructSettingsBlock, & #InstructSequencesColumn, & #SystemPromptBlock {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--cwn-sp-md);margin:var(--cwn-sp-md) 0 0}
  & #InstructSequencesColumn {border-top:1px solid var(--hair)}
  & .flex-container:has(> select) {align-items:center;gap:var(--cwn-sp-sm)}
+ & h4.standoutHeader .menu_button, & .flex-container:has(> select) .menu_button {box-sizing:border-box;display:grid;place-items:center;width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);margin:0;padding:0}
+ & #sysprompt_content {min-height:120px}
  & label > small, & div > small {display:block;margin-bottom:var(--cwn-sp-xs)}
  & label:has(+ div > #instruct_activation_regex) {margin-bottom:calc(-1*var(--cwn-sp-md))}
  & .editor_maximize {color:var(--muted);font-size:var(--cwn-fs-sm)}
@@ -453,13 +455,13 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .c
  }
 }
 @media(max-width:1000px){
- html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .r6-preferences .pref-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .r6-preferences .pref-grid{grid-template-columns:minmax(0,1fr);gap:var(--cwn-sp-xl)}
 }
 html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .cwn-r86-page.r6-preferences{
  & .pref-titles{display:none}
- & .pref-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ & .pref-grid{grid-template-columns:minmax(0,1fr);gap:var(--cwn-sp-xl)}
  & .r6prefsel:has(+.pref-heading){border:0;padding-bottom:8px}
  & .r6heading.pref-heading{display:block!important;padding:0;border:0}
- & .pref-heading .c129-pref-search{width:100%;margin-bottom:0}
+ & .pref-heading .c129-pref-search{width:100%;margin-bottom:var(--cwn-sp-xl)}
  & .pref-group>.r6card{padding-inline:12px}
 }
