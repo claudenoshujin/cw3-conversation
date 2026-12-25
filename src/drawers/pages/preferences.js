@@ -264,7 +264,7 @@ export function mountPreferences(kit){
    const demo=D(w,'r6demo');
    const quote=el('p','','「雾从湖边飘起。」沿着潮湿的木板路绕过树林，远处的灯渐渐亮起来。',demo);
    el('p','','那就先画出路的尽头。',demo);
-   const paintWeight=()=>{out.textContent=range.value;demo.style.fontWeight=range.value};
+   const paintWeight=()=>{out.textContent=range.value;demo.style.setProperty('font-weight',range.value.replace('550','600'),'important')};
    btn(bar,'恢复默认',()=>{range.value='400';paintWeight();changePref('reading-weight','400')},'r6flat');
    on(range,'input',paintWeight);on(range,'change',()=>{changePref('reading-weight',range.value)});
    paintWeight();
