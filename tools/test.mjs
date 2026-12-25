@@ -18,6 +18,7 @@ import { bindRhythm } from '../src/clawd/clawd-rhythm.js';
 import { createAmbient } from '../src/clawd/clawd-ambient.js';
 import { createClawdScroll } from '../src/clawd/clawd-scroll.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
+import { flightPath } from '../src/clawd/clawd-kinetics.js';
 import { align, dropPile, loadPile, unseat } from '../src/clawd/pile-layout.js';
 import { pileArt } from '../src/clawd/pile-sprites.js';
 import { halloweenPileCells } from '../src/clawd/pile-costume-art.js';
@@ -2031,6 +2032,27 @@ test('clawd costumes: each companion gets its own art per costume', () => {
   }
 });
 
+test('clawd-kinetics: a throw follows a parabola and keeps its momentum', () => {
+  const bounds = { minX: -2000, maxX: 2000, minY: -500, ground: [[-2000, 2000]] };
+  const throwIt = (p, v, b = bounds, target = null) => flightPath(p, v, b, 0, false, target);
+  const path = throwIt({ x: 0, y: -100 }, { x: 0.8, y: -0.6 });
+  const at = Array.from({ length: 11 }, (_, i) => path.at(path.duration * i / 10));
+  const diff = list => list.slice(1).map((n, i) => n - list[i]);
+  const same = list => Math.max(...list) - Math.min(...list) < 1e-6;
+  assert.ok(same(diff(at.map(p => p.x))), 'horizontal speed stays constant');
+  assert.ok(same(diff(diff(at.map(p => p.y)))), 'gravity stays constant');
+  assert.ok(Math.abs(at[1].x / (path.duration / 10) - 0.8) < 1e-6, 'it leaves the hand at the hand speed');
+  assert.ok(Math.min(...at.map(p => p.y)) < -150 && at.at(-1).y === 0 && at.at(-1).done);
+  assert.ok(throwIt({ x: 0, y: -100 }, { x: 1.6, y: -0.6 }).end > path.end * 1.5, 'a faster throw lands farther');
+  assert.ok(throwIt({ x: 0, y: 0 }, { x: 1, y: 0 }).at(80).y < 0, 'a throw along the ground still leaves it');
+  assert.equal(throwIt({ x: 5, y: -80 }, { x: 0, y: 0 }).end, 5, 'letting go without speed drops straight down');
+
+  const low = throwIt({ x: 0, y: -100 }, { x: 0.8, y: -1.4 }, { ...bounds, maxX: 60, minY: -150, ground: [[-300, 40]] });
+  for (let t = 0; t <= low.duration; t += 10) assert.ok(low.at(t).y >= -150 && low.at(t).x <= 60, 'it stays inside the chat area');
+  assert.equal(low.end, 40, 'it lands only where it may stand');
+  assert.equal(throwIt({ x: 0, y: -90 }, { x: 0, y: 0 }, bounds, 24).at(5000).x, 24, 'a target below wins over the drift');
+});
+
 test('clawd-pile: a released piece and the piece it was holding fall instead of jumping', () => {
   const setup = motion => {
     const { doc, win } = createFakeDom({ storage: createStorage() });
@@ -2043,7 +2065,7 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
     const create = doc.createElement.bind(doc);
     doc.createElement = tag => {
       const node = create(tag);
-      if (tag === 'div') node.getBoundingClientRect = () => ({ left: 0, top: 0, right: 600, bottom: 0, width: 600, height: 0 });
+      if (tag === 'div') node.getBoundingClientRect = () => ({ left: 0, top: 600, right: 600, bottom: 600, width: 600, height: 0 });
       if (tag === 'span') node.animate = (frames, options) => {
         const flight = { id: node.dataset.clawdId, frames, options, playState: 'finished', cancel() { this.playState = 'idle'; } };
         falls.push(flight);
@@ -2074,14 +2096,14 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
   assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate]), [['wizard', '0px -14px']], 'losing its last support drops the rider');
   send('shades', 'pointerup', 450, -60);
   falls.length = 0;
-  // 向左甩：速度 1 像素/毫秒，应当比松手点再飘出 110 像素；停住再松手就不飘。
+  // 向左甩：顺着惯性飞到左边缘；停住再松手就直直落下。
   const flick = releaseAt => {
     send('cowboy', 'pointerdown', 300, 0, 0);
     for (let i = 1; i <= 5; i++) send('cowboy', 'pointermove', 300 - i * 20, -i * 10, i * 20);
     send('cowboy', 'pointerup', 200, -50, releaseAt);
     return parseFloat(falls.at(-1).frames[0].translate);
   };
-  assert.equal(flick(110), 110, 'a flick carries the piece on in the throw direction');
+  assert.ok(flick(110) > 150, 'a flick carries the piece on in the throw direction');
   assert.ok(falls.at(-1).frames.some(f => parseFloat(f.translate.split(' ')[1]) < -50), 'an upward flick arcs above the hand');
   assert.equal(flick(400), 0, 'pausing before release drops it straight down');
 

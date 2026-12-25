@@ -41,21 +41,26 @@ export function throwSpeed(samples,at){
  const dt=Math.max(22,last.at-first.at);
  return {x:(last.x-first.x)/dt,y:(last.y-first.y)/dt};
 }
-export function throwDrift(speed){const v=clamp(speed,-1.2,1.2);return Math.abs(v)<.16?0:v*110;}
+const GRAVITY=.0024; // 像素每毫秒的平方
+/** 按松手的位置和速度算自由落体：vy 是起跳速度，time 是落回 y=0 的毫秒数，x 是落点。 */
+export function ballistics(p,velocity,minY=-Infinity){
+ const vx=Math.abs(velocity.x)<.16?0:clamp(velocity.x,-2,2);
+ // 横着甩也带一点上抛，贴着地面甩才飞得起来；不超过刚好碰到顶的速度。
+ const lift=Math.min(Math.max(0,.16*Math.abs(vx)-Math.min(0,velocity.y)),1.4,Math.sqrt(2*GRAVITY*Math.max(0,p.y-minY)));
+ const vy=lift<.16?0:-lift;
+ const time=(-vy+Math.sqrt(Math.max(0,vy*vy-2*GRAVITY*p.y)))/GRAVITY;
+ return {vy,time,x:p.x+vx*time};
+}
+/** 横向匀速、纵向匀加速的抛物线。落点会避开不能站的地方，或直接用 target。 */
 export function flightPath(p,velocity,bounds,clock,quiet=false,target=null){
- const vx=quiet?0:clamp(velocity.x,-1.2,1.2),vy=quiet?0:clamp(velocity.y,-1.15,1.15);
- const peak=clamp(p.x+throwDrift(vx),bounds.minX,bounds.maxX);
- const end=target===null?groundX(bounds,peak):clamp(target,bounds.minX,bounds.maxX),height=-p.y;
- const carries=target===null&&Math.abs(peak-p.x)>.5;
- const distance=carries?Math.abs(peak-p.x)+Math.abs(end-peak):Math.abs(end-p.x);
- const arch=quiet?0:clamp(Math.max(0,-vy)*51+(Math.abs(vx)>.22?9:0),0,58);
- const duration=clamp(115+Math.sqrt(Math.max(0,height))*13+distance*.66+arch*1.3,135,580);
+ const fly=ballistics(p,quiet?{x:0,y:0}:velocity,bounds.minY);
+ const end=target===null?groundX(bounds,clamp(fly.x,bounds.minX,bounds.maxX)):clamp(target,bounds.minX,bounds.maxX);
+ // 从低处挪到旁边时没有落差，按距离给出时间；重力随之反推，保证同时到达落点。
+ const duration=Math.max(135,fly.time,Math.min(580,115+Math.abs(end-p.x)*.66));
+ const gravity=-2*(p.y+fly.vy*duration)/duration**2;
  return {end,clock,duration,at(now){
-   const t=clamp((now-clock)/duration,0,1);
-   const phase=.49,u=clamp((t-phase)/(1-phase),0,1);
-   const x=!carries?p.x+(end-p.x)*(t*t*(3-2*t)):t<phase?p.x+(peak-p.x)*(1-(1-t/phase)**2):peak+(end-peak)*(u*u*(3-2*u));
-   return {x,
-    y:clamp(p.y*(1-t*t)-arch*4*t*(1-t),bounds.minY,Math.max(0,p.y)),done:t===1};
+   const t=clamp(now-clock,0,duration);
+   return {x:p.x+(end-p.x)*t/duration,
+    y:t===duration?0:clamp(p.y+fly.vy*t+gravity*t*t/2,bounds.minY,Math.max(0,p.y)),done:t===duration};
  }};
 }
-

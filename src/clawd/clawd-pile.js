@@ -1,7 +1,7 @@
 import {ids,home,clamp,loadPile,savePile,depth,above,perch,align,unseat,dropPile} from './pile-layout.js';
 import {pileArt} from './pile-sprites.js';
 import {createPileIdle} from './pile-idle.js';
-import {flightPath,trackPoint,throwSpeed,throwDrift} from './clawd-kinetics.js';
+import {flightPath,trackPoint,throwSpeed,ballistics} from './clawd-kinetics.js';
 
 // 亲手叠好的至少保持这么久，才会自己跳下来。
 const STACK_REST=120000;
@@ -179,6 +179,8 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    temporary.set(id,win.setTimeout(()=>{temporary.delete(id);paint(id);},ms));
    paint(id);
  }
+ /** 小 Clawd 最高能飞到顶栏下方。 */
+ const ceiling=()=>Math.max(0,root.getBoundingClientRect().top-100);
  /** 执行 change，位置变了的小 Clawd 从原处飞落到新位置，不直接跳过去。thrown 是被甩出去的那只和它的速度。 */
  function fall(change,thrown=null){
    const from=new Map(ids.map(id=>[id,{rest:place(id),seen:shown(id)}]));
@@ -187,11 +189,12 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    for(const id of ids){
      const {rest,seen}=from.get(id),b=place(id),dx=seen.x-b.x,drop=seen.y-b.y;
      if(b.held||rest.x===b.x&&rest.y===b.y)continue;
-     // 以落点为原点，走和大 Clawd 相同的轨迹，取 13 个点交给浏览器播放。
-     const bounds={minX:clamp(0,size)-b.x,maxX:clamp(size,size)-b.x,minY:-Infinity,ground:[[0,0]]};
+     // 以落点为原点，走和大 Clawd 相同的轨迹，约每 30 毫秒取一个点交给浏览器播放。
+     const bounds={minX:clamp(0,size)-b.x,maxX:clamp(size,size)-b.x,minY:Math.min(0,-drop,b.y-ceiling()),ground:[[0,0]]};
      const path=flightPath({x:dx,y:-drop},thrown?.id===id?thrown.speed:{x:0,y:0},bounds,0);
      dangle(id,path.duration);
-     animate(id,Array.from({length:13},(_,i)=>{const p=path.at(path.duration*i/12);return {translate:p.x+'px '+p.y+'px',zIndex:AIRBORNE};}),{duration:path.duration});
+     const frames=Math.ceil(path.duration/30);
+     animate(id,Array.from({length:frames+1},(_,i)=>{const p=path.at(path.duration*i/frames);return {translate:p.x+'px '+p.y+'px',zIndex:AIRBORNE};}),{duration:path.duration});
    }
  }
  function spark(id){
@@ -226,7 +229,8 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    if(!drag.live&&Math.abs(dx)+Math.abs(dy)<5)return;
    if(!drag.live)hold(id);
    drag.x=clamp(drag.base+dx,size);drag.y=Math.max(0,Math.min(Math.max(130,drag.lift),drag.lift-dy));
-   trackPoint(drag.samples,{at:e.timeStamp,x:drag.x,y:-drag.y});
+   // 记手的位置而不是被限住的位置，举到最高处再往上甩才有速度。
+   trackPoint(drag.samples,{at:e.timeStamp,x:drag.base+dx,y:dy-drag.lift});
    queuePaint();
  }
  function end(e,id,aborted=false){
@@ -239,7 +243,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      const big=bigX();
      // 松手时下面有同伴，手又不快，就直接落上去，不再顺着惯性飘走。
      const caught=hand.y>=8&&Math.abs(speed.x)<.6&&perch(state,id,hand.x,{big}).on.length;
-     dropPile(state,id,caught?hand.x:besideFloor(clamp(hand.x+throwDrift(speed.x),size)),hand.y,size,{big});
+     dropPile(state,id,caught?hand.x:besideFloor(clamp(ballistics({x:hand.x,y:-hand.y},speed,-ceiling()).x,size)),hand.y,size,{big});
      if(state[id].on.length)stacked=win.performance.now();
      customized=true;save();
    },{id,speed});
