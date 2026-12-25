@@ -592,7 +592,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    const ts=Number.isFinite(e.timeStamp)?e.timeStamp:0;
    drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:x,lift:y,x,y,live:false,samples:[],tilt:0,lastX:e.clientX,lastAt:ts,lastPerf:nowMs()};
    wild.stop();effects.get(id)?.cancel();clearArt(id);clearStars(id);clearFlee(id);
-   cache.get(id).grip.setPointerCapture?.(e.pointerId);holdPointer(doc,true);
+   cache.get(id).grip.setPointerCapture?.(e.pointerId);holdPointer(doc,true);cache.get(id).grip.blur?.();
    if(air){
      hold(id);
      if(!reduced()){
@@ -725,7 +725,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    shell.append(art,grip);root.append(shell);cache.set(id,{shell,art,grip});
    on(grip,['swiped-left','swiped-right'],e=>e.stopPropagation());
    on(grip,['pointerdown'],e=>begin(e,id));on(grip,['pointermove'],e=>move(e,id));
-   on(grip,['pointerup'],e=>end(e,id));on(grip,['pointercancel','lostpointercapture'],e=>end(e,id,true));
+   on(grip,['pointerup','lostpointercapture'],e=>end(e,id));on(grip,['pointercancel'],e=>end(e,id,true));
    on(grip,['click'],e=>{if(e.detail===0)tap(id);});
  }
  const ro=new win.ResizeObserver(queueGeometry);

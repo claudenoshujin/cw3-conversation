@@ -280,6 +280,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
      }
    }
    prepare();play('press',0);holdPointer(button.ownerDocument,true);
+   button.blur?.(); // 之前按过键盘会留着焦点框，用鼠标抓起时去掉
    button.setPointerCapture(e.pointerId);
    if(!wasAir)hold=win.setTimeout(()=>{
      hold=0;if(!session||session.drag)return;
@@ -319,7 +320,8 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
  }
  listen(button,'pointerup',e=>release(e,false));
  listen(button,'pointercancel',e=>release(e,true));
- listen(button,'lostpointercapture',e=>release(e,true));
+ // 快甩时常常等不到 pointerup，只有这个事件；手上的速度是真的，按松手算。
+ listen(button,'lostpointercapture',e=>release(e,false));
  listen(button,'click',e=>{if(!hidden&&(e.detail===0||now()>suppress)){prepare();tap();}});
  return {interrupt,reframe,busy,walk,stopWalk,suspend(next){if(hidden===next)return;hidden=next;if(next)interrupt(true);else reframe();},
    reduce(){if(!physics()){clearTilt();cancelSquash();if(flight&&bounds)finish(groundX(bounds,pose.x),0,null,false);}},

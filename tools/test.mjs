@@ -2339,6 +2339,13 @@ test('clawd-pile: free drag height, mid-air catch shake, small-small & small-big
     rig.send('cowboy', 'lostpointercapture', 200, 0, 1420);
     assert.equal(held(), false, 'lostpointercapture 释放 data-cwn-clawd-held');
 
+    // 快甩途中只收到 lostpointercapture、没有 pointerup：照样按手速甩出去，不退回原位
+    const before = Number.parseFloat(rig.piece('cowboy').style.getPropertyValue('--cwn-pile-x'));
+    rig.send('cowboy', 'pointerdown', 200, 0, 1430);
+    for (let i = 1; i <= 4; i++) rig.send('cowboy', 'pointermove', 200 + 30 * i, -30 * i, 1430 + 16 * i);
+    rig.send('cowboy', 'lostpointercapture', 320, -120, 1495);
+    assert.ok(Number.parseFloat(rig.piece('cowboy').style.getPropertyValue('--cwn-pile-x')) > before + 120, '丢失鼠标时保留惯性');
+
     rig.send('cowboy', 'pointerdown', 200, 0, 1500);
     assert.equal(held(), true);
     rig.pile.dispose();
@@ -2567,6 +2574,17 @@ test('clawd & clawd-pointer: mid-air catch recoil, bonk guards during generation
   assert.equal(held(), true);
   sendBig('lostpointercapture', 300, 560, 2160);
   assert.equal(held(), false, 'lostpointercapture 释放大只 data-cwn-clawd-held');
+
+  // 快甩途中只收到 lostpointercapture、没有 pointerup：照样横向飞出去，不直直落下
+  const bigX = () => Number.parseFloat(clawd.button.style.getPropertyValue('--cwn-clawd-x')) || 0;
+  sendBig('pointerdown', 300, 560, 2200);
+  for (let i = 1; i <= 4; i++) sendBig('pointermove', 300 + 25 * i, 560 - 25 * i, 2200 + 16 * i);
+  const lostAt = bigX();
+  rafs.clear();
+  sendBig('lostpointercapture', 400, 460, 2265);
+  const [flyId, fly] = [...rafs.entries()][0];
+  rafs.delete(flyId); clock += 100; fly(clock);
+  assert.ok(bigX() > lostAt + 40, '大只丢失鼠标时保留惯性');
 
   // 4. motion=off 与 prefers-reduced-motion 下不反弹、不播受击、无残余 rAF；dispose 清理所有资源与 data-cwn-clawd-held
   doc.documentElement.dataset.cwnMotion = 'off';
