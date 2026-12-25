@@ -134,7 +134,7 @@ html[data-cwn] dialog[data-cwn-ext-manager] .c153-manager-group{min-width:0;}
 html[data-cwn] dialog[data-cwn-ext-manager] .c153-manager-group>div:first-child:not(.extension_block){flex-wrap:wrap;gap:var(--cwn-sp-sm);}
 html[data-cwn] dialog[data-cwn-ext-manager] .third_party_toolbar{justify-content:flex-end;margin:0;}
 html[data-cwn] dialog.popup[data-cwn-ext-manager] .c153-manager-group > .extension_block {
- display:grid;grid-template-columns:var(--cwn-sw-w) 21px minmax(0,1fr) auto;align-items:center;gap:var(--cwn-sp-md);
+ display:grid;grid-template-columns:22px 21px minmax(0,1fr) auto;align-items:center;gap:var(--cwn-sp-md);
  box-sizing:border-box;min-width:0;min-height:var(--cwn-row);margin:0;border:1px solid var(--ext-rule);
  border-radius:0;background:var(--ext-panel);padding:var(--cwn-sp-sm) var(--cwn-sp-lg);
 }
@@ -145,7 +145,13 @@ html[data-cwn] dialog.popup[data-cwn-ext-manager] .c153-manager-group > .extensi
 html[data-cwn] dialog.popup[data-cwn-ext-manager] .c153-manager-group > .extension_block :is(.extension_name,.extension_version,.extension_modules){
  overflow-wrap:anywhere;white-space:normal;
 }
-html[data-cwn] dialog[data-cwn-ext-manager] .extension_toggle{display:flex;}
+html[data-cwn] dialog.popup[data-cwn-ext-manager] :is(.extensions_info,.extensions_info *,.popup-controls *){text-shadow:none!important}
+html[data-cwn] dialog[data-cwn-ext-manager] .extension_toggle{display:grid;place-items:center}
+html[data-cwn] dialog[data-cwn-ext-manager] .extension_toggle input[type=checkbox]{
+ appearance:auto!important;accent-color:#2c74ec;width:18px;height:18px;margin:0;transform:none;filter:none;box-shadow:none;outline-offset:2px;
+ &::before,&::after{content:none!important}
+ &:not(:focus-visible){outline:none}
+}
 html[data-cwn] dialog[data-cwn-ext-manager] .extension_name{color:var(--ext-ink);font-size:var(--cwn-fs-md);font-weight:600;}
 html[data-cwn] dialog[data-cwn-ext-manager] .extension_version{
  margin-inline-start:var(--cwn-sp-sm);font-size:var(--cwn-fs-xs);color:var(--ext-muted);border:1px solid var(--ext-rule);border-radius:5px;padding:1px 5px;
@@ -163,7 +169,7 @@ html[data-cwn] dialog.popup[data-cwn-ext-manager] .popup-controls{
 @media(max-width:600px){
  html[data-cwn] dialog[data-cwn-ext-manager] .extensions_info{--ext-padding:var(--cwn-sp-lg);}
  html[data-cwn] dialog[data-cwn-ext-manager] .extensions_toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"title sort" "enabled all";padding-block:var(--cwn-sp-md);}
- html[data-cwn] dialog.popup[data-cwn-ext-manager] .c153-manager-group > .extension_block{grid-template-columns:var(--cwn-sw-w) 16px minmax(0,1fr) auto;gap:var(--cwn-sp-sm);padding:var(--cwn-sp-sm);}
+ html[data-cwn] dialog.popup[data-cwn-ext-manager] .c153-manager-group > .extension_block{grid-template-columns:22px 16px minmax(0,1fr) auto;gap:var(--cwn-sp-sm);padding:var(--cwn-sp-sm);}
  html[data-cwn] dialog[data-cwn-ext-manager] .extension_actions .menu_button{min-height:var(--cwn-ctl);width:var(--cwn-ctl-sm);padding-inline:0;}
 }
 /* Preserve R129 list density/R132 rail; adjust only extension list identity + detail chrome. */

@@ -29,6 +29,11 @@ export function drawerNavigation(doc,active,go,signal){
  function filterLinks(){
   const needle=q.value.trim().toLocaleLowerCase();
   for(const n of nav.querySelectorAll('button'))n.hidden=!n.textContent.toLocaleLowerCase().includes(needle);
+  const nested=nav.querySelector('.r6subnav');
+  if(needle&&nested?.querySelector('button:not([hidden])')){
+   nested.hidden=false;
+   nested.previousElementSibling.setAttribute('aria-expanded','true');
+  }
   for(const n of nav.querySelectorAll('small'))n.hidden=!!needle;
  }
  q.addEventListener('compositionend',filterLinks,{signal});
