@@ -42,8 +42,8 @@ html[data-cwn] #left-nav-panel.cwn-preset{--SmartThemeBodyColor:var(--cwn-ink);-
 html[data-cwn] #left-nav-panel.cwn-preset>.scrollableInner{padding-inline:0}
 html[data-cwn] #left-nav-panel.cwn-preset :is(small,.toggle-description){font-size:var(--cwn-fs-xs)}
 html[data-cwn] #left-nav-panel.cwn-preset :is(select,textarea,input[type=number],.range-block-counter,.menu_button_icon span){font-size:var(--cwn-fs-sm)}
-/* “固定面板”在弹窗里不起作用，没启用时不占一行；已启用的仍显示，方便关掉。 */
-html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset #lm_button_panel_pin_div:not(:has(input:checked)){display:none}
+/* “固定面板”在弹窗里不起作用，锁没锁都不显示。 */
+html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset #lm_button_panel_pin_div{display:none}
 /* 参数页是酒馆的原生长表单，每组原本只隔 5px、输入框只有 24px 高；按“组间大、组内小”重排，标题靠左。 */
 html[data-cwn] #left-nav-panel.cwn-preset .range-block:not(#completion_prompt_manager *,:has(#completion_prompt_manager)){
  margin-block:0 var(--cwn-sp-xl);
