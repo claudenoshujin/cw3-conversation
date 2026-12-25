@@ -267,8 +267,8 @@ html[data-cwn-mode=desktop] #form_sheld #send_form{max-width:var(--cwn-col);marg
 html[data-cwn-mode=desktop] #form_sheld #send_form #nonQRFormItems{grid-template-rows:auto;grid-template-columns:1fr auto;padding-block:0;}
 html[data-cwn-mode=desktop] #form_sheld #send_textarea{grid-column:1;grid-row:1;resize:none;}
 html[data-cwn-mode=desktop] #form_sheld #rightSendForm{grid-column:2;grid-row:1;}
-/* 定位基准是内层 #nonQRFormItems，要补上外框的内边距和边框，按钮才会落在边框外；再左移 9px，让 + 图标左缘对齐输入框外框。 */
-html[data-cwn-mode=desktop] #form_sheld #leftSendForm{position:absolute;grid-row:auto;grid-column:auto;display:flex;align-items:center;gap:2px;height:var(--cwn-ctl-sm);top:calc(100% + 1px + 2*var(--cwn-sp-sm));inset-inline-start:calc(-1px - var(--cwn-sp-sm) - 9px);}
+/* 定位基准是内层 #nonQRFormItems，要补上外框的内边距和边框，按钮才会落在边框外；左边从内层起排，图标和输入文字对齐，不凸出外框。 */
+html[data-cwn-mode=desktop] #form_sheld #leftSendForm{position:absolute;grid-row:auto;grid-column:auto;display:flex;align-items:center;gap:2px;height:var(--cwn-ctl-sm);top:calc(100% + 1px + 2*var(--cwn-sp-sm));inset-inline-start:0;}
 html[data-cwn-mode=desktop] #form_sheld #leftSendForm :is(#extensionsMenuButton,#options_button){height:var(--cwn-ctl-sm);width:var(--cwn-ctl-sm);padding:0;margin:0;border:0;border-radius:var(--cwn-r-sm);background:transparent;color:var(--cwn-muted);opacity:1;}
 html[data-cwn-mode=desktop] #form_sheld #leftSendForm :is(#extensionsMenuButton,#options_button):hover{background:var(--cwn-hover);color:var(--cwn-ink);filter:none;}
 html[data-cwn-mode=desktop] #form_sheld #send_form #send_but{background:transparent;color:var(--cwn-ink);}
