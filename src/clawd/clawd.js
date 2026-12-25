@@ -21,8 +21,52 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
  const passive=()=>root.dataset.cwnMotion==='off'||systemMotion.matches;
  let scrollPaused=false,scrollHidden=false,disposed=false,state='',playTimer=0,sleepTimer=0;
  let letterPending=false,slumped=false;
- let generation=null,sitTimer=0,writing='',ambientClip=false;
+ let generation=null,sitTimer=0,writing='',ambientClip=false,bonkFx=null;
  const active=()=>!disposed&&!passive()&&!doc.hidden&&!scrollHidden&&!root.hasAttribute('data-cwn-no-pet');
+ const activeFx=new Set(),bonkMs={poke1Shy:1100,poke2:700,stompSlap:700,rage:1500};
+ function trackFx(fx,node){
+   if(!fx){node?.remove();if(node)owned.delete(node);return null;}
+   activeFx.add(fx);
+   fx.onfinish=fx.oncancel=()=>{activeFx.delete(fx);if(bonkFx===fx)bonkFx=null;if(node){node.remove();owned.delete(node);}};
+   return fx;
+ }
+ function cancelFx(){for(const fx of [...activeFx])fx.cancel?.();activeFx.clear();bonkFx=null;}
+ const accentedStars=()=>halloween()||(!root.hasAttribute('data-cwn-no-decoration')&&Boolean(win.getComputedStyle?.(root).getPropertyValue('--theme-accent')?.trim()));
+ function burstStars(x=20,y=12,{count=3,dir=0,down=false}={}){
+   if(!active())return;
+   const accent=accentedStars();
+   for(let i=0;i<count;i++){
+     const star=doc.createElement('i');star.className='cwn-clawd-star';
+     if(accent&&i%2===1)star.setAttribute('data-accent','');
+     star.style.left=x+'px';star.style.top=y+'px';
+     button.append(star);owned.add(star);
+     const spread=count===1?0:(i/(count-1)-.5)*2;
+     const dx=dir?dir*(14+i*6)+(Math.random()-.5)*6:spread*22+(Math.random()-.5)*6;
+     const dy=down?10+Math.abs(spread)*10+Math.random()*6:-(12+Math.random()*14)+spread*4;
+     trackFx(star.animate?.([
+       {opacity:1,translate:'0 0',scale:.7},
+       {offset:.3,opacity:1,scale:1.25},
+       {opacity:0,translate:`${Math.round(dx)}px ${Math.round(dy)}px`,scale:.45},
+     ],{duration:360+i*45,delay:i*25,easing:'ease-out'}),star);
+   }
+ }
+ function bonk({dir=1,speed=.6}={}){
+   if(!active()||pointer.busy()||generation)return;
+   const d=dir<0?-1:1,heavy=speed>=.85,amp=heavy?8:5;
+   bonkFx?.cancel?.();
+   bonkFx=trackFx(rig.animate?.([
+     {translate:'0 0',transform:'scale(1,1)'},
+     {offset:.2,translate:`${d*amp}px 0`,transform:heavy?'scale(0.82,1.18)':'scale(0.88,1.12)'},
+     {offset:.5,translate:`${-d*Math.round(amp*.6)}px 0`,transform:'scale(1.07,0.94)'},
+     {offset:.78,translate:`${d*2}px 0`,transform:'scale(0.98,1.02)'},
+     {translate:'0 0',transform:'scale(1,1)'},
+   ],{duration:240,easing:'ease-out'}));
+   burstStars(d>0?6:34,14,{count:heavy?3:2,dir:-d});
+   prepare();
+   const clip=heavy?(Math.random()<.5?'stompSlap':'rage'):(Math.random()<.5?'poke1Shy':'poke2');
+   play(clip,bonkMs[clip],resume);
+   activity();
+ }
  const art=new Map();
  function load(group){
    const costume=halloween();
@@ -121,6 +165,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
  function reconcile(){
    pointer.suspend(scrollHidden||root.hasAttribute('data-cwn-no-pet'));
    pointer.reduce();
+   if(!active())cancelFx();
    if(!active()&&!pointer.busy())play('');
    else if(active()){
      if(!halloween()){slumped=false;if(writing.startsWith('writeSend'))writing='write';}
@@ -131,7 +176,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
  listen(textarea,'focus',()=>{if(!generation&&!pointer.busy()&&(ambientClip||!state))resume();});
  listen(textarea,'blur',()=>{if(state==='compose')play('');else ambient.schedule();});
  for(const event of ['pointerdown','keydown','input'])listen(doc,event,activity,{capture:true,passive:true});
- listen(button,'pointerdown',()=>ambient.poke());
+ listen(button,'pointerdown',()=>{bonkFx?.cancel?.();ambient.poke();});
  listen(doc,'visibilitychange',()=>{
    if(doc.hidden)pointer.interrupt();
    reconcile();
@@ -193,14 +238,25 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    const companions=pile?.groundBlocks(deck)??[];
    return {body,frame,form:deck,viewport,header:bar.height?bar:null,rail:side?.width?side:null,qr,companions};
  }
- pointer=installClawdPointer({win,button,form,listen,prepare,play,isMotionOff:passive,measure,
+ pointer=installClawdPointer({win,button,form,rig,burst:burstStars,listen,prepare,play,isMotionOff:passive,measure,
    resume,ride:{
      riders:()=>pile?.riders(),
      capture:(...args)=>pile?.capture(...args),start:(...args)=>pile?.start(...args),
-     move:(...args)=>pile?.move(...args),aim:(...args)=>pile?.aim(...args),contact:(...args)=>pile?.contact(...args),finish:(...args)=>pile?.finish(...args)}});
+     move:(...args)=>pile?.move(...args),aim:(...args)=>pile?.aim(...args),contact:(...args)=>pile?.contact(...args),finish:(...args)=>pile?.finish(...args),
+     collide:(...args)=>pile?.collide?.(...args)}});
 
  // 快捷回复按钮出现或增减时表单大小不变，要单独看着，免得大只挡住它们。
- const formWatch=new win.MutationObserver(()=>pointer.reframe());
+ // 忽略大只自身（含撞击星）与小堆叠内部 DOM 变化，免得迸星或撞飞小只时触发 reframe 打断飞行。
+ const isPetNode=node=>Boolean(node&&node.nodeType===1&&(node===button||button.contains?.(node)||node.closest?.('.cwn-clawd,.cwn-pile')));
+ const formWatch=new win.MutationObserver(records=>{
+   if(!Array.isArray(records)){pointer.reframe();return;}
+   const external=records.some(r=>{
+     if(isPetNode(r.target))return false;
+     const changed=[...(r.addedNodes??[]),...(r.removedNodes??[])];
+     return !changed.length||changed.some(n=>!isPetNode(n));
+   });
+   if(external)pointer.reframe();
+ });
  formWatch.observe(form,{childList:true,subtree:true});
  cleanup.push(()=>formWatch.disconnect());
  reconcile();
@@ -210,6 +266,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    button.toggleAttribute('data-cwn-scroll-pause',paused);
    button.toggleAttribute('data-cwn-scroll-hidden',hidden);
    pointer.suspend(hidden||root.hasAttribute('data-cwn-no-pet'));
+   if(hidden)cancelFx();
    idleBlink.update();ambient.schedule();
    if(hidden||!active()){if(state==='peek'||ambientClip)play('');return;}
    if(paused){
@@ -221,11 +278,11 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    }
  }
  return {
-   button,setScrollState,supportLost:()=>pointer.supportLost(),
+   button,bonk,setScrollState,supportLost:()=>pointer.supportLost(),
    setCostume(on){setCostume(on);reconcile();},setMotion:reconcile,
    setPile(next){if(!next&&pile)pointer.supportLost();pile=next;},
    dispose(){
-     disposed=true;idleBlink.stop();ambient.cancel();rhythm.dispose();pointer.dispose();
+     disposed=true;cancelFx();idleBlink.stop();ambient.cancel();rhythm.dispose();pointer.dispose();
      cleanup.forEach(f=>f());pile=null;
      for(const timer of [sleepTimer,sitTimer,playTimer])win.clearTimeout(timer);
      setCostume(false);

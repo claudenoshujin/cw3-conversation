@@ -19,5 +19,6 @@ export function christmasPileCells(name,eyes,pose,face,by,night=false){
   if(name==='shades')grid(['.......OOO......'],face,by+3);
   if(pose==='stand')grid(['...#.#....#.#...','...#.#....#.#...'],0,by+8);
   if(pose==='dangleA')grid(['...#.#....#.#...','...#.#..........','...#.#..........'],0,by+8);
+  if(pose==='dangleB')grid(['...#.#....#.#...','..........#.#...','..........#.#...'],0,by+8);
   return c;
 }
