@@ -22,6 +22,7 @@ import { mountRecents } from '../src/shell/recents.js';
 import { attachCapabilities } from '../src/shell/account.js';
 import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../src/shell/suggest-list.js';
+import { mountOutsideClose } from '../src/shell/outside-close.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
 import { icons } from '../src/core/ui-icons.js';
 import { fold, leave, slideMark } from '../src/core/motion.js';
@@ -1798,4 +1799,50 @@ test('suggest-list: filters by label or value, and hands the native list attribu
   const range = field('range');
   handlers.focusin({ target: range });
   assert.equal(range.getAttribute('list'), 'models', '滑块的刻度不接管');
+});
+
+test('outside-close: a press outside cancels a popup, but never one that was typed in, is loading or has a list open', () => {
+  const { doc, win } = createFakeDom();
+  const handlers = {};
+  doc.addEventListener = (type, fn) => { handlers[type] = fn; };
+  mountOutsideClose({ doc, win, signal: new AbortController().signal });
+
+  let cancelled = 0;
+  const popup = ({ transparent = false, listOpen = false } = {}) => {
+    const node = doc.createElement('dialog');
+    node.matches = sel => sel === 'dialog' || !transparent && sel.startsWith('dialog.popup[open]');
+    node.querySelector = () => listOpen ? {} : null;
+    node.getBoundingClientRect = () => ({ left: 100, top: 100, right: 300, bottom: 200 });
+    node.addEventListener('cancel', () => cancelled++);
+    return node;
+  };
+  const press = (target, from, to = from) => {
+    handlers.pointerdown({ target, clientX: from, clientY: 150 });
+    handlers.click({ target, clientX: to, clientY: 150 });
+  };
+  const type = (target, kind) => handlers.input({
+    target: { closest: () => target, matches: sel => sel.includes(`[type=${kind}]`) },
+  });
+
+  const plain = popup();
+  press(plain, 150);
+  press(plain, 150, 20);
+  assert.equal(cancelled, 0, '点内边距，或从里面拖到外面，都不关');
+  type(plain, 'checkbox');
+  press(plain, 20);
+  assert.equal(cancelled, 1, '只拨过开关，点外面照常关');
+
+  const typed = popup();
+  type(typed, 'text');
+  press(typed, 20);
+  press(popup({ transparent: true }), 20);
+  press(popup({ listOpen: true }), 20);
+  assert.equal(cancelled, 1, '打过字、加载中、下拉列表开着时都不关');
+
+  let closed = 0;
+  const cross = doc.createElement('div'); cross.id = 'select_chat_cross'; doc.body.append(cross);
+  cross.addEventListener('click', () => closed++);
+  const history = doc.createElement('div'); history.id = 'shadow_select_chat_popup';
+  press(history, 20);
+  assert.equal(closed, 1, '历史对话窗口也能点外面关');
 });
