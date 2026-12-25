@@ -314,6 +314,16 @@ html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #leftSendForm
  display:inline-flex;align-items:center;justify-content:center;
  flex:none;height:var(--cwn-ctl);min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-md);margin-block:0;line-height:1;white-space:nowrap;
 }
+/* QR 助手的面板默认在窗口正中，会压住侧栏和输入框；改成贴在输入框上方。不支持的旧浏览器仍在正中。 */
+@supports(position-area:top center){
+ html[data-cwn] #send_form{anchor-name:--cwn-composer}
+ html[data-cwn] #qr-assistant{
+   position-anchor:--cwn-composer;position-area:top center;inset:auto!important;transform:none!important;
+   width:100%!important;max-height:calc(100% - 72px)!important;margin:0 0 var(--cwn-sp-sm);
+ }
+ /* 面板盖住 Clawd 的上半身，只露出脚，打开时先藏起来。 */
+ html[data-cwn] body:has(>#qr-assistant.visible) :is(.cwn-clawd,.cwn-pile){visibility:hidden}
+}
 /* CW's explicit mobile disclosure supersedes QR's native hover-only height.
    Stay above the story floor toolbar and measure the real wrapped rows. */
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form[data-cwn-qr-fold=open] > #qr--bar:not(.displayNone){
