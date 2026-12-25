@@ -1,7 +1,7 @@
 import {ids,home,clamp,loadPile,savePile,depth,above,perch,align,unseat,dropPile} from './pile-layout.js';
 import {pileArt} from './pile-sprites.js';
 import {createPileIdle} from './pile-idle.js';
-import {flightPath,trackPoint,throwSpeed,ballistics} from './clawd-kinetics.js';
+import {flightPath,trackPoint,throwSpeed,ballistics,holdPointer} from './clawd-kinetics.js';
 
 // 亲手叠好的至少保持这么久，才会自己跳下来。
 const STACK_REST=120000;
@@ -217,7 +217,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    // 点一下的小跳只有 6 像素，离落点更远才算在空中。
    const rest=place(id),seen=shown(id),air=Math.abs(seen.x-rest.x)+Math.abs(seen.y-rest.y)>8,{x,y}=air?seen:rest;
    drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:x,lift:y,x,y,live:false,samples:[]};
-   wild.stop();effects.get(id)?.cancel();cache.get(id).grip.setPointerCapture?.(e.pointerId);
+   wild.stop();effects.get(id)?.cancel();cache.get(id).grip.setPointerCapture?.(e.pointerId);holdPointer(doc,true);
    if(air)hold(id);
  }
  function hold(id){
@@ -235,6 +235,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  }
  function end(e,id,aborted=false){
    if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
+   holdPointer(doc,false);
    const hand=drag,speed=aborted?{x:0,y:0}:throwSpeed(hand.samples,e.timeStamp);
    fall(()=>{
      drag=null;
@@ -364,6 +365,6 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      refreshIdle();
      if(!suspended)queueGeometry();
    },setMotion(enabled){if(motion===enabled)return;motion=enabled;refreshIdle();},
-   dispose(){life.abort();ro.disconnect();qrWatch.disconnect();outer.disconnect();refreshIdle();for(const timer of temporary.values())win.clearTimeout(timer);root.remove();}
+   dispose(){if(drag)holdPointer(doc,false);life.abort();ro.disconnect();qrWatch.disconnect();outer.disconnect();refreshIdle();for(const timer of temporary.values())win.clearTimeout(timer);root.remove();}
  };
 }

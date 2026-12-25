@@ -273,6 +273,7 @@ html[data-cwn-mode=mobile] .cwn-quotes-pane{left:0;right:0;top:20dvh;height:80dv
 .cwn-clawd[data-clawd-clip=peek] .clawd-rig *{animation-delay:-400ms!important;}
 .cwn-clawd:is([data-walk-right],[data-mirror])>.clawd-rig{scale:-1 1;}
 .cwn-clawd:is([data-clawd-clip=drag],[data-clawd-clip=dragSwing],[data-clawd-clip=grab]){z-index:10;cursor:grabbing;}
+html[data-cwn-clawd-held] iframe{pointer-events:none!important}
 .cwn-main-list{display:flex;flex-direction:column;gap:2px;}
 .cwn-order-bar{align-items:center;justify-content:space-between;}
 /* 「更多」只装用户移进来的入口和第三方扩展的抽屉，里面没东西就不显示。 */

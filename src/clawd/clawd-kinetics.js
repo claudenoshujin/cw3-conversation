@@ -41,6 +41,8 @@ export function throwSpeed(samples,at){
  const dt=Math.max(22,last.at-first.at);
  return {x:(last.x-first.x)/dt,y:(last.y-first.y)/dt};
 }
+/** 按住期间让页面里的 iframe 不接鼠标：角色卡的状态栏会抢走指针，拖到上面就断。样式在 base-shell.css。 */
+export const holdPointer=(doc,on)=>doc.documentElement.toggleAttribute('data-cwn-clawd-held',on);
 const GRAVITY=.0024; // 像素每毫秒的平方
 /** 按松手的位置和速度算自由落体：vy 是起跳速度，time 是落回 y=0 的毫秒数，x 是落点。 */
 export function ballistics(p,velocity,minY=-Infinity){

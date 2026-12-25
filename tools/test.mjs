@@ -2078,16 +2078,19 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
     const pile = mountClawdPile({ doc, win, form, lane: createImmediateLane(), large: null, motion });
     const grip = id => [...form.querySelectorAll('.cwn-pile-piece')].find(n => n.dataset.clawdId === id).querySelector('button');
     const send = (id, type, x, y, timeStamp) => grip(id).dispatchEvent({ type, bubbles: false, button: 0, pointerId: 1, clientX: x, clientY: y, timeStamp });
-    return { win, pile, falls, send };
+    return { doc, win, pile, falls, send };
   };
 
-  const { win, pile, falls, send } = setup(true);
+  const { doc, win, pile, falls, send } = setup(true);
   // 默认布局里 wizard 坐在另外两只身上，两只都被拿走才会掉下来。
   send('cowboy', 'pointerdown', 500, 0);
   send('cowboy', 'pointermove', 300, -100);
   assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate, f.frames.at(-1).translate]), [['wizard', '-16px 0px', '0px 0px']], 'the rider slides over the piece still under it');
   falls.length = 0;
+  const held = () => doc.documentElement.hasAttribute('data-cwn-clawd-held');
+  assert.ok(held(), 'iframes stop taking the pointer while a piece is held');
   send('cowboy', 'pointerup', 300, -100);
+  assert.ok(!held(), 'and take it again after release');
   assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate, f.frames.at(-1).translate]), [['cowboy', '0px -100px', '0px 0px']]);
   assert.ok(falls[0].options.duration >= 135 && falls[0].options.duration <= 580);
   falls.length = 0;

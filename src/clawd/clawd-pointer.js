@@ -1,4 +1,4 @@
-import {clamp,clawdLimits,groundX,flightPath,trackPoint,throwSpeed} from './clawd-kinetics.js';
+import {clamp,clawdLimits,groundX,flightPath,trackPoint,throwSpeed,holdPointer} from './clawd-kinetics.js';
 // 各动作的动画时长，和 clawd-input-art.css 里的一致。
 const clipMs={land:1100,pet:2200,poke1:600,poke2:700,poke3:700,poke4:1100,rage:1500,sulk:3400,poke1Shy:1100,stomp:800,stompSlap:700};
 const zero={x:0,y:0},round=n=>Math.round(n*10)/10;
@@ -37,6 +37,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
  function clearFlight(){if(frame)win.cancelAnimationFrame(frame);frame=0;flight=null;}
  function resetSession(){
    clearHold();const s=session;session=null;
+   if(s)holdPointer(button.ownerDocument,false);
    if(s&&button.hasPointerCapture(s.id))button.releasePointerCapture(s.id);
  }
  function trackSize(){
@@ -141,7 +142,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    bounds=b;clearFlight();
    session={id:e.pointerId,x:e.clientX,y:e.clientY,from:{...pose},bounds,air:wasAir,drag:false,held:false,samples:[{at:e.timeStamp,x:pose.x,y:pose.y}]};
    if(wasAir){ride.start(pose.x,pose.y);parkedOn=null;button.removeAttribute('data-c155-seated');}
-   prepare();play('press',0);
+   prepare();play('press',0);holdPointer(button.ownerDocument,true);
    button.setPointerCapture(e.pointerId);
    if(!wasAir)hold=win.setTimeout(()=>{
      hold=0;if(!session||session.drag)return;
