@@ -148,7 +148,7 @@ html[data-cwn] dialog.popup[data-cwn-ext-manager] .c153-manager-group > .extensi
 html[data-cwn] dialog.popup[data-cwn-ext-manager] :is(.extensions_info,.extensions_info *,.popup-controls *){text-shadow:none!important}
 html[data-cwn] dialog[data-cwn-ext-manager] .extension_toggle{display:grid;place-items:center}
 html[data-cwn] dialog[data-cwn-ext-manager] .extension_toggle input[type=checkbox]{
- appearance:auto!important;accent-color:#2c74ec;width:18px;height:18px;margin:0;transform:none;filter:none;box-shadow:none;outline-offset:2px;
+ appearance:auto!important;accent-color:var(--cwn-sw-on);width:18px;height:18px;margin:0;transform:none;filter:none;box-shadow:none;outline-offset:2px;
  &::before,&::after{content:none!important}
  &:not(:focus-visible){outline:none}
 }
