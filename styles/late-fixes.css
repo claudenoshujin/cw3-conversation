@@ -1,7 +1,9 @@
 /* Pets own scroll visibility/animation without invalidating root selectors. */
 html[data-cwn] #send_form :is(.cwn-clawd,.cwn-pile)[data-cwn-scroll-hidden]{display:none!important}
 html[data-cwn] #send_form button.cwn-clawd[data-cwn-scroll-pause],
-html[data-cwn] #send_form button.cwn-clawd[data-cwn-scroll-pause] *{animation-play-state:paused!important}
+html[data-cwn] #send_form button.cwn-clawd[data-cwn-scroll-pause] *,
+html[data-cwn] #send_form button.cwn-clawd[data-cwn-scroll-pause] *::before,
+html[data-cwn] #send_form button.cwn-clawd[data-cwn-scroll-pause] *::after{animation-play-state:paused!important}
 
 /* Release compatibility: keep the actual Petals control in its native carrier.
    CW owns the header but not this third-party button or its panel. */

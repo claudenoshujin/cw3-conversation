@@ -55,6 +55,8 @@ html[data-cwn] #left-nav-panel.cwn-preset .range-block:not(#completion_prompt_ma
  & .toggle-description{margin-block-start:var(--cwn-sp-xs)}
  & .toggle-description+:is(div,select,textarea){margin-block-start:var(--cwn-sp-sm)}
 }
+/* 说明文字另起一行，下拉框才会统一靠右。 */
+html[data-cwn] #left-nav-panel.cwn-preset .oneline-dropdown>.toggle-description{flex:1 0 100%}
 html[data-cwn] .cwn-preset-head{gap:var(--cwn-sp-sm);justify-content:flex-start}
 html[data-cwn] :is(.cwn-preset-head,.cwn-query-bar,.cwn-page-head)>button:not(.cwn-preset-close):not([hidden]){display:flex;align-items:center;justify-content:center;gap:var(--cwn-sp-sm);border:0;background:none;cursor:pointer;color:var(--cwn-ink);box-shadow:none;width:var(--cwn-ctl);height:var(--cwn-ctl);border-radius:var(--cwn-r-sm)!important;flex:none;padding:var(--cwn-sp-xs) var(--cwn-sp-sm);font:500 var(--cwn-fs-sm)/1.3 var(--cwn-sans)}
 html[data-cwn] .cwn-preset-head>button.cwn-preset-pick:not([hidden]){width:auto;max-width:min(250px,55%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-content:space-between}

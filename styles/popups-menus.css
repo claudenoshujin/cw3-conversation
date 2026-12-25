@@ -15,7 +15,8 @@ html[data-cwn] :is(#options,#extensionsMenu){
  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
  backdrop-filter:none!important;
 }
-html[data-cwn] #options>.options-content{padding:0!important;max-height:none!important;overflow:visible!important;}
+/* 酒馆给列表写了 z-index:2000，不清掉会盖住吸顶的标题。 */
+html[data-cwn] #options>.options-content{z-index:auto;padding:0!important;max-height:none!important;overflow:visible!important;}
 html[data-cwn] :is(#options,#extensionsMenu)::before{
  display:block;position:sticky;z-index:1;flex:none;
  pointer-events:none;
@@ -717,6 +718,8 @@ html[data-cwn] .cwn-clawd[data-c155-seated]{pointer-events:none}
 html[data-cwn] .cwn-clawd[data-c155-seated] .clr-p-shadow{visibility:hidden}
 html[data-cwn] .cwn-clawd[data-clawd-clip=fly]{z-index:10}
 
+/* 酒馆等弹窗动画放完才把多选列表换成标签框，动画期间先占住同样的高度，免得闪一下原生列表；手机上一直是原生列表，不用管。 */
+html[data-cwn][data-cwn-mode=desktop] dialog.popup[opening] .character_extra_world_info_selector:not(.select2-hidden-accessible){height:var(--cwn-ctl)!important;opacity:0}
 /* 世界书绑定弹窗（角色 / 聊天 / 用户角色）：统一左对齐标题、清晰分区层次与下拉控件外观。 */
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup):has(:is(.character_world,.chat_world,.persona_world)){
  width:min(520px,var(--c112-fit));
