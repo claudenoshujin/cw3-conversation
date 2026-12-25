@@ -2,7 +2,7 @@
 html[data-cwn]{
  --c112-face:var(--cwn-card);--c112-quiet:var(--cwn-muted);--c112-ink:var(--cwn-ink);
  --c112-line:var(--cwn-line);--c112-wash:var(--cwn-quote);--c112-danger:#a33440;
- --c112-shade:rgba(22,20,18,.28);--c112-modal-shadow:0 18px 62px #17130f24,0 2px 8px #17130f10;
+ --c112-shade:rgba(0,0,0,.32);--c112-modal-shadow:0 18px 60px rgb(0 0 0 / .16),0 2px 8px rgb(0 0 0 / .07);
  --c112-pad:var(--cwn-sp-xl);--c112-fit:calc(100vw - 2 * var(--cwn-sp-lg));
 }
 html[data-cwn-mode=mobile]{--c112-pad:var(--cwn-sp-lg)}
@@ -216,7 +216,7 @@ html[data-cwn] dialog.popup .dataBankAttachments :is(.globalAttachmentsBlock,.ch
 html[data-cwn] dialog.popup .dataBankAttachments .attachmentListItem{border-radius:var(--cwn-r-sm);}
 html[data-cwn] dialog.popup .dataBankAttachments .actionButtonsModal{
  max-width:calc(100vw - 36px);padding:var(--cwn-sp-xs);background:var(--c112-face);color:var(--c112-ink);
- border:1px solid var(--c112-line);border-radius:var(--cwn-r-md);box-shadow:0 8px 22px #16130f18;
+ border:1px solid var(--c112-line);border-radius:var(--cwn-r-md);box-shadow:0 8px 22px rgb(0 0 0 / .1);
 }
 html[data-cwn] dialog.popup .dataBankAttachments .actionButtonsModal>.actionButton{
  opacity:1;min-height:var(--cwn-ctl);padding:var(--cwn-sp-xs) var(--cwn-sp-md);border-radius:var(--cwn-r-sm);
@@ -279,7 +279,7 @@ html[data-cwn] #character_context_menu{
  --SmartThemeBodyColor:var(--c112-ink);--SmartThemeBlurTintColor:var(--c112-face);
  min-width:140px;max-width:calc(100vw - 24px);
  border:1px solid var(--c112-line);border-radius:var(--cwn-r-md);padding:var(--cwn-sp-xs);
- background:var(--c112-face);color:var(--c112-ink);box-shadow:0 8px 25px #17130f20;
+ background:var(--c112-face);color:var(--c112-ink);box-shadow:0 8px 25px rgb(0 0 0 / .13);
 }
 html[data-cwn] #character_context_menu [id^=character_context_menu_]{
  min-height:var(--cwn-ctl);border-radius:var(--cwn-r-sm);padding:var(--cwn-sp-xs) var(--cwn-sp-md);color:var(--c112-ink);
@@ -291,7 +291,7 @@ html[data-cwn] :is(#options,#extensionsMenu){
  width:min(228px,calc(100vw - 20px))!important;
  padding:var(--cwn-sp-xs)!important;border-radius:var(--cwn-r-md)!important;
  background:var(--cwn-card)!important;border-color:var(--cwn-line)!important;
- box-shadow:0 8px 24px #16141011,0 2px 4px #16141007!important
+ box-shadow:0 8px 24px rgb(0 0 0 / .08),0 2px 4px rgb(0 0 0 / .04)!important
 }
 html[data-cwn] :is(#options,#extensionsMenu)::before{
  top:calc(-1 * var(--cwn-sp-xs));margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-md) var(--cwn-sp-xs);border:0;
@@ -341,11 +341,11 @@ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup){
  --c114-fill:var(--cwn-card);
  width:min(438px,var(--c112-fit));border-radius:var(--cwn-r-lg);padding:var(--c112-pad);
  background:var(--c114-sheet)!important;color:var(--c114-ink)!important;
- box-shadow:0 12px 36px #16140f1a,0 2px 6px #16140f0c!important;
+ box-shadow:0 12px 36px rgb(0 0 0 / .14),0 2px 6px rgb(0 0 0 / .06)!important;
  font-family:var(--cwn-sans);font-size:var(--cwn-fs-md);font-weight:400;letter-spacing:normal;
 }
 html[data-cwn][data-cwn-theme=night] dialog.popup:not(.transparent_dialogue_popup){
- --c114-fill:color-mix(in srgb,var(--cwn-bg) 42%,var(--cwn-card));
+ --c114-fill:var(--cwn-bg);
  box-shadow:var(--c112-modal-shadow)!important;
 }
 html[data-cwn] dialog.popup:is(.wide_dialogue_popup,.wider_dialogue_popup):not(.transparent_dialogue_popup){
@@ -355,7 +355,7 @@ html[data-cwn] dialog.popup.large_dialogue_popup:not(.transparent_dialogue_popup
 html[data-cwn] dialog.popup[open]:not(.transparent_dialogue_popup)::backdrop{
  background:color-mix(in srgb,var(--cwn-ink) 21%,transparent);backdrop-filter:none
 }
-html[data-cwn-theme=night] dialog.popup[open]:not(.transparent_dialogue_popup)::backdrop{background:#0a09086e}
+html[data-cwn-theme=night] dialog.popup[open]:not(.transparent_dialogue_popup)::backdrop{background:rgba(0,0,0,.58)}
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content{
  color:inherit;text-align:start;
 }
@@ -387,7 +387,7 @@ html[data-cwn] :is(dialog.popup:not(.transparent_dialogue_popup) .popup-controls
  background:var(--cwn-hover)!important;color:var(--cwn-ink)!important
 }
 html[data-cwn] :is(#dialogue_del_mes,#floatingPrompt,#cfgConfig,#logprobsViewer,#bulk_tag_popup){
- box-shadow:0 10px 28px #16140f16,0 1px 3px #16140f0c!important;
+ box-shadow:0 10px 28px rgb(0 0 0 / .1),0 1px 3px rgb(0 0 0 / .05)!important;
 }
 html[data-cwn] dialog.popup .dataBankAttachments :is(.globalAttachmentsBlock,.characterAttachmentsBlock,.chatAttachmentsBlock){border:0;
 }
@@ -443,7 +443,7 @@ html[data-cwn-mode=mobile] #top-settings-holder .drawer-content[data-cwn-live=ch
 
 /* R114: history has the same text/icon rhythm as the CW recents rail. */
 html[data-cwn] #select_chat_popup{
- box-shadow:0 10px 28px #16140f16,0 1px 3px #16140f0c!important;
+ box-shadow:0 10px 28px rgb(0 0 0 / .1),0 1px 3px rgb(0 0 0 / .05)!important;
 }
 html[data-cwn] #select_chat_popup [name=selectChatPopupHeader]{
  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;
@@ -485,7 +485,7 @@ html[data-cwn] :is(#floatingPrompt[data-c154-author-note],body>dialog.popup[data
 }
 html[data-cwn] .c154-an-backdrop{position:fixed;inset:0;z-index:3010;background:color-mix(in srgb,var(--cwn-ink) 21%,transparent);}
 html[data-cwn] .c154-an-backdrop[hidden]{display:none;}
-html[data-cwn][data-cwn-theme=night] .c154-an-backdrop{background:#0a09086e;}
+html[data-cwn][data-cwn-theme=night] .c154-an-backdrop{background:rgba(0,0,0,.58);}
 html[data-cwn] #floatingPrompt[data-c154-author-note]{
  position:fixed!important;transform:translate(-50%,-50%)!important;
  z-index:3011!important;flex-direction:column;gap:0!important;

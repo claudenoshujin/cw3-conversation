@@ -15,7 +15,8 @@ html[data-cwn] .cwn-page-head{position:sticky;top:0;z-index:22;display:flex;alig
 html[data-cwn] #top-settings-holder [data-cwn-drawer] .cwn-page-head .cwn-native-drawer-close{position:static;margin:0 0 0 auto;background:none;color:var(--cwn-ink);font-size:var(--cwn-fs-xl)}
 html[data-cwn] [data-cwn-heading-duplicate],html[data-cwn] #top-settings-holder #left-nav-panel.openDrawer[data-cwn-pick] #openai_api-presets:not(:has(ap-preset-banner)){display:none!important}
 html[data-cwn] #top-settings-holder .select2-selection__rendered{color:var(--cwn-ink)!important}
-html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) :is(select,input.text_pole,textarea:not(.select2-search__field),.select2-selection,.menu_button){background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);box-shadow:none}
+html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset) :is(select,input.text_pole,textarea:not(.select2-search__field),.select2-selection,.menu_button),
+html[data-cwn] #top-settings-holder #completion_prompt_manager_popup[data-cwn-inline-editor] :is(select,input.text_pole,textarea:not(.select2-search__field),.select2-selection,.menu_button){background:var(--field,var(--cwn-card))!important;color:var(--cwn-ink)!important;border:1px solid var(--edge,var(--cwn-line));border-radius:var(--cwn-r-sm);box-shadow:none}
 /* 酒馆默认只留 3–5px，框里的字会贴着边框；个别页面有更具体的尺寸时以那边为准。 */
 html[data-cwn] :where(#top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset)) :where(select:not([multiple],[size],.select2-hidden-accessible),input.text_pole){min-height:var(--cwn-ctl);padding-inline:var(--cwn-sp-md)}
 /* 统一底色时的 background 简写清掉了原生下拉箭头，这里跟主题色重画；第三方扩展的下拉框保持原样。 */
@@ -96,6 +97,9 @@ html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list{
 html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list [data-cwn-preset-filtered]{display:none!important}
 
 html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset,html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset .cwn-preset-top{background:var(--cwn-card)!important}
+html[data-cwn][data-cwn-theme=night] #top-settings-holder #left-nav-panel.cwn-preset,html[data-cwn][data-cwn-theme=night] #top-settings-holder #left-nav-panel.cwn-preset .cwn-preset-top{--r6paper:var(--cwn-bg);background:var(--cwn-bg)!important}
+html[data-cwn][data-cwn-theme=night] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer{background:var(--cwn-bg)!important}
+html[data-cwn][data-cwn-theme=night] #completion_prompt_manager_popup[data-cwn-inline-editor] :is(input,select,textarea){background-color:var(--cwn-card)!important}
 html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list{max-height:none!important}
 html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list>li:not([data-pm-identifier]){display:none}
 html[data-cwn-mode=desktop] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer{border:none;border-inline-start:1px solid var(--cwn-line);border-radius:0;top:calc(var(--cwn-preset-bound-y) + var(--cwn-sp-xl) + 2*var(--cwn-ctl) + 2*var(--cwn-sp-md) + 1px)!important;padding:0 0 0 var(--cwn-sp-lg)}
@@ -153,7 +157,7 @@ html[data-cwn] .cwn-preset-side-link:has(+.r6subnav)::before{display:none}
 html[data-cwn] .r6subnav button{background:none;text-align:left;min-height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-sm);border:0;border-radius:var(--cwn-r-sm);color:inherit;font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)}
 html[data-cwn] .r6subnav button:is(.on,:hover){background:var(--cwn-hover)}
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
- --r6paper:var(--cwn-card);--r6base:var(--cwn-bg);--r6ink:var(--cwn-ink);--muted:var(--cwn-muted);--edge:color-mix(in oklab,var(--cwn-line) 90%,var(--cwn-ink));--hair:var(--cwn-line);--field:var(--cwn-card);--r6hi:var(--cwn-hover);--r6accent:var(--cwn-accent);
+ --r6paper:var(--cwn-card);--r6base:color-mix(in oklab,var(--cwn-bg) 15%,var(--cwn-rail));--r6ink:var(--cwn-ink);--muted:var(--cwn-muted);--edge:color-mix(in oklab,var(--cwn-line) 94%,var(--cwn-ink));--hair:var(--cwn-line);--field:var(--cwn-card);--r6hi:var(--cwn-hover);--r6accent:var(--cwn-accent);
  color:var(--r6ink)!important;background:var(--r6paper)!important;box-sizing:border-box!important;padding:0!important;border:0!important;border-radius:0 var(--cwn-r-lg) var(--cwn-r-lg) 0!important;box-shadow:none!important;overflow:auto!important;overscroll-behavior:contain;
  /* 页头固定：--r6top 是吸顶的起点（手机要让开顶栏），--r6pad 是页面上边距，--r6stick 是标题行占掉的总高度。 */
  --r6top:0px;--r6pad:var(--cwn-sp-xl);--r6stick:calc(var(--r6top) + var(--r6pad) + var(--cwn-ctl) + var(--cwn-sp-md));
@@ -214,7 +218,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6check .r6control,.r6control:has(>input[type=checkbox]),.r6control:has(>.r6btn:only-child){width:auto}
  .r6check{cursor:pointer}
  .cwn-r86-page :is(select,input[type=text],input[type=search],input[type=password],input[type=number],input[type=time],textarea):not(.select2-hidden-accessible,.select2-search__field){
-   background:var(--field)!important;border:1px solid var(--edge)!important;box-shadow:none!important;color:var(--r6ink)!important;font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)!important;max-width:100%!important;min-width:0!important;width:100%;padding:var(--cwn-sp-sm) var(--cwn-sp-md)!important;margin:0!important;border-radius:var(--cwn-r-sm)!important;box-sizing:border-box!important;height:var(--cwn-ctl);min-height:var(--cwn-ctl);outline-offset:1px;text-overflow:ellipsis
+   background-color:var(--field)!important;border:1px solid var(--edge)!important;box-shadow:none!important;color:var(--r6ink)!important;font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)!important;max-width:100%!important;min-width:0!important;width:100%;padding:var(--cwn-sp-sm) var(--cwn-sp-md)!important;margin:0!important;border-radius:var(--cwn-r-sm)!important;box-sizing:border-box!important;height:var(--cwn-ctl);min-height:var(--cwn-ctl);outline-offset:1px;text-overflow:ellipsis
  }
  .cwn-r86-page .slider_hint span{font-size:var(--cwn-fs-xs)}
  .cwn-r86-page #tagInput{font-size:var(--cwn-fs-sm)}
@@ -393,7 +397,9 @@ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDr
  .r6prefsel{border-bottom:1px solid var(--hair);padding-bottom:var(--cwn-sp-lg)}
  .r6app .r6apptitle{flex:1}
 }
-html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{--r6paper:var(--cwn-bg);--r6base:var(--cwn-card)}
+html[data-cwn][data-cwn-theme=night] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{--r6paper:var(--cwn-bg);--r6base:var(--cwn-card);--field:color-mix(in oklab,var(--cwn-card) 94%,var(--cwn-ink));--edge:color-mix(in oklab,var(--cwn-line) 90%,var(--cwn-ink))}
+html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{--r6paper:var(--cwn-rail);--r6base:var(--cwn-card);--field:var(--cwn-bg)}
+html[data-cwn][data-cwn-mode=mobile][data-cwn-theme=night] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{--r6paper:var(--cwn-rail);--r6base:var(--cwn-card);--field:color-mix(in oklab,var(--cwn-card) 94%,var(--cwn-ink))}
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-original] .r6back{margin:0 7px;color:var(--cwn-ink)}
 
 html[data-cwn] #cwn-rail{--cwn-recent-face:26px}
@@ -734,7 +740,7 @@ html[data-cwn] body>dialog.cwn-prompt-sheet[open]{
  position:fixed;inset:auto 0 0;margin:0 auto;box-sizing:border-box;width:min(100%,480px);max-width:100%;max-height:85dvh;overflow:auto;
  padding:24px 16px max(16px,env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;
  background:var(--cwn-card);color:var(--cwn-ink);font:400 var(--cwn-fs-md)/1.5 var(--cwn-sans);text-align:center;text-shadow:none;
- &::backdrop{background:rgb(20 18 15 / .32)}
+ &::backdrop{background:rgb(0 0 0 / .34)}
  & *{text-shadow:none}
  & h2{margin:0;font:600 var(--cwn-fs-lg)/1.4 var(--cwn-sans);overflow-wrap:anywhere}
  & p{margin:6px 0 20px;color:var(--cwn-muted)}

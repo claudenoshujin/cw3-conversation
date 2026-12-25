@@ -63,6 +63,12 @@ html[data-cwn] [data-cwn-world-editor] #world_popup:not(:has(.world_entry)) [dat
 html[data-cwn] [data-cwn-world-editor] [data-c115-wi-pages] {order:1;}
 html[data-cwn] [data-cwn-world-editor] #world_info_pagination .paginationjs {display:flex;align-items:center;justify-content:flex-end;gap:var(--cwn-sp-sm);}
 html[data-cwn] [data-cwn-world-editor] #world_info_pagination .paginationjs-nav {margin-inline-end:auto;color:var(--wi-mute);font:400 var(--cwn-fs-xs)/1.4 var(--cwn-sans);font-variant-numeric:tabular-nums;}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-world-editor] #world_info_pagination .paginationjs-size-changer select {
+ height:var(--cwn-ctl-sm)!important;min-height:var(--cwn-ctl-sm)!important;width:auto!important;
+ padding:0 26px 0 var(--cwn-sp-sm)!important;border:1px solid var(--wi-edge)!important;border-radius:var(--cwn-r-sm)!important;
+ background-color:var(--wi-surface)!important;color:var(--wi-mute)!important;font-size:var(--cwn-fs-xs)!important;
+ line-height:var(--cwn-ctl-sm)!important;
+}
 html[data-cwn] #top-settings-holder .paginationjs-pages:not(:has(li:not(.disabled))) {display:none!important;}
 html[data-cwn] [data-cwn-world-editor] .wi-card-entry > .inline-drawer > .inline-drawer-header > .world_entry_thin_controls,
 html[data-cwn] [data-cwn-world-editor] .wi-card-entry .WIEntryTitleAndStatus {min-inline-size:0;}
@@ -254,9 +260,9 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head>:is(.move_entry_button,.duplicate_entry_button,.delete_entry_button){display:none!important}
 /* 条目状态：蓝点永久，绿点关键词，沿用酒馆的颜色约定，只把立体的表情换成平的圆点；向量化仍显示链接图标。 */
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head select[name=entryStateSelector]:has(>:is([value=constant],[value=normal]):checked){
- --wi-dot:#4f8f56;color:transparent!important;background-image:radial-gradient(circle,var(--wi-dot) 4px,transparent 4.5px)!important
+ --wi-dot:#469156;color:transparent!important;background-image:radial-gradient(circle,var(--wi-dot) 4.2px,transparent 4.8px)!important
 }
-html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head select[name=entryStateSelector]:has(>[value=constant]:checked){--wi-dot:#4a80b5}
+html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head select[name=entryStateSelector]:has(>[value=constant]:checked){--wi-dot:#4582bf}
 
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c116-entry-head .killSwitch{grid-area:1/3}
 /* 手动排序时才有的拖动柄，放在展开箭头正下方，不另占一行。 */
@@ -341,13 +347,16 @@ html[data-cwn] #top-settings-holder #WorldInfo.openDrawer .r6search>.c125-book-a
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter>.c125-wi-add{
  display:inline-grid!important;place-items:center;box-sizing:border-box;flex:none;
  width:var(--cwn-ctl)!important;height:var(--cwn-ctl)!important;min-height:var(--cwn-ctl)!important;
- padding:0!important;border-radius:var(--cwn-r-sm)!important;border:1px solid var(--wi-edge)!important;
- background:var(--wi-surface)!important;color:var(--wi-fg)!important;box-shadow:none!important;
+ padding:0!important;border-radius:var(--cwn-r-sm)!important;border:1px solid transparent!important;
+ background:var(--wi-fg)!important;color:var(--r6paper,var(--cwn-card))!important;box-shadow:none!important;
+ transition:opacity var(--cwn-dur-fast) var(--cwn-ease);
 }
 html[data-cwn] #top-settings-holder #WorldInfo :is(.c125-book-action,.c125-wi-add) svg{width:17px;height:17px;display:block}
-html[data-cwn] #top-settings-holder #WorldInfo .c125-book-action:hover,
-html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter>.c125-wi-add:hover{
+html[data-cwn] #top-settings-holder #WorldInfo .c125-book-action:hover{
  background:var(--r6hi)!important
+}
+html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter>.c125-wi-add:hover{
+ opacity:.86
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-c116-world] .c115-wi-filter>.c125-wi-add:focus-visible{
  outline:2px solid var(--cwn-muted);outline-offset:1px
@@ -374,8 +383,26 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] :is(.c113-wo
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] summary.c113-world-line::after{transform:translateY(-2px) rotate(45deg)}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] details[open]>summary.c113-world-line::after{transform:translateY(2px) rotate(225deg)}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options{display:grid;max-height:240px;overflow:auto;padding:0 var(--cwn-sp-lg) var(--cwn-sp-md) var(--cwn-sp-2xl)}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:var(--cwn-sp-lg);min-height:var(--cwn-ctl);margin:0;font-weight:400;overflow-wrap:anywhere}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--cwn-sp-sm);
+ max-height:260px;overflow:auto;padding:var(--cwn-sp-md) var(--cwn-sp-lg) var(--cwn-sp-lg);
+ border-top:1px solid var(--hair);
+}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label{
+ display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:var(--cwn-sp-md);
+ box-sizing:border-box;min-height:40px;margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-md);
+ border:1px solid var(--edge);border-radius:var(--cwn-r-sm);background:var(--field);
+ font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans);color:var(--r6ink);overflow-wrap:anywhere;cursor:pointer;
+ transition:background-color var(--cwn-dur-fast) var(--cwn-ease),border-color var(--cwn-dur-fast) var(--cwn-ease);
+}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label:hover{background:var(--r6hi)}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label:has(>input:checked){
+ background:color-mix(in oklab,var(--cwn-sw-on) 10%,var(--field));
+ border-color:color-mix(in oklab,var(--cwn-sw-on) 48%,var(--edge));
+}
+@media(max-width:560px){
+ html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options{grid-template-columns:minmax(0,1fr)}
+}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6worldtitle small{margin-inline-start:var(--cwn-sp-sm)}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6book>.r6svg{color:var(--muted);transition:color var(--cwn-dur-fast) var(--cwn-ease)}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6book:hover>.r6svg{color:var(--r6ink)}
