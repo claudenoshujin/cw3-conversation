@@ -577,7 +577,7 @@ html[data-cwn-mode=mobile] .cwn-header .cwn-toggle{margin-inline-end:auto!import
  html[data-cwn-mode=mobile] .cwn-header[data-portrait]>.cwn-title{height:19px;bottom:-1px;padding-block:0;line-height:17px}
 }
 /* Shared R11 theme glyph, independent from the account menu. */
-html[data-cwn] #cwn-rail .cwn-footer .cwn-persona{min-width:0;flex:0 1 auto;overflow:hidden}
+html[data-cwn] #cwn-rail .cwn-footer .cwn-persona{min-width:0;flex:1;overflow:hidden}
 html[data-cwn] #cwn-rail .cwn-footer .cwn-persona-label{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 html[data-cwn] #cwn-rail .cwn-footer .cwn-persona-avatar{flex:none}
 html[data-cwn] #cwn-rail .c88-theme{display:grid;place-items:center;flex:0 0 var(--cwn-ctl);width:var(--cwn-ctl);height:var(--cwn-ctl);border:none;border-radius:var(--cwn-r-sm);margin:0 0 0 auto;cursor:pointer;box-shadow:none;background:none;color:var(--cwn-muted);padding:0}

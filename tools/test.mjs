@@ -1297,6 +1297,94 @@ test('native-port: an updated extension runs its own update hook, and a broken h
   assert.equal(warned, 2);
 });
 
+test('native-port: deleting a recent chat asks first, leaves an open chat before removing it, and keeps other owners intact', async () => {
+  const { doc, win } = createFakeDom();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cw3-delete-'));
+  fs.mkdirSync(path.join(dir, 'scripts'));
+  const files = {
+    'package.json': '{"type":"module"}',
+    'script.js': 'const h=globalThis.__del;export const isChatSaving=false,is_send_press=false;export const doNewChat=async()=>h.open("新对话");export const deleteCharacterChatByName=(i,f)=>h.remove(i,f);',
+    'scripts/group-chats.js': 'const h=globalThis.__del;export const is_group_generating=false;export const deleteGroupChat=(g,f)=>h.removeGroup("open",g,f);export const deleteGroupChatByName=(g,f)=>h.removeGroup("other",g,f);',
+    'scripts/popup.js': 'export const POPUP_RESULT={AFFIRMATIVE:1};export const Popup={show:{confirm:async(t,x)=>globalThis.__del.ask(x)}};',
+    'scripts/utils.js': 'export const escapeHtml=s=>s.replaceAll("<","&lt;");',
+  };
+  for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), text);
+  doc.baseURI = pathToFileURL(dir + '/').href;
+  for (const id of ['send_textarea', 'file_form_input']) {
+    const node = doc.createElement('input');
+    node.id = id; node.value = ''; node.files = [];
+    doc.body.append(node);
+  }
+
+  const handlers = {}, log = [], accountStorage = createStorage();
+  const fire = (type, name) => (handlers[type] ?? []).forEach(fn => fn(name));
+  let answer = 1, works = true;
+  const ctx = {
+    characterId: 0, chatId: 'A', chat: [], groups: [{ id: 'g', name: '群', chats: ['G1', 'G2'] }],
+    characters: [{ name: 'Alice', avatar: 'Alice.png' }, { name: 'Bob', avatar: 'Bob.png' }],
+    accountStorage, getRequestHeaders: () => ({}),
+    eventTypes: { CHAT_DELETED: 'CHAT_DELETED', GROUP_CHAT_DELETED: 'GROUP_CHAT_DELETED' },
+    eventSource: {
+      on: (type, fn) => (handlers[type] ??= []).push(fn),
+      removeListener: (type, fn) => { handlers[type] = handlers[type].filter(x => x !== fn); },
+    },
+    openCharacterChat: async file => globalThis.__del.open(file),
+  };
+  globalThis.__del = {
+    ask: text => { log.push('ask ' + text); return answer; },
+    open: file => { log.push('open ' + file); ctx.chatId = file; },
+    remove: async (index, file) => { log.push(`remove ${index} ${file}`); if (works) fire('CHAT_DELETED', file); },
+    removeGroup: async (kind, group, file) => { log.push(`remove ${kind} ${group} ${file}`); fire('GROUP_CHAT_DELETED', file); },
+  };
+  let chats = [];
+  win.fetch = async () => ({ ok: true, json: async () => chats });
+  const toasts = [];
+  win.toastr = { info: text => toasts.push(text), error: text => toasts.push(text) };
+  const port = createNativePort(doc, () => ctx);
+  port.subscribe(['CHAT_DELETED'], name => port.syncPinnedDelete(name, false));
+  const item = (avatar, file, label = file) => ({ key: JSON.stringify(['character', avatar, file]), group: '', avatar, file, label });
+  const steps = () => log.splice(0).filter(line => !line.startsWith('ask'));
+
+  answer = 0;
+  assert.equal(await port.deleteRecent(item('Bob.png', 'A', '<b>')), false);
+  assert.deepEqual(log.splice(0), ['ask 「&lt;b>」会被永久删除，无法撤销。'], '取消后什么都不删，名字不当成 HTML');
+
+  answer = 1;
+  port.togglePinned(item('Alice.png', 'A'));
+  port.togglePinned(item('Bob.png', 'A'));
+  assert.equal(await port.deleteRecent(item('Bob.png', 'A')), true);
+  assert.deepEqual(steps(), ['remove 1 A'], '删别人的对话不动当前对话');
+  assert.equal(port.isPinned(item('Bob.png', 'A')), false);
+  assert.equal(port.isPinned(item('Alice.png', 'A')), true, '当前角色的同名对话保留置顶');
+
+  doc.getElementById('send_textarea').value = '草稿';
+  assert.equal(await port.deleteRecent(item('Alice.png', 'A')), false);
+  assert.deepEqual(log, [], '有草稿时不删当前对话');
+  doc.getElementById('send_textarea').value = '';
+
+  chats = [{ file_name: 'A.jsonl', last_mes: 9 }, { file_name: 'B.jsonl', last_mes: 1 }, { file_name: 'C.jsonl', last_mes: 5 }];
+  assert.equal(await port.deleteRecent(item('Alice.png', 'A')), true);
+  assert.deepEqual(steps(), ['open C', 'remove 0 A'], '先切到最近的另一条，再删');
+  chats = [{ file_name: 'C.jsonl', last_mes: 5 }];
+  assert.equal(await port.deleteRecent(item('Alice.png', 'C')), true);
+  assert.deepEqual(steps(), ['open 新对话', 'remove 0 C'], '没有别的对话就新建一条');
+
+  works = false;
+  toasts.length = 0;
+  const error = console.error;
+  console.error = () => {};
+  try { assert.equal(await port.deleteRecent(item('Bob.png', 'B')), false); } finally { console.error = error; }
+  assert.equal(toasts.length, 1, '酒馆没删成时要告诉用户');
+  steps();
+
+  const chat = file => ({ key: JSON.stringify(['group', 'g', file]), group: 'g', avatar: '', file, label: file });
+  assert.equal(await port.deleteRecent(chat('G1')), true);
+  ctx.groupId = 'g'; ctx.chatId = 'G2';
+  assert.equal(await port.deleteRecent(chat('G2')), true);
+  assert.deepEqual(steps(), ['remove other g G1', 'remove open g G2']);
+  delete globalThis.__del;
+});
+
 test('native-port: leaving a temporary chat asks first once anything has been said', async () => {
   const { doc } = createFakeDom();
   let answer = 0, asked = 0, closed = 0;

@@ -1,3 +1,4 @@
+import { parseRecentTime } from '../core/recent-time.js';
 const UPDATE_HOOK_TIMEOUT = 5000;
 
 /** ST owns its data, native nodes, attachment lifecycle, writes, and generation. */
@@ -114,8 +115,10 @@ export function createNativePort(doc, context) {
     const {groupId,avatarId,oldFileName,newFileName}=event;
     return {group:groupId||'',avatar:groupId?'':avatarId,file:bareName(oldFileName),newFile:bareName(newFileName)};
   }
-  /** 删除事件只带文件名，归属按当前聊天算。 */
+  let deleting=null;
+  /** 删除事件只带文件名：从侧栏删的按那一条算，其余按当前聊天算。 */
   function deletedChat(name,isGroup=false){
+    if(deleting?.file===bareName(name))return deleting;
     const {group,avatar}=chatIdentity();
     return {group:isGroup?group:'',avatar:isGroup?'':avatar,file:bareName(name)};
   }
@@ -188,8 +191,7 @@ export function createNativePort(doc, context) {
         marked.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
         // Native search still receives focus and remains usable. We never select or write a file.
         listObserver.disconnect();
-        // Never perform a destructive action from the recent list. Hand off
-        // management to the exact native row; it owns dialogs and file I/O.
+        // Hand off to the exact native row; it owns dialogs and file I/O.
         if(operation==='rename')marked.querySelector('.renameChatButton').click();
         if(operation==='export')marked.querySelector('.exportChatButton').click();
       });
@@ -258,6 +260,47 @@ export function createNativePort(doc, context) {
       win.toastr.warning('未能打开指定聊天，请检查连接与原始记录。');
       return {ok:false};
     } finally { navigating = false; }
+  }
+  /** 确认后删除一条对话。删当前对话要先切走：内存里还留着它，先删会把内容存进别的文件。 */
+  async function deleteRecent({key,group,avatar,file,label}){
+    const win=doc.defaultView, isOpen=()=>activeRecent(true)===key, wasOpen=isOpen();
+    const skip=message=>{win.toastr.info(message);return false;};
+    if(navigating)return skip('正在切换对话，请稍候。');
+    if(busy()||wasOpen&&draftOrEdit())return skip('请先处理草稿、编辑或生成中的消息。');
+    navigating=true;
+    let gone=false, off=()=>{};
+    try{
+      const {Popup,POPUP_RESULT}=await importHostModule('scripts/popup.js');
+      const {escapeHtml}=await importHostModule('scripts/utils.js');
+      if(await Popup.show.confirm('删除这个对话？','「'+escapeHtml(label)+'」会被永久删除，无法撤销。',{okButton:'删除',cancelButton:'取消'})!==POPUP_RESULT.AFFIRMATIVE)return false;
+      const native=await importHostModule('script.js');
+      const groups=await importHostModule('scripts/group-chats.js');
+      if(isOpen()!==wasOpen||busy()||native.is_send_press||groups.is_group_generating||native.isChatSaving)return skip('对话状态已改变，没有删除。');
+      deleting={group,avatar,file};
+      // 酒馆的删除函数失败时不抛错，只有真的删掉才发事件。
+      off=subscribe([group?'GROUP_CHAT_DELETED':'CHAT_DELETED'],name=>{if(bareName(name)===file)gone=true;});
+      if(group)await (wasOpen?groups.deleteGroupChat:groups.deleteGroupChatByName)(group,file);
+      else{
+        if(wasOpen){
+          const response=await win.fetch('api/characters/chats',{
+            method:'POST',headers:context().getRequestHeaders(),cache:'no-store',body:JSON.stringify({avatar_url:avatar})
+          });
+          if(!response.ok)throw Error('Native chat list unavailable');
+          const time=chat=>parseRecentTime(chat.last_mes??0)??0;
+          const [next]=Object.values(await response.json()).filter(chat=>chat.file_name&&bareName(chat.file_name)!==file).sort((a,b)=>time(b)-time(a));
+          if(next)await context().openCharacterChat(bareName(next.file_name));
+          else await native.doNewChat();
+          if(isOpen())throw Error('Still on the chat being deleted');
+        }
+        await native.deleteCharacterChatByName(String(context().characters.findIndex(c=>c.avatar===avatar)),file);
+      }
+      if(!gone)throw Error('Native delete did not finish');
+      return true;
+    }catch(error){
+      console.error('[CW] delete chat failed:',error);
+      win.toastr.error('对话没有删除成功，请检查连接后重试。');
+      return false;
+    }finally{off();deleting=null;navigating=false;}
   }
 
   const recentRow=()=>by('chat').querySelector(':scope > .mes.last_mes');
@@ -408,7 +451,7 @@ export function createNativePort(doc, context) {
       const ctl=by('font_scale');ctl.value=step===null?1:Number(ctl.value)+step;
       doc.defaultView.jQuery(ctl).trigger('input',{forced:true});
     },
-    recentReady,readRecents,activeRecent,followRecent,closeArchiveHint,isPinned,
+    recentReady,readRecents,activeRecent,followRecent,deleteRecent,closeArchiveHint,isPinned,
     pinnedSnapshot:()=>{const view=pinStore();return record=>Object.hasOwn(view,pinKey(record));},togglePinned,syncPinnedRename,syncPinnedDelete,renamedChat,deletedChat,nodes,context,
     autoScroll: () => {
       const { auto_scroll_chat_to_bottom: enabled, waifuMode } = context().powerUserSettings;
