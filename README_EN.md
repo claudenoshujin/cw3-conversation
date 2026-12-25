@@ -67,7 +67,7 @@ Copy this repository into your current SillyTavern user's `extensions/cw3-conver
 
 - **Themes, Light/Dark, Fonts & Colors**: Open the bottom-left **Account Menu → Preferences → Appearance** (or tap the moon button at the bottom of the sidebar for instant Day/Night switching).
 - **Clawd, Backgrounds & Christmas Options**: Go to **Extensions → Claude Web** to toggle Clawd, Clawd Pile, idle motion, Halloween outfit, and Christmas micro-lights/snow/decorations.
-- **Restore Native UI**: Disable 3.0 in **Manage Extensions** and refresh to cleanly return to stock SillyTavern (chats, presets, and cards are untouched).
+- **Restore Native UI**: Go to **Extensions → Claude Web**, turn off “启用这个扩展” (Enable this extension) and confirm. The page reloads into stock SillyTavern (chats, presets, and cards are untouched).
 - **Switch Back to 2.0**: Disable 3.0, re-enable your 2.0 extension, and refresh.
 
 ---
