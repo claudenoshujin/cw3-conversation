@@ -1,8 +1,10 @@
 import {hostExtensions} from '../../host/version-gate.js';
+import {mountDragSort} from '../../core/drag-sort.js';
+import {icons} from '../../core/ui-icons.js';
 import {resolveExtensionSource,nativeStandaloneComponents,nativeExtensionLabels} from '../../host/extension-sources.js';
 
 // 每天会用到的原生扩展：配专属图标，单独排在最前。
-const nativeIcons={regex:'terminal','quick-reply':'reply','connection-manager':'plug'};
+const nativeIcons={regex:'terminal','quick-reply':'reply','connection-manager':'plug'},pinnedIds=Object.keys(nativeIcons);
 
 export function mountExtensions(kit){
  const {$,by,many,doc,win,panel,phone,menu,root,port,go,bridge,reset,registerCleanup,D,el,svg,btn,section,borrow,native,switcher,row,heading,filter,cols,checkbox,tab,simpleAction,backward,on,watch}=kit;
@@ -186,7 +188,7 @@ export function mountExtensions(kit){
   const labels=new Map(),labelKey=s=>s.trim().toLocaleLowerCase();
   for(const item of stockList){const key=labelKey(item.sourceName);labels.set(key,(labels.get(key)||0)+1)}
   for(const item of stockList)item.sourceNameUnique=labels.get(labelKey(item.sourceName))===1;
-  const rank=id=>ranked.indexOf(id)<0?(id===core?0:1e6):ranked.indexOf(id);
+  const rank=id=>{const at=ranked.indexOf(id);return at>=0?at:id===core?0:pinnedIds.includes(id)?1e5+pinnedIds.indexOf(id):1e6};
   stockList.sort((a,b)=>Number(b.third)-Number(a.third)||rank(a.id)-rank(b.id)||a.label.localeCompare(b.label,'zh-CN'));
   return {m,core,orderId,write,isHidden,setHidden,stockList};
  }
@@ -237,20 +239,31 @@ export function mountExtensions(kit){
   function openItem(item){
    snapshot(item.id);pluginDetail(item,{core,isHidden,setHidden});
   }
+  const grouped=(items,pin=true)=>{
+   const pinned=item=>pin&&!item.third&&pinnedIds.includes(item.id);
+   return [[items.filter(pinned),'常用原生'],[items.filter(x=>x.third),'我添加的'],
+    [items.filter(x=>!x.third&&!x.component&&!pinned(x)),'酒馆原生扩展组件'],[items.filter(x=>x.component),'其他宿主设置']].filter(([list])=>list.length);
+  };
   function refresh(){
    menu.close();L.replaceChildren();
    const disabled=m.extension_settings.disabledExtensions;
    if(sortMode){
-    const sorted=section(L,'排序和隐藏','c87-sort');
-    for(const [i,item] of stockList.entries()){
-     const cell=D(sorted,'r6row');el('span','',item.label,cell);
-     const move=step=>{const j=i+step;
-      [stockList[i],stockList[j]]=[stockList[j],stockList[i]];write(orderId,stockList.map(r=>r.id));refresh()};
-     for(const [v,text] of [[-1,'↑'],[1,'↓']]){
-      const action=btn(cell,text,()=>move(v),'r6flat');action.disabled=stockList[i+v]?.third!==item.third;
-      action.setAttribute('aria-label',item.label+(v<0?' 上移':' 下移'));
+    const sorted=D(L,'r6col c87-sort'),nameOf=row=>row.firstElementChild.textContent;
+    const commit=()=>{
+     const ids=many(sorted,'.r6row').map(n=>n.dataset.extensionId);
+     stockList.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));write(orderId,ids);
+    };
+    // 只能在自己那一组里换位置：列表就是按这几组显示的。
+    const drag=mountDragSort({win,list:sorted,commit,cancel:refresh,groups:row=>[row.parentElement],scroller:panel,head:tabs,
+     closeMenu:()=>menu.close(),openMenu:(grip,row)=>menu.open(grip,nameOf(row),()=>drag.moves(row))});
+    for(const [items,title] of grouped(stockList)){
+     const card=section(sorted,title);
+     for(const item of items){
+      const cell=D(card,'r6row');cell.dataset.extensionId=item.id;el('span','',item.label,cell);
+      if(item.id!==core)btn(cell,isHidden(item)?'显示':'隐藏',b=>{setHidden(item.id,!isHidden(item));b.textContent=isHidden(item)?'显示':'隐藏'},'r6flat');
+      const grip=el('button','r6btn r6flat cwn-sort-grip',null,cell);grip.type='button';grip.innerHTML=icons.grip;
+      grip.setAttribute('aria-label','调整 '+item.label);grip.setAttribute('aria-haspopup','menu');
      }
-     if(item.id!==core)btn(cell,isHidden(item)?'显示':'隐藏',()=>{setHidden(item.id,!isHidden(item));refresh()},'r6flat');
     }
     return;
    }
@@ -276,10 +289,7 @@ export function mountExtensions(kit){
      on(b,'click',()=>goTo.click());
     }
    }
-   const nativeItems=matches.filter(x=>!x.third&&!x.component);
-   const pinned=!q&&mode===0?Object.keys(nativeIcons).flatMap(id=>nativeItems.filter(x=>x.id===id)):[];
-   const groups=[[pinned,'常用原生'],[matches.filter(x=>x.third),'我添加的'],
-    [nativeItems.filter(item=>!pinned.includes(item)),'酒馆原生扩展组件'],[matches.filter(x=>x.component),'其他宿主设置']].filter(([items])=>items.length);
+   const groups=grouped(matches,!q&&mode===0);
    for(const group of groups)list(...group);
    if(!groups.length)el('small','r6status','没有符合条件的扩展。',L);
   }

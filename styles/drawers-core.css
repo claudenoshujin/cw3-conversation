@@ -553,10 +553,10 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  & .c87-story .r6label{display:flex;align-items:center;justify-content:space-between}
  /* 放大按钮比标题高，用负边距收回来，左右两栏的标题才在同一行。 */
  & .r6label>.r6btn{box-sizing:border-box;width:var(--cwn-ctl-sm);min-height:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);margin-block:calc((19px - var(--cwn-ctl-sm))/2);padding:0}
- & .c87-sort{display:flex;flex-direction:column}
- & .c87-sort .r6row{justify-content:space-between}
+ & .c87-sort{user-select:none}
  & .c87-sort .r6row>span{flex:1;min-width:0;overflow-wrap:anywhere}
- & .c87-sort button{min-width:30px}
+ & .c87-sort .cwn-sort-grip{cursor:inherit;color:var(--muted)}
+ & .c87-sort:not(:has([data-cwn-dragging])) .cwn-sort-grip{cursor:grab}
 }
 html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters]{
  & .c87-hero .r6card{flex-direction:column}
