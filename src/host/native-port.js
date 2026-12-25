@@ -136,11 +136,17 @@ export function createNativePort(doc, context) {
     delete cw.pinned[key];delete cw.unpinned[key];
     return saveCwPinStore(cw);
   }
+  const fileStamp=file=>file.match(/^(?:.*? - )?\d{4}-(\d{1,2})-(\d{1,2})\s*@/);
   function shortTitle(file,name,group){
     if(group||!file||/^\d{10,}$/.test(file))return name||file;
-    const stamp=file.match(/^(?:.*? - )?\d{4}-(\d{1,2})-(\d{1,2})\s*@/);
+    const stamp=fileStamp(file);
     if(stamp)return name+' · '+Number(stamp[1])+'月'+Number(stamp[2])+'日';
     return file
+  }
+  // 侧栏已按日期分组，自动命名的聊天只显示角色名；dated 标出哪些名字省掉了日期。
+  function recentTitle(file,name,group){
+    const dated=!group&&Boolean(fileStamp(file));
+    return {dated,label:dated?name:shortTitle(file,name,group)};
   }
   function activeRecent(keyOnly=false){
     const ctx=context(), file=ctx.chatId;
@@ -151,7 +157,7 @@ export function createNativePort(doc, context) {
     // Most recent native content. Never reads a different archive or triggers a save.
     const row=ctx.chat.slice(-6).findLast(m=>!m.is_system&&m.mes.trim());
     if(!row)return null;
-    return {key,group,avatar,file,label:shortTitle(file,actor.name,group),date:Date.now(),preview:row.mes.slice(0,150),avatarUrl:avatarUrl(avatar)};
+    return {key,group,avatar,file,...recentTitle(file,actor.name,group),date:Date.now(),preview:row.mes.slice(0,150),avatarUrl:avatarUrl(avatar)};
   }
   async function readRecents(signal,favorites){
     const ctx=context();
@@ -166,7 +172,7 @@ export function createNativePort(doc, context) {
       const actor=group?groups.get(group):characters.get(avatar), file=bareName(file_name);
       if(!actor)return [];
       return [{key:JSON.stringify([group?'group':'character',group||avatar,file]),group,avatar,file,
-        label:shortTitle(file,actor.name,group),date:last_mes,preview:mes.slice(0,150),avatarUrl:avatarUrl(avatar),groupPics:group&&actor.members.slice(0,2).map(avatarUrl)}];
+        ...recentTitle(file,actor.name,group),date:last_mes,preview:mes.slice(0,150),avatarUrl:avatarUrl(avatar),groupPics:group&&actor.members.slice(0,2).map(avatarUrl)}];
     });
   }
   let cancelArchiveHint=null;

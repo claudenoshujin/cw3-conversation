@@ -1,8 +1,8 @@
 @font-face{font-family:CWN Hanken;src:url("../fonts/hanken-grotesk-latin.woff2") format("woff2");font-display:swap;font-style:normal;font-weight:100 900}
 @font-face{font-family:CWN Newsreader;src:url("../fonts/newsreader-latin.woff2") format("woff2");font-display:swap;font-style:normal;font-weight:200 800}
 /* 官网净白与中性灰阶色板：日间洁净通透（#fcfcfb 页面 / #fff 卡片 / #f5f5f3 侧栏），夜间中性深炭明确分层（#121212 侧栏 → #181818 页面 → #222222 卡片 → #2a2a2a 气泡）。 */
-html[data-cwn]{--base-bg:#fcfcfb;--base-ink:#161615;--base-muted:#666663;--base-line:#e2e2df;--base-rail:#f5f5f3;--base-card:#ffffff;--base-quote:#f0f0ee;--base-hover:#e8e8e5;--base-fg:#2e2e2c;--base-accent:#c6613f;--cwn-rail-width:294px;}
-html[data-cwn-theme=night]{--base-bg:#181818;--base-ink:#f0f0ee;--base-muted:#9b9b98;--base-line:#303030;--base-rail:#121212;--base-card:#222222;--base-quote:#2a2a2a;--base-hover:#313131;--base-fg:#d6d6d4;--base-accent:#d97757}
+html[data-cwn]{--base-bg:#fcfcfb;--base-ink:#161615;--base-muted:#666663;--base-line:#e2e2df;--base-rail:#f5f5f3;--base-card:#ffffff;--base-quote:#f0f0ee;--base-hover:#e8e8e5;--base-fg:#2e2e2c;--base-accent:#c6613f;--base-mark:#b8483a;--cwn-rail-width:294px;}
+html[data-cwn-theme=night]{--base-bg:#181818;--base-ink:#f0f0ee;--base-muted:#9b9b98;--base-line:#303030;--base-rail:#121212;--base-card:#222222;--base-quote:#2a2a2a;--base-hover:#313131;--base-fg:#d6d6d4;--base-accent:#d97757;--base-mark:#d4604f}
 /* 字号分级：xs 说明、时间、角标；sm 按钮、输入框、小标题；md 正文、列表；lg 分区标题、聊天输入框；xl 页面标题；2xl 品牌；hero 欢迎语 */
 html[data-cwn]{--cwn-fs-xs:12px;--cwn-fs-sm:13px;--cwn-fs-md:14px;--cwn-fs-lg:16px;--cwn-fs-xl:20px;--cwn-fs-2xl:24px;--cwn-fs-hero:40px}
 /* 间距、控件高度和圆角只用这几档，用法在 docs/DESIGN.md。手机控件高一档，方便点按。 */
@@ -32,6 +32,7 @@ html[data-cwn]{
  --cwn-muted:var(--user-muted,var(--theme-muted,var(--base-muted)));
  --cwn-line:var(--user-line,var(--theme-line,var(--base-line)));
  --cwn-hover:var(--user-hover,var(--theme-hover,var(--base-hover)));
+ --cwn-mark:var(--user-accent,var(--theme-accent,var(--base-mark)));
  --cwn-accent:var(--user-accent,var(--theme-accent,var(--base-accent)));
  --cwn-composer-fill:var(--user-card,var(--theme-composer-fill,var(--base-card)));
 }

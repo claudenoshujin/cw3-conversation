@@ -2,7 +2,7 @@ import {icons} from '../core/ui-icons.js';
 import { parseRecentTime } from '../core/recent-time.js';
 import { leave } from '../core/motion.js';
 /** Rail data and pin/filter render are inactive when closed. Host owns shared pin writes. */
-export function mountRecents({doc,win,container,port,onNativeChoice}){
+export function mountRecents({doc,win,container,port,prefs,onNativeChoice}){
  const make=(tag,cls,text)=>{const n=doc.createElement(tag);n.className=cls;if(text!=null)n.textContent=text;return n;};
  const filter=make('button','cwn-recent-filter','全部 ▾');filter.type='button';filter.setAttribute('aria-pressed','false');
  const list=make('div','cwn-recent-items');container.append(filter,list);
@@ -34,12 +34,15 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    saveStars(next);
  }
  function prettyDate(date){
-   const ms=parseRecentTime(date);if(ms===null)return '更早';
+   const ms=parseRecentTime(date),zh=prefs.get('recentDate')==='zh';if(ms===null)return zh?'更早':'Earlier';
    const today=new Date();today.setHours(0,0,0,0);const d=new Date(ms);d.setHours(0,0,0,0);
    const days=Math.round((today-d)/86400000);
-   if(days<=0)return '今天';if(days===1)return '昨天';
-   return days<7?d.toLocaleDateString('zh-CN',{month:'short',day:'numeric'}):'更早';
+   if(zh&&days<=0)return '今天';if(zh&&days===1)return '昨天';
+   const year=d.getFullYear()===today.getFullYear()?undefined:'numeric';
+   return d.toLocaleDateString(zh?'zh-CN':'en-US',{year,month:'short',day:'numeric'});
  }
+ /** 置顶的对话不在日期分组里，自动命名的补上日期才分得清。 */
+ const rowName=(item,pinned)=>pinned&&item.dated?item.label+' · '+prettyDate(item.date):item.label;
  function closeMenu(){if(!menu)return;menuLife.abort();leave(menu);menu=null;}
  function openMenu(item,anchor){
    closeMenu();menuLife=new AbortController();const scope=menuLife.signal;
@@ -100,7 +103,7 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
      const day=pinned(item)?'置顶':prettyDate(item.date);
      if(!groups.has(day)){const block=make('section','');block.dataset.cwnRecentBucket=day;if(pinned(item))block.setAttribute("data-cwn-recent-pinned","");block.append(make('h3','cwn-recent-group',day));groups.set(day,block);fragment.append(block);}
      const rec=rows.get(item.key)??create(item);rows.set(item.key,rec);rec.item=item;
-     rec.name.textContent=item.label;rec.preview.textContent=item.preview;
+     rec.name.textContent=rowName(item,pinned(item));rec.preview.textContent=item.preview;
      rec.row.title=item.file;if(item.key===current)rec.row.setAttribute('aria-current','true');else rec.row.removeAttribute('aria-current');groups.get(day).append(rec.wrap);
    }
    for(const k of rows.keys())if(!existing.has(k))rows.delete(k);
@@ -126,7 +129,7 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    if(starOnly&&!stars.has(recordKey(item)))return;
    if(!previous){paint();return;}
    const rec=rows.get(item.key), old=rec.wrap.parentElement;
-   rec.item=item;rec.name.textContent=item.label;rec.preview.textContent=item.preview;
+   rec.item=item;rec.name.textContent=rowName(item,pin);rec.preview.textContent=item.preview;
    rec.row.setAttribute('aria-current','true');
    const key=pin?old.dataset.cwnRecentBucket:prettyDate(item.date);
    let group=[...list.children].find(x=>x.dataset.cwnRecentBucket===key);
@@ -163,6 +166,7 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
  const follow=chat=>void followStar(chat).then(reload);
  const off=[
    port.subscribe(['APP_READY','CHAT_CHANGED'],reload),
+   prefs.subscribe('recentDate',reload),
    port.subscribe(['CHAT_RENAMED'],event=>{port.syncPinnedRename(event);follow(port.renamedChat(event));}),
    port.subscribe(['CHAT_DELETED'],name=>{port.syncPinnedDelete(name,false);follow(port.deletedChat(name,false));}),
    port.subscribe(['GROUP_CHAT_DELETED'],name=>{port.syncPinnedDelete(name,true);follow(port.deletedChat(name,true));}),

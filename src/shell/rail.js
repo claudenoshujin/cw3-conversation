@@ -155,7 +155,7 @@ export function mountRail({
   }, 'plus');
 
   const recentHost = make('section', 'cwn-recents');
-  const recent = mountRecents({ doc, win, container: recentHost, port, onNativeChoice: onChooseHistory });
+  const recent = mountRecents({ doc, win, container: recentHost, port, prefs, onNativeChoice: onChooseHistory });
 
   const themeShortcut = button('', 'c88-theme', () => prefs.set('theme', root.dataset.cwnTheme === 'night' ? 'day' : 'night'));
   themeShortcut.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>';

@@ -171,7 +171,7 @@ export function mountPreferences(kit){
   const cards=nativeCards();
   // 自绘内容和别称；酒馆原生项的文字由 cards 提供。
   const keywords={
-   外观:'风格、主题、官网、纯白、明暗、日间、夜间、按时段、文字粗细、引号、CW自定义配色、导入导出配色、酒馆原生UI主题、主题文件、主题调色 '+groupText(['appearance'])+' '+themeGroupTags+' '+(by('#color-picker-block')?.textContent||''),
+   外观:'风格、主题、官网、明暗、日间、夜间、按时段、文字粗细、引号、CW自定义配色、导入导出配色、酒馆原生UI主题、主题文件、主题调色 '+groupText(['appearance'])+' '+themeGroupTags+' '+(by('#color-picker-block')?.textContent||''),
    界面:'显示、CW布局、侧栏、窗口布局 '+groupText(['layout',...extraGroups.map(g=>g.id)]),
    Clawd:'堆叠、待机动效、装饰、万圣节、节日动画 '+groupText(['clawd'])+' '+allGroups.flatMap(g=>g.fields.filter(f=>f.costume).map(f=>f.label)).join(' '),
    消息:'显示头像、生成计时、生成、流式、帧率 '+groupText(['components']),
@@ -212,10 +212,9 @@ export function mountPreferences(kit){
    const style=section(L,'风格');
    const themeGroups=allGroups.filter(g=>g.theme);
    const packs=themeGroups.flatMap(g=>g.theme);
-   const currentTheme=()=>packs.find(t=>prefs.get(t.key))?.key??prefs.get('surface');
-   const themeSelect=choice(row(style,'主题'),'主题',[['classic','官网'],['plain','纯白'],...packs.map(t=>[t.key,t.label])],currentTheme(),v=>{
+   const currentTheme=()=>packs.find(t=>prefs.get(t.key))?.key??'classic';
+   const themeSelect=choice(row(style,'主题'),'主题',[['classic','官网'],...packs.map(t=>[t.key,t.label])],currentTheme(),v=>{
     for(const {key} of packs)changePref(key,key===v);
-    if(!packs.some(t=>t.key===v))changePref('surface',v);
    });
    const timingMode=()=>['auto','schedule'].includes(prefs.get('theme'))?prefs.get('theme'):'manual';
    const timing=choice(row(style,'明暗切换'),'明暗切换',[['manual','关闭（手动）'],['auto','跟随系统'],['schedule','按时段']],timingMode(),v=>changePref('theme',v==='manual'?host.dataset.cwnTheme:v));

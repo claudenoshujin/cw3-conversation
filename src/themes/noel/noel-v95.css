@@ -118,7 +118,6 @@ html[data-cw-noel=r9i][data-cwn][data-c90][data-cwn-mode] #sheld #chat>.mes[is_u
 /* The original native textarea is a direct child of .mes_text; never style it as a letter. */
 html[data-cw-noel=r9i] #chat>.mes>.mes_block>.mes_text:has(>.edit_textarea)::before{content:none!important}
 html[data-cw-noel=r9i][data-cwn][data-c90][data-cwn-mode] #sheld #chat>.mes[is_user=false][is_system=false]>.mes_block>.mes_text>p[data-c90-voice]{color:var(--nv95-voice)!important}
-html[data-cw-noel=r9i][data-cwn][data-c90][data-cwn-theme=day][data-cwn-font=system] #sheld #chat>.mes[is_user=false][is_system=false]>.mes_block>.mes_text>p[data-c90-voice]{font-weight:500!important}
 html[data-cw-noel=r9i] .cwn-header:not([data-cwn-welcome-head]) .c91-title-line::before,
 html[data-cw-noel=r9i] .cwn-header:not([data-cwn-welcome-head]) .c91-title-line::after{content:"✦";font-size:7px;color:var(--red);opacity:.85}
 html[data-cw-noel=r9i] .cwn-header .c91-title-actor{font-weight:500}
@@ -305,7 +304,7 @@ html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=f
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text:empty{display:none!important}
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text>p[data-c90-voice]{
  border-inline-start:2px solid var(--cw-rule);padding-inline-start:10px!important;
- font-weight:500!important;letter-spacing:.012em;text-indent:0!important
+ letter-spacing:.012em;text-indent:0!important
 }
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-n179-letter]>.mes_block:not(:has(>.mes_text>.edit_textarea)){position:relative}
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-n179-letter]>.mes_block:not(:has(>.mes_text>.edit_textarea))::before{

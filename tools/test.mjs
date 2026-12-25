@@ -1613,7 +1613,7 @@ test('recents: favorites follow chat rename and delete even before the rail is o
   const context = () => ({ characterId: 0, characters: [{ name: 'Alice', avatar: 'Alice.png' }], chatId: 'A' });
   const native = createNativePort(doc, context);
   const recents = mountRecents({
-    doc, win, container: doc.createElement('div'), onNativeChoice() {},
+    doc, win, container: doc.createElement('div'), prefs: createPrefs(win), onNativeChoice() {},
     port: {
       ...native,
       currentAccount: async () => 'me',
@@ -1630,6 +1630,40 @@ test('recents: favorites follow chat rename and delete even before the rail is o
   handlers.CHAT_DELETED('A');
   await settle();
   assert.deepEqual(saved(), [star('Bob.png', 'B')]);
+  recents.dispose();
+});
+
+test('recents: chats are grouped by day in English or Chinese, and only pinned rows keep the date in the name', async () => {
+  const { doc, win } = createFakeDom();
+  const today = new Date(), stamp = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const row = (name, last_mes) => ({ avatar: 'Alice.png', file_name: name + '.jsonl', last_mes, mes: 'hi' });
+  const old = new Date(today.getFullYear() - 1, 2, 5, 12);
+  win.fetch = async () => ({ ok: true, json: async () => [
+    row(`Alice - ${stamp(today)}@01h02m03s`, today.getTime()), row('自己起的名字', old.getTime()), row(`Alice - ${stamp(old)}@01h02m03s`, old.getTime()),
+  ] });
+  const native = createNativePort(doc, () => ({
+    characters: [{ name: 'Alice', avatar: 'Alice.png' }], groups: [], chatId: '', chat: [], getRequestHeaders: () => ({}), getThumbnailUrl: () => '',
+    accountStorage: { getItem: () => null, setItem() {} },
+  }));
+  const prefs = createPrefs(win), container = doc.createElement('div');
+  let pinned = '';
+  const recents = mountRecents({
+    doc, win, container, prefs, onNativeChoice() {},
+    port: { ...native, currentAccount: async () => 'me', activeRecent: () => null, pinnedSnapshot: () => item => item.file === pinned, subscribe: () => () => {} },
+  });
+  const settle = async () => { for (let i = 0; i < 4; i++) await new Promise(resolve => setTimeout(resolve)); };
+  const heads = () => container.querySelectorAll('.cwn-recent-group').map(n => n.textContent);
+  const names = () => container.querySelectorAll('.cwn-recent-name').map(n => n.textContent);
+  recents.show(true);
+  await settle();
+  assert.deepEqual(heads(), [today.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), `Mar 5, ${old.getFullYear()}`]);
+  assert.deepEqual(names(), ['Alice', '自己起的名字', 'Alice'], '日期只写在分组标题里');
+
+  pinned = `Alice - ${stamp(old)}@01h02m03s`;
+  prefs.set('recentDate', 'zh');
+  await settle();
+  assert.deepEqual(heads(), ['置顶', '今天', `${old.getFullYear()}年3月5日`]);
+  assert.equal(names()[0], `Alice · ${old.getFullYear()}年3月5日`, '置顶没有日期标题，名字后面保留日期');
   recents.dispose();
 });
 

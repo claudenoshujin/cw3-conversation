@@ -55,6 +55,22 @@ html[data-cwn] #left-nav-panel.cwn-preset .range-block:not(#completion_prompt_ma
  & .toggle-description{margin-block-start:var(--cwn-sp-xs)}
  & .toggle-description+:is(div,select,textarea){margin-block-start:var(--cwn-sp-sm)}
 }
+/* 电脑上聊天补全的参数排成两列，标题、滑块和数字同一行；窗口窄时退回一列。酒馆按接口给子项写 display:none，不要覆盖它。 */
+html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset[data-cwn-preset=parameters] #range_block_openai:not([style*="none"]){
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(340px,40%)),1fr));
+ gap:var(--cwn-sp-lg) var(--cwn-sp-2xl);align-items:center;margin-block-end:var(--cwn-sp-xl);
+ &>*{min-width:0;margin-block:0}
+ &>:not(.range-block),&>.range-block:has(#stream_toggle,#seed_openai,textarea){grid-column:1/-1}
+ &>.range-block:has(>.range-block-range-and-counter,>.wide100p>:is(input,select)){
+  flex-flow:row wrap;align-items:center;gap:var(--cwn-sp-xs) var(--cwn-sp-md);
+  &>.range-block-title{flex:1 1 0;width:auto;min-width:0;margin:0}
+  &>.range-block-range-and-counter{flex:0 0 calc(100% - 7em);min-width:0}
+  &>.wide100p{flex:none;width:96px;margin:0}
+  & input[type=number]{text-align:center}
+  &>.wide100p:has(>select){width:50%}
+  &>.toggle-description{order:1;flex:1 0 100%;margin:0}
+ }
+}
 /* 说明文字另起一行，下拉框才会统一靠右。 */
 html[data-cwn] #left-nav-panel.cwn-preset .oneline-dropdown>.toggle-description{flex:1 0 100%}
 html[data-cwn] .cwn-preset-head{gap:var(--cwn-sp-sm);justify-content:flex-start}
@@ -425,7 +441,6 @@ html[data-cwn] #chat>.mes .mes_reasoning_details:not([open]){margin:0!important;
 html[data-cwn] #chat>.mes .mes_reasoning_details .mes_reasoning_header_title{color:var(--cwn-muted)!important}
 html[data-cwn] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{justify-content:flex-start!important;align-items:center;gap:4px!important;overflow:clip;flex-wrap:nowrap;}
 html[data-cwn] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.cwn-row-roll){height:var(--cwn-ctl-sm)!important;width:var(--cwn-ctl-sm)!important;margin:0!important;justify-content:center!important;flex:none!important}
-html[data-cwn-theme=day][data-cwn-paper=plain]{--base-bg:#fff}
 html[data-cwn-mode=mobile] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.cwn-row-roll){flex-shrink:1!important}
 
 /* R86  /  second pass: mounted ST against the R5/R11 reference, not a reskin of the native drawer. */
