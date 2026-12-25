@@ -287,7 +287,8 @@ html[data-cwn] :is(body>dialog.c91-floor-panel[open]){
  & .c91-floor-form{display:flex;gap:var(--cwn-sp-sm);align-items:center}
  & .c91-floor-field{display:flex;align-items:center;gap:var(--cwn-sp-sm);border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);flex:1 1 auto;min-width:0;padding:0 var(--cwn-sp-md);height:var(--cwn-ctl);color:var(--cwn-muted);box-sizing:border-box}
  & .c91-floor-field:focus-within{border-color:color-mix(in oklab,var(--cwn-ink) 40%,var(--cwn-line))}
- & .cwn-floor-input{min-width:0;width:100%;height:100%;padding:0;margin:0;color:var(--cwn-ink);border:0;box-shadow:none;outline:none;background:transparent;font:400 var(--cwn-fs-lg)/1.2 var(--p2-ui,var(--cwn-sans))}
+ /* 有的酒馆美化给所有输入框强制涂底色和描边；这里的框画在外层，里面必须保持透明。 */
+ & .cwn-floor-input{min-width:0;width:100%;height:100%;padding:0;margin:0;color:var(--cwn-ink);border:0!important;box-shadow:none;outline:none;background:transparent!important;font:400 var(--cwn-fs-lg)/1.2 var(--p2-ui,var(--cwn-sans))}
  & .cwn-floor-submit{flex:none;min-width:65px;padding:0 var(--cwn-sp-lg);height:var(--cwn-ctl);border-radius:var(--cwn-r-sm);background:var(--p2-accent,#c96442);color:#fff;font-weight:600}
  & .c91-floor-feedback{color:var(--p2-accent,#a64b2e);font-size:var(--cwn-fs-xs)}
  & .cwn-floor-label{font-size:var(--cwn-fs-xs);font-weight:500;color:var(--cwn-muted);padding:var(--cwn-sp-md) 0 0;margin:0;border-top:1px solid var(--cwn-line)}

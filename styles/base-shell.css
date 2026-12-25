@@ -300,7 +300,7 @@ html[data-cwn] .cwn-rail-sort-group:not(:has(.cwn-rail-sort-row))::after{content
 html[data-cwn-mode=desktop] .cwn-rail-search-pane{padding:0 var(--cwn-sp-md) var(--cwn-sp-md);}
 .cwn-rail-search-head{cursor:text;align-items:center;border-radius:var(--cwn-r-sm);}
 .cwn-rail-search-head svg{flex:none;}
-.cwn-rail-search-head .cwn-rail-search-input{flex:1;min-width:0;width:auto;height:100%;margin:0;padding:0;border:0;outline:0;box-shadow:none;background:none;color:var(--cwn-ink);font:400 var(--cwn-fs-md)/1.4 var(--cwn-sans);}
+.cwn-rail-search-head .cwn-rail-search-input{flex:1;min-width:0;width:auto;height:100%;margin:0;padding:0;border:0!important;outline:0;box-shadow:none;background:none!important;color:var(--cwn-ink);font:400 var(--cwn-fs-md)/1.4 var(--cwn-sans);}
 .cwn-rail-search-head .cwn-rail-search-input::-webkit-search-cancel-button{display:none;}
 .cwn-rail-search-head .cwn-rail-search-input::placeholder{color:var(--cwn-muted);opacity:1;}
 html[data-cwn] .cwn-rail .cwn-rail-search-head:focus-within{border-color:color-mix(in oklab,var(--cwn-ink) 28%,var(--cwn-line));}
