@@ -256,17 +256,15 @@ html[data-cwn-mode=mobile] .cwn-quotes-pane{left:0;right:0;top:20dvh;height:80dv
 .cwn-order-bar{align-items:center;justify-content:space-between;}
 /* 「更多」只装用户移进来的入口和第三方扩展的抽屉，里面没东西就不显示。 */
 .cwn-order-bar:not(:has(+.cwn-more-list .cwn-navitem)){display:none;}
-.cwn-rail-editor{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;overflow:auto;background:var(--cwn-rail);color:var(--cwn-ink);padding:12px 10px;font:400 var(--cwn-fs-md)/1.4 var(--cwn-sans);}
-.cwn-rail-editor :is(.cwn-rail-edit-top,.cwn-rail-edit-foot){display:flex;align-items:center;justify-content:space-between;flex:none;gap:8px;padding:8px 0;}
-.cwn-rail-editor .cwn-rail-edit-list{overflow:auto;flex:auto;}
-.cwn-rail-editor h4{color:var(--cwn-muted);font:500 var(--cwn-fs-sm)/1.4 var(--cwn-sans);padding:6px 0;}
-.cwn-rail-sort-row{display:grid;grid-template-columns:18px minmax(36px,1fr) repeat(2,22px) minmax(75px,30%);gap:4px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--cwn-line);}
-.cwn-rail-sort-row button{min-width:22px;padding:0;justify-content:center;}
-.cwn-rail-sort-row button:disabled{opacity:.35;}
-.cwn-rail-sort-handle{touch-action:none;cursor:grab;color:var(--cwn-muted);}
-.cwn-rail-sort-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-/* 只换底色，保留酒馆 select 背景图里的灰色箭头。 */
-.cwn-rail-sort-position{font:inherit;min-width:0;max-width:100%;margin:0;color:var(--cwn-ink);background-color:var(--cwn-card);border-color:var(--cwn-line);}
+html[data-cwn] .cwn-rail-sort h4{margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-md) var(--cwn-sp-xs);color:var(--cwn-muted);font:400 var(--cwn-fs-xs)/1.5 var(--cwn-sans);}
+html[data-cwn] .cwn-rail-sort-row{display:flex;align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl);padding-inline-start:var(--cwn-sp-md);border-radius:var(--cwn-r-sm);user-select:none;}
+html[data-cwn] .cwn-rail-sort-row[data-cwn-dragging]{background:var(--cwn-hover);}
+html[data-cwn] .cwn-rail-sort-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+html[data-cwn] .cwn-rail-sort-grip{flex:none;width:var(--cwn-ctl);height:var(--cwn-ctl);padding:0;justify-content:center;color:var(--cwn-muted);touch-action:none;cursor:grab;}
+html[data-cwn] .cwn-rail-sort-grip[aria-expanded=true]{background:var(--cwn-hover);}
+html[data-cwn] .cwn-rail-sort-grip svg{width:17px;height:17px;}
+html[data-cwn] .cwn-rail-sort:has([data-cwn-dragging]){cursor:grabbing;}
+html[data-cwn] .cwn-rail-sort-group:not(:has(.cwn-rail-sort-row))::after{content:'拖到这里';display:flex;align-items:center;min-height:var(--cwn-ctl);padding-inline:var(--cwn-sp-md);color:var(--cwn-muted);font-size:var(--cwn-fs-sm);}
 .cwn-search svg{width:18px;height:18px;}
 .cwn-rail-search-pane{position:absolute;z-index:3;inset:calc(56px + var(--cwn-ctl)) 0 0;background:var(--cwn-rail);color:var(--cwn-ink);padding:0 var(--cwn-sp-sm) var(--cwn-sp-sm);display:flex;flex-direction:column;}
 .cwn-rail-search-head{cursor:text;align-items:center;border-radius:var(--cwn-r-sm);}
@@ -668,7 +666,7 @@ html[data-cwn] #chat .cwn-inline>button:disabled,html[data-cwn] .cwn-compact>but
 }
 /* 界面动效：菜单、小窗、展开的列表淡入（只动透明度，不影响按位置摆放的计算），退场由 core/motion.js 的 leave() 负责。 */
 @keyframes cwn-appear{from{opacity:0}}
-html[data-cwn] :is(.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.c87-account,.cwn-reading-pane,.cwn-quotes-pane,.cwn-rail-editor,.cwn-rail-search-pane,.cwn-nav>.cwn-more-list,.c114-world-edit,.c130-ext-subpage,.c99-advanced-pane){animation:cwn-appear var(--cwn-dur) var(--cwn-ease)}
+html[data-cwn] :is(.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.c87-account,.cwn-reading-pane,.cwn-quotes-pane,.cwn-rail-search-pane,.cwn-nav>.cwn-more-list,.c114-world-edit,.c130-ext-subpage,.c99-advanced-pane){animation:cwn-appear var(--cwn-dur) var(--cwn-ease)}
 html[data-cwn] :is(#cwn-rail,.cwn-header,.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.cwn-reading-pane,.cwn-quotes-pane,.cwn-floor-pane,.cwn-preset-sidebar) :is(button,.cwn-recent-wrap,.cwn-search),
 html[data-cwn] .cwn-r86-page .r6btn{transition:background-color var(--cwn-dur-fast) var(--cwn-ease),color var(--cwn-dur-fast) var(--cwn-ease),border-color var(--cwn-dur-fast) var(--cwn-ease)}
 html[data-cwn-mode=desktop] .cwn-header{transition:left var(--cwn-dur) var(--cwn-ease)}

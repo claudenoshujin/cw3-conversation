@@ -289,6 +289,7 @@ class FakeNode {
   }
   insertBefore(node, ref) {
     if (!ref) { this.append(node); return node; }
+    if (node !== ref) node._detach();
     const idx = this.children.indexOf(ref);
     this._insertAt(idx < 0 ? this.children.length : idx, node);
     return node;
@@ -1155,13 +1156,13 @@ test('rail-order: saved order drops retired entries and keeps the rest', async (
     { key: 'api', section: 'hidden' },
   ];
   const { doc, win } = createFakeDom({ storage: createStorage({ 'cw3:rail-order:me': JSON.stringify(saved) }) });
-  const [rail, primary, secondary] = ['aside', 'div', 'div'].map(tag => doc.createElement(tag));
+  const [primary, secondary] = ['div', 'div'].map(tag => doc.createElement(tag));
   const actionNodes = new Map(['presets', 'api', 'world'].map(key => {
     const node = doc.createElement('button'); node.id = key;
     return [key, node];
   }));
   const order = mountRailOrdering({
-    doc, win, rail, primary, secondary, actionNodes,
+    doc, win, primary, secondary, actionNodes,
     port: { currentAccount: async () => 'me' },
     defaults: [['presets', '预设', 'main'], ['api', 'API 连接', 'main'], ['world', '世界书', 'main']],
   });
@@ -1169,6 +1170,74 @@ test('rail-order: saved order drops retired entries and keeps the rest', async (
   await new Promise(resolve => setTimeout(resolve));
   assert.deepEqual(primary.children.map(node => node.id), ['world', 'presets']);
   assert.equal(secondary.children.length, 0);
+  order.dispose();
+});
+
+test('rail-order: dragging, the handle menu and reset all apply to the sidebar and are saved at once', async () => {
+  const { doc, win, storage } = createFakeDom();
+  win.innerHeight = 600; win.addEventListener = () => {};
+  win.visualViewport = { offsetLeft: 0, offsetTop: 0, width: 800, height: 600, addEventListener() {} };
+  win.getComputedStyle = () => ({ getPropertyValue: () => '0' });
+  const [primary, secondary, box] = ['div', 'div', 'div'].map(tag => doc.createElement(tag));
+  doc.body.append(primary, secondary, box);
+  const keys = ['presets', 'api', 'world'];
+  const actionNodes = new Map(keys.map(key => { const node = doc.createElement('button'); node.id = key; return [key, node]; }));
+  const order = mountRailOrdering({
+    doc, win, primary, secondary, actionNodes, port: { currentAccount: async () => 'me' },
+    defaults: [['presets', '预设', 'main'], ['api', 'API 连接', 'main'], ['world', '世界书', 'main']],
+  });
+  await order.edit(box);
+  const list = box.querySelector('.cwn-rail-sort'), captured = [];
+  list.setPointerCapture = id => captured.push(id);
+  // 迷你 DOM 没有布局：每个标题和每一行都按 20px 高从上往下排。
+  const flow = () => list.children.flatMap(group => group.children);
+  for (const node of [...list.children, ...flow()]) {
+    node.getBoundingClientRect = () => ({ top: flow().indexOf(node.dataset.cwnRailSection ? node.children[0] : node) * 20, height: 20 });
+  }
+  const row = key => list.querySelector(`[data-cwn-rail-name=${key}]`), grip = key => row(key).querySelector('button');
+  const centre = node => node.getBoundingClientRect().top + 10;
+  const pointer = (type, target, clientY, extra) => target.dispatchEvent({ type, target, clientY, pointerId: 1, button: 0, buttons: 1, ...extra });
+  const shown = () => primary.children.map(node => node.id);
+  const saved = () => Object.fromEntries(JSON.parse(storage.getItem('cw3:rail-order:me')).map(x => [x.key, x.section]));
+
+  // 拖到第二行下半边：换到它后面，松手才保存。
+  pointer('pointerdown', grip('presets'), centre(row('presets')));
+  pointer('pointermove', list, centre(row('presets')) + 2);
+  assert.deepEqual(captured, [], 'a tiny movement is still a click');
+  pointer('pointermove', list, centre(row('api')) + 5);
+  assert.deepEqual(captured, [1]);
+  assert.deepEqual(shown(), keys, 'the sidebar waits for the drop');
+  pointer('pointerup', list, 0);
+  assert.deepEqual(shown(), ['api', 'presets', 'world']);
+  grip('presets').dispatchEvent({ type: 'click', detail: 1 });
+  assert.equal(doc.querySelector('.cwn-compact'), null, 'the click after a drop does not open the menu');
+
+  // 拖进空的“已隐藏”；取消的拖动要还原。
+  pointer('pointerdown', grip('world'), centre(row('world')));
+  pointer('pointermove', list, 1000);
+  pointer('pointerup', list, 1000);
+  assert.deepEqual(shown(), ['api', 'presets']);
+  assert.equal(saved().world, 'hidden');
+  pointer('pointerdown', grip('api'), centre(row('api')));
+  pointer('pointermove', list, 1000);
+  pointer('pointercancel', list, 1000);
+  assert.deepEqual(shown(), ['api', 'presets']);
+  assert.equal(row('api').parentElement.dataset.cwnRailSection, 'main');
+
+  // 把手菜单能完成同样的调整。
+  const pick = label => doc.querySelector('.cwn-compact').querySelectorAll('button').find(b => b.children[1].textContent === label);
+  grip('presets').click();
+  assert.ok(pick('下移').disabled && !pick('上移').disabled);
+  pick('上移').click();
+  assert.deepEqual(shown(), ['presets', 'api']);
+  assert.ok(pick('上移').disabled, 'the menu stays open and follows the new position');
+  pick('更多').click();
+  assert.deepEqual([shown(), secondary.children.map(node => node.id)], [['api'], ['presets']]);
+  assert.equal(doc.querySelector('.cwn-compact'), null);
+
+  box.querySelector('.cwn-rail-sort-reset').click();
+  assert.deepEqual(shown(), keys);
+  assert.deepEqual(saved(), { presets: 'main', api: 'main', world: 'main' });
   order.dispose();
 });
 

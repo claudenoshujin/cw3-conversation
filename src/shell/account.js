@@ -35,39 +35,42 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    const enter=(title,fn)=>{menu.replaceChildren();const back=row('‹  '+title,home);back.classList.add('c87-subhead');back.focus();fn(menu)};
    // 右边放得下就在旁边展开，放不下（手机）才在原处切换。
    const expand=(from,title,fn)=>{
-     if(side){closeSide();return}
+     const opened=from.getAttribute('aria-expanded')==='true';closeSide();if(opened)return;
      const m=menu.getBoundingClientRect();
      if(win.innerWidth-m.right<m.width+SIDE_GAP+EDGE){enter(title,fn);return}
-     side=doc.createElement('div');side.className='c87-account c87-side';side.setAttribute('role','group');side.setAttribute('aria-label',title);rail.append(side);
+     const box=side=doc.createElement('div');box.className='c87-account c87-side';box.setAttribute('role','group');box.setAttribute('aria-label',title);rail.append(box);
      from.setAttribute('aria-expanded','true');
      const top=from.getBoundingClientRect().top-SIDE_GAP;
-     fn(side);pin(side,m.right+SIDE_GAP,height=>Math.min(top,win.innerHeight-EDGE-height))
+     void fn(box).then(()=>{if(side===box)(box.querySelector('[aria-current]')??box.querySelector('button'))?.focus()});
+     pin(box,m.right+SIDE_GAP,height=>Math.min(top,win.innerHeight-EDGE-height))
    };
    const people=async box=>{const label=row('读取中…',()=>{},'',box);label.disabled=true;
     try{
      const api=await port.importHostModule('scripts/personas.js');
      const data=await api.getUserAvatars(false);
-     if(scope.aborted||!label.isConnected)return;label.remove();let current=null;
+     if(scope.aborted||!label.isConnected)return;label.remove();
      for(const item of data){
       const user=port.context().powerUserSettings.personas[item]||item.replace(/\.[^/.]+$/,'');
-      const b=row(user,()=>{close(true);void api.setUserAvatar(item)},item===api.user_avatar?'✓':'',box);if(item===api.user_avatar)current=b;
+      const b=row(user,()=>{close(true);void api.setUserAvatar(item)},item===api.user_avatar?'✓':'',box);if(item===api.user_avatar)b.setAttribute('aria-current','true');
       const image=doc.createElement('img');image.alt='';image.src=api.getUserAvatar(item);b.prepend(image)
      }
      // 在旁边展开时，菜单里的“用户角色设置”就在眼前，不重复放入口。
-     if(box===menu)row('管理用户角色',()=>{close();go('persona')});
-     else(current??box.querySelector('button'))?.focus()
+     if(box===menu)row('管理用户角色',()=>{close();go('persona')})
     }catch{label.remove();if(!scope.aborted)row('打开用户角色设置',()=>{close();go('persona')},'',box)}
    };
+   const branch=(glyph,title,fn)=>{const b=glyphRow(glyph,title,()=>expand(b,title,fn),'›');b.setAttribute('aria-expanded','false')};
    function home(){menu.replaceChildren();
      const small=doc.createElement('small');small.textContent=port.info().persona;menu.append(small);
-     const users=glyphRow('users','切换用户角色',()=>expand(users,'切换用户角色',people),'›');users.setAttribute('aria-expanded','false');
+     branch('users','切换用户角色',people);
      PAGE_ROWS.forEach(pageRow);
-     glyphRow('edit','编辑侧栏',()=>{close();void editRail()});
+     branch('edit','编辑侧栏',editRail);
      menu.querySelector('button').focus({preventScroll:true})
    }
    home();pin(menu,Math.max(EDGE,Math.min(r.left,win.innerWidth-260)),height=>r.top-EDGE-height);
-   on(doc,'pointerdown',e=>{if(![menu,side,persona].some(n=>n?.contains(e.target)))close()},{capture:true,signal:scope});
-   on(doc,'keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(side)closeSide(true);else close(true)}},{capture:true,signal:scope});
+   // 二级面板里弹出的小菜单开着时，点外面和 Esc 只收小菜单，由它自己处理。
+   const popup=()=>doc.querySelector('.cwn-compact:not([inert])');
+   on(doc,'pointerdown',e=>{if(!popup()&&![menu,side,persona].some(n=>n?.contains(e.target)))close()},{capture:true,signal:scope});
+   on(doc,'keydown',e=>{if(e.key==='Escape'&&!popup()){e.stopPropagation();if(side)closeSide(true);else close(true)}},{capture:true,signal:scope});
    on(win,'resize',()=>close(),{signal:scope})
  }
  on(persona,'click',show);persona.setAttribute('aria-expanded','false');persona.setAttribute('aria-label','个人菜单');

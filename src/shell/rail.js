@@ -68,7 +68,7 @@ export function mountRail({
   const railHotkey = e => {
     if (!rail.hidden && !e.defaultPrevented && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey
       && e.key.toLowerCase() === 'k'
-      && ![...doc.querySelectorAll('.openDrawer,.cwn-compact,[role=dialog]')].some(n => n.checkVisibility())
+      && ![...doc.querySelectorAll('.openDrawer,.cwn-compact,.c87-account,[role=dialog]')].some(n => n.checkVisibility())
       && !e.target.closest('input,textarea,[contenteditable=true]')) {
       e.preventDefault();
       brand.querySelector('.cwn-search').click();
@@ -122,7 +122,7 @@ export function mountRail({
   nav.append(visibleActions, orderBar, extra);
 
   const order = mountRailOrdering({
-    doc, win, rail, primary: visibleActions, secondary: extraBuiltins, port, actionNodes,
+    doc, win, primary: visibleActions, secondary: extraBuiltins, port, actionNodes,
     defaults: MAIN_ROUTES.map(([k, label]) => [k, label, 'main']),
   });
 
@@ -170,7 +170,7 @@ export function mountRail({
     if (!open) onCloseAccountMenu();
     rail.hidden = !open;
     order.show(open);
-    if (!open) { order.close(false); search.close(); }
+    if (!open) { order.close(); search.close(); }
     recent.show(open);
     if (open) void showPersona();
     toggle.setAttribute('aria-expanded', String(open));
