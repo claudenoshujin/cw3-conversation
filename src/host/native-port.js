@@ -136,11 +136,10 @@ export function createNativePort(doc, context) {
     delete cw.pinned[key];delete cw.unpinned[key];
     return saveCwPinStore(cw);
   }
-  const SHORT_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function shortTitle(file,name,group){
     if(group||!file||/^\d{10,}$/.test(file))return name||file;
     const stamp=file.match(/^(?:.*? - )?\d{4}-(\d{1,2})-(\d{1,2})\s*@/);
-    if(stamp){const m=SHORT_MONTHS[Number(stamp[1])-1];if(m)return `${name} · ${m} ${Number(stamp[2])}`;}
+    if(stamp)return name+' · '+Number(stamp[1])+'月'+Number(stamp[2])+'日';
     return file;
   }
   function activeRecent(keyOnly=false){

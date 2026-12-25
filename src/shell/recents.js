@@ -35,11 +35,11 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
  }
  const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  function prettyDate(date){
-   const ms=parseRecentTime(date);if(ms===null)return 'Older';
-   const today=new Date();today.setHours(0,0,0,0);const d=new Date(ms);d.setHours(0,0,0,0);
-   const days=Math.round((today-d)/86400000);
-   if(days<=0)return 'Today';if(days===1)return 'Yesterday';
-   return days<7?`${MONTHS[d.getMonth()]} ${d.getDate()}`:'Older';
+   const ms=(typeof date==='string'||typeof date==='number')?parseRecentTime(date):null;
+   const d=new Date(ms??NaN);
+   if(!Number.isFinite(d.getTime()))return {key:'unknown',label:'—'};
+   const year=d.getFullYear(),month=d.getMonth(),day=d.getDate();
+   return {key:[year,month+1,day].join('-'),label:MONTHS[month]+' '+day+(year!==new Date().getFullYear()?', '+year:'')};
  }
  function closeMenu(){if(!menu)return;menuLife.abort();leave(menu);menu=null;}
  function openMenu(item,anchor){
@@ -98,8 +98,8 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    for(const item of [...items].sort((a,b)=>Number(pinned(b))-Number(pinned(a)) || (parseRecentTime(b.date)??0)-(parseRecentTime(a.date)??0))){
      if(existing.has(item.key)||starOnly&&!stars.has(recordKey(item)))continue;
      existing.add(item.key);
-     const day=pinned(item)?'Pinned':prettyDate(item.date);
-     if(!groups.has(day)){const block=make('section','');block.dataset.cwnRecentBucket=day;if(pinned(item))block.setAttribute("data-cwn-recent-pinned","");block.append(make('h3','cwn-recent-group',day));groups.set(day,block);fragment.append(block);}
+     const {key:day,label}=pinned(item)?{key:'Pinned',label:'Pinned'}:prettyDate(item.date);
+     if(!groups.has(day)){const block=make('section','');block.dataset.cwnRecentBucket=day;if(pinned(item))block.setAttribute("data-cwn-recent-pinned","");block.append(make('h3','cwn-recent-group',label));groups.set(day,block);fragment.append(block);}
      const rec=rows.get(item.key)??create(item);rows.set(item.key,rec);rec.item=item;
      rec.name.textContent=item.label;rec.preview.textContent=item.preview;
      rec.row.title=item.file;if(item.key===current)rec.row.setAttribute('aria-current','true');else rec.row.removeAttribute('aria-current');groups.get(day).append(rec.wrap);
@@ -129,12 +129,12 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    const rec=rows.get(item.key), old=rec.wrap.parentElement;
    rec.item=item;rec.name.textContent=item.label;rec.preview.textContent=item.preview;
    rec.row.setAttribute('aria-current','true');
-   const key=pin?old.dataset.cwnRecentBucket:prettyDate(item.date);
+   const {key,label}=pin?{key:old.dataset.cwnRecentBucket,label:'Pinned'}:prettyDate(item.date);
    let group=[...list.children].find(x=>x.dataset.cwnRecentBucket===key);
    // A different day moves only the active row. Neighbouring entries never leave the DOM.
    if(!group){
      group=make('section','');group.dataset.cwnRecentBucket=key;
-     group.append(make('h3','cwn-recent-group',key));
+     group.append(make('h3','cwn-recent-group',label));
      const pinnedBucket=[...list.children].find(x=>x.hasAttribute("data-cwn-recent-pinned"));
      list.insertBefore(group,pinnedBucket?pinnedBucket.nextElementSibling:list.firstElementChild);
    }

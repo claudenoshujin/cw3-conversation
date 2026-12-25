@@ -1313,6 +1313,7 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
   assert.ok(hero.querySelector('.nv95-cover-issue'));
   assert.ok(hero.querySelector('.nv95-cover-greeting').textContent.includes('哥哥'));
   assert.ok(header.querySelector('.nv95-led-host'));
+  assert.ok(header.querySelector('.nv95-home-garland'));
   assert.ok(sheld.querySelector('.nv95-snow'));
 
   // 小 Clawd 跟着主题换装，选了不换装、关了装饰或关了主题就脱掉。
@@ -2284,7 +2285,7 @@ test('background prefs & composer menus: reading veil defaults on, single floor 
   unmountFloor();
 });
 
-test('surface theme & English recent date grouping: plain removed and dates match Today / Yesterday / Mon D / Older', async () => {
+test('surface theme & exact calendar-day headings, without relative date groups', async () => {
   const { doc, win } = createFakeDom();
   win.localStorage.setItem('cw3:surface', 'plain');
   const prefs = createPrefs(win);
@@ -2296,8 +2297,11 @@ test('surface theme & English recent date grouping: plain removed and dates matc
   now.setHours(12, 0, 0, 0);
   const ago = days => now.getTime() - days * 86400000;
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const threeDays = new Date(ago(3));
-  const expected3 = `${MONTHS[threeDays.getMonth()]} ${threeDays.getDate()}`;
+  const heading = ms => {
+    const d = new Date(ms);
+    return MONTHS[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==now.getFullYear()?', '+d.getFullYear():'');
+  };
+  const previousYear=new Date(now);previousYear.setFullYear(now.getFullYear()-1);
 
   const port = {
     recentReady: () => true,
@@ -2312,6 +2316,8 @@ test('surface theme & English recent date grouping: plain removed and dates matc
       { key: 'k2', avatar: 'a.png', file: 't1', label: 'A', date: ago(1), preview: '' },
       { key: 'k3', avatar: 'a.png', file: 't3', label: 'A', date: ago(3), preview: '' },
       { key: 'k4', avatar: 'a.png', file: 't14', label: 'A', date: ago(14), preview: '' },
+      { key: 'k5', avatar: 'a.png', file: 't14b', label: 'A', date: ago(14)-60000, preview: '' },
+      { key: 'k6', avatar: 'a.png', file: 'year', label: 'A', date: previousYear.getTime(), preview: '' },
     ],
   };
   const recents = mountRecents({ doc, win, container, port, onNativeChoice: () => {} });
@@ -2319,6 +2325,6 @@ test('surface theme & English recent date grouping: plain removed and dates matc
   await Promise.resolve();
   await Promise.resolve();
   const headings = [...container.querySelectorAll('.cwn-recent-group')].map(el => el.textContent);
-  assert.deepEqual(headings, ['Pinned', 'Today', 'Yesterday', expected3, 'Older']);
+  assert.deepEqual(headings, ['Pinned', heading(ago(0)), heading(ago(1)), heading(ago(3)), heading(ago(14)),heading(previousYear.getTime())]);
   recents.dispose();
 });

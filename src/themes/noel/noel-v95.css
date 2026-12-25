@@ -75,7 +75,7 @@ html[data-cwn][data-cw-noel="r9i"][data-cwn-theme="night"]{
 }
 
 /* R9-I native presentation: no fictitious chat data, layout doubles or global animation. */
-.nv95-led-host,.nv95-snow,.nv95-holly{display:none}
+.nv95-led-host,.nv95-snow,.nv95-holly,.nv95-home-garland{display:none}
 .nv95-cover-bow,.nv95-cover-issue,.nv95-cover-caption,.nv95-cover-greeting{display:none}
 html[data-cw-noel=r9i] .cwn-header:not([data-cwn-welcome-head]) .nv95-led-host:not([data-noel-lights=off]){
  position:absolute;inset:auto 0 0;height:1px;display:block;z-index:2;pointer-events:none;background:var(--cwn-line);
@@ -108,6 +108,13 @@ html[data-cw-noel=r9i][data-cwn][data-c90][data-cwn-mode][data-cwn-theme] body #
  color:var(--nv95-user)!important;border-radius:14px 3px 3px 14px!important;
  background:var(--p2-bubble)!important;border:1px solid var(--p2-bubble-border)!important;
  border-inline-end:2.5px solid var(--n179-letter-rule)!important;
+}
+html[data-cw-noel=r9i][data-cwn][data-c90][data-cwn-mode][data-cwn-theme=day] body #sheld #chat>.mes[is_user=true][is_system=false]>.mes_block>.mes_text:not(:has(>.edit_textarea)){
+ position:relative;border-inline-end:1px solid var(--p2-bubble-border)!important;
+}
+html[data-cw-noel=r9i][data-cwn][data-c90][data-cwn-mode][data-cwn-theme=day] body #sheld #chat>.mes[is_user=true][is_system=false]>.mes_block>.mes_text:not(:has(>.edit_textarea))::after{
+ content:"";position:absolute;inset-inline-end:0;inset-block-start:10px;width:2px;height:18px;
+ background:var(--nv95-dialogue-rule);border-radius:1px;pointer-events:none;
 }
 html[data-cw-noel=r9i][data-cwn][data-c90][data-cwn-mode] #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block>.mes_text{
  position:relative;isolation:isolate;color:var(--r90-ink)!important;
@@ -156,8 +163,11 @@ html[data-cw-noel=r9i] #sheld[data-cwn-welcome] :is(.nv95-cover-issue,.nv95-cove
  display:block;color:var(--cwn-muted);font:400 10px/1.35 ui-monospace,monospace;letter-spacing:.09em;
 }
 html[data-cw-noel=r9i] #sheld[data-cwn-welcome] .nv95-cover-caption{font:400 13px/1.35 var(--cwn-sans);letter-spacing:0}
-html[data-cw-noel=r9i] .cwn-header[data-cwn-welcome-head]{
- background-image:var(--nv95-pendant);background-repeat:no-repeat;background-size:118px 68px;background-position:calc(100% - 156px) top;
+/* Garland is painted behind no controls, only on the greeting screen. */
+html[data-cwn][data-cw-noel=r9i] .cwn-header[data-cwn-welcome-head]>.nv95-home-garland{
+ display:block!important;position:absolute;inset:0 62px;pointer-events:none;
+ background:var(--nv95-pendant) center top/118px 68px repeat-x;
+ mask-image:linear-gradient(90deg,transparent,black 8px,black calc(100% - 8px),transparent);
 }
 html[data-cw-noel=r9i] #sheld[data-cwn-welcome] .nv95-cover-bow::after{
  content:"NOËL · DEC 24";position:absolute;inset:100% -30px auto;text-align:center;color:var(--cwn-muted);
@@ -170,6 +180,12 @@ html[data-cw-noel=r9i] #sheld[data-cwn-welcome]{
 }
 html[data-cw-noel=r9i] #sheld[data-cwn-welcome]>#chat{
  flex:none;min-height:0;height:auto;display:grid;place-items:start center;overflow:visible!important;
+}
+/* The hero is a cover, not a chat. Do not let an untyped Assistant row
+   bleed through the cover when its overflow is open for the ribbon.
+   Native temporary-session controls remain mounted and reachable. */
+html[data-cwn][data-cw-noel=r9i] body #sheld[data-cwn-welcome]>#chat>.mes:not([type=assistant_note]){
+ display:none!important;
 }
 html[data-cw-noel=r9i] #sheld[data-cwn-welcome] #form_sheld{margin-top:40px}
 html[data-cw-noel=r9i] #sheld[data-cwn-welcome] .cwn-welcome-hero{
@@ -184,10 +200,10 @@ html[data-cw-noel=r9i][data-cwn-theme=day] #sheld[data-cwn-welcome]{
 
 html[data-cw-noel=r9i][data-cwn-mode=mobile] #sheld[data-cwn-welcome] .nv95-cover-bow{width:73px;height:42px}
 html[data-cw-noel=r9i][data-cwn-mode=mobile] #sheld[data-cwn-welcome] .nv95-cover-bow::before{height:min(15vh,108px)}
-html[data-cw-noel=r9i][data-cwn-mode=mobile] .cwn-header[data-cwn-welcome-head]{background-position:52px top;background-size:80px 47px}
+html[data-cw-noel=r9i][data-cwn-mode=mobile] .cwn-header[data-cwn-welcome-head]>.nv95-home-garland{inset-inline:48px;background-size:80px 47px}
 @media(max-height:560px){
  html[data-cw-noel=r9i] #sheld[data-cwn-welcome] .nv95-cover-bow::before{display:none!important}
- html[data-cw-noel=r9i] .cwn-header[data-cwn-welcome-head]{background-image:none}
+ html[data-cwn][data-cw-noel=r9i] .cwn-header[data-cwn-welcome-head]>.nv95-home-garland{display:none!important}
  html[data-cw-noel=r9i] #sheld[data-cwn-welcome] #form_sheld{margin-top:12px}
 }
 @media(max-height:465px){html[data-cw-noel=r9i] #sheld[data-cwn-welcome] .nv95-cover-caption{display:none!important}}
@@ -287,11 +303,13 @@ html[data-cw-noel=r9i][data-cwn-theme=day]{
  --cw-garland:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2056%2018%22%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M23%209.5C16%207.5%2010%207.2%203%209.2%22%20fill%3D%22none%22%20stroke%3D%22%23397564%22%20stroke-width%3D%221.05%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M17%208.4L12.5%204.6M13.5%208.6L9.5%2012.6M9.5%208.4L5.8%205.2%22%20fill%3D%22none%22%20stroke%3D%22%23397564%22%20stroke-width%3D%220.95%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M33%209.5C40%207.5%2046%207.2%2053%209.2%22%20fill%3D%22none%22%20stroke%3D%22%23397564%22%20stroke-width%3D%221.05%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M39%208.4L43.5%204.6M42.5%208.6L46.5%2012.6M46.5%208.4L50.2%205.2%22%20fill%3D%22none%22%20stroke%3D%22%23397564%22%20stroke-width%3D%220.95%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M25.5%2012.5Q22.5%2015.5%2019.5%2015.8M30.5%2012.5Q33.5%2015.5%2036.5%2015.8%22%20fill%3D%22none%22%20stroke%3D%22%23828A96%22%20stroke-width%3D%220.9%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.78%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%227.6%22%20r%3D%222.1%22%20fill%3D%22%23B81D2A%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2225.5%22%20cy%3D%2210.6%22%20r%3D%221.7%22%20fill%3D%22%23B81D2A%22%20opacity%3D%220.92%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2230.5%22%20cy%3D%2210.6%22%20r%3D%221.7%22%20fill%3D%22%23B81D2A%22%20opacity%3D%220.92%22%2F%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E");
  --cw-crystal:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%0A%20%20%20%20%20%20%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%23B81D2A%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%2212%22%20y1%3D%222.5%22%20x2%3D%2212%22%20y2%3D%2221.5%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%223.8%22%20y1%3D%227.25%22%20x2%3D%2220.2%22%20y2%3D%2216.75%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%2220.2%22%20y1%3D%227.25%22%20x2%3D%223.8%22%20y2%3D%2216.75%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M9.6%205L12%207.2L14.4%205M9.6%2019L12%2016.8L14.4%2019%22%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E");
  --cw-rule:#C77783;
+ --nv95-dialogue-rule:#AD9296;
 }
 html[data-cw-noel=r9i][data-cwn-theme=night]{
  --cw-garland:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2056%2018%22%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M23%209.5C16%207.5%2010%207.2%203%209.2%22%20fill%3D%22none%22%20stroke%3D%22%2380B5A1%22%20stroke-width%3D%221.05%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M17%208.4L12.5%204.6M13.5%208.6L9.5%2012.6M9.5%208.4L5.8%205.2%22%20fill%3D%22none%22%20stroke%3D%22%2380B5A1%22%20stroke-width%3D%220.95%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M33%209.5C40%207.5%2046%207.2%2053%209.2%22%20fill%3D%22none%22%20stroke%3D%22%2380B5A1%22%20stroke-width%3D%221.05%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M39%208.4L43.5%204.6M42.5%208.6L46.5%2012.6M46.5%208.4L50.2%205.2%22%20fill%3D%22none%22%20stroke%3D%22%2380B5A1%22%20stroke-width%3D%220.95%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M25.5%2012.5Q22.5%2015.5%2019.5%2015.8M30.5%2012.5Q33.5%2015.5%2036.5%2015.8%22%20fill%3D%22none%22%20stroke%3D%22%23AEB6C2%22%20stroke-width%3D%220.9%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.78%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%227.6%22%20r%3D%222.1%22%20fill%3D%22%23D43844%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2225.5%22%20cy%3D%2210.6%22%20r%3D%221.7%22%20fill%3D%22%23D43844%22%20opacity%3D%220.92%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2230.5%22%20cy%3D%2210.6%22%20r%3D%221.7%22%20fill%3D%22%23D43844%22%20opacity%3D%220.92%22%2F%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E");
  --cw-crystal:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%0A%20%20%20%20%20%20%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%23D43844%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%2212%22%20y1%3D%222.5%22%20x2%3D%2212%22%20y2%3D%2221.5%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%223.8%22%20y1%3D%227.25%22%20x2%3D%2220.2%22%20y2%3D%2216.75%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cline%20x1%3D%2220.2%22%20y1%3D%227.25%22%20x2%3D%223.8%22%20y2%3D%2216.75%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M9.6%205L12%207.2L14.4%205M9.6%2019L12%2016.8L14.4%2019%22%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E");
  --cw-rule:#AE6E7A;
+ --nv95-dialogue-rule:#8F777D;
 }
 /* Generated decorations never enter ST message text or the clipboard. */
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat{counter-reset:cw184reply}
@@ -306,8 +324,17 @@ html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=f
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text:has(iframe,div,details,table,section,img){width:100%!important}
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text:empty{display:none!important}
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text>p[data-c90-voice]{
- border-inline-start:2px solid var(--cw-rule);padding-inline-start:10px!important;
+ position:relative;border-inline-start:0;padding-inline-start:12px!important;
  font-weight:500!important;letter-spacing:.012em;text-indent:0!important
+}
+html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text>p[data-c90-voice]::before{
+ content:"";position:absolute;inset-inline-start:0;inset-block-start:.43em;
+ width:2px;height:.9em;border-radius:1px;background:var(--nv95-dialogue-rule);pointer-events:none
+}
+/* Match the other small in-chat marker without changing the festive
+   ribbon, lights, send button or the outgoing letter edge. */
+html[data-cwn][data-cw-noel=r9i] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_block:not(:has(.edit_textarea))>.mes_reasoning_details .mes_reasoning_header::before{
+ height:10px;background:var(--nv95-dialogue-rule)
 }
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-n179-letter]>.mes_block:not(:has(>.mes_text>.edit_textarea)){position:relative}
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-n179-letter]>.mes_block:not(:has(>.mes_text>.edit_textarea))::before{
