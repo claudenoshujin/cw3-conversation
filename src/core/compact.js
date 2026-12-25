@@ -1,13 +1,13 @@
 import { icons } from './ui-icons.js';
 import { leave } from './motion.js';
-/** 放在触发控件下方，下面不够再往上；cap 是最大高度。 */
-export function placePanel(panel,trigger,cap=Infinity){
+/** 放在触发控件下方，下面不够再往上；cap 是最大高度；center 让面板与控件居中对齐，默认贴一侧。 */
+export function placePanel(panel,trigger,cap=Infinity,center=false){
  const t=trigger.getBoundingClientRect(),{offsetLeft:x,offsetTop:y,width:w,height:h}=panel.ownerDocument.defaultView.visualViewport;
  const pad=9,down=y+h-t.bottom-pad-5,up=t.top-y-pad-5;
  const above=down<Math.min(panel.scrollHeight,cap)&&up>down;
  panel.style.maxHeight=Math.min(h-2*pad,cap,Math.max(138,above?up:down))+'px';
  const height=panel.offsetHeight,width=panel.offsetWidth;
- const left=Math.max(pad+x,Math.min(x+w-width-pad,t.left+(t.left>x+w*.55?t.width-width:0)));
+ const left=Math.max(pad+x,Math.min(x+w-width-pad,t.left+(center?(t.width-width)/2:t.left>x+w*.55?t.width-width:0)));
  const top=Math.max(y+pad,Math.min(y+h-pad-height,above?t.top-5-height:t.bottom+5));
  Object.assign(panel.style,{left:Math.round(left)+'px',top:Math.round(top)+'px',transformOrigin:(t.left-left+t.width/2)+'px '+(above?'bottom':'top')});
 }
@@ -21,7 +21,7 @@ export function floatPanel(panel,anchor){
 // anchor survives submenu changes, and no button IDs from the host are cloned.
 export function makeMenu(doc){
  const win=doc.defaultView;
- let scope,panel,trigger,history=[],raf=0,typed='',typedAt=0;
+ let scope,panel,trigger,centered,history=[],raf=0,typed='',typedAt=0;
  const focusable=()=>[...panel.querySelectorAll('button:not(:disabled)')];
  function close(restore=false){
   if(!panel)return;
@@ -31,7 +31,7 @@ export function makeMenu(doc){
  }
  function place(){
   if(!trigger.isConnected)return close();
-  placePanel(panel,trigger,trigger.tagName==='SELECT'?360:Infinity);
+  placePanel(panel,trigger,trigger.tagName==='SELECT'?360:Infinity,centered);
  }
  function draw(){
   const current=history.at(-1);
@@ -65,10 +65,10 @@ export function makeMenu(doc){
   panel.scrollTop=start?start.offsetTop-(panel.clientHeight-start.offsetHeight)/2:0;
  }
  function back(){if(history.length>1){history.pop();draw()}else close(true)}
- function open(anchor,title,items){
+ function open(anchor,title,items,{center=false}={}){
   if(panel&&anchor===trigger){close(true);return}
   close();scope=new AbortController();const signal=scope.signal;
-  trigger=anchor;anchor.setAttribute('aria-expanded','true');
+  trigger=anchor;centered=center;anchor.setAttribute('aria-expanded','true');
   panel=doc.createElement('div');panel.className='cwn-compact';panel.setAttribute('role','menu');
   const list=anchor.tagName==='SELECT';
   if(list)floatPanel(panel,anchor);else doc.body.append(panel);
