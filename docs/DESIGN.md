@@ -99,15 +99,16 @@
 
    | 变量 | 用在哪 | 日间 | 夜间 |
    | --- | --- | --- | --- |
-   | `--base-bg` | 页面 | gray-050 `#faf9f5` | gray-850 `#1f1e1d` |
-   | `--base-rail` | 侧栏 | gray-100 `#f5f4ed` | gray-800 `#262624` |
-   | `--base-card` | 卡片、输入框 | gray-000 `#fff` | gray-750 `#30302e` |
-   | `--base-quote` | 用户气泡、代码块 | gray-150 `#f0eee6` | gray-750 `#30302e` |
-   | `--base-hover` `--base-line` | 悬停、分隔线 | gray-200 `#e8e6dc` | gray-700 `#3d3d3a` |
-   | `--base-ink` | 文字 | gray-950 `#141413` | gray-050 `#faf9f5` |
-   | `--base-fg` | 界面文字 | gray-750 `#30302e` | gray-200 `#e8e6dc` |
-   | `--base-muted` | 辅助文字 | gray-600 `#5e5d59` | gray-450 `#9c9a92` |
-   | `--base-accent` | 强调 | clay-hover `#c6613f` | clay `#d97757` |
+   | `--base-bg` | 页面 | `#fcfcfb` | `#181818` |
+   | `--base-rail` | 侧栏 | `#f5f5f3` | `#121212` |
+   | `--base-card` | 卡片、输入框 | `#ffffff` | `#222222` |
+   | `--base-quote` | 用户气泡、代码块 | `#f0f0ee` | `#2a2a2a` |
+   | `--base-hover` | 悬停、选中项 | `#e8e8e5` | `#313131` |
+   | `--base-line` | 分隔线、边框 | `#e2e2df` | `#303030` |
+   | `--base-ink` | 文字 | `#161615` | `#f0f0ee` |
+   | `--base-fg` | 界面文字 | `#2e2e2c` | `#d6d6d4` |
+   | `--base-muted` | 辅助文字 | `#6b6b68` | `#8f8f8c` |
+   | `--base-accent` | 强调 | `#c6613f` | `#d97757` |
 
    日间强调色用官网按钮悬停的深一档：`#d97757` 在米白底上当文字对比度只有约 3，欢迎页标志等纯图形仍用 `#d97757`。
 
