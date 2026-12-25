@@ -337,8 +337,11 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] :is(.c113-wo
 }
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] summary.c113-world-line::after{transform:translateY(-2px) rotate(45deg)}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] details[open]>summary.c113-world-line::after{transform:translateY(2px) rotate(225deg)}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options{display:grid;max-height:240px;overflow:auto;padding:0 var(--cwn-sp-lg) var(--cwn-sp-md) var(--cwn-sp-2xl)}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:var(--cwn-sp-lg);min-height:var(--cwn-ctl);margin:0;font-weight:400;overflow-wrap:anywhere}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options{display:grid;gap:var(--cwn-sp-sm);max-height:260px;overflow:auto;padding:var(--cwn-sp-xs) var(--cwn-sp-lg) var(--cwn-sp-lg)}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:var(--cwn-sp-lg);box-sizing:border-box;min-height:var(--cwn-ctl);margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-lg);border:1px solid var(--hair);border-radius:var(--cwn-r-sm);background:var(--r6paper);font-weight:400;overflow-wrap:anywhere;cursor:pointer;transition:background-color var(--cwn-dur-fast) var(--cwn-ease),border-color var(--cwn-dur-fast) var(--cwn-ease)}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label:hover{background:var(--r6hi)}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options label:has(>input:checked){border-color:color-mix(in oklab,var(--cwn-sw-on) 45%,var(--hair))}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-options input[type=checkbox]{flex:none;width:16px;height:16px;margin:0}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6worldtitle small{margin-inline-start:var(--cwn-sp-sm)}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6book>span:not(.r6svg){flex:1}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6books:not(:has(>.r6book:not([hidden])))::before{content:"没有世界书";display:block;padding-block:var(--cwn-sp-2xl);text-align:center;color:var(--muted);font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)}

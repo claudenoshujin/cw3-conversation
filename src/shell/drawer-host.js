@@ -34,7 +34,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   }
 
   function leaseExtensions(panel) {
-    const lease = new AbortController(), releaseSettings = mountLocalSettings({ doc, panel, prefs });
+    const lease = new AbortController(), releaseSettings = mountLocalSettings({ doc, panel, prefs, go });
     function nativeAdvancedPreset(e) {
       if (e.defaultPrevented || (e.type === 'keydown' && e.key !== 'Enter')) return;
       const node = e.target.closest('#advanced_preset_settings .menu_button[role="button"]');

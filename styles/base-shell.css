@@ -1,8 +1,8 @@
 @font-face{font-family:CWN Hanken;src:url("../fonts/hanken-grotesk-latin.woff2") format("woff2");font-display:swap;font-style:normal;font-weight:100 900}
 @font-face{font-family:CWN Newsreader;src:url("../fonts/newsreader-latin.woff2") format("woff2");font-display:swap;font-style:normal;font-weight:200 800}
-/* 官网主题：色值取自 claude.com 的色板，日夜各一行，别处不再改底色。对照表在 docs/DESIGN.md。 */
-html[data-cwn]{--base-bg:#faf9f5;--base-ink:#141413;--base-muted:#5e5d59;--base-line:#e8e6dc;--base-rail:#f5f4ed;--base-card:#fff;--base-quote:#f0eee6;--base-hover:#e8e6dc;--base-fg:#30302e;--base-accent:#c6613f;--cwn-rail-width:294px;}
-html[data-cwn-theme=night]{--base-bg:#1f1e1d;--base-ink:#faf9f5;--base-muted:#9c9a92;--base-line:#3d3d3a;--base-rail:#262624;--base-card:#30302e;--base-quote:#30302e;--base-hover:#3d3d3a;--base-fg:#e8e6dc;--base-accent:#d97757}
+/* 暖纸柔墨色板：中区略亮通透（#f7f5f0），侧栏沉半阶（#ece8df），正文温炭墨告别刺眼白底黑字。 */
+html[data-cwn]{--base-bg:#f7f5f0;--base-ink:#22201d;--base-muted:#6e6a61;--base-line:#e3dfd4;--base-rail:#ece8df;--base-card:#fcfbf8;--base-quote:#ede9df;--base-hover:#e4dfd4;--base-fg:#3b3833;--base-accent:#b85d3d;--cwn-rail-width:294px;}
+html[data-cwn-theme=night]{--base-bg:#1d1c1a;--base-ink:#ece9e1;--base-muted:#989489;--base-line:#363430;--base-rail:#242320;--base-card:#2b2a27;--base-quote:#292724;--base-hover:#34322e;--base-fg:#cfcbc0;--base-accent:#d97757}
 /* 字号分级：xs 说明、时间、角标；sm 按钮、输入框、小标题；md 正文、列表；lg 分区标题、聊天输入框；xl 页面标题；2xl 品牌；hero 欢迎语 */
 html[data-cwn]{--cwn-fs-xs:12px;--cwn-fs-sm:13px;--cwn-fs-md:14px;--cwn-fs-lg:16px;--cwn-fs-xl:20px;--cwn-fs-2xl:24px;--cwn-fs-hero:40px}
 /* 间距、控件高度和圆角只用这几档，用法在 docs/DESIGN.md。手机控件高一档，方便点按。 */
@@ -11,7 +11,7 @@ html[data-cwn-mode=mobile]{--cwn-ctl:40px;--cwn-ctl-sm:32px}
 /* 桌面的设置页和弹窗地方够，留白放宽一档；侧栏、对话流和手机不变。 */
 html[data-cwn-mode=desktop] :is(#top-settings-holder,#completion_prompt_manager_popup,dialog.popup){--cwn-sp-lg:20px;--cwn-sp-xl:32px;--cwn-sp-2xl:40px;--cwn-row:60px;--cwn-cols-aside:minmax(0,1fr) min(38%,380px)}
 /* 聊天栏：正文、气泡、消息按钮和输入框共用一个栏宽和左右边距。--cwn-act-edge 把 17px 图标两侧的空白移到栏外，图标才和文字对齐。 */
-html[data-cwn]{--cwn-col:822px;--cwn-gutter:24px;--cwn-act-edge:calc((17px - var(--cwn-ctl-sm))/2)}
+html[data-cwn]{--cwn-col:840px;--cwn-gutter:24px;--cwn-act-edge:calc((17px - var(--cwn-ctl-sm))/2)}
 html[data-cwn-mode=mobile]{--cwn-gutter:20px}
 @media(max-width:370px){html[data-cwn-mode=mobile]{--cwn-gutter:16px}}
 /* 侧栏每一行都用同一个左右内边距，图标、头像和标题排成一条左缘。 */
@@ -47,7 +47,7 @@ html[data-cwn] #chat>.mes{background:transparent;color:var(--cwn-ink);border:0;b
 html[data-cwn] #chat>.mes .mes_text{color:var(--cwn-ink);font:400 var(--cwn-fs-lg)/1.62 var(--cwn-reading);overflow-wrap:anywhere;}
 html[data-cwn] #chat>.mes[is_user=true] .mes_text{width:fit-content;border-radius:17px;background:var(--cwn-quote);font:400 var(--cwn-fs-md)/1.6 var(--cwn-sans)}
 html[data-cwn] #form_sheld{background:var(--cwn-bg);padding:0 var(--cwn-gutter) 10px}
-html[data-cwn] #send_form{background:var(--cwn-card)!important;color:var(--cwn-ink);border:1px solid var(--cwn-line)!important;box-shadow:0 1px 6px #0001;overflow:visible!important;min-height:54px}
+html[data-cwn] #send_form{background:var(--cwn-card)!important;color:var(--cwn-ink);border:1px solid color-mix(in oklab,var(--cwn-line) 85%,transparent)!important;box-shadow:0 2px 14px rgb(32 27 18 / .05),0 0 1px rgb(32 27 18 / .06);overflow:visible!important;min-height:54px}
 html[data-cwn] #send_textarea{background:transparent!important;color:var(--cwn-ink)!important;border:0!important;box-shadow:none!important;font:400 var(--cwn-fs-lg)/1.4 var(--cwn-sans)}
 html[data-cwn] #send_but,html[data-cwn] #mes_stop,html[data-cwn] #extensionsMenuButton{color:var(--cwn-muted)}
 .cwn-header,.cwn-rail,.cwn-bottom-jump,.cwn-veil{box-sizing:border-box;font-family:var(--cwn-sans);color:var(--cwn-fg)}
@@ -59,6 +59,7 @@ html[data-cwn] #send_but,html[data-cwn] #mes_stop,html[data-cwn] #extensionsMenu
 .cwn-header .cwn-head-actions{margin-inline-start:auto}
 .cwn-svg,.cwn-svg svg{width:19px;height:19px;display:block;flex:none;}
 .cwn-rail{position:fixed;top:0;bottom:0;left:0;width:var(--cwn-rail-width);display:flex;flex-direction:column;background:var(--cwn-rail);border-right:1px solid var(--cwn-line);padding:0 var(--cwn-sp-sm);}
+html[data-cwn-mode=desktop] .cwn-rail{padding:0 var(--cwn-sp-md);}
 .cwn-brand{font:500 var(--cwn-fs-2xl)/1 var(--cwn-reading);align-items:center;justify-content:space-between;color:var(--cwn-ink);}
 .cwn-nav{overflow:auto;display:flex;flex-direction:column;gap:2px;padding-top:var(--cwn-sp-md);flex:none;}
 .cwn-rail button:hover,.cwn-header button:hover{background:var(--cwn-hover)}
@@ -110,7 +111,8 @@ html[data-cwn] #rightSendForm{padding:0;grid-column:3;grid-row:2;}
 html[data-cwn] #nonQRFormItems :is(#extensionsMenuButton,#options_button,#send_but,#mes_stop){border-radius:999px;width:var(--cwn-ctl);height:var(--cwn-ctl);box-sizing:border-box;justify-content:center;align-items:center;}
 html[data-cwn] #nonQRFormItems :is(#extensionsMenuButton,#options_button){background:var(--cwn-quote);color:var(--cwn-ink);}
 html[data-cwn] #nonQRFormItems :is(#send_but,#mes_stop){background:#141413;color:#fff;}
-html[data-cwn] #nonQRFormItems #extensionsMenuButton::before{font:400 var(--cwn-fs-xl)/1 var(--cwn-sans);content:"+";}
+html[data-cwn] #nonQRFormItems #extensionsMenuButton{padding:0;}
+html[data-cwn] #nonQRFormItems #extensionsMenuButton::before{content:'';display:block;width:18px;height:18px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M12 5.5v13M5.5 12h13'/%3E%3C/svg%3E") center/contain no-repeat;}
 .cwn-clawd{position:absolute!important;bottom:calc(100% - 1px);left:max(18px,calc(env(safe-area-inset-left,0px) + 12px));z-index:4;width:42px;height:34px;border:0;background:none;color:inherit;box-shadow:none;padding:0;margin:0;opacity:1;}
 .cwn-clawd > .clawd-rig{position:absolute;left:-4px;top:-14px;width:3px;height:3px;transform-origin:24px 48px;pointer-events:none;}
 .cwn-clawd .clr-root,.cwn-clawd .clr-p{position:absolute;left:0;top:0;}
@@ -128,14 +130,15 @@ html[data-cwn] #chat>.mes .mes_buttons{color:var(--cwn-muted);filter:none;}
 .cwn-nav{flex-shrink:0;}
 .cwn-recents{min-height:0;flex:1;padding-bottom:var(--cwn-sp-md)}
 .cwn-footer{flex-shrink:0;}
-.cwn-recent-items{display:flex;flex-direction:column;gap:var(--cwn-sp-lg);padding-top:var(--cwn-sp-sm)}
+.cwn-recent-items{display:flex;flex-direction:column;gap:var(--cwn-sp-xl);padding-top:var(--cwn-sp-md)}
+.cwn-recent-items>section{display:flex;flex-direction:column;gap:var(--cwn-sp-xs)}
 .cwn-recent-group{color:var(--cwn-muted);}
-.cwn-rail .cwn-recent-row{width:100%;height:var(--cwn-ctl);padding:0 var(--cwn-rail-pad);font:500 var(--cwn-fs-md)/1.2 var(--cwn-sans);overflow:hidden;}
+.cwn-rail .cwn-recent-row{width:100%;height:auto;min-height:var(--cwn-ctl);padding:0 var(--cwn-rail-pad);font:500 var(--cwn-fs-md)/1.2 var(--cwn-sans);overflow:hidden;}
 .cwn-recent-row :is(img){flex:none;}
 .cwn-recent-name,.cwn-recent-preview{overflow:hidden;text-overflow:ellipsis;}
 .cwn-recent-name{flex:0 1 auto;}
 .cwn-recent-preview{color:var(--cwn-muted);font-weight:400;}
-html[data-cwn-mode=mobile] .cwn-rail .cwn-recent-row{height:50px;font-size:var(--cwn-fs-lg)}
+html[data-cwn-mode=mobile] .cwn-rail .cwn-recent-row{min-height:50px;font-size:var(--cwn-fs-lg)}
 html[data-cwn-mode=mobile] .cwn-recent-group{margin-inline:15px}
 /* Native prompt list lease: no clone, no duplicate sortable, no persistent listener. */
 html[data-cwn] #left-nav-panel.cwn-preset{color:var(--cwn-ink)!important;box-shadow:none!important;font-family:var(--cwn-sans);padding:0 var(--cwn-sp-2xl) var(--cwn-sp-2xl)!important;border:1px solid var(--cwn-line);}
@@ -248,9 +251,10 @@ html[data-cwn-mode=desktop] #form_sheld #send_form{max-width:var(--cwn-col);marg
 html[data-cwn-mode=desktop] #form_sheld #send_form #nonQRFormItems{grid-template-rows:auto;grid-template-columns:1fr auto;padding-block:0;}
 html[data-cwn-mode=desktop] #form_sheld #send_textarea{grid-column:1;grid-row:1;resize:none;}
 html[data-cwn-mode=desktop] #form_sheld #rightSendForm{grid-column:2;grid-row:1;}
-/* 定位基准是内层 #nonQRFormItems，要补上外框的内边距和边框，按钮才会落在边框外；再左移 5px，让图标对齐外框。 */
-html[data-cwn-mode=desktop] #form_sheld #leftSendForm{position:absolute;top:calc(100% + 1px + 2*var(--cwn-sp-sm));inset-inline-start:calc(-1px - var(--cwn-sp-sm) - 5px);}
-html[data-cwn-mode=desktop] #form_sheld #leftSendForm :is(#extensionsMenuButton,#options_button){height:var(--cwn-ctl-sm);width:var(--cwn-ctl-sm);border:0;background:transparent;}
+/* 定位基准是内层 #nonQRFormItems，要补上外框的内边距和边框，按钮才会落在边框外；再左移 9px，让 + 图标左缘对齐输入框外框。 */
+html[data-cwn-mode=desktop] #form_sheld #leftSendForm{position:absolute;grid-row:auto;grid-column:auto;display:flex;align-items:center;gap:2px;height:var(--cwn-ctl-sm);top:calc(100% + 1px + 2*var(--cwn-sp-sm));inset-inline-start:calc(-1px - var(--cwn-sp-sm) - 9px);}
+html[data-cwn-mode=desktop] #form_sheld #leftSendForm :is(#extensionsMenuButton,#options_button){height:var(--cwn-ctl-sm);width:var(--cwn-ctl-sm);padding:0;margin:0;border:0;border-radius:var(--cwn-r-sm);background:transparent;color:var(--cwn-muted);opacity:1;}
+html[data-cwn-mode=desktop] #form_sheld #leftSendForm :is(#extensionsMenuButton,#options_button):hover{background:var(--cwn-hover);color:var(--cwn-ink);filter:none;}
 html[data-cwn-mode=desktop] #form_sheld #send_form #send_but{background:transparent;color:var(--cwn-ink);}
 html[data-cwn-mode=desktop] #form_sheld #send_form[data-cwn-draft] #send_but{--cwn-composer-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 5v6.5a3 3 0 0 1-3 3H5.5m4-4-4 4 4 4'/%3E%3C/svg%3E");}
 /* 面板挂在顶栏里，bottom 会相对顶栏计算，所以直接写高度。 */
@@ -273,6 +277,7 @@ html[data-cwn] .cwn-rail-sort:has([data-cwn-dragging]){cursor:grabbing;}
 html[data-cwn] .cwn-rail-sort-group:not(:has(.cwn-rail-sort-row))::after{content:'拖到这里';display:flex;align-items:center;min-height:var(--cwn-ctl);padding-inline:var(--cwn-sp-md);color:var(--cwn-muted);font-size:var(--cwn-fs-sm);}
 .cwn-search svg{width:18px;height:18px;}
 .cwn-rail-search-pane{position:absolute;z-index:3;inset:calc(56px + var(--cwn-ctl)) 0 0;background:var(--cwn-rail);color:var(--cwn-ink);padding:0 var(--cwn-sp-sm) var(--cwn-sp-sm);display:flex;flex-direction:column;}
+html[data-cwn-mode=desktop] .cwn-rail-search-pane{padding:0 var(--cwn-sp-md) var(--cwn-sp-md);}
 .cwn-rail-search-head{cursor:text;align-items:center;border-radius:var(--cwn-r-sm);}
 .cwn-rail-search-head svg{flex:none;}
 .cwn-rail-search-head .cwn-rail-search-input{flex:1;min-width:0;width:auto;height:100%;margin:0;padding:0;border:0;outline:0;box-shadow:none;background:none;color:var(--cwn-ink);font:400 var(--cwn-fs-md)/1.4 var(--cwn-sans);}
@@ -610,7 +615,8 @@ html[data-cwn] #cwn-rail .cwn-recent-wrap>button:focus-visible{outline:2px solid
 /* There is no need for a second one-click character shortcut while the same
    primary rail route is open. Keep the button if the user hid/moved that route. */
 html[data-cwn-mode=desktop][data-cwn-rail][data-c111-rail-character] .cwn-header>.cwn-head-actions{display:none!important;}
-html[data-cwn-mode=desktop][data-cwn-rail][data-c111-rail-character] .cwn-header>.cwn-compose-new{margin-inline-start:auto;}
+html[data-cwn-mode=desktop][data-cwn-rail][data-c111-rail-character] .cwn-header:not([data-cwn-welcome-head])>.cwn-temp:not([hidden]),
+html[data-cwn-mode=desktop][data-cwn-rail][data-c111-rail-character] .cwn-header:not([data-cwn-welcome-head]):not(:has(>.cwn-temp:not([hidden])))>.cwn-reading-trigger{margin-inline-start:auto;}
 
 /* CW 3.0 • R11 reading surface. Fixed space independent of scroll state. */
 html[data-cwn] .cwn-header{border-bottom:0;background:var(--cwn-bg)}
