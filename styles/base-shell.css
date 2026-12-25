@@ -301,7 +301,7 @@ html[data-cwn-mode=mobile] #form_sheld{padding-bottom:7px;}
 html[data-cwn-mode=mobile] #form_sheld #send_form{min-height:104px;padding:var(--cwn-sp-sm);border-color:color-mix(in oklab,var(--cwn-line) 90%,var(--cwn-ink))!important;}
 html[data-cwn-mode=mobile] #form_sheld #send_textarea{min-height:40px;padding:5px var(--cwn-sp-sm);font-size:var(--cwn-fs-lg);line-height:1.35;}
 html[data-cwn-mode=mobile] #form_sheld #qr--bar{padding:2px 0;}
-html[data-cwn-mode=mobile] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{color:#87867f;}
+html[data-cwn-mode=mobile] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{color:var(--cwn-muted);}
 html[data-cwn-mode=mobile] .cwn-clawd{left:18px;width:38px;height:31px;}
 html[data-cwn] #chat>.mes .mes_text>pre:has(>.cwn-code-head){padding:0!important;margin:0 0 var(--r90-para,1em);border:0!important;border-radius:0!important;background:transparent!important;}
 html[data-cwn] #chat>.mes .mes_text>pre>.cwn-code-head{height:var(--cwn-ctl-sm);margin-bottom:var(--cwn-sp-xs);padding:0 calc(var(--cwn-sp-lg) + 1px);border:0;border-radius:0;background:transparent;box-sizing:border-box;color:var(--cwn-muted);font:400 var(--cwn-fs-xs)/1.3 var(--cwn-sans);}
@@ -327,7 +327,7 @@ html[data-cwn-mode=desktop] #form_sheld #send_form{padding:var(--cwn-sp-sm);}
 html[data-cwn-mode=desktop] #form_sheld #send_textarea{min-height:var(--cwn-ctl);padding:6px var(--cwn-sp-sm);font-size:var(--cwn-fs-lg);line-height:1.45;}
 html[data-cwn-mode=desktop] #form_sheld #qr--bar{padding-inline:76px 84px;}
 html[data-cwn-mode=desktop] #chat>.mes>.mes_block{padding-inline:0!important;margin-inline:0!important;}
-html[data-cwn-mode=desktop] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{color:#87867f;}
+html[data-cwn-mode=desktop] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{color:var(--cwn-muted);}
 .cwn-recent-wrap{display:flex;align-items:center;gap:var(--cwn-sp-xs);min-width:0;}
 .cwn-recent-wrap .cwn-recent-row{flex:1;min-width:0;}
 .cwn-recent-wrap .cwn-recent-more{flex:0 0 var(--cwn-ctl);align-self:stretch;justify-content:center;font-size:var(--cwn-fs-lg);}
@@ -534,7 +534,6 @@ html[data-cwn] #chat>.mes[data-cwn-actions] .mes_buttons:has(>.extraMesButtons.v
 html[data-cwn-theme=night] #form_sheld #send_form{background:var(--cwn-composer-fill)!important;}
 html[data-cwn-mode=mobile] #form_sheld #send_form{border-radius:var(--cwn-r-lg)!important;}
 html[data-cwn-theme=night] .cwn-header{color:var(--cwn-ink);}
-html[data-cwn-theme=night] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{color:#b0aea5;}
 /* Real .192 after-reply output: unknown native/plugin actions retain their event and layout ownership. */
 .cwn-pile{top:1px;}
 .cwn-pile-piece[data-ground]::before{content:"";position:absolute;left:3px;bottom:0;width:26px;height:3px;border-radius:50%;background:rgba(20,20,19,.14)}
