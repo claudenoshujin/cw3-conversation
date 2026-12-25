@@ -97,8 +97,8 @@ html[data-cwn][data-c90][data-cwn-mode] {
  /* 手机右侧空白窄，按钮收小贴边，点按范围另外撑大；整列抬高，让开小 Clawd 和最后一条消息的翻页箭头。 */
  &[data-cwn-mode=mobile] body #sheld:not([data-cwn-welcome]){
    &>#chat{padding-bottom:48px!important}
-   & .cwn-floor-nav{--nav-size:28px;--nav-gap:var(--cwn-sp-sm);--nav-lift:56px;right:2px;
-     &>button::before{content:"";position:absolute;inset:-4px -2px -4px -8px}
+   & .cwn-floor-nav{--nav-size:28px;--nav-gap:var(--cwn-sp-md);--nav-lift:56px;right:2px;
+     &>button::before{content:"";position:absolute;inset:-7px -3px -7px -15px}
    }
  }
  &[data-cwn-font=system] #sheld #chat>.mes[is_system=false]:not(:has(.edit_textarea))>.mes_block>.mes_text{
