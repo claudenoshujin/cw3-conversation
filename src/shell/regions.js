@@ -222,6 +222,47 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   off.push(petScroll.dispose);
   off.push(retainTavernCards(doc, win, chat));
 
+  // 用轻量 DOM 属性同步立绘和 QR 助手可见状态，替代 body:has()，避免拉伸窗口时触发整页样式重算。
+  {
+    const hiddenStyle = el => /display\s*:\s*none/i.test(el?.getAttribute('style') || '');
+    let spriteEl = null, qrEl = null;
+    const syncSprite = () => {
+      const shown = Boolean(spriteEl && !hiddenStyle(spriteEl) &&
+        [...spriteEl.querySelectorAll('img[src]')].some(img => img.getAttribute('src') && !hiddenStyle(img)));
+      root.toggleAttribute('data-cwn-sprite', shown);
+    };
+    const syncQr = () => root.toggleAttribute('data-cwn-qr-assistant', Boolean(qrEl?.classList.contains('visible')));
+    const spriteObs = new win.MutationObserver(syncSprite);
+    const qrObs = new win.MutationObserver(syncQr);
+    const bindHost = () => {
+      const nextSprite = doc.getElementById('expression-holder');
+      if (nextSprite !== spriteEl) {
+        spriteObs.disconnect(); spriteEl = nextSprite;
+        if (spriteEl) spriteObs.observe(spriteEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'src'] });
+        syncSprite();
+      }
+      const nextQr = doc.getElementById('qr-assistant');
+      if (nextQr !== qrEl) {
+        qrObs.disconnect(); qrEl = nextQr;
+        if (qrEl) qrObs.observe(qrEl, { attributes: true, attributeFilter: ['class'] });
+        syncQr();
+      }
+    };
+    const bodyWatch = new win.MutationObserver(records => {
+      for (const r of records) {
+        for (const n of [...r.addedNodes, ...r.removedNodes]) {
+          if (n.id === 'expression-holder' || n.id === 'qr-assistant') { bindHost(); return; }
+        }
+      }
+    });
+    bodyWatch.observe(doc.body, { childList: true });
+    bindHost();
+    off.push(() => {
+      bodyWatch.disconnect(); spriteObs.disconnect(); qrObs.disconnect();
+      root.removeAttribute('data-cwn-sprite'); root.removeAttribute('data-cwn-qr-assistant');
+    });
+  }
+
   const markEditing = el => header.toggleAttribute('data-cwn-editing',
     !!(el?.isContentEditable || el?.matches('textarea,input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit])')));
   listen(doc, 'focusin', e => markEditing(e.composedPath()[0]));

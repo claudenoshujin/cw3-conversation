@@ -20,7 +20,7 @@ export function slideNavigation(nav,from,to){
  else slideMark(link(from),link(to));
 }
 export function drawerNavigation(doc,active,go,signal){
- const nav=doc.createElement('nav');nav.className='cwn-preset-sidebar';nav.setAttribute('aria-label','设置导航');
+ const nav=doc.createElement('nav');nav.className='cwn-preset-sidebar';nav.dataset.cwnDrawer=active;nav.setAttribute('aria-label','设置导航');
  const q=doc.createElement('input');q.type='search';q.className='cwn-preset-side-search';q.placeholder='搜索设置';q.setAttribute('aria-label','搜索设置');nav.append(q);
  for(const [key,label] of entries){
    const n=doc.createElement(key?'button':'small');n.className=key?'cwn-preset-side-link':'cwn-preset-side-label';

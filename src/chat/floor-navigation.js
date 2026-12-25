@@ -4,20 +4,16 @@ import {icons} from '../core/ui-icons.js';
 export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent}){
  const active=new AbortController(), signal=active.signal, view=win.visualViewport;
  const mk=(tag,cls,text)=>{const el=doc.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el;};
- const previous=mk('button','cwn-floor-previous');previous.type='button';
- previous.innerHTML=icons.up;
- previous.setAttribute('aria-label','上一条我说的 · 长按选择楼层');previous.setAttribute('aria-expanded','false');previous.title=previous.getAttribute('aria-label');
  const picker=mk('button','c90-floor','楼层');picker.type='button';picker.title='选择楼层';picker.setAttribute('aria-label',picker.title);
  picker.setAttribute('aria-haspopup','dialog');picker.setAttribute('aria-expanded','false');
  picker.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 5h8M8 10h8M8 15h8M4 5h.1M4 10h.1M4 15h.1"/></svg>');
- const group=mk('div','cwn-floor-nav');group.append(previous,picker);anchor.before(group);group.append(jump);
- let pane=null, pop=null, press=null, timer=0, operation=0, focusReturn=null;
- function stopPress(){win.clearTimeout(timer);press=null;}
+ const group=mk('div','cwn-floor-nav');group.append(picker);anchor.before(group);group.append(jump);
+ let pane=null, pop=null, operation=0, focusReturn=null;
  function close(focus=false){
     ++operation;
     if(!pane)return;
     pop.abort();pane.remove();pane=null;
-    for(const b of [previous,picker]){b.setAttribute('aria-expanded','false');b.removeAttribute('aria-controls')}
+    picker.setAttribute('aria-expanded','false');picker.removeAttribute('aria-controls');
     if(focus)focusReturn.focus({preventScroll:true});
  }
  async function moveTo(id){
@@ -30,16 +26,8 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent}){
    const offset=row.getBoundingClientRect().top-chat.getBoundingClientRect().top;
    chat.scrollTop+=offset-20;close(true);
  }
- function beforeViewport(){
-   const line=chat.getBoundingClientRect().top+8;
-   const rows=chat.querySelectorAll(':scope>.mes[is_user=true]');
-   for(let i=rows.length-1;i>=0;i--)if(rows[i].getBoundingClientRect().top<line)return Number(rows[i].getAttribute('mesid'));
-   const first=chat.querySelector(':scope>.mes');
-   return first?port.previousUserFloor(Number(first.getAttribute('mesid'))):null;
- }
- function open(from=previous){
+ function open(from=picker){
    if(pane)return;
-   const originGesture=press;
    pop=new AbortController();const scope=pop.signal;focusReturn=from;
    pane=mk('dialog','cwn-floor-pane c91-floor-panel');
    // 酒馆会把页面上的提示条搬进最上层的 dialog，在这个小面板里会挡住楼层列表；带 closing 的它会跳过。
@@ -87,22 +75,6 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent}){
    // 浏览器给模态 dialog 限了 max-width，手机上会比样式表定的窄。
    pane.style.maxWidth='none';doc.body.append(pane);pane.showModal();
    for(const options of [{},{pseudoElement:'::backdrop'}])motion(pane,[{opacity:0},{}],options);
-   // A release after the opener's hold can generate a retargeted mouse click
-   // on a list row underneath the original pointer. Consume only that gesture;
-   // any next pointerdown, real keyboard click or close otherwise stays normal.
-   if(originGesture){
-     const guard=new AbortController(),options={signal:guard.signal,capture:true};
-     const stop=()=>guard.abort();
-     const swallow=e=>{
-       if(!e.isTrusted||!e.detail||Math.hypot(e.clientX-originGesture.x,e.clientY-originGesture.y)>24)return;
-       e.preventDefault();e.stopImmediatePropagation();
-       if(e.type==='click'){stop();if(doc.activeElement!==dismiss)dismiss.focus({preventScroll:true});}
-     };
-     scope.addEventListener('abort',stop,{once:true,signal:guard.signal});
-     win.addEventListener('pointerdown',stop,{...options,once:true});
-     win.addEventListener('mousedown',swallow,options);
-     win.addEventListener('click',swallow,options);
-   }
    function place(){
     const width=doc.documentElement.clientWidth,rect=group.getBoundingClientRect(),visible=view.height;
     const keyboard=Math.abs(view.scale-1)<.04?Math.max(0,win.innerHeight-visible-view.offsetTop):0;
@@ -114,21 +86,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent}){
    view.addEventListener('scroll',place,{passive:true,signal:scope});
  }
  picker.addEventListener('click',()=>open(picker),{signal});
- previous.addEventListener('pointerdown',e=>{
-   if(e.button>0)return;stopPress();press={id:e.pointerId,x:e.clientX,y:e.clientY};
-   timer=win.setTimeout(open,450);
- },{signal});
- previous.addEventListener('pointermove',e=>{
-   if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>9)stopPress();
- },{signal});
- for(const event of ['pointerup','pointerleave','pointercancel'])previous.addEventListener(event,stopPress,{signal});
- previous.addEventListener('contextmenu',e=>{e.preventDefault();open();},{signal});
- previous.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&e.altKey){e.preventDefault();open();}},{signal});
- previous.addEventListener('click',()=>{
-   // 面板开着时按钮点不到，这里只会是长按松手补发的点击。
-   if(pane)return;
-   const floor=beforeViewport();if(floor!==null)void moveTo(floor);
- },{signal});
- const off=port.subscribe(['CHAT_CHANGED'],()=>{stopPress();close(false);});
- return ()=>{close(false);off();stopPress();active.abort();group.remove();};
+ picker.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&e.altKey){e.preventDefault();open(picker);}},{signal});
+ const off=port.subscribe(['CHAT_CHANGED'],()=>close(false));
+ return ()=>{close(false);off();active.abort();group.remove();};
 }

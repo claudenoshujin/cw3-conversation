@@ -121,8 +121,8 @@ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDr
 
 /* Keep the plugin's drag position. Restore its own visibility and hit testing
    as soon as the full-screen CW surface goes away. */
-html[data-cwn] body:has(> #top-settings-holder[data-cwn-native-open]) #st-chatu8-fab,
-html[data-cwn-mode=mobile] body:has(> #cwn-rail:not([hidden])) #st-chatu8-fab {
+html[data-cwn][data-cwn-native-open] #st-chatu8-fab,
+html[data-cwn-mode=mobile][data-cwn-rail-mobile] #st-chatu8-fab {
  visibility:hidden!important;
  pointer-events:none!important;
 }

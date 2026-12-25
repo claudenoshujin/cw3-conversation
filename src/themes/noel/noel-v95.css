@@ -390,4 +390,4 @@ html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i][data-cwn-mode] #top-setting
 html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i][data-cwn-mode] #top-settings-holder #WorldInfo.openDrawer[data-cwn-live=world] .c94-drawer-search{
  background:var(--field)
 }
-html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i] body:has(#WorldInfo.openDrawer[data-cwn-live=world])>.cwn-preset-sidebar{background:#f4f8fb!important;--cwn-hover:#e7eff7}
+html[data-cwn][data-cwn-theme=day][data-cw-noel=r9i] body>.cwn-preset-sidebar[data-cwn-drawer=world]{background:#f4f8fb!important;--cwn-hover:#e7eff7}

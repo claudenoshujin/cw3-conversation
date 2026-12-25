@@ -89,8 +89,10 @@ html[data-cwn][data-c87-image] #sheld{
 }
 html[data-cwn][data-c87-image] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.mes_text{
  background:var(--c87-glass-bubble)!important;border:1px solid var(--c87-glass-line)!important;
- backdrop-filter:var(--c87-item-blur,blur(16px) saturate(1.25))!important;-webkit-backdrop-filter:var(--c87-item-blur,blur(16px) saturate(1.25))!important;
  box-shadow:0 2px 12px rgb(0 0 0 / .08);
+}
+html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.mes_text{
+ backdrop-filter:var(--c87-item-blur,blur(16px) saturate(1.25))!important;-webkit-backdrop-filter:var(--c87-item-blur,blur(16px) saturate(1.25))!important;
 }
 html[data-cwn][data-c87-image] #sheld #chat>.mes :is(.timestamp,.mes_reasoning_header,.mes_reasoning_header_title,.cwn-row-count){
  color:var(--c87-glass-muted)!important;
@@ -155,7 +157,7 @@ html[data-cwn][data-c87-image] #cwn-rail :is(.cwn-history,.cwn-recent-group,.cwn
 html[data-cwn][data-c87-image] .cwn-preset-backdrop{background:rgb(0 0 0 / .32)}
 html[data-cwn][data-c87-image] body>.cwn-preset-sidebar{
  background:var(--c87-glass-rail)!important;
- backdrop-filter:blur(28px) saturate(1.35)!important;-webkit-backdrop-filter:blur(28px) saturate(1.35)!important;
+ backdrop-filter:blur(18px) saturate(1.3)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;
  border-right-color:var(--c87-glass-line)!important;
  box-shadow:inset 0 1px 0 var(--c87-glass-highlight);
 }
@@ -166,7 +168,7 @@ html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[d
 html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live],
 html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset.openDrawer{
  background:var(--c87-glass-sheet)!important;
- backdrop-filter:blur(28px) saturate(1.35)!important;-webkit-backdrop-filter:blur(28px) saturate(1.35)!important;
+ backdrop-filter:blur(18px) saturate(1.3)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;
  border-color:var(--c87-glass-line)!important;
  box-shadow:var(--c87-glass-shadow),inset 0 1px 0 var(--c87-glass-highlight)!important;
 }
@@ -184,13 +186,13 @@ html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[d
  --edge:var(--c87-glass-line);--hair:var(--c87-glass-line);
  --muted:var(--c87-glass-muted);
 }
-/* 页头照常吸顶并保持实底，滚上来的内容才不会透字；用外扩阴影铺满整行，左右不留一条半透明的边。 */
+/* 页头照常吸顶并保持实底，滚上来的内容才不会透字；用有限横向外扩阴影补齐左右内边距，避免 100vmax 超大阴影拖慢缩放。 */
 html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] :is(.r6heading,.c153-detail-header,.r6tabs,.c115-wi-toolbar),
 html[data-cwn][data-cwn-mode=mobile][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .c114-world-toolbar,
 html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset .cwn-preset-top{
- box-shadow:0 0 0 100vmax var(--r6paper,var(--cwn-card));clip-path:inset(0 -100vmax);
+ box-shadow:-64px 0 0 var(--r6paper,var(--cwn-card)),64px 0 0 var(--r6paper,var(--cwn-card));clip-path:inset(0 -64px);
 }
-html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] :is(.r6heading,.c153-detail-header){clip-path:inset(0 -100vmax calc(-1*var(--cwn-sp-md)))}
+html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] :is(.r6heading,.c153-detail-header){clip-path:inset(0 -64px calc(-1*var(--cwn-sp-md)))}
 html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list{
  background:var(--c87-glass-card)!important;border-color:var(--c87-glass-line)!important;
 }

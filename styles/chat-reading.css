@@ -50,7 +50,6 @@ html[data-cwn][data-cwn-mode=desktop] #sheld #chat>.mes.reasoning[is_user=false]
 }
 
 /* R90 | 雨后的旧栈道. The host retains message, avatar, details and action nodes. */
-.c90-floor{display:none}
 html[data-cwn][data-c90][data-cwn-mode] {
  --r90-ui:"Segoe UI Variable Text","Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--r90-voice:400;--cwn-col:840px;
  --r90-gutter:var(--cwn-gutter);
@@ -82,7 +81,6 @@ html[data-cwn][data-c90][data-cwn-mode] {
       &>button .cwn-svg{width:14px;height:14px;display:grid;place-items:center}
       &>button svg{width:14px;height:14px;display:block;flex:none}
       &>.cwn-bottom-jump::after{content:'回到底部'}
-      &>.cwn-floor-previous:not([hidden]){min-width:29px}
     }
 
  }
@@ -329,8 +327,8 @@ html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #leftSendForm
    position-anchor:--cwn-composer;position-area:top center;inset:auto!important;transform:none!important;
    width:100%!important;max-height:calc(100% - 72px)!important;margin:0 0 var(--cwn-sp-sm);
  }
- /* 面板盖住 Clawd 的上半身，只露出脚，打开时先藏起来。 */
- html[data-cwn] body:has(>#qr-assistant.visible) :is(.cwn-clawd,.cwn-pile){visibility:hidden}
+ /* 面板盖住 Clawd 的上半身，只露出脚，打开时先藏起来（状态由 regions.js 同步到 html[data-cwn-qr-assistant]）。 */
+ html[data-cwn][data-cwn-qr-assistant] :is(.cwn-clawd,.cwn-pile){visibility:hidden}
 }
 /* CW's explicit mobile disclosure supersedes QR's native hover-only height.
    Stay above the story floor toolbar and measure the real wrapped rows. */
