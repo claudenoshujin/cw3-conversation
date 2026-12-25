@@ -103,7 +103,7 @@ export function mountCharacterList(kit,{openCharacter,openGroup,showCurrentChara
   watch(pagination,syncCount,{childList:true,subtree:true});
   syncFilters();watch(tags,syncFilters,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
   on(search,'input',()=>defer(syncCount,200));
-  on(list,'click',e=>{if(list.classList.contains('bulk_select'))return;const group=e.target.closest('.group_select[data-grid]');if(group){e.preventDefault();e.stopPropagation();openGroup(group.dataset.grid);return}const character=e.target.closest('.character_select[data-chid]');if(character){e.preventDefault();e.stopPropagation();openCharacter(Number(character.dataset.chid))}},{capture:true});
+  on(list,'click',e=>{if(list.classList.contains('bulk_select'))return;const folder=e.target.closest('.bogus_folder_select[tagid]');if(folder){e.preventDefault();e.stopPropagation();const id=folder.getAttribute('tagid');const target=id==='back'?$('rm_characters_block').querySelector('.rm_tag_bogus_drilldown .tag:last-child .tag_remove'):tags.querySelector('.tag[id="'+win.CSS.escape(id)+'"]');if(target){if(id!=='back'&&target.classList.contains('excluded'))native(target);if(id==='back'||!target.classList.contains('selected'))native(target)}return}const group=e.target.closest('.group_select[data-grid]');if(group){e.preventDefault();e.stopPropagation();openGroup(group.dataset.grid);return}const character=e.target.closest('.character_select[data-chid]');if(character){e.preventDefault();e.stopPropagation();openCharacter(Number(character.dataset.chid))}},{capture:true});
  }
 
  render();

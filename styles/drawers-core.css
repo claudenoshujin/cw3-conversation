@@ -291,7 +291,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  #rm_print_characters_pagination .paginationjs-pages:has(li.paginationjs-next:not(.disabled)),#rm_print_characters_pagination .paginationjs-pages:has(li.paginationjs-prev:not(.disabled)){display:flex}
  #rm_print_characters_block{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cwn-sp-md)!important;margin:0!important;padding:1px 0!important;height:auto!important;overflow:visible!important;align-content:start!important;width:100%!important}
  #rm_print_characters_block.solo{grid-template-columns:minmax(0,1fr)}
- #rm_print_characters_block>:is(.character_select,.group_select),#user_avatar_block .avatar-container{
+ #rm_print_characters_block>:is(.character_select,.group_select,.bogus_folder_select),#user_avatar_block .avatar-container{
    display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;grid-template-rows:auto!important;align-items:center!important;column-gap:var(--cwn-sp-md)!important;min-width:0!important;max-width:100%!important;width:100%!important;padding:var(--cwn-sp-lg)!important;margin:0!important;height:auto!important;min-height:var(--cwn-row)!important;border:1px solid var(--edge)!important;border-radius:var(--cwn-r-md)!important;background:var(--r6base)!important;color:var(--r6ink)!important;box-shadow:none!important;overflow:hidden!important
  }
  :is(#rm_print_characters_block,#user_avatar_block) :is(.avatar,.group_avatar){grid-area:1/1;display:block;position:relative;inset:auto;width:42px!important;height:42px!important;border-radius:50%!important;overflow:hidden;box-shadow:none!important;margin:0!important}
@@ -301,6 +301,14 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  :is(#rm_print_characters_block,#user_avatar_block) .ch_name{font-size:var(--cwn-fs-md)!important;font-weight:500!important;color:var(--r6ink)!important}
  :is(#rm_print_characters_block,#user_avatar_block) .ch_description{font-size:var(--cwn-fs-sm)!important;color:var(--muted)!important;height:18px!important;line-height:18px!important}
  :is(#rm_print_characters_block,#user_avatar_block) :is(.tags_inline,.avatar_container_states,.buttons_block,.group_select_counter,.ch_additional_info,.character_version){display:none!important}
+ #rm_print_characters_block>.bogus_folder_select>.avatar{display:grid!important;place-items:center!important;outline:none!important;background-color:var(--r6hi);color:var(--r6ink)}
+ #rm_print_characters_block>.bogus_folder_select>.avatar[style*="background-color"]:not([style*="; color:"]){color:#fff}
+ #rm_print_characters_block>.bogus_folder_select>.avatar .bogus_folder_icon{font-size:var(--cwn-fs-lg)!important;line-height:1!important;margin:0!important}
+ #rm_print_characters_block>.bogus_folder_select_back>.avatar{background:var(--r6hi)!important;color:var(--r6ink)!important}
+ #rm_print_characters_block>.bogus_folder_select_back .bogus_folder_back_placeholder{display:none!important}
+ #rm_print_characters_block>.bogus_folder_select .bogus_folder_counter:not(:empty){display:block!important;min-width:0!important;max-width:100%!important;font-size:var(--cwn-fs-xs)!important;color:var(--muted)!important;line-height:1.4!important;margin:0!important;text-align:start!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;opacity:1!important}
+ #rm_print_characters_block>.bogus_folder_select .bogus_folder_hidden_counter{position:static!important;font-size:var(--cwn-fs-xs)!important;color:var(--muted)!important;line-height:1.4!important;text-align:start!important;opacity:1!important}
+ #rm_print_characters_block>.bogus_folder_select .bogus_folder_hidden_counter:empty{display:none!important}
  #user_avatar_block{display:grid!important;gap:var(--cwn-sp-sm);padding-inline:0;margin:0!important;min-width:0;width:100%;max-width:100%;overflow:visible}
  /* 第三列放当前角色的“✓”。 */
  #user_avatar_block .avatar-container{grid-template-columns:42px minmax(0,1fr) var(--cwn-ctl)!important;padding:var(--cwn-sp-md) var(--cwn-sp-md) var(--cwn-sp-md) var(--cwn-sp-lg)!important}
@@ -403,7 +411,7 @@ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDr
  .r6-characters .r6worldtitle{margin-block:var(--cwn-sp-md)}
  .r6-characters .r6worldtitle h3{font:500 var(--cwn-fs-sm)/18px var(--cwn-sans);color:var(--muted)}
  #rm_print_characters_block{grid-template-columns:minmax(0,1fr)!important;gap:var(--cwn-sp-sm)!important}
- #rm_print_characters_block>:is(.character_select,.group_select){grid-template-columns:38px minmax(0,1fr)!important;padding:var(--cwn-sp-md)!important}
+ #rm_print_characters_block>:is(.character_select,.group_select,.bogus_folder_select){grid-template-columns:38px minmax(0,1fr)!important;padding:var(--cwn-sp-md)!important}
  .r6persona .r6search #persona_sort_order{max-width:30%!important}
  .r6-persona:not(.editing) .r6persona>.r6col:last-child,.r6-persona.editing .r6persona>.r6col:first-child,.r6-persona:not(.editing) .r6persona-head,.r6-persona:not(.editing) .r6person-desc,.r6-persona:not(.editing) .r6persona-options>.r6sect:first-child,.r6-persona.editing .r6persona-options>.r6sect:last-child{display:none!important}
  .r6-persona:not(.editing) .r6persona>.r6col:last-child:has(.r6persona-options){display:contents!important}
@@ -532,8 +540,8 @@ html[data-cwn-mode=desktop] #sheld #chat>.mes.reasoning[is_user=false]>.mes_bloc
 html[data-cwn] #sheld #chat>.mes.reasoning[is_user=false]>.mes_block>.ch_name .name_text{max-width:68px!important}
 html[data-cwn-mode=mobile] #cwn-rail .cwn-brand .cwn-rail-close .cwn-svg{display:grid;place-items:center}
 
-html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters] #rm_print_characters_block :is(.group_select,.character_select)>.avatar{--face-size:42px;box-sizing:border-box!important;width:var(--face-size)!important;min-width:var(--face-size)!important;max-width:var(--face-size)!important;height:var(--face-size)!important;min-height:var(--face-size)!important;max-height:var(--face-size)!important;aspect-ratio:1/1!important;flex:none!important}
-html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters] #rm_print_characters_block :is(.group_select,.character_select)>.avatar{--face-size:38px}
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters] #rm_print_characters_block :is(.group_select,.character_select,.bogus_folder_select)>.avatar{--face-size:42px;box-sizing:border-box!important;width:var(--face-size)!important;min-width:var(--face-size)!important;max-width:var(--face-size)!important;height:var(--face-size)!important;min-height:var(--face-size)!important;max-height:var(--face-size)!important;aspect-ratio:1/1!important;flex:none!important}
+html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters] #rm_print_characters_block :is(.group_select,.character_select,.bogus_folder_select)>.avatar{--face-size:38px}
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters] #rm_print_characters_block .avatar_collage img{min-width:0!important;min-height:0!important;object-fit:cover!important}
 
 

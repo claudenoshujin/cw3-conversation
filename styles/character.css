@@ -248,10 +248,10 @@ html[data-cwn] #right-nav-panel[data-c114-creation=group] .c114-creation-surface
  html[data-cwn-mode=mobile] body.charListGrid #top-settings-holder #right-nav-panel.openDrawer[data-cwn-live=characters] #rm_print_characters_block{
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--cwn-sp-sm)!important
  }
- html[data-cwn-mode=mobile] body.charListGrid #top-settings-holder #right-nav-panel.openDrawer[data-cwn-live=characters] #rm_print_characters_block > :is(.character_select,.group_select){
+ html[data-cwn-mode=mobile] body.charListGrid #top-settings-holder #right-nav-panel.openDrawer[data-cwn-live=characters] #rm_print_characters_block > :is(.character_select,.group_select,.bogus_folder_select){
   grid-template-columns:minmax(0,1fr)!important;grid-template-rows:42px minmax(34px,auto)!important;max-width:100%!important
  }
- html[data-cwn-mode=mobile] body.charListGrid #top-settings-holder #right-nav-panel.openDrawer[data-cwn-live=characters] #rm_print_characters_block > :is(.character_select,.group_select)>:is(.character_select_container,.group_select_container){
+ html[data-cwn-mode=mobile] body.charListGrid #top-settings-holder #right-nav-panel.openDrawer[data-cwn-live=characters] #rm_print_characters_block > :is(.character_select,.group_select,.bogus_folder_select)>:is(.character_select_container,.group_select_container){
   grid-area:2/1!important
  }
 }
