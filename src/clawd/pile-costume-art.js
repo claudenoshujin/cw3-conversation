@@ -8,7 +8,8 @@ export function halloweenPileCells(name,eyes,pose,face,by,night=false){
   // The sheet glides at a fixed height; native pose changes must not reveal a body or feet.
   if(name==='cowboy')by=8;else grid(BODY,0,by);
   if(name==='cowboy'){
-    grid(['......kkkkkk......','....kkwwwwwwkk....','...kwwwwwwwwwwk...','..kwwwwwwwwwwwek..','.kwwwwwwwwwwwwwek.',eyes==='open'?'.kwwwowwwwwwowwek.':'.kwwwwwwwwwwwwwek.',eyes==='open'?'.kwwwowwwwwwowwek.':'.kwwoowwwwwwoowek.','kwwwwwwwwwwwwwwwek','kwwwwwwwwwwwwwwwek','.kwwwwwwwwwwwwwek.','.kwwwkwwwwwkwwwek.','.kkkk.kkkkk.kkkkk.'], -1,by-4);
+    const hem=pose==='dangleB'?['.kwwwwkwwwwwkwwek.','.kkkkk.kkkkk.kkkk.']:['.kwwwkwwwwwkwwwek.','.kkkk.kkkkk.kkkkk.'];
+    grid(['......kkkkkk......','....kkwwwwwwkk....','...kwwwwwwwwwwk...','..kwwwwwwwwwwwek..','.kwwwwwwwwwwwwwek.',eyes==='open'?'.kwwwowwwwwwowwek.':'.kwwwwwwwwwwwwwek.',eyes==='open'?'.kwwwowwwwwwowwek.':'.kwwoowwwwwwoowek.','kwwwwwwwwwwwwwwwek','kwwwwwwwwwwwwwwwek','.kwwwwwwwwwwwwwek.',...hem], -1,by-4);
   }else{
     if(name==='wizard')grid(HAT,0,by-12);
     if(name==='shades')grid(CAPE,0,by-1);
@@ -20,6 +21,7 @@ export function halloweenPileCells(name,eyes,pose,face,by,night=false){
   if(name!=='cowboy'){
     if(pose==='stand')grid(['...#.#....#.#...','...#.#....#.#...'],0,by+8);
     if(pose==='dangleA')grid(['...#.#....#.#...','...#.#..........','...#.#..........'],0,by+8);
+    if(pose==='dangleB')grid(['...#.#....#.#...','..........#.#...','..........#.#...'],0,by+8);
   }
   return c;
 }

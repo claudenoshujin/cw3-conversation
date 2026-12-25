@@ -303,6 +303,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
             night: root.dataset.cwnTheme === 'night',
             suspended: petScroll.state().hidden,
             onSupportLost: clawd.supportLost,
+            onBonk: clawd.bonk,
           });
           clawd.setPile(pile.ride);
         }).catch(() => win.toastr.warning('Clawd companions could not load.'));

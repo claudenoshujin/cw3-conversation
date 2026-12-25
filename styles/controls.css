@@ -145,7 +145,8 @@ html[data-cwn] .cwn-menu-heading{flex:none;overflow-wrap:anywhere;padding:8px 10
 html[data-cwn] :is([data-cwn-world-editor],[data-cwn-group-manager],#left-nav-panel.cwn-preset,#character_popup[data-cwn-character-advanced]) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea):focus{outline:0!important;border-color:var(--cwn-muted)!important}
 
 /* 键盘焦点：自己画的界面统一用一圈中性细环，不用系统强调色。整条都是低优先级，单独写过焦点样式的不受影响。 */
-:where(html[data-cwn]) :where(#cwn-rail,.cwn-header,.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.cwn-reading-pane,.cwn-quotes-pane,.cwn-preset-sidebar,.cwn-preset-top,.cwn-inline) button:focus-visible{outline:2px solid var(--cwn-muted);outline-offset:-1px}
+:where(html[data-cwn]) :where(#cwn-rail,.cwn-header,.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.cwn-reading-pane,.cwn-quotes-pane,.cwn-preset-sidebar,.cwn-preset-top,.cwn-inline,.cwn-pile) button:focus-visible,
+:where(html[data-cwn]) button:where(.cwn-clawd):focus-visible{outline:2px solid var(--cwn-muted);outline-offset:-1px}
 
 /* 酒馆自带窗口的关闭按钮不能换节点，用遮罩画成和 icons.close 一样的图标。 */
 html[data-cwn] #select_chat_popup #select_chat_cross::before,

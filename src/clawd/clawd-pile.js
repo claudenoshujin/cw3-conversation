@@ -1,25 +1,95 @@
 import {ids,home,clamp,loadPile,savePile,depth,above,perch,align,unseat,dropPile} from './pile-layout.js';
 import {pileArt} from './pile-sprites.js';
 import {createPileIdle} from './pile-idle.js';
-import {flightPath,trackPoint,throwSpeed,throwDrift} from './clawd-kinetics.js';
+import {flightPath,trackPoint,throwSpeed,ballistics,holdPointer,dragTilt} from './clawd-kinetics.js';
 
 // 亲手叠好的至少保持这么久，才会自己跳下来。
 const STACK_REST=120000;
 // 飞落和跳跃途中叠加的层级，免得从同伴背后穿过去。
 const AIRBORNE=5;
+// 同一只小 Clawd 在此时间窗内被连甩 3 次后会扭头躲开。
+const FLING_WINDOW=12000;
+const clampNum=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+const round=n=>Math.round(n*10)/10;
 
 /** Local companion stack. Only an enabled stack observes its own width/QR edge. */
-export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,night=false,suspended=false,onSupportLost}){
+export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,night=false,suspended=false,onSupportLost,onBonk}){
  const life=new AbortController(),signal=life.signal,root=doc.createElement('div');
  root.className='cwn-pile';root.setAttribute('aria-label','Clawd companions');form.append(root);
  root.toggleAttribute('data-cwn-scroll-hidden',suspended);
  const cache=new Map(), key='cw3:clawd-pile-positions',base='claude-web-clawd-pile-v3', media=win.matchMedia('(prefers-reduced-motion: reduce)');
  const readState=()=>{try{return JSON.parse(win.localStorage.getItem(key)??win.localStorage.getItem(base)??'null');}catch{return null;}};
  let size=0,state=null,customized=false,drag=null,qr=null,qrRects=[],bigRect=null,largeX=0,largeY=0,seat=null,largeStart=null;
- const temporary=new Map(),poses=new Map(),effects=new Map();let costume=null,wearing=null,stacked=-Infinity;
+ const temporary=new Map(),poses=new Map(),effects=new Map(),artEffects=new Map(),starEffects=new Map(),fleeTimers=new Map(),flingStats=new Map();
+ let costume=null,wearing=null,stacked=-Infinity,kickFrame=false,kickTimer=0,tiltFrame=0,lastFlightId=null;
+ const collided=new Set();
  const on=(node,events,handler,options={})=>events.forEach(t=>node?.addEventListener(t,handler,{...options,signal}));
  const reduced=()=>suspended||!motion||media.matches||doc.hidden;
  const set=(el,key,value)=>{if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value);};
+ const nowMs=()=>win.performance?.now?.()??0;
+
+ function clearArt(id){
+   const fx=artEffects.get(id);
+   if(fx){artEffects.delete(id);fx.cancel();}
+ }
+ function clearAllArt(){for(const id of [...artEffects.keys()])clearArt(id);}
+ function clearStars(id){
+   const bag=starEffects.get(id);
+   if(!bag)return;
+   starEffects.delete(id);
+   for(const fx of bag)fx.cancel();
+ }
+ function clearAllStars(){for(const id of [...starEffects.keys()])clearStars(id);}
+ function clearFlee(id){
+   const timers=fleeTimers.get(id);
+   if(!timers)return;
+   fleeTimers.delete(id);
+   for(const t of timers)win.clearTimeout(t);
+ }
+ function clearAllFlee(){for(const id of [...fleeTimers.keys()])clearFlee(id);}
+ function stopTilt(){
+   if(tiltFrame){win.cancelAnimationFrame?.(tiltFrame);tiltFrame=0;}
+ }
+ function clearTiltStyles(){
+   for(const {shell} of cache.values())if(shell.style.getPropertyValue('--cwn-pile-tilt'))shell.style.removeProperty('--cwn-pile-tilt');
+ }
+ const needsKick=()=>!reduced()&&!signal.aborted&&(Boolean(drag?.live)||temporary.size>0);
+ function stopKick(){
+   if(kickTimer){win.clearTimeout(kickTimer);kickTimer=0;}
+   kickFrame=false;
+ }
+ function syncKick(){
+   if(!needsKick()){stopKick();return;}
+   if(kickTimer)return;
+   const tick=()=>{
+     kickTimer=0;
+     if(!needsKick()){kickFrame=false;return;}
+     kickFrame=!kickFrame;
+     for(const id of ids)if((drag?.id===id&&drag.live)||temporary.has(id))paint(id);
+     kickTimer=win.setTimeout(tick,130);
+   };
+   kickTimer=win.setTimeout(tick,130);
+ }
+ function queueTiltSettle(){
+   if(tiltFrame||reduced()||signal.aborted||!drag?.live||typeof win.requestAnimationFrame!=='function')return;
+   let prev=nowMs();
+   const step=ts=>{
+     tiltFrame=0;
+     if(!drag?.live||reduced()||signal.aborted)return;
+     const cur=Number.isFinite(ts)?ts:nowMs();
+     const dt=clampNum(cur-prev,1,48);prev=cur;
+     if(cur-drag.lastPerf>=45){
+       drag.tilt=dragTilt(0,drag.tilt,dt);
+       if(!Number.isFinite(drag.tilt)||Math.abs(drag.tilt)<.25){
+         drag.tilt=0;paint(drag.id);return;
+       }
+       paint(drag.id);
+     }
+     if(Math.abs(drag.tilt)>=.25)tiltFrame=win.requestAnimationFrame(step);
+   };
+   tiltFrame=win.requestAnimationFrame(step);
+ }
+
  function hit(id,x,y){
    const {grip}=cache.get(id),l=x,t=-36-y;let segments=[[0,0,44,36]];
    for(const q of qrRects){
@@ -77,6 +147,35 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
        .sort((a,b)=>a.y-b.y||Math.abs(a.x-x)-Math.abs(b.x-x));
      return hits[0];
    },
+   collide(bigXOffset,bigY,vx=0,vy=0,flightId=null){
+     if(!state||!bigRect||suspended||signal.aborted)return false;
+     if(flightId!==lastFlightId){lastFlightId=flightId;collided.clear();}
+     const bx=bigRect.l+bigXOffset+3,bigH=-bigY;
+     const hits=ids.filter(id=>drag?.id!==id&&!rides(id)&&!collided.has(id)
+       &&Math.abs(state[id].x-bx)<42&&Math.abs(depth(state,id)-bigH)<38);
+     if(!hits.length)return false;
+     for(const id of hits)collided.add(id);
+     const speedMag=Math.hypot(vx||0,vy||0);
+     const baseDist=Math.round(44+clampNum((speedMag-.45)/1.1,0,1)*32);
+     const specs=new Map();
+     fall(()=>{
+       if(seat&&hits.some(id=>above(state,seat,id))){seat=null;onSupportLost?.();}
+       for(const id of hits)unseat(state,id,size,null);
+       hits.forEach((id,idx)=>{
+         clearFlee(id);
+         const oldX=state[id].x;
+         let dir=Math.abs(vx)>=.35?Math.sign(vx):(Math.sign(oldX-bx)||(oldX>size/2?-1:1));
+         const dist=Math.min(76,baseDist+idx*10);
+         let target=clamp(oldX+dir*dist,size);
+         if(Math.abs(target-oldX)<30){dir=-dir;target=clamp(oldX+dir*dist,size);}
+         dropPile(state,id,besideFloor(target),0,size,{big:bx});
+         specs.set(id,{kind:'knock',dir,delay:0,hopHeight:Math.round(26+clampNum(speedMag/1.4,0,1)*18)});
+       });
+       customized=true;save();
+     },specs);
+     for(const id of hits){spark(id);wild.glance(id);}
+     return true;
+   },
    finish(x,y,id){
      if(!state)return;
      const previous=largeStart?.x??largeX;
@@ -109,15 +208,19 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    if(suspended||!state)return;
    const node=cache.get(id),{held,x,y}=place(id);
    set(node.shell,'--cwn-pile-x',x+'px');set(node.shell,'--cwn-pile-y',(-y)+'px');
+   const tilt=held&&!reduced()&&Math.abs(drag.tilt)>=.1?round(drag.tilt)+'deg':'';
+   if(tilt)set(node.shell,'--cwn-pile-tilt',tilt);
+   else if(node.shell.style.getPropertyValue('--cwn-pile-tilt'))node.shell.style.removeProperty('--cwn-pile-tilt');
    // 大只平时在第 4 层，拎起或飞行时在第 10 层：驮着它的画在它后面，骑着它的画在它前面。
    set(node.shell,'z-index',String(held?9:rides(id)?Math.round(depth(state,id)/14)+(largeStart?9:3):Math.round(y/14)+1));
    if(node.shell.hasAttribute('data-held')!==held)node.shell.toggleAttribute('data-held',held);
    node.shell.toggleAttribute('data-riding',rides(id));
    node.shell.toggleAttribute('data-ground',!held&&!y);
-   const local=poses.get(id), supported=!held&&state[id].on.length>0;
-   const art=pileArt(id,held||temporary.has(id)?{eyes:'open',pose:'dangleA'}:supported&&local?.pose==='stand'?{...local,pose:'dangleA'}:local,costume,night);
+   const local=poses.get(id), supported=!held&&state[id].on.length>0, dangling=held||temporary.has(id);
+   const danglePose=dangling&&kickFrame&&!reduced()?'dangleB':'dangleA';
+   const art=pileArt(id,dangling?{eyes:'open',pose:danglePose}:supported&&local?.pose==='stand'?{...local,pose:'dangleA'}:local,costume,night);
    if(node.shell.hasAttribute('data-costume')!==Boolean(costume))node.shell.toggleAttribute('data-costume',Boolean(costume));
-   const pose=held?'held':local?.mode??'sleep';
+   const pose=held?'held':temporary.has(id)?'fly':local?.mode??'sleep';
    if(pose!=='sleep')node.shell.removeAttribute('data-puff');
    if(node.shell.dataset.pose!==pose)node.shell.dataset.pose=pose;
    if(node.art.getAttribute('src')!==art)node.art.src=art;
@@ -169,39 +272,312 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  function queueGeometry(){if(!suspended)lane.request('pile-geometry',geometry);}
  function animate(id,keyframes,options){
    const old=effects.get(id);old?.cancel();
-   if(reduced())return;
+   if(reduced()||signal.aborted)return;
    // 动的是外壳，点按区域跟着一起走；叠加在原位置上，不影响布局里记的落点。
    const effect=cache.get(id)?.shell.animate?.(keyframes,{...options,composite:'add'});if(!effect)return;
-   effects.set(id,effect);effect.onfinish=()=>{if(effects.get(id)===effect)effects.delete(id);};
+   effects.set(id,effect);effect.onfinish=effect.oncancel=()=>{if(effects.get(id)===effect)effects.delete(id);};
+ }
+ function animateArt(id,keyframes,options){
+   clearArt(id);
+   if(reduced()||signal.aborted)return;
+   const effect=cache.get(id)?.art.animate?.(keyframes,options);if(!effect)return;
+   artEffects.set(id,effect);effect.onfinish=effect.oncancel=()=>{if(artEffects.get(id)===effect)artEffects.delete(id);};
  }
  function dangle(id,ms){
    if(temporary.has(id))win.clearTimeout(temporary.get(id));
-   temporary.set(id,win.setTimeout(()=>{temporary.delete(id);paint(id);},ms));
-   paint(id);
+   temporary.set(id,win.setTimeout(()=>{temporary.delete(id);paint(id);syncKick();},ms));
+   paint(id);syncKick();
  }
- /** 执行 change，位置变了的小 Clawd 从原处飞落到新位置，不直接跳过去。thrown 是被甩出去的那只和它的速度。 */
- function fall(change,thrown=null){
+ /** 小 Clawd 最高能飞到顶栏下方。 */
+ const ceiling=()=>Math.max(0,root.getBoundingClientRect().top-100);
+ function spark(id,points=[[36,6,0],[40,10,120],[34,10,220],[38,2,320]],baseDelay=0){
+   if(reduced()||signal.aborted)return;
+   const shell=cache.get(id)?.shell;
+   if(!shell)return;
+   const themed=Boolean(costume)||doc.documentElement?.dataset?.cwnHalloween==='on';
+   let bag=starEffects.get(id);
+   if(!bag){bag=new Set();starEffects.set(id,bag);}
+   points.forEach(([x,y,delay],idx)=>{
+     const star=doc.createElement('i');
+     star.className='cwn-pile-star';star.style.left=x+'px';star.style.top=y+'px';
+     if(themed&&idx%2===1)star.setAttribute('data-accent','');
+     shell.append(star);
+     const fx=star.animate?.([{opacity:1,scale:1},{opacity:0,scale:1.6}],{duration:500,delay:Math.max(0,baseDelay+delay),easing:'steps(4)'});
+     if(!fx){star.remove();return;}
+     bag.add(fx);
+     const done=()=>{bag.delete(fx);if(!bag.size&&starEffects.get(id)===bag)starEffects.delete(id);star.remove();};
+     fx.onfinish=fx.oncancel=done;
+   });
+ }
+ function sampleTimes(duration,events=[]){
+   if(duration<=0)return [0];
+   const count=Math.max(2,Math.ceil(duration/24));
+   const raw=[];
+   for(let i=0;i<=count;i++)raw.push(duration*i/count);
+   for(const ev of events)if(ev&&ev.t>0&&ev.t<duration)raw.push(ev.t);
+   raw.sort((a,b)=>a-b);
+   const times=[];
+   for(const t of raw)if(!times.length||t-times.at(-1)>.5)times.push(t);
+   if(times[0]!==0)times.unshift(0);
+   times[times.length-1]=duration;
+   return times;
+ }
+ function buildBounceArt(id,path,initialSpeed){
+   const dur=path.duration,events=path.events??[];
+   const impacts=events.filter(ev=>ev.kind==='wall'||ev.kind==='ceil'||ev.kind==='ground');
+   const skidEv=events.find(ev=>ev.kind==='skid');
+   const lastGround=[...impacts].reverse().find(ev=>ev.kind==='ground');
+   const hasTail=!skidEv&&dur>0;
+   const totalDur=hasTail?dur+150:dur;
+   const spinDir=Math.abs(initialSpeed.x)>1.1?Math.sign(initialSpeed.x):0;
+   const firstGround=impacts.find(ev=>ev.kind==='ground');
+   const spinEnd=firstGround&&firstGround.t>80?firstGround.t:dur*.72;
+   const baseTurn=spinDir*360;
+   const extra=[];
+   for(const ev of impacts){
+     if(ev.t+55<dur)extra.push({t:ev.t+55});
+     if(ev.t+120<dur)extra.push({t:ev.t+120});
+   }
+   const times=sampleTimes(dur,[...events,...extra]);
+   const frames=[];
+   let lastOff=-1;
+   const push=(t,angle,sx,sy)=>{
+     const off=totalDur>0?clampNum(t/totalDur,0,1):1;
+     if(off<=lastOff&&frames.length)return;
+     lastOff=off;
+     frames.push({offset:off,rotate:round(angle)+'deg',scale:round(sx)+' '+round(sy)});
+   };
+   for(const t of times){
+     const p=path.at(t);
+     let angle=baseTurn;
+     if(spinDir&&t<=spinEnd)angle=baseTurn*clampNum(t/Math.max(1,spinEnd),0,1);
+     else if(p.skidding){
+       const skidStart=skidEv?.t??Math.max(0,dur-140),skidLen=Math.max(1,dur-skidStart);
+       const u=clampNum((t-skidStart)/skidLen,0,1);
+       const skidDir=skidEv?.dir||Math.sign(p.vx||0)||Math.sign(initialSpeed.x)||1;
+       const lean=u<.72?-skidDir*10.5:-skidDir*10.5*(1-(u-.72)/.28);
+       angle=baseTurn+lean;
+     }else if(t<dur){
+       const vx=Number.isFinite(p.vx)?p.vx:0;
+       angle=baseTurn+(Math.abs(vx)<.05?0:clampNum(vx*18,-26,26));
+     }
+     let sx=1,sy=1,hitEv=null;
+     for(const ev of impacts)if(ev.t<=t&&t-ev.t<=125)hitEv=ev;
+     if(hitEv){
+       const dt=t-hitEv.t,k=clampNum((hitEv.speed??.6)/.9,.45,1.15);
+       const peak=hitEv.kind==='wall'?[1-.22*k,1+.22*k]:[1+.22*k,1-.24*k];
+       const reb=hitEv.kind==='wall'?[1+.06*k,1-.06*k]:[1-.06*k,1+.07*k];
+       if(dt<=12)[sx,sy]=peak;
+       else if(dt<=70){const u=(dt-12)/58;sx=peak[0]+(reb[0]-peak[0])*u;sy=peak[1]+(reb[1]-peak[1])*u;}
+       else{const u=(dt-70)/55;sx=reb[0]+(1-reb[0])*u;sy=reb[1]+(1-reb[1])*u;}
+     }else if(t<dur&&!p.skidding&&Math.abs(p.vy??0)>.45){
+       sx=.94;sy=1.07;
+     }
+     push(t,angle,sx,sy);
+   }
+   if(hasTail){
+     const k=clampNum((lastGround?.speed??path.impactSpeed??.55)/.9,.4,1.1);
+     push(dur+20,baseTurn,1+.2*k,1-.22*k);
+     push(dur+80,baseTurn,1-.05*k,1+.06*k);
+     push(totalDur,baseTurn,1,1);
+   }
+   if(frames.length<2)return;
+   frames[frames.length-1].offset=1;
+   animateArt(id,frames,{duration:totalDur});
+   let bursts=0;
+   for(const ev of impacts){
+     if(bursts>=3||(ev.speed??0)<.7)continue;
+     bursts++;
+     const pts=ev.kind==='wall'
+       ?(ev.side<0?[[2,10,0],[6,4,70],[4,18,140]]:[[34,10,0],[30,4,70],[32,18,140]])
+       :ev.kind==='ceil'?[[12,2,0],[22,0,70],[17,6,140]]:[[6,30,0],[26,30,70],[16,26,140]];
+     spark(id,pts,Math.round(ev.t));
+   }
+ }
+ /** 执行 change，位置变了的小 Clawd 从原处飞落到新位置，不直接跳过去。plans 可为单个 {id,speed,bounce} 或按 id 索引的 Map。 */
+ function fall(change,plans=null){
    const from=new Map(ids.map(id=>[id,{rest:place(id),seen:shown(id)}]));
    change();all();
-   if(reduced())return;
+   const durations=new Map();
+   if(reduced()||signal.aborted)return durations;
+   const getSpec=id=>plans instanceof Map?plans.get(id):plans?.id===id?plans:null;
    for(const id of ids){
      const {rest,seen}=from.get(id),b=place(id),dx=seen.x-b.x,drop=seen.y-b.y;
      if(b.held||rest.x===b.x&&rest.y===b.y)continue;
-     // 以落点为原点，走和大 Clawd 相同的轨迹，取 13 个点交给浏览器播放。
-     const bounds={minX:clamp(0,size)-b.x,maxX:clamp(size,size)-b.x,minY:-Infinity,ground:[[0,0]]};
-     const path=flightPath({x:dx,y:-drop},thrown?.id===id?thrown.speed:{x:0,y:0},bounds,0);
-     dangle(id,path.duration);
-     animate(id,Array.from({length:13},(_,i)=>{const p=path.at(path.duration*i/12);return {translate:p.x+'px '+p.y+'px',zIndex:AIRBORNE};}),{duration:path.duration});
+     const spec=getSpec(id);
+     const minY=Math.min(0,-drop,b.y-ceiling());
+     if(spec?.kind==='bonk'){
+       const {sim,hit:bonkHit}=spec;
+       const approachDur=Math.max(40,Math.round(bonkHit.t));
+       const hx=bonkHit.x-b.x,hy=bonkHit.y+b.y;
+       const reboundDur=Math.round(clampNum(220+Math.abs(hx)*1.4,240,360));
+       const totalDur=approachDur+reboundDur;
+       const appTimes=sampleTimes(approachDur);
+       const frames=appTimes.map(t=>{
+         const p=sim.at(Math.min(bonkHit.t,t));
+         return {offset:t/totalDur,translate:round(p.x-b.x)+'px '+round(p.y+b.y)+'px',zIndex:AIRBORNE};
+       });
+       const arcH=clampNum(22+bonkHit.speed*18,22,48);
+       for(let i=1;i<=8;i++){
+         const u=i/8,x=hx*(1-u),y=i===8?0:clampNum(hy*(1-u)-4*arcH*u*(1-u),minY,0);
+         frames.push({offset:(approachDur+reboundDur*u)/totalDur,translate:round(x)+'px '+round(y)+'px',zIndex:AIRBORNE});
+       }
+       dangle(id,totalDur);durations.set(id,totalDur);
+       animate(id,frames,{duration:totalDur});
+       const artDur=totalDur+140,hitOff=approachDur/artDur,endOff=totalDur/artDur;
+       const inTilt=clampNum((bonkHit.vx||bonkHit.dir)*18,-24,24);
+       animateArt(id,[
+         {offset:0,rotate:round(inTilt)+'deg',scale:'1 1'},
+         {offset:Math.max(.02,hitOff-.02),rotate:round(inTilt)+'deg',scale:'1 1'},
+         {offset:hitOff,rotate:round(-bonkHit.dir*16)+'deg',scale:'.72 1.28'},
+         {offset:Math.min(endOff-.02,hitOff+60/artDur),rotate:round(-bonkHit.dir*14)+'deg',scale:'1.06 .94'},
+         {offset:endOff,rotate:'0deg',scale:'1.2 .8'},
+         {offset:Math.min(.98,(totalDur+65)/artDur),rotate:'0deg',scale:'.95 1.06'},
+         {offset:1,rotate:'0deg',scale:'1 1'},
+       ],{duration:artDur});
+       const pts=bonkHit.dir>0?[[34,10,0],[30,4,70],[32,18,140]]:[[2,10,0],[6,4,70],[4,18,140]];
+       spark(id,pts,approachDur);
+       continue;
+     }
+     if(spec?.kind==='knock'){
+       const delay=Math.max(0,Math.round(spec.delay??0));
+       const hopDur=Math.round(clampNum(280+Math.abs(dx)*1.1,300,400));
+       const totalDur=delay+hopDur,hopH=clampNum(spec.hopHeight??30,22,46),dir=spec.dir||Math.sign(-dx)||1;
+       const frames=[{offset:0,translate:round(dx)+'px '+round(-drop)+'px',zIndex:AIRBORNE}];
+       if(delay>0)frames.push({offset:delay/totalDur,translate:round(dx)+'px '+round(-drop)+'px',zIndex:AIRBORNE});
+       for(let i=1;i<=8;i++){
+         const u=i/8,x=dx*(1-u),y=i===8?0:clampNum((-drop)*(1-u)-4*hopH*u*(1-u),minY,0);
+         frames.push({offset:(delay+hopDur*u)/totalDur,translate:round(x)+'px '+round(y)+'px',zIndex:AIRBORNE});
+       }
+       dangle(id,totalDur);durations.set(id,totalDur);
+       animate(id,frames,{duration:totalDur});
+       const artDur=totalDur+130,startOff=delay/artDur,endOff=totalDur/artDur;
+       const artFrames=[{offset:0,rotate:'0deg',scale:'1 1'}];
+       if(delay>0)artFrames.push({offset:startOff,rotate:'0deg',scale:'1 1'});
+       artFrames.push(
+         {offset:Math.min(endOff-.04,(delay+28)/artDur),rotate:round(dir*16)+'deg',scale:'.84 1.18'},
+         {offset:Math.min(endOff-.02,(delay+hopDur*.55)/artDur),rotate:round(dir*10)+'deg',scale:'.96 1.04'},
+         {offset:endOff,rotate:'0deg',scale:'1.22 .78'},
+         {offset:Math.min(.98,(totalDur+60)/artDur),rotate:'0deg',scale:'.95 1.06'},
+         {offset:1,rotate:'0deg',scale:'1 1'},
+       );
+       animateArt(id,artFrames,{duration:artDur});
+       continue;
+     }
+     const bounds={minX:clamp(0,size)-b.x,maxX:clamp(size,size)-b.x,minY,ground:[[0,0]]};
+     if(spec?.bounce){
+       const useSim=spec.sim&&b.y===0&&Math.abs(b.x-spec.sim.end)<=2;
+       const path=useSim?spec.sim:flightPath({x:dx,y:-drop},spec.speed,bounds,0,false,null,{bounce:true});
+       dangle(id,path.duration);durations.set(id,path.duration);
+       const times=sampleTimes(path.duration,path.events);
+       const corr=useSim?b.x-path.end:0;
+       animate(id,times.map((t,idx)=>{
+         const p=path.at(t);
+         const u=path.duration>0?t/path.duration:1;
+         const rx=idx===times.length-1?0:(useSim?p.x-b.x+corr*u:p.x);
+         const ry=idx===times.length-1?0:p.y;
+         return {offset:u,translate:round(rx)+'px '+round(ry)+'px',zIndex:AIRBORNE};
+       }),{duration:path.duration});
+       buildBounceArt(id,path,spec.speed);
+     }else{
+       const path=flightPath({x:dx,y:-drop},spec?.speed??{x:0,y:0},bounds,0,false,0,{bounce:false});
+       dangle(id,path.duration);durations.set(id,path.duration);
+       const frames=Math.ceil(path.duration/30);
+       animate(id,Array.from({length:frames+1},(_,i)=>{
+         const p=path.at(path.duration*i/frames);
+         return {translate:round(p.x)+'px '+round(p.y)+'px',zIndex:AIRBORNE};
+       }),{duration:path.duration});
+       if(drop>=24){
+         const artDur=path.duration+120,endOff=path.duration/artDur;
+         animateArt(id,[
+           {offset:0,scale:'1 1'},
+           {offset:Math.max(.02,endOff-.01),scale:'.96 1.04'},
+           {offset:endOff,scale:'1.14 .86'},
+           {offset:Math.min(.98,(path.duration+55)/artDur),scale:'.97 1.03'},
+           {offset:1,scale:'1 1'},
+         ],{duration:artDur});
+       }
+     }
    }
+   return durations;
  }
- function spark(id){
-   for(const [x,y,delay] of [[36,6,0],[40,10,120],[34,10,220],[38,2,320]]){
-     const star=doc.createElement('i');
-     star.className='cwn-pile-star';star.style.left=x+'px';star.style.top=y+'px';
-     cache.get(id).shell.append(star);
-     const fx=star.animate([{opacity:1,scale:1},{opacity:0,scale:1.6}],{duration:500,delay,easing:'steps(4)'});
-     fx.onfinish=fx.oncancel=()=>star.remove();
+ function detectBigBonk(sim,big,startX,speed){
+   if(big===null)return null;
+   const dur=sim.duration,bigBase=seat?depth(state,seat)+14:Math.max(0,-largeY);
+   const minH=seat?bigBase+4:0;
+   const step=16;
+   for(let t=step;t<=dur+step;t+=step){
+     const cur=Math.min(dur,t),p=sim.at(cur),h=-p.y;
+     if(Math.abs(p.x-big)<40&&h>=minH&&h<=bigBase+56){
+       const approaching=Math.abs(startX-big)>=40||cur===dur||(p.vx&&Math.sign(p.vx)===Math.sign(big-startX));
+       if(approaching){
+         const prev=sim.at(Math.max(0,cur-4));
+         const vx=Number.isFinite(p.vx)&&p.vx!==0?p.vx:(Number.isFinite(prev.vx)&&prev.vx!==0?prev.vx:speed.x);
+         const vy=Number.isFinite(p.vy)?p.vy:(Number.isFinite(prev.vy)?prev.vy:speed.y);
+         const dir=Math.sign(vx)||Math.sign(big-startX)||Math.sign(speed.x)||1;
+         return {t:cur,x:p.x,y:p.y,vx,vy,dir,speed:Math.min(2,Math.max(Math.hypot(vx,vy),Math.hypot(speed.x,speed.y)))};
+       }
+     }
+     if(cur>=dur)break;
    }
+   return null;
+ }
+ function scheduleFlee(id,fromX,waitMs){
+   clearFlee(id);
+   if(reduced()||signal.aborted)return;
+   const timers=[];
+   const addTimer=(fn,ms)=>{
+     const t=win.setTimeout(()=>{
+       const idx=timers.indexOf(t);if(idx>=0)timers.splice(idx,1);
+       if(!timers.length&&fleeTimers.get(id)===timers)fleeTimers.delete(id);
+       fn();
+     },ms);
+     timers.push(t);
+   };
+   fleeTimers.set(id,timers);
+   addTimer(()=>{
+     if(signal.aborted||reduced()||!state||drag||state[id].on.length||carries(id)||temporary.has(id))return;
+     const oldX=state[id].x;
+     const prefDir=Math.sign(oldX-fromX)||(oldX>size/2?-1:1);
+     const want=48+Math.round(Math.random()*42);
+     let target=null,dir=prefDir;
+     for(const d of [prefDir,-prefDir]){
+       for(let dist=want;dist>=48;dist-=6){
+         const cand=besideFloor(clamp(oldX+d*dist,size));
+         if(Math.abs(cand-oldX)>=44&&!occupied(id,cand,oldX)){target=cand;dir=d;break;}
+       }
+       if(target!==null)break;
+     }
+     if(target===null)return;
+     dropPile(state,id,target,0,size,{big:bigX()});
+     const newX=state[id].x,dx=oldX-newX;
+     if(Math.abs(dx)<24)return;
+     customized=true;save();
+     poses.set(id,{pose:'walkA',eyes:'open',face:dir,mode:'walk'});paint(id);
+     const dur=380,hops=3,frames=[];
+     for(let i=0;i<=hops*2;i++){
+       const u=i/(hops*2),hop=i%2?-8:0;
+       frames.push({offset:u,translate:round(dx*(1-u))+'px '+hop+'px',zIndex:AIRBORNE});
+     }
+     animate(id,frames,{duration:dur,easing:'linear'});
+     animateArt(id,[
+       {offset:0,rotate:round(dir*8)+'deg',scale:'1 1'},
+       {offset:.5,rotate:round(dir*10)+'deg',scale:'.94 1.06'},
+       {offset:1,rotate:'0deg',scale:'1 1'},
+     ],{duration:dur});
+     addTimer(()=>{
+       if(signal.aborted||reduced()||drag)return;
+       poses.set(id,{pose:'walkB',eyes:'open',face:dir,mode:'walk'});paint(id);
+     },130);
+     addTimer(()=>{
+       if(signal.aborted||reduced()||drag)return;
+       poses.set(id,{pose:'walkA',eyes:'open',face:dir,mode:'walk'});paint(id);
+     },260);
+     addTimer(()=>{
+       if(signal.aborted||drag)return;
+       poses.set(id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep'});paint(id);
+     },dur+20);
+   },Math.max(120,Math.round(waitMs)));
  }
  function tap(id){
    if(id==='wizard'&&!reduced())spark(id);
@@ -213,37 +589,133 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    const snapshot=Object.fromEntries(ids.map(x=>[x,{x:state[x].x,on:[...state[x].on]}]));
    // 点一下的小跳只有 6 像素，离落点更远才算在空中。
    const rest=place(id),seen=shown(id),air=Math.abs(seen.x-rest.x)+Math.abs(seen.y-rest.y)>8,{x,y}=air?seen:rest;
-   drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:x,lift:y,x,y,live:false,samples:[]};
-   wild.stop();effects.get(id)?.cancel();cache.get(id).grip.setPointerCapture?.(e.pointerId);
-   if(air)hold(id);
+   const ts=Number.isFinite(e.timeStamp)?e.timeStamp:0;
+   drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:x,lift:y,x,y,live:false,samples:[],tilt:0,lastX:e.clientX,lastAt:ts,lastPerf:nowMs()};
+   wild.stop();effects.get(id)?.cancel();clearArt(id);clearStars(id);clearFlee(id);
+   cache.get(id).grip.setPointerCapture?.(e.pointerId);holdPointer(doc,true);cache.get(id).grip.blur?.();
+   if(air){
+     hold(id);
+     if(!reduced()){
+       animateArt(id,[{scale:'.88 1.14'},{offset:.45,scale:'1.05 .96'},{scale:'1 1'}],{duration:160,easing:'ease-out'});
+       spark(id,[[10,4,0],[34,8,70]]);
+     }
+   }
  }
  function hold(id){
    fall(()=>{drag.live=true;if(seat&&above(state,seat,id)){seat=null;onSupportLost?.();}unseat(state,id,size,bigX());});
+   syncKick();
  }
  function move(e,id){
    if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
    const dx=e.clientX-drag.cx,dy=e.clientY-drag.cy;
    if(!drag.live&&Math.abs(dx)+Math.abs(dy)<5)return;
    if(!drag.live)hold(id);
-   drag.x=clamp(drag.base+dx,size);drag.y=Math.max(0,Math.min(Math.max(130,drag.lift),drag.lift-dy));
-   trackPoint(drag.samples,{at:e.timeStamp,x:drag.x,y:-drag.y});
+   const maxLift=Math.max(130,ceiling(),drag.lift);
+   drag.x=clamp(drag.base+dx,size);drag.y=Math.max(0,Math.min(maxLift,drag.lift-dy));
+   // 记手的位置而不是被限住的位置，举到最高处再往上甩才有速度。
+   trackPoint(drag.samples,{at:e.timeStamp,x:drag.base+dx,y:dy-drag.lift});
+   const ts=Number.isFinite(e.timeStamp)?e.timeStamp:0;
+   const dt=drag.lastAt&&ts?Math.max(1,ts-drag.lastAt):16;
+   const vx=(e.clientX-drag.lastX)/dt;
+   drag.lastX=e.clientX;if(ts)drag.lastAt=ts;drag.lastPerf=nowMs();
+   const nextTilt=reduced()?0:dragTilt(vx,drag.tilt,dt);
+   drag.tilt=Number.isFinite(nextTilt)?nextTilt:0;
+   if(Math.abs(drag.tilt)>=.25)queueTiltSettle();
    queuePaint();
  }
  function end(e,id,aborted=false){
    if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
+   holdPointer(doc,false);stopTilt();
    const hand=drag,speed=aborted?{x:0,y:0}:throwSpeed(hand.samples,e.timeStamp);
-   fall(()=>{
+   const throwMag=Math.hypot(speed.x,speed.y);
+   const plans=new Map();
+   const glanced=[],victimSparks=[];
+   let bonkPayload=null,shouldFlee=false;
+   const durations=fall(()=>{
      drag=null;
      if(!hand.live)return;
      if(aborted){state=hand.snapshot;return;}
      const big=bigX();
      // 松手时下面有同伴，手又不快，就直接落上去，不再顺着惯性飘走。
-     const caught=hand.y>=8&&Math.abs(speed.x)<.6&&perch(state,id,hand.x,{big}).on.length;
-     dropPile(state,id,caught?hand.x:besideFloor(clamp(hand.x+throwDrift(speed.x),size)),hand.y,size,{big});
-     if(state[id].on.length)stacked=win.performance.now();
+     const caught=hand.y>=8&&Math.abs(speed.x)<.6&&speed.y>-.45&&perch(state,id,hand.x,{big}).on.length>0;
+     if(caught){
+       dropPile(state,id,hand.x,hand.y,size,{big});
+       plans.set(id,{speed:{x:0,y:0},bounce:false});
+     }else{
+       const minW=clamp(0,size),maxW=clamp(size,size);
+       const worldBounds={minX:minW,maxX:maxW,minY:-Math.max(hand.y,ceiling()),ground:[[minW,maxW]]};
+       const isThrown=throwMag>=.35;
+       const sim=isThrown?flightPath({x:hand.x,y:-hand.y},speed,worldBounds,0,false,null,{bounce:true}):null;
+       if(throwMag>=.45){
+         const now=nowMs(),prev=flingStats.get(id);
+         const count=prev&&now-prev.at<=FLING_WINDOW?prev.count+1:1;
+         if(count>=3){flingStats.delete(id);shouldFlee=true;}
+         else flingStats.set(id,{count,at:now});
+         const bonkHit=detectBigBonk(sim,big,hand.x,speed);
+         if(bonkHit){
+           const reboundDist=Math.round(42+clampNum((bonkHit.speed-.45)/1.1,0,1)*18);
+           let reboundX=clamp(bonkHit.x-bonkHit.dir*reboundDist,size);
+           if(Math.abs(reboundX-big)<40)reboundX=clamp(big+bonkHit.dir*(40+reboundDist),size);
+           dropPile(state,id,besideFloor(reboundX),0,size,{big});
+           plans.set(id,{kind:'bonk',sim,hit:bonkHit});
+           bonkPayload={dir:bonkHit.dir,speed:round(bonkHit.speed),by:id};
+         }else{
+           const landX=clamp(sim.end,size);
+           const firstGround=sim.events?.find(ev=>ev.kind==='ground');
+           let direct=ids.filter(o=>o!==id&&!rides(o)&&Math.abs(state[o].x-landX)<36);
+           let hitAtLand=true;
+           if(!direct.length&&firstGround&&firstGround.t>=40){
+             direct=ids.filter(o=>o!==id&&!rides(o)&&Math.abs(state[o].x-firstGround.x)<32);
+             hitAtLand=false;
+           }
+           if(direct.length){
+             const affected=[...new Set([...direct,...ids.filter(o=>o!==id&&!rides(o)&&direct.some(v=>above(state,o,v)))])]
+               .sort((a,b)=>depth(state,a)-depth(state,b));
+             const sampleT=firstGround?Math.max(0,firstGround.t-2):Math.max(0,sim.duration-25);
+             const tailVx=sim.at(Math.max(0,sim.duration-25)).vx;
+             const hitVx=hitAtLand&&Math.abs(tailVx)>=.05?tailVx:(sim.at(sampleT).vx||speed.x);
+             const hitDir=Math.sign(hitVx)||Math.sign(landX-hand.x)||Math.sign(speed.x)||1;
+             const impSpeed=Math.min(2,Math.max(Math.abs(hitVx),throwMag));
+             const baseDist=Math.round(40+clampNum((impSpeed-.45)/1.1,0,1)*32);
+             const impactAt=Math.round(!hitAtLand||(firstGround&&Math.abs(firstGround.x-landX)<44)?firstGround.t:Math.max(0,sim.duration-60));
+             const lostBig=Boolean(seat&&affected.some(v=>above(state,seat,v)));
+             if(lostBig){seat=null;onSupportLost?.();}
+             const floorBig=lostBig?null:big;
+             for(const v of affected)unseat(state,v,size,floorBig);
+             affected.forEach((v,idx)=>{
+               clearFlee(v);
+               const oldX=state[v].x;
+               let dir=hitDir;
+               const dist=Math.min(72,baseDist+idx*12);
+               let target=clamp(oldX+dir*dist,size);
+               if(Math.abs(target-oldX)<30){dir=-dir;target=clamp(oldX+dir*dist,size);}
+               dropPile(state,v,besideFloor(target),0,size,{big:floorBig,absent:id});
+               plans.set(v,{kind:'knock',dir,delay:impactAt,hopHeight:Math.round(24+clampNum(impSpeed/1.4,0,1)*16)});
+               glanced.push(v);victimSparks.push([v,impactAt]);
+             });
+             dropPile(state,id,besideFloor(landX),0,size,{big:floorBig});
+             plans.set(id,{speed,bounce:true,sim});
+           }else{
+             dropPile(state,id,besideFloor(landX),hand.y,size,{big});
+             plans.set(id,{speed,bounce:true,sim});
+           }
+         }
+       }else{
+         const landX=isThrown?clamp(sim.end,size):clamp(ballistics({x:hand.x,y:-hand.y},speed,-ceiling()).x,size);
+         dropPile(state,id,besideFloor(landX),hand.y,size,{big});
+         plans.set(id,{speed,bounce:isThrown,sim});
+       }
+     }
+     if(state[id].on.length)stacked=nowMs();
      customized=true;save();
-   },{id,speed});
-   refreshIdle();if(!hand.live&&!aborted)tap(id);
+   },plans);
+   syncKick();
+   for(const [v,delay] of victimSparks)spark(v,undefined,delay);
+   if(bonkPayload)onBonk?.(bonkPayload);
+   refreshIdle();
+   for(const v of glanced)wild.glance(v);
+   if(shouldFlee&&!reduced())scheduleFlee(id,hand.x,(durations.get(id)??240)+140);
+   if(!hand.live&&!aborted)tap(id);
  }
  for(const id of ids){
    const shell=doc.createElement('span'),art=doc.createElement('img'),grip=doc.createElement('button');
@@ -253,7 +725,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    shell.append(art,grip);root.append(shell);cache.set(id,{shell,art,grip});
    on(grip,['swiped-left','swiped-right'],e=>e.stopPropagation());
    on(grip,['pointerdown'],e=>begin(e,id));on(grip,['pointermove'],e=>move(e,id));
-   on(grip,['pointerup'],e=>end(e,id));on(grip,['pointercancel','lostpointercapture'],e=>end(e,id,true));
+   on(grip,['pointerup','lostpointercapture'],e=>end(e,id));on(grip,['pointercancel'],e=>end(e,id,true));
    on(grip,['click'],e=>{if(e.detail===0)tap(id);});
  }
  const ro=new win.ResizeObserver(queueGeometry);
@@ -290,7 +762,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    return null;
  }
  const carries=id=>ids.some(x=>state[x].on.includes(id))||seat===id;
- const wild=createPileIdle({ids,clock:{now:()=>win.performance.now(),after:(f,ms)=>win.setTimeout(f,ms),cancel:t=>win.clearTimeout(t)},
+ const wild=createPileIdle({ids,clock:{now:nowMs,after:(f,ms)=>win.setTimeout(f,ms),cancel:t=>win.clearTimeout(t)},
    ready:()=>Boolean(state&&size),
    puff(id){
      const piece=cache.get(id).shell;
@@ -302,7 +774,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    descend(id){
      if(!state[id].on.length)return 'ground';
      if(largeStart&&rides(id))return 'defer';
-     if(win.performance.now()-stacked<STACK_REST||Math.random()<.25)return 'stay';
+     if(nowMs()-stacked<STACK_REST||Math.random()<.25)return 'stay';
      const old=state[id].x,y=depth(state,id);
      const direction=Math.random()<.5?-1:1;let target=null;
      for(let d=34;d<size&&target===null;d+=2)for(const dir of [direction,-direction]){
@@ -337,6 +809,8 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    root.toggleAttribute('data-resting',!reduced()&&!drag&&!signal.aborted);
    if(reduced()||signal.aborted||drag){
      wild.stop();for(const effect of effects.values())effect.cancel();effects.clear();
+     clearAllArt();clearAllFlee();
+     if(reduced()||signal.aborted){stopKick();stopTilt();clearAllStars();clearTiltStyles();}
    }else wild.start();
  }
  /** load 返回换装画法，没有装扮时为 null。 */
@@ -356,10 +830,10 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    setAppearance,setSuspended(next){
      if(next===suspended)return;
      suspended=next;root.toggleAttribute('data-cwn-scroll-hidden',suspended);
-     if(suspended){for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();}
+     if(suspended){for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();stopKick();stopTilt();clearAllFlee();clearAllStars();clearAllArt();clearTiltStyles();}
      refreshIdle();
      if(!suspended)queueGeometry();
    },setMotion(enabled){if(motion===enabled)return;motion=enabled;refreshIdle();},
-   dispose(){life.abort();ro.disconnect();qrWatch.disconnect();outer.disconnect();refreshIdle();for(const timer of temporary.values())win.clearTimeout(timer);root.remove();}
+   dispose(){if(drag){holdPointer(doc,false);drag=null;}life.abort();ro.disconnect();qrWatch.disconnect();outer.disconnect();stopKick();stopTilt();clearAllFlee();clearAllStars();clearAllArt();clearTiltStyles();refreshIdle();for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();root.remove();}
  };
 }
