@@ -537,6 +537,12 @@ html[data-cwn] #chat>.mes[type=assistant_note]{
  }
  & .menu_button:hover{background:var(--cwn-hover)}
 }
+/* 欢迎页里提示跟在输入框下方；手机的输入框贴着底边，要先让出位置。不支持锚点定位的旧内核留在原处。 */
+@supports(top:anchor(bottom)){
+ html[data-cwn] #sheld[data-cwn-welcome] #form_sheld{anchor-name:--cwn-form}
+ html[data-cwn] #sheld[data-cwn-welcome]>#chat>.mes[type=assistant_note]{position:absolute;position-anchor:--cwn-form;top:anchor(bottom);inset-inline:anchor(left) anchor(right);width:auto;margin-block:var(--cwn-sp-xs) 0}
+ html[data-cwn-mode=mobile] #sheld[data-cwn-welcome]:has(>#chat>.mes[type=assistant_note]) #form_sheld{margin-bottom:76px}
+}
 html[data-cwn] #sheld[data-cwn-welcome]>.cwn-bottom-jump{display:none!important;}
 .cwn-welcome-mark{display:block;flex:none;width:40px;height:40px;background:var(--user-accent,var(--theme-accent,#d97757));mask:url("../icons/welcome-mark.svg") center/contain no-repeat;}
 .cwn-welcome-line{display:block;}
