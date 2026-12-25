@@ -333,6 +333,12 @@ html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form #rightSendForm>:is(d
  flex:none;box-sizing:border-box;width:var(--cwn-ctl);height:var(--cwn-ctl);margin:0;padding:0;border-radius:50%;background:var(--cwn-quote);font-size:var(--tool-icon);line-height:1;
  &>i{font-size:inherit}
 }
+/* 酒馆的悬停是提亮 20%，浅色圆底会变白；改成向墨色加深一点。触屏点完会残留悬停，所以只给鼠标用。 */
+html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form #nonQRFormItems :is(#leftSendForm,#rightSendForm)>div:hover{filter:none}
+@media(hover:hover){
+ html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form #rightSendForm>:is(div.interactable,#mes_impersonate,#mes_continue,#quick-reply-rocket-button):not(#send_but,#mes_stop):hover,
+ html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #leftSendForm>div:hover{background:color-mix(in oklab,var(--cwn-quote) 90%,var(--cwn-ink))}
+}
 /* 手机上按钮比通用控件小 15%，点按范围仍撑到原来的大小。 */
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form{min-height:100px}
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #nonQRFormItems :is(#leftSendForm,#rightSendForm){
