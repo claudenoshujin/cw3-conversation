@@ -100,7 +100,7 @@ html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openD
  min-width:var(--cwn-ctl)!important;font-size:var(--cwn-fs-xs)!important;
 }
 /* 让开左栏的标题行和标签页（含 1px 底线），两栏的第一个小标题才在同一高度。 */
-html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-management {padding-top:calc(2*var(--cwn-ctl) + var(--cwn-sp-md) + 1px);}
+html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-management {position:sticky;top:var(--r6pad);padding-top:calc(2*var(--cwn-ctl) + var(--cwn-sp-md) + 1px);}
 @media (max-width:900px){
  html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-head {gap:var(--cwn-sp-xs);}
 }
@@ -195,6 +195,8 @@ html[data-cwn] .r6-extensions .r6app .c153-identity>span{max-width:100%;white-sp
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .r6app{cursor:pointer;gap:var(--cwn-sp-xs);padding:var(--cwn-sp-sm) var(--cwn-sp-sm) var(--cwn-sp-sm) var(--cwn-sp-lg);}
 html[data-cwn] .r6-extensions .c153-detail .c153-detail-header{display:grid;align-items:center;gap:var(--cwn-sp-sm);min-width:0;}
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading{min-width:0;flex-wrap:wrap;}
+/* 名称加说明比标题行高，上下均匀溢出，中线才和右边的关闭按钮一致。 */
+html[data-cwn-mode=desktop] .r6-extensions .c153-detail .c153-detail-header>.c130-ext-heading{height:var(--cwn-ctl);flex-wrap:nowrap}
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading-text{flex:1 1 160px;}
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading h2{white-space:normal;overflow-wrap:anywhere;}
 html[data-cwn] .r6-extensions .c153-detail .c153-note{color:var(--muted);}

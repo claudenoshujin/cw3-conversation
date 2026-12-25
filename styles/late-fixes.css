@@ -168,7 +168,7 @@ html[data-cwn] #top-settings-holder [data-extension-detail="third-party/Extensio
   }
   & #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] {
    & .c132-ext-layout, & .c130-ext-detail-grid {grid-template-columns:minmax(0,1fr);gap:var(--cwn-sp-md)}
-   & .c132-ext-management {padding-top:0}
+   & .c132-ext-management {position:static;padding-top:0}
   }
  }
 }

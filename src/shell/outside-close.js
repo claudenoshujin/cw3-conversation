@@ -1,6 +1,6 @@
 // 点弹窗外面的空白处就关闭，等同于按 Esc。
 const POPUP = 'dialog.popup[open]:not([closing],.transparent_dialogue_popup)'; // 透明的是加载遮罩，不能点掉
-const OPEN_LIST = '.cwn-compact,.select2-container--open';
+const OPEN_LIST = '.cwn-compact:not([inert]),.select2-container--open'; // inert 的正在淡出，不算开着
 const NOT_TYPING = '[type=search],[type=checkbox],[type=radio]';
 
 /** 返回点中的是哪个窗口的空白处；点在窗口里面时返回 null。 */

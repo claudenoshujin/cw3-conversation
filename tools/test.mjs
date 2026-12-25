@@ -1910,14 +1910,19 @@ test('suggest-list: filters by label or value, and hands the native list attribu
 test('outside-close: a press outside cancels a popup, but never one that was typed in, is loading or has a list open', () => {
   const { doc, win } = createFakeDom();
   const handlers = {};
-  doc.addEventListener = (type, fn) => { handlers[type] = fn; };
-  mountOutsideClose({ doc, win, signal: new AbortController().signal });
+  const { signal } = new AbortController();
+  doc.addEventListener = (type, fn, options) => {
+    handlers[type] = fn;
+    assert.deepEqual(options, { capture: true, passive: true, signal }, '监听跟着 signal 一起卸载');
+  };
+  mountOutsideClose({ doc, win, signal });
 
   let cancelled = 0;
-  const popup = ({ transparent = false, listOpen = false } = {}) => {
+  const popup = ({ transparent = false, closing = false, list = '' } = {}) => {
     const node = doc.createElement('dialog');
-    node.matches = sel => sel === 'dialog' || !transparent && sel.startsWith('dialog.popup[open]');
-    node.querySelector = () => listOpen ? {} : null;
+    node.matches = sel => sel === 'dialog' || !(transparent && sel.includes('.transparent_dialogue_popup')) && !(closing && sel.includes('[closing]'));
+    node.list = list; // '' 没有列表，'open' 开着，'leaving' 正在淡出
+    node.querySelector = sel => node.list === 'open' || node.list === 'leaving' && !sel.includes('.cwn-compact:not([inert])') ? {} : null;
     node.getBoundingClientRect = () => ({ left: 100, top: 100, right: 300, bottom: 200 });
     node.addEventListener('cancel', () => cancelled++);
     return node;
@@ -1942,13 +1947,20 @@ test('outside-close: a press outside cancels a popup, but never one that was typ
   type(typed, 'text');
   press(typed, 20);
   press(popup({ transparent: true }), 20);
-  press(popup({ listOpen: true }), 20);
-  assert.equal(cancelled, 1, '打过字、加载中、下拉列表开着时都不关');
+  press(popup({ closing: true }), 20);
+  const listed = popup({ list: 'open' });
+  press(listed, 20);
+  assert.equal(cancelled, 1, '打过字、加载中、正在关闭、下拉列表开着时都不关');
+  listed.list = 'leaving';
+  press(listed, 20);
+  assert.equal(cancelled, 2, '第一下收起列表，紧接着的第二下就能关弹窗');
 
   let closed = 0;
   const cross = doc.createElement('div'); cross.id = 'select_chat_cross'; doc.body.append(cross);
   cross.addEventListener('click', () => closed++);
   const history = doc.createElement('div'); history.id = 'shadow_select_chat_popup';
+  press(doc.createElement('div'), 20);
+  assert.equal(closed, 0, '点历史对话窗口里面不关');
   press(history, 20);
   assert.equal(closed, 1, '历史对话窗口也能点外面关');
 });
