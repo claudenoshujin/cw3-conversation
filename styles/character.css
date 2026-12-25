@@ -1,7 +1,7 @@
 /* R97 · a scoped surface around the actual ST advanced definitions editor. */
 html[data-cwn] #character_popup[data-cwn-character-advanced] {
  --c97-ink:var(--cwn-ink);--c97-sub:var(--cwn-muted);--c97-line:var(--cwn-line);
- --c97-bg:var(--cwn-bg);--c97-card:var(--cwn-card);--c97-hover:var(--cwn-hover);
+ --c97-bg:var(--r6paper,var(--cwn-bg));--c97-card:var(--r6base,var(--cwn-card));--c97-hover:var(--r6hi,var(--cwn-hover));
  box-sizing:border-box;min-height:0;
  margin-inline:auto;color:var(--c97-ink);overscroll-behavior:contain;scroll-padding-block:68px 56px;-webkit-backdrop-filter:none;
 }

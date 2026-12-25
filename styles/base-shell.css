@@ -170,7 +170,7 @@ html[data-cwn] .cwn-preset .topRightInset{display:none;}
 .cwn-preset[data-cwn-preset=prompts] [data-cwn-preset-path]:not([data-cwn-preset-keep]) > :not([data-cwn-preset-path]){display:none!important;}
 .cwn-preset[data-cwn-preset=parameters] #completion_prompt_manager,.cwn-preset [data-cwn-preset-filtered]{display:none!important;}
 html[data-cwn] .cwn-preset #openai_api-presets{background:transparent!important;color:var(--cwn-ink)!important;}
-html[data-cwn] .cwn-preset #completion_prompt_manager_list{background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border-radius:10px;box-shadow:none!important;}
+html[data-cwn] .cwn-preset #completion_prompt_manager_list{background:var(--r6base,var(--cwn-card))!important;color:var(--cwn-ink)!important;border:1px solid var(--edge,var(--cwn-line));border-radius:var(--cwn-r-md);box-shadow:none!important;}
 html[data-cwn] .cwn-preset #completion_prompt_manager_list li[data-pm-identifier]{height:auto;min-height:51px;background:transparent!important;border:0!important;border-bottom:1px solid var(--cwn-line)!important;padding:6px 12px!important;}
 html[data-cwn] .cwn-preset :is(input,select,.menu_button){background:var(--cwn-card);color:var(--cwn-ink);border-color:var(--cwn-line);}
 /* These rules never change line heights in thought widgets, status plugin HTML or code. */

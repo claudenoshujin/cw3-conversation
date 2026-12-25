@@ -25,7 +25,7 @@ html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] select:n
  background-image:linear-gradient(45deg,transparent 41%,var(--cwn-muted) 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,var(--cwn-muted) 41% 59%,transparent 59%)!important;
  background-position:right 14px center,right 10px center!important;background-size:5px 5px!important;background-repeat:no-repeat!important;padding-right:26px!important
 }
-html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset) :is(fieldset,.inline-drawer){background:var(--cwn-card);border:1px solid var(--cwn-line);border-radius:var(--cwn-r-md);padding:var(--cwn-sp-md) var(--cwn-sp-lg);margin-block:var(--cwn-sp-md)}
+html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset) :is(fieldset,.inline-drawer){background:var(--r6base,var(--cwn-card));border:1px solid var(--edge,var(--cwn-line));border-radius:var(--cwn-r-md);padding:var(--cwn-sp-md) var(--cwn-sp-lg);margin-block:var(--cwn-sp-md)}
 html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset) :is(.inline-drawer-toggle,.inline-drawer-header){box-shadow:none;background:none;color:var(--cwn-ink);border:0}
 /* 酒馆的收藏色是亮黄，浅底上看不清：名字用墨色，头像圈用芥末黄。问号等提示图标退成次要色。 */
 html[data-cwn] #top-settings-holder{--golden:#b08d3c;
@@ -38,37 +38,116 @@ html[data-cwn] #top-settings-holder .drawer-content .inline-drawer-icon:is(.fa-c
  &::before{content:""!important;display:block!important;box-sizing:border-box;width:7px!important;height:7px!important;border:solid currentColor!important;border-width:0 1.5px 1.5px 0!important;transform:translateY(-1.5px) rotate(45deg)!important}
  &.up::before{transform:translateY(1.5px) rotate(225deg)!important}
 }
-html[data-cwn] #left-nav-panel.cwn-preset{--SmartThemeBodyColor:var(--cwn-ink);--SmartThemeEmColor:var(--cwn-muted);--SmartThemeBorderColor:var(--cwn-line);font-size:var(--cwn-fs-md)}
+html[data-cwn] #left-nav-panel.cwn-preset{
+ --r6paper:var(--cwn-card);--r6base:color-mix(in oklab,var(--cwn-bg) 15%,var(--cwn-rail));--r6ink:var(--cwn-ink);--muted:var(--cwn-muted);--edge:color-mix(in oklab,var(--cwn-line) 94%,var(--cwn-ink));--hair:var(--cwn-line);--field:var(--cwn-card);--r6hi:var(--cwn-hover);
+ --SmartThemeBodyColor:var(--cwn-ink);--SmartThemeEmColor:var(--cwn-muted);--SmartThemeBorderColor:var(--cwn-line);font-size:var(--cwn-fs-md)
+}
+html[data-cwn][data-cwn-theme=night] #left-nav-panel.cwn-preset{
+ --r6paper:var(--cwn-bg);--r6base:var(--cwn-card);--field:color-mix(in oklab,var(--cwn-card) 94%,var(--cwn-ink));--edge:color-mix(in oklab,var(--cwn-line) 90%,var(--cwn-ink))
+}
 html[data-cwn] #left-nav-panel.cwn-preset>.scrollableInner{padding-inline:0}
 html[data-cwn] #left-nav-panel.cwn-preset :is(small,.toggle-description){font-size:var(--cwn-fs-xs)}
 html[data-cwn] #left-nav-panel.cwn-preset :is(select,textarea,input[type=number],.range-block-counter,.menu_button_icon span){font-size:var(--cwn-fs-sm)}
 /* “固定面板”在弹窗里不起作用，锁没锁都不显示。 */
 html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset #lm_button_panel_pin_div{display:none}
-/* 参数页是酒馆的原生长表单，每组原本只隔 5px、输入框只有 24px 高；按“组间大、组内小”重排，标题靠左。 */
+/* 参数页是酒馆的原生长表单，按语义卡片分组（方案 B + P5 底色填充），宽屏收口在舒适宽度内。 */
 html[data-cwn] #left-nav-panel.cwn-preset .range-block:not(#completion_prompt_manager *,:has(#completion_prompt_manager)){
  margin-block:0 var(--cwn-sp-xl);
- & .range-block-title{margin-block:0 var(--cwn-sp-sm);text-align:start;font:500 var(--cwn-fs-sm)/1.5 var(--cwn-sans)}
+ & .range-block-title{margin-block:0 var(--cwn-sp-sm);text-align:start;font:500 var(--cwn-fs-sm)/1.5 var(--cwn-sans);color:var(--r6ink)}
  &:has(>label.checkbox_label){flex-flow:row wrap;&>label.checkbox_label{flex:1 0 100%}}
- & .range-block-range-and-counter{align-items:center;gap:var(--cwn-sp-lg)}
+ & .range-block-range-and-counter{align-items:center;gap:var(--cwn-sp-md)}
  & .range-block-counter{flex:none;width:96px}
- & :is(.range-block-counter input,input.text_pole,select){box-sizing:border-box;height:var(--cwn-ctl);margin-block:0}
- & .toggle-description{margin-block-start:var(--cwn-sp-xs)}
+ & :is(.range-block-counter input,input.text_pole,select){box-sizing:border-box;height:var(--cwn-ctl);margin-block:0;background:var(--field)!important;border-color:var(--edge)!important}
+ & .toggle-description{margin-block-start:var(--cwn-sp-xs);color:var(--muted);opacity:1;line-height:1.5}
  & .toggle-description+:is(div,select,textarea){margin-block-start:var(--cwn-sp-sm)}
 }
-/* 电脑上聊天补全的参数排成两列，标题、滑块和数字同一行；窗口窄时退回一列。酒馆按接口给子项写 display:none，不要覆盖它。 */
-html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset[data-cwn-preset=parameters] #range_block_openai:not([style*="none"]){
- display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(340px,40%)),1fr));
- gap:var(--cwn-sp-lg) var(--cwn-sp-2xl);align-items:center;margin-block-end:var(--cwn-sp-xl);
- &>*{min-width:0;margin-block:0}
- &>:not(.range-block),&>.range-block:has(#stream_toggle,#seed_openai,textarea){grid-column:1/-1}
- &>.range-block:has(>.range-block-range-and-counter,>.wide100p>:is(input,select)){
-  flex-flow:row wrap;align-items:center;gap:var(--cwn-sp-xs) var(--cwn-sp-md);
-  &>.range-block-title{flex:1 1 0;width:auto;min-width:0;margin:0}
-  &>.range-block-range-and-counter{flex:0 0 calc(100% - 7em);min-width:0}
-  &>.wide100p{flex:none;width:96px;margin:0}
-  & input[type=number]{text-align:center}
-  &>.wide100p:has(>select){width:50%}
-  &>.toggle-description{order:1;flex:1 0 100%;margin:0}
+html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-preset=parameters] :is(#range_block_openai[data-cwn-param-grouped],#openai_settings){
+ max-width:840px;
+}
+html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-preset=parameters] #range_block_openai[data-cwn-param-grouped]:not([style*="none"]){
+ display:flex!important;flex-direction:column;gap:var(--cwn-sp-xl);margin-block-end:var(--cwn-sp-xl);
+ &>:is(hr,[data-cwn-param-merged]){display:none!important}
+ & .cwn-param-sect{display:flex;flex-direction:column;min-width:0}
+ & .cwn-param-head{margin:0 0 var(--cwn-sp-sm);font:500 var(--cwn-fs-sm)/19px var(--cwn-sans);color:var(--muted)}
+ & .cwn-param-card{
+  border-radius:var(--cwn-r-md);background:var(--r6base);border:1px solid var(--edge);color:var(--r6ink);overflow:clip;
+  & .range-block{margin:0;padding:var(--cwn-sp-md) var(--cwn-sp-lg);min-width:0;box-sizing:border-box}
+  & .range-block:not(:first-child){border-top:1px solid var(--hair)}
+  & input[type=number]{text-align:center;font-variant-numeric:tabular-nums}
+ }
+ & .cwn-param-ctx{
+  display:grid!important;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:var(--cwn-sp-sm) var(--cwn-sp-md);
+  &>.range-block-title{grid-area:1/1;margin:0;font-size:var(--cwn-fs-md);font-weight:400}
+  &>.cwn-unlock-seg{
+   grid-area:1/2;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:var(--cwn-r-sm);background:var(--r6hi);
+   &>button{
+    border:0;background:transparent;color:var(--muted);min-height:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);
+    padding:0 var(--cwn-sp-sm);border-radius:6px;font:500 var(--cwn-fs-xs)/1 var(--cwn-sans);cursor:pointer;white-space:nowrap;
+    transition:background-color var(--cwn-dur-fast) var(--cwn-ease),color var(--cwn-dur-fast) var(--cwn-ease);
+   }
+   &>button:hover{color:var(--r6ink)}
+   &>button.on{background:var(--cwn-seg-face);color:var(--r6ink);box-shadow:0 1px 3px #0001}
+  }
+  &>.range-block-range-and-counter{display:contents!important}
+  & .range-block-counter{grid-area:1/3;justify-self:end;width:104px}
+  & .range-block-range{grid-area:2/1/3/-1;width:100%}
+  &>.cwn-unlock-hint{grid-area:3/1/4/-1;font-size:var(--cwn-fs-xs);color:var(--muted);line-height:1.45}
+ }
+ & .cwn-param-pair{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--hair);
+  &>.range-block{
+   display:flex!important;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:var(--cwn-sp-md);border-top:0!important;min-height:var(--cwn-row);
+   &>.range-block-title{margin:0;font-size:var(--cwn-fs-md);font-weight:400}
+   &>.wide100p{flex:none;width:96px;margin:0}
+  }
+  &>.range-block+.range-block{border-left:1px solid var(--hair)}
+ }
+ & .cwn-param-samplers{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cwn-sp-lg) var(--cwn-sp-xl);
+  padding:var(--cwn-sp-lg);border-top:1px solid var(--hair);
+  &>.range-block{
+   display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--cwn-sp-sm) var(--cwn-sp-md);
+   padding:0!important;border-top:0!important;
+   &>.range-block-title{grid-area:1/1;margin:0;font-size:var(--cwn-fs-sm);font-weight:500}
+   &>.range-block-range-and-counter{display:contents!important}
+   & .range-block-counter{grid-area:1/2;width:78px;& input{height:var(--cwn-ctl-sm);min-height:var(--cwn-ctl-sm)}}
+   & .range-block-range{grid-area:2/1/3/-1;width:100%}
+  }
+ }
+ & .cwn-param-sampling>.cwn-param-card>.range-block:has(#seed_openai){
+  display:grid!important;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:var(--cwn-sp-xs) var(--cwn-sp-lg);border-top:1px solid var(--hair);
+  &>.range-block-title{grid-area:1/1;margin:0;font-size:var(--cwn-fs-md);font-weight:400}
+  &>.toggle-description{grid-area:2/1;margin:0}
+  &>.wide100p{grid-area:1/2/3/3;width:96px;margin:0}
+ }
+ & .cwn-param-drawers>.cwn-param-card>.inline-drawer{
+  margin:0;padding:var(--cwn-sp-md) var(--cwn-sp-lg);border:0;border-radius:0;background:transparent;
+ }
+ & .cwn-param-drawers>.cwn-param-card>.inline-drawer+.inline-drawer{border-top:1px solid var(--hair)}
+}
+html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-preset=parameters] #openai_settings:not([style*="none"]){
+ &::before{content:"对话与高级行为";display:block;margin:0 0 var(--cwn-sp-sm);font:500 var(--cwn-fs-sm)/19px var(--cwn-sans);color:var(--muted)}
+ &>div{
+  border-radius:var(--cwn-r-md);background:var(--r6base);border:1px solid var(--edge);color:var(--r6ink);overflow:clip;
+  &>.inline-drawer{margin:0;padding:var(--cwn-sp-md) var(--cwn-sp-lg);border:0;border-radius:0;background:transparent}
+  &>.range-block{margin:0;padding:var(--cwn-sp-md) var(--cwn-sp-lg)}
+  &>:is(.inline-drawer,.range-block)+:is(.inline-drawer,.range-block){border-top:1px solid var(--hair)}
+ }
+}
+@media(max-width:740px){
+ html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-preset=parameters] #range_block_openai[data-cwn-param-grouped]:not([style*="none"]){
+  & .cwn-param-ctx{
+   grid-template-columns:minmax(0,1fr) auto;
+   &>.cwn-unlock-seg{grid-area:2/1/3/-1;justify-self:start}
+   & .range-block-counter{grid-area:1/2}
+   & .range-block-range{grid-area:3/1/4/-1}
+   &>.cwn-unlock-hint{grid-area:4/1/5/-1}
+  }
+  & .cwn-param-pair{
+   grid-template-columns:minmax(0,1fr);
+   &>.range-block+.range-block{border-left:0;border-top:1px solid var(--hair)!important}
+  }
+  & .cwn-param-samplers{grid-template-columns:minmax(0,1fr)}
  }
 }
 /* 说明文字另起一行，下拉框才会统一靠右。 */
@@ -115,8 +194,8 @@ html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list{
 }
 html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list [data-cwn-preset-filtered]{display:none!important}
 
-html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset,html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset .cwn-preset-top{background:var(--cwn-card)!important}
-html[data-cwn][data-cwn-theme=night] #top-settings-holder #left-nav-panel.cwn-preset,html[data-cwn][data-cwn-theme=night] #top-settings-holder #left-nav-panel.cwn-preset .cwn-preset-top{--r6paper:var(--cwn-bg);background:var(--cwn-bg)!important}
+html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset,html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset .cwn-preset-top{background:var(--r6paper,var(--cwn-card))!important}
+html[data-cwn][data-cwn-theme=night] #top-settings-holder #left-nav-panel.cwn-preset,html[data-cwn][data-cwn-theme=night] #top-settings-holder #left-nav-panel.cwn-preset .cwn-preset-top{--r6paper:var(--cwn-bg);background:var(--r6paper)!important}
 html[data-cwn][data-cwn-theme=night] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer{background:var(--cwn-bg)!important}
 html[data-cwn][data-cwn-theme=night] #completion_prompt_manager_popup[data-cwn-inline-editor] :is(input,select,textarea){background-color:var(--cwn-card)!important}
 html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list{max-height:none!important}
@@ -416,7 +495,7 @@ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDr
  .r6-persona:not(.editing) .r6persona>.r6col:last-child,.r6-persona.editing .r6persona>.r6col:first-child,.r6-persona:not(.editing) .r6persona-head,.r6-persona:not(.editing) .r6person-desc,.r6-persona:not(.editing) .r6persona-options>.r6sect:first-child,.r6-persona.editing .r6persona-options>.r6sect:last-child{display:none!important}
  .r6-persona:not(.editing) .r6persona>.r6col:last-child:has(.r6persona-options){display:contents!important}
  .r6persona .r6current{display:block!important}
- .r6current>.r6person{width:100%;padding:var(--cwn-sp-md) var(--cwn-sp-lg);gap:var(--cwn-sp-md);background:var(--field)!important;border:1px solid var(--edge)!important;border-radius:var(--cwn-r-md)}
+ .r6current>.r6person{width:100%;padding:var(--cwn-sp-md) var(--cwn-sp-lg);gap:var(--cwn-sp-md);background:var(--r6base)!important;border:1px solid var(--edge)!important;border-radius:var(--cwn-r-md)}
  .r6current>.r6person img{width:43px;height:43px}
  .r6-background .r6heading{justify-content:flex-end}
  .r6bgoptions .r6row+.r6row:before{left:var(--cwn-sp-lg);right:var(--cwn-sp-lg);width:auto;top:0;height:1px;background:var(--hair)}
@@ -457,7 +536,6 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] {
  .r6persona .r6search #persona_search_bar{width:0!important;flex:1 1 auto!important}
  .r6persona #user_avatar_block{justify-items:stretch!important;grid-template-columns:minmax(0,1fr)!important;}
  .r6persona #user_avatar_block .avatar-container{justify-self:stretch!important;width:100%!important;max-width:none!important;margin:0!important}
- .r6persona-options .r6card{background:var(--field)}
  #bg_tabs .bg_example .thumbnail-clipper{border-radius:var(--cwn-r-md)!important;background-size:cover!important;background-position:center!important}
  #bg_tabs .bg_example .mobile-only-menu-toggle{display:none!important}
  #bg_tabs .bg_example.selected-background::before{content:'✓';display:grid;place-items:center;color:#fff;position:absolute;right:6px;top:6px;z-index:3;width:22px;height:22px;border-radius:50%;background:var(--r6accent);box-shadow:0 1px 3px #0001;pointer-events:none}
