@@ -39,6 +39,9 @@ export function mountWelcome({doc,win,chat,port,lane}){
    for(const fn of hooks)fn({hero,...state});
  }
  const off=port.subscribe(['APP_READY','CHAT_CHANGED','PERSONA_CHANGED','CHARACTER_MESSAGE_RENDERED','USER_MESSAGE_RENDERED'],()=>lane.request('welcome',paint));
+ // 酒馆开临时聊天时不发事件，只清空消息区，欢迎语会一起被清掉。
+ const watch=new win.MutationObserver(()=>lane.request('welcome',paint));
+ watch.observe(chat,{childList:true});
  paint();
  return {
    onPaint(fn){
@@ -46,6 +49,6 @@ export function mountWelcome({doc,win,chat,port,lane}){
      fn({hero,...state});
      return ()=>hooks.delete(fn);
    },
-   dispose(){off();hooks.clear();shell.removeAttribute('data-cwn-welcome');hero.remove();},
+   dispose(){off();watch.disconnect();hooks.clear();shell.removeAttribute('data-cwn-welcome');hero.remove();},
  };
 }

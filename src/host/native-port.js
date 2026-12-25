@@ -362,7 +362,17 @@ export function createNativePort(doc, context) {
     },
     welcomeState:()=>({show:canTemporary()&&!context().chat.some(m=>m.is_user),person:context().name1}),
     canTemporary,
+    // 和酒馆自己的判断一致：没选角色，当前名字是内置的 Assistant。
+    inTemporary:()=>canTemporary()&&context().name2==='Assistant',
     temporary:async()=>(await importHostModule('script.js')).newAssistantChat({temporary:true}),
+    // 除了开头那条提示还有别的消息，就先确认：退出后酒馆不留记录。
+    async leaveTemporary(){
+      if(context().chat.length>1){
+        const {Popup,POPUP_RESULT}=await importHostModule('scripts/popup.js');
+        if(await Popup.show.confirm('退出临时聊天？','这段对话会被删除。想留着的话，先点对话开头的“保存”。',{okButton:'退出'})!==POPUP_RESULT.AFFIRMATIVE)return;
+      }
+      invoke(by('option_close_chat'),'#option_close_chat');
+    },
     chatIdentity,messageIdentity,findUniqueMessage,revealMessage,currentAccount,
     floorEnd:()=>context().chat.length,
     previousUserFloor:before=>{

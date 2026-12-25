@@ -95,12 +95,9 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   composeNew.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c-4.75 0-8.6 3.35-8.6 7.5 0 2.15 1.03 4.08 2.7 5.45l-.75 3.85 4.05-2.05c.83.2 1.7.3 2.6.3 4.75 0 8.6-3.35 8.6-7.55S16.75 3.6 12 3.6Z" fill="currentColor"/><path d="M12 7.9v6.4M8.8 11.1h6.4" stroke="white" stroke-width="1.7" stroke-linecap="round"/></svg>';
   composeNew.setAttribute('aria-label', '新建对话');
 
-  const temp = button('', 'cwn-temp', async () => {
-    if (!canLeaveChat()) return;
-    await port.temporary();
-    paintHeader();
+  const temp = button('', 'cwn-temp', () => {
+    if (canLeaveChat()) return port.inTemporary() ? port.leaveTemporary() : port.temporary();
   });
-  temp.setAttribute('aria-label', '临时聊天');
   temp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M3.6 20.3V12.05a8.45 8.45 0 1 1 16.9 0V20.3l-2.86-2.05-2.81 2.05-2.81-2.05-2.81 2.05-2.81-2.05z"/><circle cx="8.15" cy="11.9" r="1" fill="currentColor" stroke="none"/><circle cx="15.9" cy="11.9" r="1" fill="currentColor" stroke="none"/></svg>';
   header.append(toggle, title, more, composeNew, temp);
 
@@ -171,6 +168,9 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
     if (titleActor.textContent !== (model.name || 'Claude')) titleActor.textContent = model.name || 'Claude';
     if (titleName.textContent !== text) titleName.textContent = text;
     temp.hidden = !port.canTemporary();
+    const inTemp = port.inTemporary();
+    temp.setAttribute('aria-label', inTemp ? '退出临时聊天' : '临时聊天');
+    temp.toggleAttribute('data-cwn-on', inTemp);
     chat.toggleAttribute('data-cwn-group', !!model.group);
     paintPlaceholder();
     rail.syncPersonaLabel(model.persona);
@@ -282,7 +282,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   off.push(rows.dispose);
 
   const welcome = mountWelcome({ doc, win, chat, port, lane });
-  off.push(welcome.dispose);
+  off.push(welcome.dispose, welcome.onPaint(paintHeader));
   off.push(mountMessageActions({ doc, chat, port, lane }));
 
   return {

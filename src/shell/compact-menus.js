@@ -27,7 +27,7 @@ export function mountCompactMenus({doc,win,port,chat,people,go,openNewChat,heade
  function title(anchor){
   menu.open(anchor,'对话选项',()=>[
    {icon:'chat',label:'切换对话',run:port.nativeHistory},{icon:'user',label:'切换角色',run:()=>people.open(anchor)},null,
-   {icon:'plus',label:'新建对话',run:openNewChat},...(port.canTemporary()?[{icon:'ghost',label:'临时对话',run:()=>temp.click()}]:[]),
+   {icon:'plus',label:'新建对话',run:openNewChat},...(port.canTemporary()?[{icon:'ghost',label:temp.getAttribute('aria-label'),run:()=>temp.click()}]:[]),
    ...(hasFloors()?[locate]:[]),
    {icon:'gear',label:'更多设置',run:()=>go('preferences')}
   ]);

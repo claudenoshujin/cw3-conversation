@@ -525,6 +525,18 @@ html[data-cwn] #sheld[data-cwn-welcome]>#chat>:is(.welcomePanel,.mes[type="assis
 html[data-cwn] #sheld[data-cwn-welcome] #qr--bar{display:none!important;}
 html[data-cwn] .cwn-header[data-cwn-welcome-head]>:not(.cwn-toggle,.cwn-temp){display:none!important;}
 html[data-cwn] .cwn-header[data-cwn-welcome-head] .cwn-temp{margin-inline-start:auto;}
+/* 临时聊天：按钮变成“退出”，酒馆的提示和加载、保存改成跟主题走的小字。 */
+html[data-cwn] .cwn-header>.cwn-temp[data-cwn-on]{gap:var(--cwn-sp-xs);padding-inline:var(--cwn-sp-sm);background:var(--cwn-hover);font:500 var(--cwn-fs-sm)/1 var(--cwn-sans)}
+.cwn-temp[data-cwn-on]::after{content:"退出"}
+html[data-cwn] #chat>.mes[type=assistant_note]{
+ & [data-type=assistant_note]{justify-content:center;flex-wrap:wrap;gap:var(--cwn-sp-xs);font-size:var(--cwn-fs-sm);color:var(--cwn-muted)}
+ & [data-type=assistant_note]>div{flex:0 1 auto;margin-inline-end:var(--cwn-sp-xs);text-align:center;text-wrap:balance}
+ & .menu_button{
+  width:auto;height:var(--cwn-ctl-sm);min-height:0;padding:0 var(--cwn-sp-sm);gap:var(--cwn-sp-xs);
+  border:0;border-radius:var(--cwn-r-sm);background:none;box-shadow:none;color:var(--cwn-ink);font:500 var(--cwn-fs-sm)/1 var(--cwn-sans);
+ }
+ & .menu_button:hover{background:var(--cwn-hover)}
+}
 html[data-cwn] #sheld[data-cwn-welcome]>.cwn-bottom-jump{display:none!important;}
 .cwn-welcome-mark{display:block;flex:none;width:40px;height:40px;background:var(--user-accent,var(--theme-accent,#d97757));mask:url("../icons/welcome-mark.svg") center/contain no-repeat;}
 .cwn-welcome-line{display:block;}
