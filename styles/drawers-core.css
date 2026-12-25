@@ -5,7 +5,7 @@ html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-si
 html[data-cwn] .cwn-preset-sidebar input::placeholder{text-shadow:none!important}
 html[data-cwn-mode=desktop] body>.cwn-preset-sidebar{display:flex;position:fixed;z-index:66;flex-direction:column;box-sizing:border-box;inset:var(--cwn-preset-bound-y) auto var(--cwn-preset-bound-y) var(--cwn-preset-bound-x);width:var(--cwn-preset-nav-w);padding:var(--cwn-sp-lg) var(--cwn-sp-md);background:var(--cwn-rail);border-right:1px solid var(--cwn-line);border-radius:var(--cwn-r-lg) 0 0 var(--cwn-r-lg);overflow:auto;pointer-events:auto}
 html[data-cwn] .cwn-preset-sidebar .cwn-preset-side-link:not([hidden]){display:flex;gap:var(--cwn-sp-sm);align-items:center;min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-sm);border-radius:var(--cwn-r-sm)}
-html[data-cwn] .cwn-preset-sidebar small{margin-top:var(--cwn-sp-lg);padding:0 var(--cwn-sp-sm) var(--cwn-sp-xs)}
+html[data-cwn] .cwn-preset-sidebar small{opacity:1;margin-top:var(--cwn-sp-lg);padding:0 var(--cwn-sp-sm) var(--cwn-sp-xs)}
 html[data-cwn] .cwn-preset-sidebar .cwn-preset-side-search{flex:none;height:var(--cwn-ctl);padding:0 var(--cwn-sp-sm);border-radius:var(--cwn-r-sm)}
 html[data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-drawer]{position:fixed!important;inset:var(--cwn-preset-bound-y) var(--cwn-preset-bound-x) var(--cwn-preset-bound-y) calc(var(--cwn-preset-bound-x) + var(--cwn-preset-nav-w))!important;max-width:none!important;max-height:none!important;width:auto!important;padding:0 var(--cwn-sp-2xl) var(--cwn-sp-2xl)!important;border-radius:0 var(--cwn-r-lg) var(--cwn-r-lg) 0!important;box-shadow:0 14px 56px #0002!important}
 html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-drawer]{position:fixed!important;inset:0!important;max-width:none!important;max-height:none!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;padding:0 var(--cwn-sp-lg) var(--cwn-sp-xl)!important;border-radius:0!important}
@@ -165,7 +165,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .cwn-r86-page label{font-size:var(--cwn-fs-sm);line-height:1.5;font-weight:400}
  .cwn-r86-page{font-size:var(--cwn-fs-md)}
  .cwn-r86-page h2{outline:none}
- .cwn-r86-page :is(small,.r6help,#persona_connections_list):where(:not([class*=fa-])){font:400 var(--cwn-fs-xs)/1.4 var(--cwn-sans);color:var(--muted);overflow-wrap:anywhere}
+ .cwn-r86-page :is(small,.r6help,#persona_connections_list):where(:not([class*=fa-])){font:400 var(--cwn-fs-xs)/1.4 var(--cwn-sans);color:var(--muted);opacity:1;overflow-wrap:anywhere}
  .r6flex,.r6control,.r6tabs,.r6row{display:flex;align-items:center;gap:var(--cwn-sp-sm)}
  .r6flex>*,.r6tabs>*,.r6row>*{min-width:0;max-width:100%}
  .r6left{display:flex;flex:1;flex-direction:column;gap:var(--cwn-sp-xs);align-items:flex-start;color:var(--r6ink);font:450 var(--cwn-fs-md)/1.4 var(--cwn-sans)}
@@ -536,7 +536,7 @@ html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-
 
 .c87-account,.c87-tools,.c87-settings,.c87-group{box-sizing:border-box;color:var(--cwn-ink);font:400 var(--cwn-fs-md)/1.5 var(--cwn-sans)}
 .c87-account{position:fixed;z-index:3900;display:grid;width:min(248px,calc(100vw - 16px));border:1px solid var(--cwn-line);border-radius:var(--cwn-r-md);padding:var(--cwn-sp-xs);background:var(--cwn-card);max-height:60dvh;overflow:auto;box-shadow:0 4px 24px #0001,0 1px 5px #0001}
-.c87-account small{font-size:var(--cwn-fs-xs)}
+.c87-account small{font-size:var(--cwn-fs-xs);opacity:1}
 .c87-account>small{padding:var(--cwn-sp-sm) var(--cwn-sp-md);color:var(--cwn-muted)}
 .c87-account .c87-opt,.c87-tools .c87-button{background:transparent;color:inherit;font:inherit;min-width:0;min-height:var(--cwn-ctl);padding:var(--cwn-sp-xs) var(--cwn-sp-md);border:0;border-radius:var(--cwn-r-sm);text-align:start;display:flex;align-items:center;gap:var(--cwn-sp-sm);cursor:pointer;overflow-wrap:anywhere}
 .c87-account .c87-opt small{color:var(--cwn-muted);margin-inline-start:auto}
@@ -545,8 +545,15 @@ html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-
 html[data-cwn] .cwn-preset-sidebar :is(.cwn-icon,.cwn-svg,.cwn-svg svg){width:18px;height:18px}
 html[data-cwn] .cwn-symbol :is(.cwn-icon,.cwn-svg){width:17px;height:17px;color:var(--cwn-ink)}
 .c87-opt img:not(.cwn-icon){width:26px;height:26px;border-radius:50%;object-fit:cover}
-.c87-account .c87-opt:is(:hover,[aria-expanded=true]),.c87-tools .c87-button:hover{background:var(--cwn-hover)}
-.c87-account:not(.c87-side) .c87-opt:last-child:not(:only-child),.c87-subhead,.cwn-rail-sort-reset{border-top:1px solid var(--cwn-line);margin-top:var(--cwn-sp-xs)}
+.c87-account .c87-opt[aria-expanded=true]{background:var(--cwn-hover)}
+/* 触屏点完会留下悬停状态，换出来的新一行会莫名带底色。 */
+@media(hover:hover){.c87-account .c87-opt:hover,.c87-tools .c87-button:hover{background:var(--cwn-hover)}}
+/* 分隔线单独画，画成边框会跟着圆角弯下去。 */
+.c87-account .c87-opt{position:relative}
+.c87-account :is(.c87-opt:last-child:not(:only-child,.c87-side>*),.cwn-rail-sort-reset){margin-top:calc(var(--cwn-sp-xs)*2)}
+.c87-account :is(.c87-opt:last-child:not(:only-child,.c87-side>*),.cwn-rail-sort-reset)::before{content:'';position:absolute;inset:calc(var(--cwn-sp-xs)*-1) 0 100%;border-top:1px solid var(--cwn-line);background:var(--cwn-card)}
+/* 矮屏放不下整个列表时，“恢复默认”留在底部。 */
+.c87-account .cwn-rail-sort-reset{position:sticky;bottom:0;background:var(--cwn-card)}
 .c87-tools{display:flex;flex-wrap:wrap;gap:var(--cwn-sp-sm);align-items:center;margin:var(--cwn-sp-xs) auto var(--cwn-sp-md)}
 .c87-tools .c87-button{background:var(--cwn-hover);box-shadow:0 0 0 1px var(--cwn-line)}
 .c87-settings{margin:var(--cwn-sp-sm) auto;max-width:680px}

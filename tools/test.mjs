@@ -1345,11 +1345,12 @@ test('motion: fold switches state at once, resumes from the current height and c
   fold(list, false);
   await settle();
   assert.equal(list.hidden, true, '状态立即切换，不等动画');
-  assert.deepEqual(list.calls[1].map((f) => f.height), ['20px', '0px'], '中途反向从当前高度接着走');
+  assert.deepEqual(list.calls[1].map((f) => [f.height, f.marginTop, f.opacity]), [['20px', '-1.5px', 0.25], ['0px', '-2px', 0]], '中途反向从当前高度接着走');
   assert.ok(list.attrs.has('data-cwn-folding'), '被打断的那段动画不能提前收尾');
   list.getAnimations()[0].finish();
   await settle();
-  assert.equal(list.attrs.size, 0, '收完后真正隐藏');
+  assert.equal(list.attrs.size, 0, '收完后清掉标记');
+  assert.equal(list.hidden, true, '收完后仍然隐藏');
 
   const reduced = make('0ms');
   fold(reduced, true);

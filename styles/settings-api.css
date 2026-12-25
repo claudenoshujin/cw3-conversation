@@ -11,7 +11,7 @@ html[data-cwn] #top-settings-holder .drawer-content[data-cwn-live=api]{
  .c113-api-host #main-API-selector-block::before{content:"接口类型";display:block;margin:0 0 var(--cwn-sp-sm);font-weight:500;font-size:var(--cwn-fs-sm)}
  .c113-api-host :is(h4,.range-block-title){font-weight:500;font-size:var(--cwn-fs-sm);line-height:1.5;color:var(--r6ink);margin:var(--cwn-sp-lg) 0 var(--cwn-sp-sm);text-align:left}
  .c113-api-host :is(form,h4,small,p,ul,ol,[data-i18n=Connect],.menu_button,.online_status_text){overflow-wrap:anywhere}
- .c113-api-host :is(small,.toggle-description,.online_status_text){color:var(--muted);font-size:var(--cwn-fs-xs);line-height:1.45}
+ .c113-api-host :is(small,.toggle-description,.online_status_text){color:var(--muted);opacity:1;font-size:var(--cwn-fs-xs);line-height:1.45}
  .c113-api-host :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),textarea:not(.select2-search__field),select,.select2-selection){
   border:1px solid var(--edge);margin-block:0;padding:0 var(--cwn-sp-md);font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans);min-height:var(--cwn-ctl)
  }

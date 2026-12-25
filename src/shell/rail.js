@@ -69,7 +69,7 @@ export function mountRail({
   const railHotkey = e => {
     if (!rail.hidden && !e.defaultPrevented && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey
       && e.key.toLowerCase() === 'k'
-      && ![...doc.querySelectorAll('.openDrawer,.cwn-compact,.c87-account,[role=dialog]')].some(n => n.checkVisibility())
+      && ![...doc.querySelectorAll('.openDrawer,.cwn-compact,.c87-account,[role=dialog]')].some(n => !n.inert && n.checkVisibility())
       && !e.target.closest('input,textarea,[contenteditable=true]')) {
       e.preventDefault();
       brand.querySelector('.cwn-search').click();

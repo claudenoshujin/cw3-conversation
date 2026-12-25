@@ -82,6 +82,8 @@ html[data-cwn] .cwn-more .cwn-svg{transition:transform var(--cwn-dur) var(--cwn-
 .cwn-rail[hidden]:not([data-cwn-leaving]),.cwn-search[hidden],.cwn-more-list[hidden]:not([data-cwn-folding]),.cwn-veil[hidden],.cwn-bottom-jump[hidden]{display:none!important}
 html[data-cwn-mode=desktop][data-cwn-rail] :is(.cwn-header,#sheld){left:var(--cwn-rail-width)!important}
 html[data-cwn-mode=mobile]{--cwn-rail-width:min(320px,90vw)}
+/* fixed 的顶栏不归 body 裁剪，侧栏把它推出屏幕后整页会能横向滚动。 */
+html[data-cwn-mode=mobile] .cwn-header{position:absolute}
 /* On mobile retain a definite layout boundary while the composer grows. */
 html[data-cwn-mode=mobile] #sheld:not([data-cwn-welcome]){width:100vw!important;width:100dvw!important}
 html[data-cwn-mode=mobile] .cwn-brand{font-size:var(--cwn-fs-2xl)}
