@@ -108,7 +108,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const clear=button('cwn-filter-reset','清除筛选',()=>{mode=0;search.value='';filter();search.focus({preventScroll:true})});
  const add=button('','',()=>query('.completion_prompt_manager_footer .fa-plus-square')?.click());add.innerHTML=icons.plus;add.setAttribute('aria-label','新建提示词');
  const more=button('','',()=>menu.open(more,'提示词操作',()=>[
-   {icon:'list',label:panel.hasAttribute('data-cwn-arrange')?'完成整理':'整理与插入已有提示词',run:()=>panel.toggleAttribute('data-cwn-arrange')},
+   {icon:'list',label:panel.hasAttribute('data-cwn-arrange')?'收起排序和插入工具':'排序和插入已有提示词',run:()=>panel.toggleAttribute('data-cwn-arrange')},
    invoke('download','导入列表','#prompt-manager-import'),invoke('paper','导出列表','#prompt-manager-export'),
    invoke('reset','重置列表','#prompt-manager-reset-character',true)
  ]));more.innerHTML=icons.more;more.setAttribute('aria-label','提示词操作');
@@ -119,7 +119,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const syncSupport=()=>{const none=noPrompts();empty.hidden=!none;bar.hidden=label.hidden=none;reflect();};
  live();read();syncSupport();mainApi.addEventListener('change',syncSupport,{signal:active});
  target.addEventListener('click',e=>{
-   const name=e.target.closest('.prompt-manager-inspect-action');if(!name||panel.hasAttribute('data-cwn-arrange')||e.altKey)return;
+   const name=e.target.closest('.prompt-manager-inspect-action');if(!name||e.altKey)return;
    const edit=name.closest('[data-pm-identifier]').querySelector(EDIT);
    if(!edit)return;
    e.stopPropagation();e.preventDefault();edit.click();
@@ -130,6 +130,19 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    e.target.closest('[data-pm-identifier]').setAttribute('data-cwn-active-prompt','')
  },{signal:active,capture:true});
  status.append(count,clear);status.hidden=true;bar.append(search,toggle,add,more);head.append(bar,status,empty);
+
+ // 用编辑器的提示词 ID 匹配原生移除操作，列表重绘后选中样式可能已丢失。
+ const savePrompt=editor.querySelector('#completion_prompt_manager_popup_entry_form_save');
+ function detachAction(){
+   const id=savePrompt.dataset.pmPrompt;
+   if(!id)return;
+   return target.querySelector('#completion_prompt_manager_list [data-pm-identifier="'+win.CSS.escape(id)+'"] .prompt-manager-detach-action');
+ }
+ const removePrompt=button('menu_button cwn-prompt-remove','从预设移除',()=>detachAction()?.click());
+ removePrompt.title='从当前预设移除，保留提示词以便再次插入';
+ savePrompt.before(removePrompt);
+ const syncRemove=()=>{removePrompt.hidden=!detachAction()};
+ syncRemove();
 
  let frame=0,openedEditor=false;
  function closeNativeEditor(){
@@ -198,8 +211,10 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const changeList=new win.MutationObserver(records=>{
    const next=panel.querySelector(':scope > ap-panel');
    if(next!==advanced){advanced=next;bindPath()}
+   if(records.some(r=>r.target===savePrompt||r.type==='childList'&&target.contains(r.target)))syncRemove();
    if(records.some(r=>target.contains(r.target))){live();read();syncSupport();filter();}if(records.some(r=>r.target.closest('#openai_api-presets')))reflect();if(panel.dataset.cwnPreset==='prompts')openNativeEditor();
  });
+ changeList.observe(savePrompt,{attributes:true,attributeFilter:['data-pm-prompt']});
  changeList.observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  doc.addEventListener('keydown',e=>{
    if(composing||e.isComposing||e.keyCode===229||e.key!=='Escape'||e.defaultPrevented||panel.classList.contains('ap-panel-covering')||doc.querySelector('dialog[open]'))return;
@@ -208,7 +223,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    e.preventDefault();
  },{signal:active});
  change(noPrompts()?'parameters':'prompts');
- return ()=>{chromeMode.disconnect();changeList.disconnect();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
+ return ()=>{chromeMode.disconnect();changeList.disconnect();removePrompt.remove();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
    for(const node of blocked)node.inert=false;
    if(blocked.length){panel.removeAttribute('aria-modal');panel.removeAttribute('role');panel.removeAttribute('aria-label');}
    if(blocked.length)restoreFocus.focus({preventScroll:true});panel.classList.remove('cwn-preset');delete panel.dataset.cwnPreset;
