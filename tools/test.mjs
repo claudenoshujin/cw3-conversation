@@ -25,6 +25,7 @@ import { pileArt } from '../src/clawd/pile-sprites.js';
 import { halloweenPileCells } from '../src/clawd/pile-costume-art.js';
 import { christmasPileCells } from '../src/themes/noel/noel-pile-art.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
+import { mountDragSort } from '../src/core/drag-sort.js';
 import { mountRecents } from '../src/shell/recents.js';
 import { attachCapabilities } from '../src/shell/account.js';
 import { dropRoom, mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
@@ -1406,6 +1407,38 @@ test('rail-order: saved order drops retired entries and keeps the rest', async (
   order.dispose();
 });
 
+test('drag-sort: a row stays in its group, and the list scrolls while the row is held at an edge', () => {
+  const { doc, win } = createFakeDom(), frames = [], log = [];
+  win.requestAnimationFrame = fn => frames.push(fn);
+  const mk = parent => { const node = doc.createElement('div'); parent.append(node); return node; };
+  const scroller = mk(doc.body), head = mk(scroller), list = mk(scroller), [first, second] = [mk(list), mk(list)];
+  const rows = [first, first, first, second].map((group, i) => {
+    const row = mk(group), grip = doc.createElement('button'); row.id = 'r' + i; grip.className = 'cwn-sort-grip'; row.append(grip); return row;
+  });
+  scroller.scrollTop = 0;
+  scroller.getBoundingClientRect = () => ({ top: 0, bottom: 400, height: 400 });
+  head.getBoundingClientRect = () => ({ top: 0, bottom: 50, height: 50 });
+  const place = node => ({ top: 100 + 40 * [...first.children, ...second.children].indexOf(node), height: 40 });
+  rows.forEach(row => { row.getBoundingClientRect = () => place(row); });
+  list.setPointerCapture = () => {};
+  mountDragSort({ win, list, scroller, head, groups: row => [row.parentElement], commit: () => log.push('commit'), cancel: () => log.push('cancel'), openMenu() {}, closeMenu() {} });
+  const pointer = (type, target, clientY) => target.dispatchEvent({ type, target, clientY, pointerId: 1, button: 0, buttons: 1 });
+  const ids = group => group.children.map(node => node.id);
+
+  pointer('pointerdown', rows[0].children[0], 120);
+  pointer('pointermove', list, 390);
+  assert.deepEqual([ids(first), ids(second)], [['r1', 'r2', 'r0'], ['r3']], 'the row never leaves its own group');
+  frames.shift()();
+  assert.ok(scroller.scrollTop > 0, 'held near the bottom edge, the list scrolls down');
+  const down = scroller.scrollTop;
+  pointer('pointermove', list, 60);
+  frames.shift()();
+  assert.ok(scroller.scrollTop < down, 'held under the sticky head, it scrolls back up');
+  pointer('pointerup', list, 60);
+  frames.shift()();
+  assert.equal(frames.length, 0, 'scrolling stops with the drag');
+  assert.deepEqual(log, ['commit']);
+});
 test('rail-order: dragging, the handle menu and reset all apply to the sidebar and are saved at once', async () => {
   const { doc, win, storage } = createFakeDom();
   win.innerHeight = 600; win.addEventListener = () => {};
@@ -1935,6 +1968,9 @@ test('select-menu: rows follow option state, groups become headings, hidden opti
   assert.equal(rows[3].disabled, true, '分组停用时组内选项也停用');
   select.options = [{ label: '🔵', title: '永久', parentElement: select }, { label: '甲', title: '说明', parentElement: select }];
   assert.deepEqual(optionRows(select, () => {}).map(r => r.label), ['🔵 永久', '甲'], '只有图标的选项补上提示文字');
+  select.multiple = true;
+  select.options = [{ label: '-- 未找到 --', value: '', parentElement: select }, { label: '甲', value: '0', parentElement: select }];
+  assert.deepEqual(optionRows(select, () => {}).map(r => r.label), ['甲'], '多选不列空值占位项');
   select.options = [];
   assert.deepEqual(optionRows(select, () => {}), [{ label: '没有可选项', disabled: true }]);
 });
@@ -1965,6 +2001,7 @@ test('select-menu: takes over dropdowns only, and leaves card content and list b
   const labelled = { getAttribute: () => '名称' };
   assert.equal(press(fakeSelect(labelled)), true);
   assert.equal(press(fakeSelect({ ...labelled, multiple: true })), false, '摊开的多选列表不接管');
+  assert.equal(press(fakeSelect({ ...labelled, multiple: true, parentElement: { hasAttribute: n => n === 'data-cwn-picked' } })), true, '收成一行的多选框用鼠标也能点开');
   assert.equal(press(fakeSelect({ ...labelled, closest: s => s === '.mes_text' })), false, '角色卡正文不接管');
   assert.equal(press(fakeSelect({ ...labelled, matches: () => true })), false, '停用的不接管');
   assert.equal(press({ tagName: 'INPUT' }), false);

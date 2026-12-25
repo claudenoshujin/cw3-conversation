@@ -136,7 +136,16 @@ function notePane(doc,win,t){
   for(const fn of undo.reverse())fn();for(const node of own)node.remove();
  };
 }
+/** 手机上酒馆不给“附加世界书”套标签框，露出的是原生多选列表；把已选的名字写到外层，由样式画成一行下拉框。 */
+function pickedLine(select,t){
+ const host=select.parentElement;
+ const paint=()=>{host.dataset.cwnPicked=[...select.selectedOptions].filter(o=>o.value).map(o=>o.label).join('、')||t('未选择','None')};
+ select.addEventListener('change',paint);paint();
+ return closed=>{if(closed)return;select.removeEventListener('change',paint);delete host.dataset.cwnPicked};
+}
 function decorateDialog(doc,win,dialog,t){
+ const extra=q(dialog,'.character_extra_world_info_selector');
+ if(extra)return pickedLine(extra,t);
  const story=q(dialog,'textarea.maximized_textarea[data-for="context_story_string"]'),library=q(dialog,'.popup-content>.dataBankAttachments');
  if(!story&&!library)return;
  const scope=new AbortController(),signal=scope.signal,undo=[];

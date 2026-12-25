@@ -9,6 +9,8 @@ export function optionRows(select,pick){
  for(const option of select.options){
   const parent=option.parentElement;
   if(hidden(option)||parent!==select&&hidden(parent))continue;
+  // 多选里的空值项是“没有内容”的占位，勾了也没用。
+  if(select.multiple&&option.value==='')continue;
   if(parent!==group)rows.push(parent!==select&&parent.label?{heading:parent.label}:null);
   group=parent;
   const label=option.label&&!/[\p{L}\p{N}]/u.test(option.label)&&option.title?option.label+' '+option.title:option.label;
@@ -40,9 +42,9 @@ export function mountSelectMenu({doc,signal}){
  mountSelect2Room({doc,signal});
  const win=doc.defaultView,menu=makeMenu(doc);
  let tap=null,opened=null;
- // 角色卡正文里的下拉框归角色卡管。桌面上的多选框是摊开的列表，不是下拉；手机上会收成一行，也要接管。
+ // 角色卡正文里的下拉框归角色卡管。桌面上的多选框是摊开的列表，不是下拉；手机上会收成一行，或者由我们画成一行（data-cwn-picked），也要接管。
  function pickable(node,finger){
-  return node?.tagName==='SELECT'&&!node.matches(':disabled')&&!node.closest('.mes_text')&&(finger||!node.multiple&&node.size<2);
+  return node?.tagName==='SELECT'&&!node.matches(':disabled')&&!node.closest('.mes_text')&&(finger||!node.multiple&&node.size<2||!!node.parentElement?.hasAttribute('data-cwn-picked'));
  }
  function open(event,select,finger=false){
   event.preventDefault();

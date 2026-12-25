@@ -288,12 +288,12 @@ html[data-cwn-clawd-held] iframe{pointer-events:none!important}
 .cwn-order-bar:not(:has(+.cwn-more-list .cwn-navitem)){display:none;}
 html[data-cwn] .cwn-rail-sort h4{margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-md) var(--cwn-sp-xs);color:var(--cwn-muted);font:400 var(--cwn-fs-xs)/1.5 var(--cwn-sans);}
 html[data-cwn] .cwn-rail-sort-row{display:flex;align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl);padding-inline-start:var(--cwn-sp-md);border-radius:var(--cwn-r-sm);user-select:none;}
-html[data-cwn] .cwn-rail-sort-row[data-cwn-dragging]{background:var(--cwn-hover);}
+html[data-cwn] [data-cwn-dragging]{background:var(--cwn-hover);border-radius:var(--cwn-r-sm);}
 html[data-cwn] .cwn-rail-sort-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-html[data-cwn] .cwn-rail-sort-grip{flex:none;width:var(--cwn-ctl);height:var(--cwn-ctl);padding:0;justify-content:center;color:var(--cwn-muted);touch-action:none;cursor:grab;}
-html[data-cwn] .cwn-rail-sort-grip[aria-expanded=true]{background:var(--cwn-hover);}
-html[data-cwn] .cwn-rail-sort-grip svg{width:17px;height:17px;}
-html[data-cwn] .cwn-rail-sort:has([data-cwn-dragging]){cursor:grabbing;}
+html[data-cwn] .cwn-sort-grip{flex:none;width:var(--cwn-ctl);height:var(--cwn-ctl);padding:0;justify-content:center;color:var(--cwn-muted);touch-action:none;cursor:grab;}
+html[data-cwn] .cwn-sort-grip[aria-expanded=true]{background:var(--cwn-hover);}
+html[data-cwn] .cwn-sort-grip svg{width:17px;height:17px;}
+html[data-cwn] :is(.cwn-rail-sort,.c87-sort):has([data-cwn-dragging]){cursor:grabbing;}
 html[data-cwn] .cwn-rail-sort-group:not(:has(.cwn-rail-sort-row))::after{content:'拖到这里';display:flex;align-items:center;min-height:var(--cwn-ctl);padding-inline:var(--cwn-sp-md);color:var(--cwn-muted);font-size:var(--cwn-fs-sm);}
 .cwn-search svg{width:18px;height:18px;}
 .cwn-rail-search-pane{position:absolute;z-index:3;inset:calc(56px + var(--cwn-ctl)) 0 0;background:var(--cwn-rail);color:var(--cwn-ink);padding:0 var(--cwn-sp-sm) var(--cwn-sp-sm);display:flex;flex-direction:column;}

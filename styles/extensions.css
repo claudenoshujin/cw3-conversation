@@ -250,4 +250,5 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .c
 
 /* 手机上返回只留箭头，和扩展名同一行，箭头左缘对齐页面边距。 */
 html[data-cwn-mode=mobile] #top-settings-holder .cwn-r86-page .r6return{margin-inline-start:calc(var(--cwn-sp-md)*-1)}
-html[data-cwn-mode=mobile] #top-settings-holder .c153-detail-header>.r6return>span:last-child{display:none}
+/* 标题旁只留箭头，按钮仍是一整格，手指点得准。 */
+html[data-cwn-mode=mobile] #top-settings-holder :is(.c153-detail-header,.r6persona-head)>.r6return{width:var(--cwn-ctl);max-width:none!important;margin-inline-start:calc(var(--cwn-sp-md)*-1)!important;padding:0!important;&>span:last-child{display:none}}

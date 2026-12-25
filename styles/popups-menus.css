@@ -758,6 +758,15 @@ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup):has(:is(.character_
   background-image:linear-gradient(45deg,transparent 41%,var(--c112-quiet) 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,var(--c112-quiet) 41% 59%,transparent 59%)!important;
   background-position:right 14px center,right 10px center!important;background-size:5px 5px!important;background-repeat:no-repeat!important;
  }
+ /* 原生多选列表收成一行：选项藏起来，已选的名字由外层显示，点按交给自绘菜单。 */
+ & [data-cwn-picked]:has(>select:not(.select2-hidden-accessible)){
+  position:relative;
+  &>select{display:block;height:var(--cwn-ctl)!important;overflow:hidden!important;color:transparent!important;cursor:pointer;&>*{visibility:hidden}}
+  &::before{
+   content:attr(data-cwn-picked);position:absolute;inset:0 34px 0 calc(var(--cwn-sp-md) + 1px);pointer-events:none;
+   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c112-ink);font:400 var(--cwn-fs-sm)/var(--cwn-ctl) var(--cwn-sans);
+  }
+ }
  & :is(.character_world,.chat_world,.persona_world) .select2-container{
   width:100%!important;font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)!important;
  }

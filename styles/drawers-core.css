@@ -454,7 +454,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] {
  #bg_tabs .bg_example .mobile-only-menu-toggle{display:none!important}
  #bg_tabs .bg_example.selected-background::before{content:'✓';display:grid;place-items:center;color:#fff;position:absolute;right:6px;top:6px;z-index:3;width:22px;height:22px;border-radius:50%;background:var(--r6accent);box-shadow:0 1px 3px #0001;pointer-events:none}
  #bg_tabs .bg_example.selected-background .fa-check{display:none!important}
- .r6-preferences .r6demo p{font:inherit;line-height:1.7}
+ .r6-preferences .r6demo p{font:inherit;font-weight:inherit!important;line-height:1.7}
  .r6-preferences .r6type>input{margin-block:var(--cwn-sp-lg)!important}
  .r6-api .r6padded #connection_profiles{flex:1;width:0!important}
  .r6-extensions .r6apptitle:focus:not(:focus-visible){background:none!important}
@@ -553,10 +553,10 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  & .c87-story .r6label{display:flex;align-items:center;justify-content:space-between}
  /* 放大按钮比标题高，用负边距收回来，左右两栏的标题才在同一行。 */
  & .r6label>.r6btn{box-sizing:border-box;width:var(--cwn-ctl-sm);min-height:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);margin-block:calc((19px - var(--cwn-ctl-sm))/2);padding:0}
- & .c87-sort{display:flex;flex-direction:column}
- & .c87-sort .r6row{justify-content:space-between}
+ & .c87-sort{user-select:none}
  & .c87-sort .r6row>span{flex:1;min-width:0;overflow-wrap:anywhere}
- & .c87-sort button{min-width:30px}
+ & .c87-sort .cwn-sort-grip{cursor:inherit;color:var(--muted)}
+ & .c87-sort:not(:has([data-cwn-dragging])) .cwn-sort-grip{cursor:grab}
 }
 html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters]{
  & .c87-hero .r6card{flex-direction:column}
@@ -620,7 +620,13 @@ html[data-cwn][data-cwn-font=mono] #chat>.mes .mes_text{font-family:monospace!im
 html[data-cwn][data-cwn-font=custom] #chat>.mes .mes_text{font-family:var(--c87-family,serif)!important}
 html[data-cwn][data-cwn-font=serif] #chat>.mes .mes_text{font-family:SimSun,serif!important}
 html[data-cwn][data-cwn-font=sans] #chat>.mes .mes_text{font-family:var(--cwn-sans)!important}
-html[data-cwn][data-c87-weight-all] :is(.cwn-rail,.cwn-header,.cwn-r86-page) :is(button,label,.r6labelText){font-weight:var(--cwn-weight,400)!important}
+/* 有的酒馆美化给每个元素都写死了字重和字体，只改外层不起作用：用户自己选过的要一直传到文字上。
+   角色卡自带 class 或 style 的元素不碰。 */
+html[data-cwn][data-cwn-weight] #chat>.mes .mes_text>:is(p,ul,ol,blockquote):not([class],[style]),
+html[data-cwn][data-cwn-weight] #chat>.mes .mes_text>:is(p,ul,ol,blockquote) :is(p,li,q,em,a,u,del,font):not([class],[style]){font-weight:inherit!important}
+html[data-cwn][data-cwn-font]:not([data-cwn-font=system]) #chat>.mes .mes_text>:is(p,ul,ol,blockquote):not([class],[style]),
+html[data-cwn][data-cwn-font]:not([data-cwn-font=system]) #chat>.mes .mes_text>:is(p,ul,ol,blockquote) :is(p,li,q,em,strong,a,u,del,font):not([class],[style]){font-family:inherit!important}
+html[data-cwn][data-c87-weight-all] :is(#cwn-rail,.cwn-header,.cwn-r86-page) :is(button,label,.r6labelText,:is(button,label) span){font-weight:var(--cwn-weight,400)!important}
 html[data-cwn] #chat>.mes .mes_text{font-weight:var(--cwn-weight,400)!important}
 html[data-cwn][data-cwn-quote-tone=off] #chat .mes_text q{color:inherit!important}
 html[data-cwn][data-cwn-no-pet] :is(.cwn-clawd,.cwn-pile),html[data-cwn][data-cwn-no-decoration] :is(.clr-p-propA,.clr-p-propB,.clr-p-sym){display:none!important}

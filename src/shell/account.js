@@ -101,7 +101,8 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    // 中文字体没有 550 这一档，浏览器会强行描粗，笔画糊在一起，按 600 显示。
    const weight=prefs.get('reading-weight').replace('550','600');
    root.style.setProperty('--cwn-weight',weight);
-   if(prefs.hasStored('reading-weight'))root.style.setProperty('--r90-weight',weight);
+   const chosen=prefs.hasStored('reading-weight');enabled('cwnWeight',chosen);
+   if(chosen)root.style.setProperty('--r90-weight',weight);
    else root.style.removeProperty('--r90-weight');
    enabled('c87WeightAll',prefs.get('weightScope')==='all');
    const family=prefs.get('fontFamily').replace(/[^\p{L}\p{N} \-_]/gu,'').trim();
@@ -119,7 +120,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
  const watched=['theme','dawn','dusk','layout','clawd','pile','motion','decorations','halloween','halloweenMotion','recentSize','lines','reading-face','quote-tone','reading-weight','weightScope','fontFamily','transparent','blur','opacity','dim','imageBlur','radius','effect',...COLOR_LIST.map(([k])=>'tint-'+k)];
  const offPrefs=prefs.subscribe(watched,key=>apply(key));
  apply();
- return {close,dispose(){offPrefs();close();clearTimeout(alarm);$('#send_textarea').classList.remove('c87-lines');for(const key of ['cwnNoPet','cwnNoDecoration','cwnFont','cwnQuoteTone','c87WeightAll','c87Image','c87Veil','c87BgBlur'])delete root.dataset[key];
+ return {close,dispose(){offPrefs();close();clearTimeout(alarm);$('#send_textarea').classList.remove('c87-lines');for(const key of ['cwnNoPet','cwnNoDecoration','cwnFont','cwnQuoteTone','c87WeightAll','cwnWeight','c87Image','c87Veil','c87BgBlur'])delete root.dataset[key];
    for(const s of ['--c87-lines','--c87-family','--c87-opacity','--c87-dim','--c87-radius','--c87-effect','--r90-weight','--cwn-weight',...COLOR_LIST.map(([k])=>'--user-'+k)])root.style.removeProperty(s)
  }}
 }
