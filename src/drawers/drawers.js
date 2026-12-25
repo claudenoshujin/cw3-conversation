@@ -2,17 +2,22 @@ import {dress} from './views.js';
 import {icons} from '../core/ui-icons.js';
 import {routeIcon} from '../core/route-icons.js';
 import {makeMenu} from '../core/compact.js';
-import {slideMark} from '../core/motion.js';
+import {FAST,motion,slideMark} from '../core/motion.js';
 const entries=[
  ['','对话'],['presets','预设'],['api','API 连接'],['formatting','格式化'],
  ['','内容'],['world','世界书'],['characters','角色卡'],['persona','用户角色'],
  ['','界面'],['background','背景'],['extensions','扩展'],['preferences','偏好设置']
 ];
 export function drawerChoices(doc,key,go){return entries.filter(r=>r[0]).map(([id,label])=>({label,icon:routeIcon(doc,id),checked:id===key,run:()=>{if(id!==key)go(id)}}))}
-/** 导航每页重建一次，从上一页的位置把选中底色接着滑过来。 */
+/** 导航每页重建一次，要在二级列表建好之后调用。同级之间把选中底色滑过来；进出二级列表是跨层级，旧的淡出、新的淡入。 */
 export function slideNavigation(nav,from,to){
- const link=key=>nav.querySelector('[data-path="'+key+'"]');
- slideMark(link(from),link(to));
+ if(!from||from===to)return;
+ const link=key=>nav.querySelector('[data-path="'+key+'"]'),nested=nav.querySelector('.r6subnav');
+ if(nested){
+  motion(link(from),[{backgroundColor:'var(--cwn-hover)'},{}],{},FAST);
+  motion(nested,[{opacity:0},{}],{},FAST);
+ }else if(from==='preferences')motion(link(to),[{opacity:0},{}],{pseudoElement:'::before'},FAST);
+ else slideMark(link(from),link(to));
 }
 export function drawerNavigation(doc,active,go,signal){
  const nav=doc.createElement('nav');nav.className='cwn-preset-sidebar';nav.setAttribute('aria-label','设置导航');
@@ -49,7 +54,7 @@ export function drawerNavigation(doc,active,go,signal){
 }
 export function mountDrawerSurface({doc,win,port,panel,key,go,prefs,changePref,initialPlugin,from}){
  const scope=new AbortController(),signal=scope.signal,menu=makeMenu(doc);
- const nav=drawerNavigation(doc,key,go,signal);doc.body.append(nav);slideNavigation(nav,from,key);
+ const nav=drawerNavigation(doc,key,go,signal);doc.body.append(nav);
  const back=doc.createElement('button');back.className='cwn-preset-backdrop';back.type='button';back.setAttribute('aria-label','关闭设置');
  back.addEventListener('click',()=>go(key),{signal});for(const event of ['mousedown','touchstart'])back.addEventListener(event,e=>e.stopPropagation(),{signal,passive:true});doc.body.append(back);
  panel.dataset.cwnDrawer=key;
@@ -62,6 +67,7 @@ export function mountDrawerSurface({doc,win,port,panel,key,go,prefs,changePref,i
  if(duplicate&&!duplicate.hidden)duplicate.setAttribute('data-cwn-heading-duplicate','');
  panel.prepend(head);
  const undress=dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,changePref,initialPlugin});
+ slideNavigation(nav,from,key);
  doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!doc.querySelector('dialog[open],.select2-container--open')){e.preventDefault();go(key)}},{signal});
  return ()=>{undress();scope.abort();menu.close();head.remove();duplicate?.removeAttribute('data-cwn-heading-duplicate');back.remove();nav.remove();delete panel.dataset.cwnDrawer};
 }

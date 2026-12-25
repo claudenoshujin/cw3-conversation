@@ -26,7 +26,9 @@ export function mountApi(kit){
  const profiles=section(R,'连接配置');const opts=D(profiles,'r6flex r6padded c113-api-profiles');
  if($('connection_profiles')){
   borrow(opts,'connection_profiles');resolveButton(opts,'update_connection_profile','保存');
-  more(opts,'配置操作',[['查看详情','view_connection_profile','list'],['新建配置','create_connection_profile','plus'],['编辑配置','edit_connection_profile','edit'],['重新载入','reload_connection_profile','redo'],null,['删除配置','delete_connection_profile','erase',true]]);
+  // 酒馆把详情写进这块区域，用 hidden 类表示收起。
+  const details=$('connection_profile_details_content');borrow(profiles,details);
+  more(opts,'配置操作',()=>[[details.classList.contains('hidden')?'查看详情':'收起详情','view_connection_profile','list'],['新建配置','create_connection_profile','plus'],['编辑配置','edit_connection_profile','edit'],['重新载入','reload_connection_profile','redo'],null,['删除配置','delete_connection_profile','erase',true]]);
  }else{el('small','','连接管理器未启用',opts);btn(opts,'管理扩展',()=>go('extensions'),'r6flat')}
  const options=section(R,'连接选项');checkbox(options,'自动连接上次的服务器','auto-connect-checkbox');
  borrow(row(options,'API 密钥','','c113-api-secret-row'),'viewSecrets');

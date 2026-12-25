@@ -1,7 +1,7 @@
 import { mountDrawerSurface } from '../drawers/drawers.js';
 import { mountLocalSettings } from '../drawers/local-settings.js';
 import { mountPresetPane } from '../drawers/preset-pane.js';
-import { motion } from '../core/motion.js';
+import { FAST, leave, motion } from '../core/motion.js';
 import { icons } from '../core/ui-icons.js';
 
 // Coordinates opening/closing native ST drawers, CW drawer surfaces, preset overlay,
@@ -106,6 +106,8 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   function route(key, initialPlugin = '') {
     const from = panelKey, panel = port.drawerPanel(key);
     if (!from) opener = doc.activeElement;
+    // 导航会整个重建，离开偏好设置时把旧的二级列表带到新导航里淡出。
+    let outgoing = key === from ? null : doc.querySelector('body>.cwn-preset-sidebar>.r6subnav');
     panelWatch?.disconnect();
     releasePanel?.(); releasePanel = null;
     clearExtra();
@@ -120,6 +122,9 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
       if (open && !releasePanel) {
         releasePanel = dressPanel(panel, key, initialPlugin, from);
         if (!from) fadeDialog(panel, 'in');
+        const nav = outgoing && doc.querySelector('body>.cwn-preset-sidebar');
+        if (nav) { nav.append(outgoing); leave(outgoing, FAST); }
+        outgoing = null;
       }
       if (!open) { releasePanel?.(); releasePanel = null; returnFocus(panel); }
     }

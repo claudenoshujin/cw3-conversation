@@ -1,4 +1,5 @@
 import {COLOR_LIST,colorOK} from '../../core/prefs.js';
+import {slideMark} from '../../core/motion.js';
 
 export function mountPreferences(kit){
  const {by,many,doc,win,panel,nav,host,phone,root,prefs,changePref,reset,registerCleanup,heading,D,btn,choice,filter,el,on,watch,cols,section,borrow,row,tab,switcher,field,resolveButton,trackLocal}=kit;
@@ -14,6 +15,8 @@ export function mountPreferences(kit){
    if(i===active)return;
    reset();
    render(i);panel.scrollTop=0;
+   const links=many(nav,'.r6subnav button');
+   for(const mark of ['::before','::after'])slideMark(links[active],links[i],mark);
    root.querySelector('.c113-pref-title')?.focus({preventScroll:true});
   }
 
@@ -193,7 +196,8 @@ export function mountPreferences(kit){
    syncHooks.push(syncStyle);
    watch(host,syncStyle,{attributes:true,attributeFilter:['data-cwn-theme']});
 
-   const fonts=section(L,'文字');
+   const [L2,R2]=cols(root,'pref-grid');
+   const fonts=section(L2,'文字');
    const faceSelect=choice(row(fonts,'正文字体'),'正文字体',[['system','跟风格（默认）'],['serif','宋体'],['sans','无衬线'],['kai','楷体'],['mono','等宽'],['hei','黑体'],['custom','自定义']],prefs.get('reading-face'),v=>changePref('reading-face',v));
    bind('reading-face',faceSelect);
    const fontFamilyDef=appGroup?.fields.find(f=>f.key==='fontFamily');
@@ -295,7 +299,7 @@ export function mountPreferences(kit){
    field(stTheme,'UI 主题','themes');
    const files=row(stTheme,'主题文件','','c129-theme-files');
    for(const [id,name] of [['ui_preset_import_button','导入'],['ui_preset_export_button','导出'],['ui-preset-update-button','更新'],['ui-preset-save-button','另存为'],['ui-preset-delete-button','删除']])resolveButton(files,id,name,'r6flat');
-   borrow(section(R,'酒馆主题调色','c129-palette'),'color-picker-block');
+   borrow(section(R2,'酒馆主题调色','c129-palette'),'color-picker-block');
 
    syncDeps();
    return;

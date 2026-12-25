@@ -191,14 +191,17 @@ html[data-cwn] .cwn-r86-page .c129-pref-result .r6status {padding:var(--cwn-sp-x
 html[data-cwn] .cwn-r86-page .c129-theme-files .r6control {flex-wrap:wrap;}
 html[data-cwn] .cwn-r86-page .c129-palette>.r6card {padding:0 var(--cwn-sp-lg);}
 html[data-cwn] .cwn-r86-page .c129-palette #color-picker-block {
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--cwn-sp-xl)!important;
 }
 html[data-cwn] .cwn-r86-page .c129-palette #color-picker-block>.flex-container {
- display:flex;align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-row);min-width:0;flex-wrap:nowrap;color:var(--r6ink,var(--cwn-ink));
+ display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:var(--cwn-sp-sm);min-height:var(--cwn-row);min-width:0;flex-wrap:nowrap;color:var(--r6ink,var(--cwn-ink));
  border-bottom:1px solid var(--hair,var(--cwn-line));font-size:var(--cwn-fs-xs);
 }
 html[data-cwn] .cwn-r86-page .c129-palette #color-picker-block>.flex-container>span {min-width:0;overflow-wrap:anywhere;line-height:1.35;}
-html[data-cwn] .cwn-r86-page .c129-palette toolcool-color-picker {flex:none;}
+html[data-cwn] .cwn-r86-page .c129-palette toolcool-color-picker {
+ flex:none;--tool-cool-color-picker-btn-bg:none;--tool-cool-color-picker-btn-border-color:transparent;
+ --tool-cool-color-picker-btn-border-color-inner:var(--cwn-line);--tool-cool-color-picker-btn-border-radius-inner:6px;
+}
 html[data-cwn] .cwn-r86-page .c129-palette #color-picker-block>.flex-container:nth-last-child(-n+2) {border-bottom:0;}
 @media(max-width:360px){
  html[data-cwn] .cwn-r86-page .c129-persona-pagination .paginationjs-pages li>a {min-width:25px;}
@@ -406,6 +409,15 @@ html[data-cwn] #AdvancedFormatting .cwn-r86-page .r6raw {
 html[data-cwn] #AdvancedFormatting .cwn-r86-page :is([data-cc-null],.disabled,:disabled) {filter:none!important;opacity:.55!important}
 html[data-cwn] #AdvancedFormatting .cwn-r86-page :is([data-cc-null],.disabled) :is([data-cc-null],.disabled,:disabled) {opacity:1!important}
 
+/* 连接配置的详情：酒馆给的是圆点列表，改成左名称右内容，和其他设置行一致。 */
+html[data-cwn] .r6-api #connection_profile_details_content:not(.hidden){
+ margin:0;padding:var(--cwn-sp-sm) var(--cwn-sp-lg);border-top:1px solid var(--hair);color:var(--r6ink);font-size:var(--cwn-fs-sm);
+ animation:cwn-appear var(--cwn-dur) var(--cwn-ease);
+ & ul{margin:0;padding:0;list-style:none}
+ & :is(li,.margin5){display:flex;justify-content:space-between;gap:var(--cwn-sp-lg);margin:0;padding:var(--cwn-sp-sm) 0;line-height:1.45;text-align:end;overflow-wrap:anywhere}
+ & strong{flex:none;max-width:45%;color:var(--muted);font-weight:400;text-align:start}
+}
+
 /* 偏好设置：克制、去装饰图标的统一版式；保留宿主原生行，按可用列宽排版。 */
 html[data-cwn] .cwn-preset-sidebar:has(.r6subnav) [data-path=preferences]{
  font-weight:600;
@@ -416,10 +428,12 @@ html[data-cwn] .cwn-preset-sidebar:has(.r6subnav) [data-path=preferences]{
 html[data-cwn] .cwn-preset-sidebar .r6subnav{
  &[hidden]{display:none}
  margin-inline-start:19px;padding-inline-start:12px;border-inline-start:1px solid var(--cwn-line);gap:2px;
- & button{color:var(--cwn-muted);min-height:34px;font-weight:400}
+ & button{position:relative;z-index:1;color:var(--cwn-muted);min-height:34px;font-weight:400}
  & button:hover{color:var(--cwn-ink)}
- & button.on{position:relative;color:var(--cwn-ink);font-weight:500;background:var(--cwn-hover)}
- & button.on::before{content:'';position:absolute;inset:7px auto 7px -13px;width:2px;border-radius:1px;background:var(--cwn-ink)}
+ /* 选中底色和左侧短线都画成伪元素，切换时一起滑过去，垫在其他项的文字下面。 */
+ & button.on{z-index:auto;isolation:isolate;color:var(--cwn-ink);font-weight:500;background:none}
+ & button.on::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--cwn-hover);transform-origin:0 0}
+ & button.on::after{content:'';position:absolute;inset:7px auto 7px -13px;width:2px;border-radius:1px;background:var(--cwn-ink)}
 }
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .cwn-r86-page.r6-preferences{
  & .pref-heading{align-items:flex-start;justify-content:space-between;padding-bottom:var(--cwn-sp-md);border-bottom:1px solid var(--hair);margin-bottom:0}

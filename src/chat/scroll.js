@@ -17,7 +17,8 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
   const jump = doc.createElement('button');
   jump.type = 'button';
   jump.className = 'cwn-bottom-jump';
-  jump.setAttribute('aria-label', '回到底部');
+  jump.title = '回到底部';
+  jump.setAttribute('aria-label', jump.title);
   jump.hidden = true;
   const icon = doc.createElement('span');
   icon.className = 'cwn-svg';
