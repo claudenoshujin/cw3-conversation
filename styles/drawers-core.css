@@ -50,7 +50,7 @@ html[data-cwn] #left-nav-panel.cwn-preset :is(small,.toggle-description){font-si
 html[data-cwn] #left-nav-panel.cwn-preset :is(select,textarea,input[type=number],.range-block-counter,.menu_button_icon span){font-size:var(--cwn-fs-sm)}
 /* “固定面板”在弹窗里不起作用，锁没锁都不显示。 */
 html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset #lm_button_panel_pin_div{display:none}
-/* 参数页是酒馆的原生长表单，按语义卡片分组（方案 B + P5 底色填充），宽屏收口在舒适宽度内。 */
+/* 参数页是酒馆的原生长表单，按语义卡片分组（方案 B + P5 底色填充），宽度随抽屉铺满。 */
 html[data-cwn] #left-nav-panel.cwn-preset .range-block:not(#completion_prompt_manager *,:has(#completion_prompt_manager)){
  margin-block:0 var(--cwn-sp-xl);
  & .range-block-title{margin-block:0 var(--cwn-sp-sm);text-align:start;font:500 var(--cwn-fs-sm)/1.5 var(--cwn-sans);color:var(--r6ink)}
@@ -62,7 +62,7 @@ html[data-cwn] #left-nav-panel.cwn-preset .range-block:not(#completion_prompt_ma
  & .toggle-description+:is(div,select,textarea){margin-block-start:var(--cwn-sp-sm)}
 }
 html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-preset=parameters] :is(#range_block_openai[data-cwn-param-grouped],#openai_settings){
- max-width:840px;
+ width:100%;max-width:none;
 }
 html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-preset=parameters] #range_block_openai[data-cwn-param-grouped]:not([style*="none"]){
  display:flex!important;flex-direction:column;gap:var(--cwn-sp-xl);margin-block-end:var(--cwn-sp-xl);
