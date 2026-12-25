@@ -250,10 +250,10 @@ export function mountExtensions(kit){
       const tail=btn(b,'⋯',anchor=>menu.open(anchor,'扩展操作',()=>[
        {label:hidden.has(item.id)?'在列表显示':'在列表隐藏',run:()=>{setHidden(item.id,!hidden.has(item.id));refresh()}},
        {label:'管理扩展',run:()=>native('extensions_details')}
-      ]),'r6more');
+      ]),'r6flat r6more');
       tail.title=item.label+' 操作';tail.setAttribute('aria-label',tail.title);
      }
-     const access=btn(b,'',()=>openItem(item),'r6flat c153-go');access.setAttribute('aria-label','打开 '+item.label+' 设置');svg(access,'r');
+     on(b,'click',()=>goTo.click());
     }
    }
    const nativeItems=matches.filter(x=>!x.third&&!x.component);

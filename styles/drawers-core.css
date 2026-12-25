@@ -1,7 +1,7 @@
 /* R5: one active native panel with its own short-lived navigation. */
-/* 导航也会直接挂到 body，避开酒馆主题的文字阴影。 */
-html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar),
-html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar) *,
+/* 导航和菜单会直接挂到 body，避开酒馆主题的文字阴影。 */
+html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar,.cwn-compact),
+html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar,.cwn-compact) *,
 html[data-cwn] .cwn-preset-sidebar input::placeholder{text-shadow:none!important}
 html[data-cwn-mode=desktop] body>.cwn-preset-sidebar{display:flex;position:fixed;z-index:66;flex-direction:column;box-sizing:border-box;inset:var(--cwn-preset-bound-y) auto var(--cwn-preset-bound-y) var(--cwn-preset-bound-x);width:var(--cwn-preset-nav-w);padding:var(--cwn-sp-lg) var(--cwn-sp-md);background:var(--cwn-rail);border-right:1px solid var(--cwn-line);border-radius:var(--cwn-r-lg) 0 0 var(--cwn-r-lg);overflow:auto;scrollbar-width:thin;scrollbar-color:color-mix(in oklab,var(--cwn-ink) 22%,transparent) transparent;pointer-events:auto}
 html[data-cwn] .cwn-preset-sidebar .cwn-preset-side-link:not([hidden]){display:flex;gap:var(--cwn-sp-sm);align-items:center;min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-sm);border-radius:var(--cwn-r-sm)}
@@ -64,7 +64,7 @@ html[data-cwn] .cwn-preset[data-cwn-preset=parameters] :is(.cwn-query-bar,.cwn-f
 html[data-cwn] .cwn-preset-empty{margin:var(--cwn-sp-xl) 0;text-align:center;font:400 var(--cwn-fs-md)/1.5 var(--cwn-sans);color:var(--cwn-muted)}
 html[data-cwn] .cwn-filter-status{justify-content:space-between;padding:var(--cwn-sp-sm);font:400 var(--cwn-fs-sm)/1.3 var(--cwn-sans);color:var(--cwn-muted)}
 .cwn-filter-reset{border:0;background:none;color:var(--cwn-ink);cursor:pointer;font:inherit}
-html[data-cwn] .cwn-preset #completion_prompt_manager :is(.completion_prompt_manager_header,.prompt-manager-inspect-action,[data-pm-name],.completion_prompt_manager_prompt,.prompt_manager_prompt_tokens,.prompt-manager-edit-action,.prompt-manager-toggle-action,.completion_prompt_manager_header div,.drag-handle){color:var(--cwn-ink)!important;opacity:1!important;filter:none!important;text-shadow:none!important}
+html[data-cwn] .cwn-preset #completion_prompt_manager :is(.completion_prompt_manager_header,.prompt-manager-inspect-action,[data-pm-name],.completion_prompt_manager_prompt,.prompt_manager_prompt_tokens,.prompt-manager-toggle-action,.completion_prompt_manager_header div,.drag-handle){color:var(--cwn-ink)!important;opacity:1!important;filter:none!important;text-shadow:none!important}
 html[data-cwn] .cwn-preset #completion_prompt_manager_list [data-pm-name]{text-overflow:ellipsis}
 html[data-cwn] .cwn-preset #completion_prompt_manager_list .completion_prompt_manager_prompt{border-bottom:1px solid var(--cwn-line)}
 
@@ -85,9 +85,12 @@ html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list li[dat
 html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list [data-pm-name]{flex:1}
 html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list [data-pm-name]>.fa-fw:has(~ .prompt-manager-inspect-action){display:none}
 html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list [data-pm-name] .prompt-manager-inspect-action{font:450 var(--cwn-fs-md)/1.3 var(--cwn-sans)}
-html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list li:not(:hover):not(:focus-within) .prompt-manager-edit-action{opacity:.3!important}
-/* 没有铅笔的行留出同宽的空位，⋯ 才能上下对齐。 */
-html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset .prompt_manager_prompt_controls:not(:has(.fa-pencil))>.prompt-manager-toggle-action{margin-inline-start:32px}
+html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list{
+ & li:has(.prompt-manager-inspect-action) .fa-pencil, & .prompt-manager-detach-action,
+ & .prompt_manager_prompt_controls > [class="fa-solid"]:empty{display:none!important}
+ & [data-pm-name]{display:flex;align-items:center;min-width:0}
+ & .prompt-manager-inspect-action{flex:1;overflow:hidden;text-overflow:ellipsis}
+}
 html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list [data-cwn-preset-filtered]{display:none!important}
 
 html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset,html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset .cwn-preset-top{background:var(--cwn-card)!important}
@@ -105,6 +108,7 @@ html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .complet
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .completion_prompt_manager_popup_entry_form>.flex-container.gap10px>.completion_prompt_manager_popup_entry_form_control{flex:1 1 150px;min-width:0}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .completion_prompt_manager_popup_entry_form>.flex-container.gap10px :is(input.text_pole,select.text_pole:not(.select2-hidden-accessible),.select2-selection){height:auto;min-height:var(--cwn-ctl);padding-block:0;padding-inline-start:var(--cwn-sp-md);margin-block:var(--cwn-sp-xs)}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .completion_prompt_manager_popup_entry_form_footer .menu_button{box-shadow:none;border-radius:var(--cwn-r-sm);background:var(--cwn-bg);color:var(--cwn-ink)}
+html[data-cwn] #left-nav-panel.cwn-preset li:has(.prompt-manager-detach-action) [data-pm-name]{-webkit-touch-callout:none;user-select:none}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .completion_prompt_manager_popup_entry_form_footer #completion_prompt_manager_popup_entry_form_save:after{content:'保存';font:500 var(--cwn-fs-md)/1.4 var(--cwn-sans);margin-left:5px}
 html[data-cwn-mode=mobile] #completion_prompt_manager_popup.openDrawer{background:var(--cwn-card);color:var(--cwn-ink);border:0;box-shadow:0 4px 20px #0002;max-width:calc(100vw - 16px);z-index:75!important;--SmartThemeBodyColor:var(--cwn-ink);--SmartThemeBorderColor:var(--cwn-line);--SmartThemeBlurTintColor:var(--cwn-bg)}
 
@@ -288,7 +292,6 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6apps .r6label{display:flex;align-items:center;justify-content:space-between}
  .r6appicon{width:33px;height:33px;border-radius:9px;display:grid;place-items:center;background:var(--r6accent);color:white;font:600 var(--cwn-fs-lg) Georgia}
  .r6app .r6apptitle{display:flex;flex:1;flex-direction:column;align-items:start;text-align:start;gap:0;white-space:normal;overflow-wrap:anywhere}
- .r6app .r6more{border:none!important;background:transparent!important;width:26px}
  .r6status{display:block;padding:var(--cwn-sp-lg)}
  .r6type{padding:var(--cwn-sp-lg);border-top:1px solid var(--hair)}
  .r6type .r6flex small{flex:1}
@@ -682,3 +685,24 @@ html[data-cwn] #top-settings-holder .c113-stock-prefs :is(
  [name=MiscellaneousToggles] :is(#smooth_streaming_control,#smooth_streaming_no_think_control,#smooth_streaming_speed_control),
  [name=ChatMessageHandlingToggles] div:has(>#streaming_fps)
 ){display:none!important}
+
+html[data-cwn] .cwn-prompt-more{display:none}
+html[data-cwn-mode=mobile] #left-nav-panel.cwn-preset #completion_prompt_manager_list .cwn-prompt-more{
+ display:grid;place-items:center;flex:none;width:44px;height:44px;margin-right:5px;padding:0;border:0;border-radius:var(--cwn-r-sm);background:none;color:var(--cwn-muted);
+ & svg{width:19px;height:19px}
+ &:active{background:var(--cwn-hover)}
+}
+html[data-cwn] body>dialog.cwn-prompt-sheet[open]{
+ position:fixed;inset:auto 0 0;margin:0 auto;box-sizing:border-box;width:min(100%,480px);max-width:100%;max-height:85dvh;overflow:auto;
+ padding:24px 16px max(16px,env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;
+ background:var(--cwn-card);color:var(--cwn-ink);font:400 var(--cwn-fs-md)/1.5 var(--cwn-sans);text-align:center;text-shadow:none;
+ &::backdrop{background:rgb(20 18 15 / .32)}
+ & *{text-shadow:none}
+ & h2{margin:0;font:600 var(--cwn-fs-lg)/1.4 var(--cwn-sans);overflow-wrap:anywhere}
+ & p{margin:6px 0 20px;color:var(--cwn-muted)}
+ & button{display:block;width:100%;min-height:48px;border:0;border-radius:var(--cwn-r-md);background:var(--cwn-hover);color:inherit;font:500 var(--cwn-fs-lg)/1.4 var(--cwn-sans)}
+ & button:first-of-type{margin-bottom:10px;color:#ba4136;background:color-mix(in srgb,currentColor 9%,transparent)}
+ & button:active{opacity:.7}
+ & button:focus-visible{outline:2px solid var(--cwn-muted);outline-offset:2px}
+}
+html[data-cwn-theme=night] body>dialog.cwn-prompt-sheet[open] button:first-of-type{color:#ff9389}

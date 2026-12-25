@@ -56,8 +56,20 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  // These two surfaces are desktop-only. A hidden direct body child still
  // invalidates the host's relational rules when removed on a long mobile chat.
  const desktopChrome=[backdrop,sidebar];
+ function syncPromptActions(){
+   if(shell.dataset.cwnMode!=='mobile')return;
+   for(const action of target.querySelectorAll('.prompt-manager-detach-action')){
+     if(action.previousElementSibling?.classList.contains('cwn-prompt-more'))continue;
+     const trigger=make('button','cwn-prompt-more');
+     trigger.type='button';trigger.innerHTML=icons.more;
+     trigger.setAttribute('aria-label',action.closest('li').querySelector('[data-pm-name]').dataset.pmName+' 更多操作');
+     trigger.setAttribute('aria-haspopup','dialog');
+     action.before(trigger);
+   }
+ }
  const syncDesktopChrome=()=>{
    const desktop=shell.dataset.cwnMode==='desktop';
+   syncPromptActions();
    for(const node of desktopChrome)if(node.isConnected!==desktop){if(desktop)doc.body.append(node);else node.remove()}
  };
  const chromeMode=new win.MutationObserver(syncDesktopChrome);
@@ -67,19 +79,15 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const invoke=(icon,label,selector,warn=false)=>({icon,label,warn,disabled:!query(selector),run:()=>query(selector).click()});
  // 酒馆只在聊天补全接口下显示提示词列表，其他接口时列表留空或被隐藏。
  const mainApi=doc.getElementById('main_api'),noPrompts=()=>mainApi.value!=='openai';
- const manage=()=>[
+ const call=button('cwn-presets-more','',()=>menu.open(call,'预设操作',()=>[
+   ...(shell.dataset.cwnMode==='mobile'?[invoke('check','保存当前预设','#update_oai_preset')]:[]),
+   ...(query('.tt-request-preview-button')?[invoke('paper','预览请求','.tt-request-preview-button')]:[]),
    invoke('edit','重命名当前预设','[data-preset-manager-rename="openai"]'),
    invoke('clone','另存为','#new_oai_preset'),
    invoke('download','导入预设','#import_oai_preset'),
    invoke('paper','导出预设','#export_oai_preset'),
    invoke('plug','绑定到连接','#bind_preset_to_connection'),null,
    {...invoke('erase','删除预设','#delete_oai_preset',true),disabled:select.options.length<2}
- ];
- const call=button('cwn-presets-more','',()=>menu.open(call,'预设操作',()=>[
-  {icon:'list',label:'切换预设',menu:options},
-  ...(query('.tt-request-preview-button')?[invoke('paper','预览请求','.tt-request-preview-button')]:[]),
-  invoke('check','保存当前预设','#update_oai_preset'),
-  {icon:'gear',label:'管理预设',menu:manage}
  ]));
  call.setAttribute('aria-label','预设操作');call.innerHTML=icons.more;
  function options(){return Array.from(select.options,o=>({label:o.textContent.trim(),checked:o.selected,run:()=>{
@@ -108,9 +116,10 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const clear=button('cwn-filter-reset','清除筛选',()=>{mode=0;search.value='';filter();search.focus({preventScroll:true})});
  const add=button('','',()=>query('.completion_prompt_manager_footer .fa-plus-square')?.click());add.innerHTML=icons.plus;add.setAttribute('aria-label','新建提示词');
  const more=button('','',()=>menu.open(more,'提示词操作',()=>[
-   {icon:'list',label:'整理与插入已有提示词',run:()=>panel.toggleAttribute('data-cwn-arrange')},
+   {icon:'list',label:panel.hasAttribute('data-cwn-arrange')?'收起排序和插入工具':'排序和插入已有提示词',run:()=>panel.toggleAttribute('data-cwn-arrange')},
    invoke('download','导入列表','#prompt-manager-import'),invoke('paper','导出列表','#prompt-manager-export'),
-   invoke('reset','重置列表','#prompt-manager-reset-character',true)
+   invoke('reset','重置列表','#prompt-manager-reset-character',true),
+   ...removeItems(currentPrompt(),'移除当前提示词')
  ]));more.innerHTML=icons.more;more.setAttribute('aria-label','提示词操作');
  const label=make('span','cwn-preset-amount');promptTab.append(label);
  const read=()=>{const value='  '+target.querySelectorAll('li[data-pm-identifier] .fa-toggle-on').length+' / '+target.querySelectorAll('li[data-pm-identifier]').length;if(label.textContent!==value)label.textContent=value};
@@ -118,13 +127,90 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const live=()=>panel.toggleAttribute('data-cwn-compact-list',!!target.querySelector('.completion_prompt_manager_footer .fa-plus-square'));
  const syncSupport=()=>{const none=noPrompts();empty.hidden=!none;bar.hidden=label.hidden=none;reflect();};
  live();read();syncSupport();mainApi.addEventListener('change',syncSupport,{signal:active});
+ const savePrompt=editor.querySelector('#completion_prompt_manager_popup_entry_form_save');
+ function currentPrompt(){
+   const id=savePrompt.dataset.pmPrompt;
+   if(!id)return;
+   return target.querySelector('li[data-pm-identifier="'+win.CSS.escape(id)+'"]');
+ }
+ // 酒馆移除任意一条都会关闭编辑窗，先保护尚未保存的内容。
+ let edited=false;
+ editor.addEventListener('input',()=>{edited=true},{signal:active});
+ function removeItems(row,label){
+   const action=row?.querySelector('.prompt-manager-detach-action');
+   if(!action)return [];
+   const title=row.querySelector('[data-pm-name]').dataset.pmName;
+   return [null,{heading:title},{label,warn:true,run:()=>{
+     if(shell.dataset.cwnMode==='mobile')showSheet(row);
+     else detach(action,title);
+   }}];
+ }
+ function detach(action,title){
+   if(edited&&editor.classList.contains('openDrawer')&&!win.confirm('移除会关闭编辑窗，未保存的修改会丢失。继续移除「'+title+'」？'))return;
+   if(action.isConnected)action.click();
+ }
+ const sheet=make('dialog','cwn-prompt-sheet');
+ const sheetTitle=make('h2','','');
+ sheetTitle.id='cwn-prompt-title';sheet.setAttribute('aria-labelledby',sheetTitle.id);
+ const cancel=button('','取消',()=>sheet.close());
+ cancel.autofocus=true;
+ const confirm=button('','从预设移除',()=>sheet.close('remove'));
+ sheet.append(sheetTitle,make('p','','移除后仍可重新插入这条提示词。'),confirm,cancel);
+ // 宿主把抽屉外的按下事件当作关闭设置。
+ for(const event of ['mousedown','touchstart'])sheet.addEventListener(event,e=>e.stopPropagation(),{passive:true});
+ sheet.addEventListener('click',e=>{
+   e.stopPropagation();
+   if(e.target!==sheet)return;
+   const rect=sheet.getBoundingClientRect();
+   if(e.clientY<rect.top||e.clientX<rect.left||e.clientX>rect.right)sheet.close();
+ });
+ function showSheet(row){
+   const action=row.querySelector('.prompt-manager-detach-action');
+   if(!action||sheet.open)return;
+   const title=row.querySelector('[data-pm-name]').dataset.pmName;
+   sheetTitle.textContent=title;
+   sheet.returnValue='';
+   sheet.onclose=()=>{
+     sheet.remove();
+     if(!active.aborted&&sheet.returnValue==='remove')detach(action,title);
+   };
+   doc.body.append(sheet);sheet.showModal();
+ }
+ function promptRow(e){
+   if(!e.target.closest('.prompt_manager_prompt_controls,.drag-handle'))return e.target.closest('li[data-pm-identifier]:has(.prompt-manager-detach-action)');
+ }
+ function showRemove(row){
+   if(!row.isConnected)return;
+   if(shell.dataset.cwnMode==='mobile')return showSheet(row);
+   if(row.getAttribute('aria-expanded')!=='true')menu.open(row,'提示词操作',()=>removeItems(row,'从预设移除'));
+ }
+ let timer,held,startX,startY;
+ const cancelHold=()=>{win.clearTimeout(timer);timer=0};
+ target.addEventListener('pointerdown',e=>{
+   cancelHold();held=null;
+   if(e.pointerType!=='touch'||!e.isPrimary)return;
+   const row=promptRow(e);if(!row)return;
+   startX=e.clientX;startY=e.clientY;
+   timer=win.setTimeout(()=>{held=row;showRemove(row)},500);
+ },{signal:active});
+ target.addEventListener('pointermove',e=>{
+   if(timer&&Math.hypot(e.clientX-startX,e.clientY-startY)>9)cancelHold();
+ },{signal:active});
+ for(const event of ['pointerup','pointercancel','pointerleave'])target.addEventListener(event,cancelHold,{signal:active});
+ target.addEventListener('contextmenu',e=>{
+   const row=promptRow(e);if(!row)return;
+   e.preventDefault();cancelHold();held=row;showRemove(row);
+ },{signal:active});
  target.addEventListener('click',e=>{
-   const name=e.target.closest('.prompt-manager-inspect-action');if(!name||panel.hasAttribute('data-cwn-arrange')||e.altKey)return;
+   const trigger=e.target.closest('.cwn-prompt-more');
+   if(trigger){e.stopPropagation();showRemove(trigger.closest('li[data-pm-identifier]'));return}
+   const name=e.target.closest('.prompt-manager-inspect-action');if(!name||e.altKey)return;
    const edit=name.closest('[data-pm-identifier]').querySelector(EDIT);
    if(!edit)return;
    e.stopPropagation();e.preventDefault();edit.click();
  },{signal:active,capture:true});
  panel.addEventListener('click',e=>{
+   if(held?.contains(e.target)&&e.detail){held=null;e.preventDefault();e.stopPropagation();return}
    if(!e.target.closest(EDIT+',.prompt-manager-inspect-action'))return;
    panel.querySelector('[data-cwn-active-prompt]')?.removeAttribute('data-cwn-active-prompt');
    e.target.closest('[data-pm-identifier]').setAttribute('data-cwn-active-prompt','')
@@ -198,8 +284,11 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const changeList=new win.MutationObserver(records=>{
    const next=panel.querySelector(':scope > ap-panel');
    if(next!==advanced){advanced=next;bindPath()}
+   if(records.some(r=>r.type==='childList'&&target.contains(r.target)))syncPromptActions();
+   if(records.some(r=>r.target===savePrompt))edited=false;
    if(records.some(r=>target.contains(r.target))){live();read();syncSupport();filter();}if(records.some(r=>r.target.closest('#openai_api-presets')))reflect();if(panel.dataset.cwnPreset==='prompts')openNativeEditor();
  });
+ changeList.observe(savePrompt,{attributes:true,attributeFilter:['data-pm-prompt']});
  changeList.observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  doc.addEventListener('keydown',e=>{
    if(composing||e.isComposing||e.keyCode===229||e.key!=='Escape'||e.defaultPrevented||panel.classList.contains('ap-panel-covering')||doc.querySelector('dialog[open]'))return;
@@ -208,10 +297,11 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    e.preventDefault();
  },{signal:active});
  change(noPrompts()?'parameters':'prompts');
- return ()=>{chromeMode.disconnect();changeList.disconnect();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
+ return ()=>{chromeMode.disconnect();changeList.disconnect();cancelHold();sheet.remove();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
    for(const node of blocked)node.inert=false;
    if(blocked.length){panel.removeAttribute('aria-modal');panel.removeAttribute('role');panel.removeAttribute('aria-label');}
    if(blocked.length)restoreFocus.focus({preventScroll:true});panel.classList.remove('cwn-preset');delete panel.dataset.cwnPreset;
+   for(const n of target.querySelectorAll('.cwn-prompt-more'))n.remove();
    clearPath();panel.removeAttribute('data-cwn-compact-list');panel.removeAttribute('data-cwn-arrange');panel.querySelector('[data-cwn-active-prompt]')?.removeAttribute('data-cwn-active-prompt');
    for(const n of target.querySelectorAll('[data-cwn-preset-filtered]'))n.removeAttribute('data-cwn-preset-filtered');
  };
