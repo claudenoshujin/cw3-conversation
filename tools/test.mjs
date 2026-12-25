@@ -1828,6 +1828,25 @@ test('Clawd cancels a pending idle clip when an interaction takes over', async (
   await loading;
 });
 
+test('Clawd keeps its planned idle time when scrolling reschedules it', () => {
+  const waits = [], realNow = Date.now;
+  let now = 1000;
+  Date.now = () => now;
+  try {
+    const idle = createAmbient({
+      win: { setTimeout(fn, ms) { waits.push(ms); }, clearTimeout() {} },
+      riders: () => false, allowed: () => true, load: async () => true, play() {},
+    });
+    idle.schedule();
+    now += 3000;
+    idle.schedule();
+    now += 60000;
+    idle.schedule();
+  } finally { Date.now = realNow; }
+  assert.equal(waits[1], waits[0] - 3000);
+  assert.ok(waits[2] > 0 && waits[2] < waits[0]);
+});
+
 test('clawd costumes: each companion gets its own art per costume', () => {
   for (const id of ['cowboy', 'wizard', 'shades']) {
     const looks = [null, halloweenPileCells, christmasPileCells].map(costume => pileArt(id, { eyes: 'open', pose: 'stand' }, costume));
