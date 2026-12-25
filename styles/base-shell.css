@@ -523,7 +523,8 @@ html[data-cwn] #chat>.mes[data-cwn-actions] .cwn-row-count{font:400 var(--cwn-fs
 /* Keep the closed native action bar clipped without making each message its own scroll container. */
 /* Stock action rows clip their children. Only an actually opened menu may escape that bar. */
 html[data-cwn] #chat>.mes[data-cwn-actions] .mes_buttons:has(>.extraMesButtons.visible){overflow:visible;z-index:8;}
-.cwn-pile{position:absolute;left:0;right:0;height:0;z-index:5;pointer-events:none;}
+/* 不设层级，好让每只小的分别排在大只的前面或后面 */
+.cwn-pile{position:absolute;left:0;right:0;height:0;pointer-events:none;}
 .cwn-pile-piece{position:absolute;left:0;bottom:0;width:44px;height:36px;translate:var(--cwn-pile-x,0px) var(--cwn-pile-y,0px);pointer-events:none;}
 .cwn-pile-piece img,.cwn-pile-piece button{position:absolute;inset:0;display:block;width:44px;height:36px;padding:0;margin:0;border:0;box-shadow:none;background:none;}
 .cwn-pile-piece img{image-rendering:pixelated;pointer-events:none;}

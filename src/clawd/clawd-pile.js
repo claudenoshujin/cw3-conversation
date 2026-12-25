@@ -1,7 +1,12 @@
-import {ids,home,clamp,loadPile,savePile,depth,unseat,dropPile} from './pile-layout.js';
+import {ids,home,clamp,loadPile,savePile,depth,above,perch,align,unseat,dropPile} from './pile-layout.js';
 import {pileArt} from './pile-sprites.js';
 import {createPileIdle} from './pile-idle.js';
 import {flightPath,trackPoint,throwSpeed,throwDrift} from './clawd-kinetics.js';
+
+// 亲手叠好的至少保持这么久，才会自己跳下来。
+const STACK_REST=120000;
+// 飞落和跳跃途中叠加的层级，免得从同伴背后穿过去。
+const AIRBORNE=5;
 
 /** Local companion stack. Only an enabled stack observes its own width/QR edge. */
 export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,night=false,suspended=false,onSupportLost}){
@@ -11,7 +16,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  const cache=new Map(), key='cw3:clawd-pile-positions',base='claude-web-clawd-pile-v3', media=win.matchMedia('(prefers-reduced-motion: reduce)');
  const readState=()=>{try{return JSON.parse(win.localStorage.getItem(key)??win.localStorage.getItem(base)??'null');}catch{return null;}};
  let size=0,state=null,customized=false,drag=null,qr=null,qrRects=[],bigRect=null,largeX=0,largeY=0,seat=null,largeStart=null;
- const temporary=new Map(),poses=new Map(),effects=new Map();let costume=null,wearing=null;
+ const temporary=new Map(),poses=new Map(),effects=new Map();let costume=null,wearing=null,stacked=-Infinity;
  const on=(node,events,handler,options={})=>events.forEach(t=>node?.addEventListener(t,handler,{...options,signal}));
  const reduced=()=>suspended||!motion||media.matches||doc.hidden;
  const set=(el,key,value)=>{if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value);};
@@ -33,11 +38,8 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    if(seen.has(id))return false;seen.add(id);
    return state[id].on.some(s=>s==='big'||rides(s,new Set(seen)));
  }
- function descends(id,ancestor,seen=new Set()){
-   if(id===ancestor)return true;
-   if(seen.has(id)||id==='big')return false;seen.add(id);
-   return state[id].on.some(x=>descends(x,ancestor,new Set(seen)));
- }
+ /** 大只站定时，和它对正的小只该在的 x；在空中时为 null。 */
+ const bigX=()=>bigRect&&!largeStart?bigRect.l+largeX+3:null;
  const ride={
    riders:()=>state?ids.filter(id=>rides(id)).length:0,
    capture(body,board,pos){
@@ -64,7 +66,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      if(!largeStart||!state||!bigRect)return;
      return ids.filter(id=>drag?.id!==id&&!rides(id)).map(id=>({
        id,x:state[id].x-bigRect.l-3,y:-(depth(state,id)+14),
-     })).filter(t=>Math.abs(t.x-x)<=16&&t.y>y+5)
+     })).filter(t=>Math.abs(t.x-x)<=28&&t.y>y+5)
        .sort((a,b)=>a.y-b.y||Math.abs(a.x-x)-Math.abs(b.x-x))[0];
    },
    contact(x,previousY,y){
@@ -88,7 +90,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    dismount(){
      if(!state)return;
      if(seat){seat=null;onSupportLost?.();}
-     fall(()=>{for(const id of ids)if(state[id].on.includes('big'))dropPile(state,id,state[id].x,0,size);});
+     fall(()=>{for(const id of ids)if(state[id].on.includes('big'))dropPile(state,id,state[id].x,0,size,{big:bigX()});});
    },
  };
  function place(id){
@@ -107,7 +109,8 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    if(suspended||!state)return;
    const node=cache.get(id),{held,x,y}=place(id);
    set(node.shell,'--cwn-pile-x',x+'px');set(node.shell,'--cwn-pile-y',(-y)+'px');
-   set(node.shell,'z-index',String(held?8:Math.round(y/14)+1));
+   // 大只平时在第 4 层，拎起或飞行时在第 10 层：驮着它的画在它后面，骑着它的画在它前面。
+   set(node.shell,'z-index',String(held?9:rides(id)?Math.round(depth(state,id)/14)+(largeStart?9:3):Math.round(y/14)+1));
    if(node.shell.hasAttribute('data-held')!==held)node.shell.toggleAttribute('data-held',held);
    node.shell.toggleAttribute('data-riding',rides(id));
    node.shell.toggleAttribute('data-ground',!held&&!y);
@@ -148,12 +151,14 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    if(suspended||signal.aborted||!root.isConnected)return;
    const area=root.getBoundingClientRect(),w=Math.round(area.width);
    if(!w)return;
-   if(w!==size){const saved=state&&size&&customized?savePile(state,size):state?null:readState();if(!state)customized=Boolean(saved);size=w;state=saved?loadPile(saved,w):home(w);}
+   const resized=w!==size;
+   if(resized){const saved=state&&size&&customized?savePile(state,size):state?null:readState();if(!state)customized=Boolean(saved);size=w;state=saved?loadPile(saved,w):home(w);}
    measureFloor(area);
    if(floor&&!drag)for(const id of ids)if(!rides(id))state[id].x=besideFloor(state[id].x);
    qrRects=[...form.querySelectorAll('#qr--bar .qr--button,#qr--popoutTrigger,#quick-reply-rocket-button')]
      .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({left:r.left-area.left,top:r.top-area.top,right:r.right-area.left,bottom:r.bottom-area.top}));
    bigRect=large?.isConnected?(()=>{const b=large.getBoundingClientRect();return {l:b.left-area.left-largeX,r:b.right-area.left-largeX};})():null;
+   if(resized)align(state,size,bigX());
    all();
  }
  function queueGeometry(){if(!suspended)lane.request('pile-geometry',geometry);}
@@ -181,7 +186,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      const bounds={minX:clamp(0,size)-b.x,maxX:clamp(size,size)-b.x,minY:-Infinity,ground:[[0,0]]};
      const path=flightPath({x:dx,y:-drop},thrown?.id===id?thrown.speed:{x:0,y:0},bounds,0);
      dangle(id,path.duration);
-     animate(id,Array.from({length:13},(_,i)=>{const p=path.at(path.duration*i/12);return {translate:p.x+'px '+p.y+'px'};}),{duration:path.duration});
+     animate(id,Array.from({length:13},(_,i)=>{const p=path.at(path.duration*i/12);return {translate:p.x+'px '+p.y+'px',zIndex:AIRBORNE};}),{duration:path.duration});
    }
  }
  function spark(id){
@@ -208,7 +213,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    if(air)hold(id);
  }
  function hold(id){
-   fall(()=>{drag.live=true;if(seat&&descends(seat,id)){seat=null;onSupportLost?.();}unseat(state,id);});
+   fall(()=>{drag.live=true;if(seat&&above(state,seat,id)){seat=null;onSupportLost?.();}unseat(state,id,size,bigX());});
  }
  function move(e,id){
    if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
@@ -226,10 +231,11 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      drag=null;
      if(!hand.live)return;
      if(aborted){state=hand.snapshot;return;}
-     const x=clamp(hand.x+throwDrift(speed.x),size),pileRect=root.getBoundingClientRect(),big=large?.getBoundingClientRect();
-     const spot=big&&Math.abs(x-(big.left-pileRect.left))<25&&hand.y>18&&(!seat||!descends(seat,id));
-     if(spot){unseat(state,id);state[id].x=x;state[id].on=['big'];}
-     else dropPile(state,id,besideFloor(x),hand.y,size);
+     const big=bigX();
+     // 松手时下面有同伴，手又不快，就直接落上去，不再顺着惯性飘走。
+     const caught=hand.y>=8&&Math.abs(speed.x)<.6&&perch(state,id,hand.x,{big}).on.length;
+     dropPile(state,id,caught?hand.x:besideFloor(clamp(hand.x+throwDrift(speed.x),size)),hand.y,size,{big});
+     if(state[id].on.length)stacked=win.performance.now();
      customized=true;save();
    },{id,speed});
    refreshIdle();if(!hand.live&&!aborted)tap(id);
@@ -278,6 +284,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    }
    return null;
  }
+ const carries=id=>ids.some(x=>state[x].on.includes(id))||seat===id;
  const wild=createPileIdle({ids,clock:{now:()=>win.performance.now(),after:(f,ms)=>win.setTimeout(f,ms),cancel:t=>win.clearTimeout(t)},
    ready:()=>Boolean(state&&size),
    puff(id){
@@ -286,22 +293,32 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      piece.setAttribute('data-puff','');
    },
    visual(id,pose){poses.set(id,{...pose});paint(id);},
-   carrier:id=>ids.some(x=>state[x].on.includes(id))||seat===id,
+   carrier:carries,
    descend(id){
      if(!state[id].on.length)return 'ground';
      if(largeStart&&rides(id))return 'defer';
+     if(win.performance.now()-stacked<STACK_REST||Math.random()<.25)return 'stay';
      const old=state[id].x,y=depth(state,id);
      const direction=Math.random()<.5?-1:1;let target=null;
      for(let d=34;d<size&&target===null;d+=2)for(const dir of [direction,-direction]){
        const x=clamp(old+d*dir,size);if(!occupied(id,x)){target=x;break;}
      }
      if(target===null)return 'none';
-     dropPile(state,id,target,0,size);
-     animate(id,[{translate:(old-target)+'px '+(-y)+'px'},{offset:.35,translate:Math.round((old-target)*.55)+'px '+(-y-14)+'px'},{translate:'0 0'}],{duration:520});
+     dropPile(state,id,target,0,size,{big:bigX()});
+     animate(id,[{translate:(old-target)+'px '+(-y)+'px',zIndex:AIRBORNE},{offset:.35,translate:Math.round((old-target)*.55)+'px '+(-y-14)+'px'},{translate:'0 0',zIndex:AIRBORNE}],{duration:520});
      return 'hop';
    },
-   choose,
+   climb(id){
+     const x=state[id].x,near=ids.filter(o=>o!==id&&!rides(o)&&!(seat&&above(state,seat,o))&&poses.get(o).mode==='sleep'&&Math.abs(state[o].x-x)<=64)
+       .sort((a,b)=>Math.abs(state[a].x-x)-Math.abs(state[b].x-x))[0];
+     if(!near||carries(id)||Math.random()<.5)return;
+     dropPile(state,id,state[near].x,Infinity,size,{big:bigX()});
+     const dx=x-state[id].x,y=depth(state,id);
+     animate(id,[{translate:dx+'px '+y+'px',zIndex:AIRBORNE},{offset:.65,translate:Math.round(dx*.35)+'px -14px'},{translate:'0 0',zIndex:AIRBORNE}],{duration:520});
+   },
+   choose:(id,propose)=>carries(id)?null:choose(id,propose),
    step(id,target){
+     if(carries(id))return {kind:'blocked'};
      const at=state[id].x;if((target.to-at)*target.direction<=0)return {kind:'arrived'};
      const next=at+target.direction*2, hit=occupied(id,next,at);
      if(next!==clamp(next,size)||hit){const back=at-target.direction*2;if(back===clamp(back,size)&&!occupied(id,back))state[id].x=back;return {kind:'blocked',hit:ids.includes(hit)?hit:null};}

@@ -17,6 +17,7 @@ import * as routes from '../src/drawers/routes.js';
 import { bindRhythm } from '../src/clawd/clawd-rhythm.js';
 import { createAmbient } from '../src/clawd/clawd-ambient.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
+import { align, dropPile, unseat } from '../src/clawd/pile-layout.js';
 import { pileArt } from '../src/clawd/pile-sprites.js';
 import { halloweenPileCells } from '../src/clawd/pile-costume-art.js';
 import { christmasPileCells } from '../src/themes/noel/noel-pile-art.js';
@@ -1887,7 +1888,8 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
   // 默认布局里 wizard 坐在另外两只身上，两只都被拿走才会掉下来。
   send('cowboy', 'pointerdown', 500, 0);
   send('cowboy', 'pointermove', 300, -100);
-  assert.equal(falls.length, 0, 'still supported by the other piece');
+  assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate, f.frames.at(-1).translate]), [['wizard', '-16px 0px', '0px 0px']], 'the rider slides over the piece still under it');
+  falls.length = 0;
   send('cowboy', 'pointerup', 300, -100);
   assert.deepEqual(falls.map(f => [f.id, f.frames[0].translate, f.frames.at(-1).translate]), [['cowboy', '0px -100px', '0px 0px']]);
   assert.ok(falls[0].options.duration >= 135 && falls[0].options.duration <= 580);
@@ -1925,6 +1927,31 @@ test('clawd-pile: a released piece and the piece it was holding fall instead of 
   still.send('cowboy', 'pointerup', 300, -100);
   assert.equal(still.falls.length, 0, 'motion off places it directly');
   still.pile.dispose();
+});
+
+test('clawd-pile: a piece released near another snaps right above it', () => {
+  const spread = () => ({ cowboy: { x: 100, on: [] }, shades: { x: 300, on: [] }, wizard: { x: 500, on: [] } });
+  for (const [x, expected] of [[100, 100], [132, 100], [68, 100], [134, 134]]) {
+    const state = spread();
+    dropPile(state, 'wizard', x, 40, 600);
+    assert.deepEqual(state.wizard, { x: expected, on: expected === 100 ? ['cowboy'] : [] }, `released at ${x}`);
+  }
+  const pair = { ...spread(), shades: { x: 134, on: [] } };
+  dropPile(pair, 'wizard', 110, 40, 600);
+  assert.deepEqual(pair.wizard, { x: 118, on: ['cowboy', 'shades'] }, 'two neighbours share the rider');
+
+  const tower = spread();
+  dropPile(tower, 'wizard', 110, 40, 600);
+  dropPile(tower, 'shades', 90, 60, 600);
+  assert.deepEqual([tower.shades.x, tower.shades.on], [100, ['wizard']], 'the highest piece catches it');
+  unseat(tower, 'wizard', 600);
+  assert.deepEqual([tower.shades.x, tower.shades.on], [100, ['cowboy']], 'pulling the middle out lowers the top one');
+
+  const onBig = spread();
+  dropPile(onBig, 'wizard', 230, 40, 600, { big: 200 });
+  assert.deepEqual(onBig.wizard, { x: 200, on: ['big'] });
+  align(onBig, 600, 20);
+  assert.equal(onBig.wizard.x, 20, 'a rider follows the big one after a reload');
 });
 
 test('suggest-list: filters by label or value, and hands the native list attribute back on leave', () => {
