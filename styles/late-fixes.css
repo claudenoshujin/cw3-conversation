@@ -289,7 +289,8 @@ html[data-cwn][data-cwn-mode=mobile] #AdvancedFormatting[data-cwn-original] #tt-
 /* 柏宝箱的“查找替换”：去掉灰底和内层框，标题、输入框、开关和按钮与条目列表同一套尺寸。 */
 html[data-cwn] #top-settings-holder #WorldInfo .bai-bai-wi-search-replace-panel{
  margin:0 0 var(--cwn-sp-md)!important;padding:var(--cwn-sp-xs) var(--cwn-sp-lg)!important;background:none!important;
- & .bai-bai-wi-search-replace-header{margin:0;padding:0;min-height:var(--cwn-ctl);background:none;font-size:var(--cwn-fs-sm)}
+ /* 柏宝箱给标题加了带 !important 的 15px 上边距。 */
+ & .bai-bai-wi-search-replace-header{margin:0!important;padding:0;min-height:var(--cwn-ctl);background:none;font-size:var(--cwn-fs-sm)}
  & .bai-bai-wi-search-replace-body{padding:var(--cwn-sp-xs) 0 var(--cwn-sp-md);border:0;background:none}
  & .bai-bai-wi-search-replace-form>label{flex-direction:row-reverse;font-size:var(--cwn-fs-sm)}
  & .menu_button{min-height:var(--cwn-ctl);margin:0;padding:0 var(--cwn-sp-md);background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line)!important;font-size:var(--cwn-fs-sm)}
