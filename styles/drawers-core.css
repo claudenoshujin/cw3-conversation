@@ -534,8 +534,8 @@ html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-
 html[data-cwn] .cwn-preset-sidebar :is(.cwn-icon,.cwn-svg,.cwn-svg svg){width:18px;height:18px}
 html[data-cwn] .cwn-symbol :is(.cwn-icon,.cwn-svg){width:17px;height:17px;color:var(--cwn-ink)}
 .c87-opt img:not(.cwn-icon){width:26px;height:26px;border-radius:50%;object-fit:cover}
-.c87-account .c87-opt:hover,.c87-tools .c87-button:hover{background:var(--cwn-hover)}
-.c87-opt:last-child:not(:only-child),.c87-subhead{border-top:1px solid var(--cwn-line);margin-top:var(--cwn-sp-xs)}
+.c87-account .c87-opt:is(:hover,[aria-expanded=true]),.c87-tools .c87-button:hover{background:var(--cwn-hover)}
+.c87-account:not(.c87-side) .c87-opt:last-child:not(:only-child),.c87-subhead{border-top:1px solid var(--cwn-line);margin-top:var(--cwn-sp-xs)}
 .c87-tools{display:flex;flex-wrap:wrap;gap:var(--cwn-sp-sm);align-items:center;margin:var(--cwn-sp-xs) auto var(--cwn-sp-md)}
 .c87-tools .c87-button{background:var(--cwn-hover);box-shadow:0 0 0 1px var(--cwn-line)}
 .c87-settings{margin:var(--cwn-sp-sm) auto;max-width:680px}

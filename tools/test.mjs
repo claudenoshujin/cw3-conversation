@@ -19,6 +19,7 @@ import { halloweenPileCells } from '../src/clawd/pile-costume-art.js';
 import { christmasPileCells } from '../src/themes/noel/noel-pile-art.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
 import { mountRecents } from '../src/shell/recents.js';
+import { attachCapabilities } from '../src/shell/account.js';
 import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../src/shell/suggest-list.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
@@ -1295,6 +1296,61 @@ test('native-port: an updated extension runs its own update hook, and a broken h
     await run({ js: 'index.js', hooks: { update: 'missing' } });
   } finally { console.warn = warn; }
   assert.equal(warned, 2);
+});
+
+test('account menu: personas open beside the menu, and replace it only when there is no room', async () => {
+  for (const { width, beside } of [{ width: 1280, beside: true }, { width: 375, beside: false }]) {
+    const { doc, win, storage } = createFakeDom();
+    win.innerWidth = width; win.innerHeight = 800; win.addEventListener = () => {};
+    win.getComputedStyle = () => ({ getPropertyValue: () => '0' });
+    const rail = doc.createElement('aside'), persona = doc.createElement('button'), input = doc.createElement('textarea');
+    input.id = 'send_textarea';
+    rail.append(persona); doc.body.append(rail, input);
+    const create = doc.createElement;
+    doc.createElement = tag => {
+      const node = create(tag);
+      if (tag === 'div') node.getBoundingClientRect = () => ({ top: 0, left: 8, right: 256, bottom: 300, width: 248, height: 300 });
+      return node;
+    };
+    const picked = [], went = [], life = new AbortController();
+    const api = { user_avatar: 'b.png', getUserAvatars: async () => ['a.png', 'b.png'], getUserAvatar: x => x, setUserAvatar: x => picked.push(x) };
+    const account = attachCapabilities({
+      doc, win, root: doc.documentElement, rail, chat: null, persona, editRail() {}, prefs: createPrefs({ localStorage: storage }),
+      port: { info: () => ({ persona: '我' }), context: () => ({ powerUserSettings: { personas: { 'a.png': '甲', 'b.png': '乙' } } }), importHostModule: async () => api },
+      go: key => went.push(key), setRail() {}, appearance() {}, refreshClawd() {}, signal: life.signal,
+    });
+    const menu = () => rail.querySelector('.c87-account'), side = () => rail.querySelector('.c87-side');
+    const rows = box => box.querySelectorAll('.c87-opt'), names = box => rows(box).map(n => n.textContent);
+    const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+    const escape = () => doc.documentElement.dispatchEvent({ type: 'keydown', key: 'Escape' });
+
+    persona.click();
+    const switcher = rows(menu())[0];
+    switcher.click();
+    await settle();
+    if (beside) {
+      assert.equal(names(menu())[0], '切换用户角色', 'the menu stays visible');
+      assert.deepEqual(names(side()), ['甲', '乙']);
+      assert.equal(side().style.left, '260px');
+      assert.equal(switcher.getAttribute('aria-expanded'), 'true');
+      assert.ok(rows(side())[1]._focused, 'the current persona takes focus');
+      escape();
+      assert.ok(menu() && !side(), 'Escape closes one level at a time');
+      assert.equal(switcher.getAttribute('aria-expanded'), 'false');
+      switcher.click();
+      await settle();
+      rows(side())[0].dispatchEvent({ type: 'pointerdown' });
+      assert.ok(side(), 'pressing inside the side panel keeps it open');
+      rows(side())[0].click();
+    } else {
+      assert.equal(side(), null);
+      assert.deepEqual(names(menu()), ['‹  切换用户角色', '甲', '乙', '管理用户角色']);
+      rows(menu())[1].click();
+    }
+    assert.deepEqual(picked, ['a.png']);
+    assert.equal(menu(), null, 'choosing a persona closes everything');
+    account.dispose(); life.abort();
+  }
 });
 
 test('native-port: any recent chat can be renamed, exported or deleted without disturbing the open chat or other owners', async () => {
