@@ -4,6 +4,7 @@ import { mountRailSearch } from './rail-search.js';
 import { mountRailOrdering } from './rail-order.js';
 import { mountRecents } from './recents.js';
 import { createRailMotion } from './rail-motion.js';
+import { fold } from '../core/motion.js';
 
 const SVG_ICONS = {
   panel: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 5v14"/>',
@@ -113,7 +114,7 @@ export function mountRail({
   extraObs.observe(holder, { childList: true });
 
   const sub = button('更多', 'cwn-navitem cwn-more', () => {
-    extra.hidden = !extra.hidden;
+    fold(extra, extra.hidden);
     sub.setAttribute('aria-expanded', String(!extra.hidden));
   }, 'down');
   const orderBar = make('div', 'cwn-order-bar');

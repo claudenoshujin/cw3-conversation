@@ -67,7 +67,11 @@ html[data-cwn] #send_but,html[data-cwn] #mes_stop,html[data-cwn] #extensionsMenu
 html[data-cwn-theme=night] .cwn-icon{filter:grayscale(1) invert(1)}
 .cwn-history{text-align:left;color:var(--cwn-muted)!important;flex:none;height:var(--cwn-ctl);padding:0 var(--cwn-rail-pad);margin-top:var(--cwn-sp-xl)!important}
 .cwn-more{color:var(--cwn-muted)!important}
+html[data-cwn] .cwn-more .cwn-svg{transition:transform var(--cwn-dur) var(--cwn-ease)}
+.cwn-more[aria-expanded=true] .cwn-svg{transform:rotate(180deg)}
 .cwn-more-list{display:flex;flex-direction:column}
+.cwn-more-list[data-cwn-folding]{overflow:clip}
+.cwn-more-list[hidden][data-cwn-folding]{pointer-events:none}
 .cwn-footer{border-top:1px solid var(--cwn-line);height:var(--cwn-row);display:flex;align-items:center;gap:var(--cwn-sp-xs);margin-top:auto;}
 .cwn-persona{height:var(--cwn-ctl);padding:0 var(--cwn-rail-pad);font-size:var(--cwn-fs-md)}
 .cwn-veil{position:fixed;inset:0;background:#0003}
@@ -75,7 +79,7 @@ html[data-cwn-theme=night] .cwn-icon{filter:grayscale(1) invert(1)}
 .cwn-code-head .cwn-svg,.cwn-code-head .cwn-svg svg{width:15px;height:15px;}
 .cwn-code-head + pre{margin-top:0!important;}
 .cwn-rail[hidden][data-cwn-leaving]{display:flex!important;pointer-events:none}
-.cwn-rail[hidden]:not([data-cwn-leaving]),.cwn-search[hidden],.cwn-more-list[hidden],.cwn-veil[hidden],.cwn-bottom-jump[hidden]{display:none!important}
+.cwn-rail[hidden]:not([data-cwn-leaving]),.cwn-search[hidden],.cwn-more-list[hidden]:not([data-cwn-folding]),.cwn-veil[hidden],.cwn-bottom-jump[hidden]{display:none!important}
 html[data-cwn-mode=desktop][data-cwn-rail] :is(.cwn-header,#sheld){left:var(--cwn-rail-width)!important}
 html[data-cwn-mode=mobile]{--cwn-rail-width:min(320px,90vw)}
 /* On mobile retain a definite layout boundary while the composer grows. */
@@ -664,9 +668,9 @@ html[data-cwn] #chat .cwn-inline>button:disabled,html[data-cwn] .cwn-compact>but
  html[data-cwn]:not([data-cwn-motion=off]) .cwn-portrait-motion{transition:transform 240ms cubic-bezier(.22,.7,.24,1)}
  html[data-cwn]:not([data-cwn-motion=off]) .cwn-portrait-motion[data-looking-back]{transform:translateY(-5px) scale(.78);transition-duration:155ms}
 }
-/* 界面动效：菜单、小窗、展开的列表淡入（只动透明度，不影响按位置摆放的计算），退场由 core/motion.js 的 leave() 负责。 */
+/* 界面动效：菜单、小窗淡入（只动透明度，不影响按位置摆放的计算），退场由 core/motion.js 的 leave() 负责；原地展开和收起用 fold()。 */
 @keyframes cwn-appear{from{opacity:0}}
-html[data-cwn] :is(.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.c87-account,.cwn-reading-pane,.cwn-quotes-pane,.cwn-rail-search-pane,.cwn-nav>.cwn-more-list,.c114-world-edit,.c130-ext-subpage,.c99-advanced-pane){animation:cwn-appear var(--cwn-dur) var(--cwn-ease)}
+html[data-cwn] :is(.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.c87-account,.cwn-reading-pane,.cwn-quotes-pane,.cwn-rail-search-pane,.c114-world-edit,.c130-ext-subpage,.c99-advanced-pane){animation:cwn-appear var(--cwn-dur) var(--cwn-ease)}
 html[data-cwn] :is(#cwn-rail,.cwn-header,.cwn-compact,.cwn-people-pane,.cwn-recent-ops,.cwn-reading-pane,.cwn-quotes-pane,.cwn-floor-pane,.cwn-preset-sidebar) :is(button,.cwn-recent-wrap,.cwn-search),
 html[data-cwn] .cwn-r86-page .r6btn{transition:background-color var(--cwn-dur-fast) var(--cwn-ease),color var(--cwn-dur-fast) var(--cwn-ease),border-color var(--cwn-dur-fast) var(--cwn-ease)}
 html[data-cwn-mode=desktop] .cwn-header{transition:left var(--cwn-dur) var(--cwn-ease)}

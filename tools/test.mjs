@@ -24,7 +24,7 @@ import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../src/shell/suggest-list.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
 import { icons } from '../src/core/ui-icons.js';
-import { leave, slideMark } from '../src/core/motion.js';
+import { fold, leave, slideMark } from '../src/core/motion.js';
 
 // ---------------------------------------------------------------------------
 // Minimal zero-dependency DOM & Storage harness (real event/selector behavior)
@@ -1307,6 +1307,53 @@ test('motion: leave and slideMark respect the shared duration and never strand a
   assert.equal(tab.calls.length, 0, '首次显示和点当前项不播放');
   slideMark(make('200ms'), tab);
   assert.equal(tab.calls[0].pseudoElement, '::before');
+});
+
+test('motion: fold switches state at once, resumes from the current height and cleans up', async () => {
+  const make = (duration) => {
+    const styles = { rowGap: '2px', getPropertyValue: (k) => (k === '--cwn-dur' ? duration : 'ease') };
+    const attrs = new Set();
+    let live = null;
+    return {
+      calls: [], attrs, hidden: true, parentElement: {},
+      ownerDocument: { defaultView: { getComputedStyle: () => styles } },
+      get offsetHeight() { return live ? live.height : this.hidden ? 0 : 80; },
+      toggleAttribute: (name, on) => (on ? attrs.add(name) : attrs.delete(name)),
+      removeAttribute: (name) => attrs.delete(name),
+      getAnimations: () => (live ? [live] : []),
+      animate(frames) {
+        this.calls.push(frames);
+        const run = { height: parseFloat(frames[0].height) };
+        run.finished = new Promise((resolve, reject) => {
+          run.cancel = () => { live = null; reject(new Error('cancelled')); };
+          run.finish = () => { live = null; resolve(); };
+        });
+        live = run;
+        return run;
+      },
+    };
+  };
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+  const list = make('200ms');
+  fold(list, true);
+  assert.equal(list.hidden, false);
+  assert.deepEqual(list.calls[0].map((f) => [f.height, f.marginTop, f.opacity]), [['0px', '-2px', 0], ['80px', '0px', 1]]);
+
+  list.getAnimations()[0].height = 20;
+  fold(list, false);
+  await settle();
+  assert.equal(list.hidden, true, '状态立即切换，不等动画');
+  assert.deepEqual(list.calls[1].map((f) => f.height), ['20px', '0px'], '中途反向从当前高度接着走');
+  assert.ok(list.attrs.has('data-cwn-folding'), '被打断的那段动画不能提前收尾');
+  list.getAnimations()[0].finish();
+  await settle();
+  assert.equal(list.attrs.size, 0, '收完后真正隐藏');
+
+  const reduced = make('0ms');
+  fold(reduced, true);
+  assert.equal(reduced.hidden, false);
+  assert.equal(reduced.calls.length + reduced.attrs.size, 0, '减弱动态效果时直接到位');
 });
 
 test('recents: favorites follow chat rename and delete even before the rail is opened', async () => {
