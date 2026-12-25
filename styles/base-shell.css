@@ -68,7 +68,7 @@ html[data-cwn-theme=night] .cwn-icon{filter:grayscale(1) invert(1)}
 .cwn-history{text-align:left;color:var(--cwn-muted)!important;flex:none;height:var(--cwn-ctl);padding:0 var(--cwn-rail-pad);margin-top:var(--cwn-sp-xl)!important}
 .cwn-more{color:var(--cwn-muted)!important}
 .cwn-more-list{display:flex;flex-direction:column}
-.cwn-footer{border-top:1px solid var(--cwn-line);height:var(--cwn-row);display:flex;align-items:center;justify-content:space-between;margin-top:auto;}
+.cwn-footer{border-top:1px solid var(--cwn-line);height:var(--cwn-row);display:flex;align-items:center;gap:var(--cwn-sp-xs);margin-top:auto;}
 .cwn-persona{height:var(--cwn-ctl);padding:0 var(--cwn-rail-pad);font-size:var(--cwn-fs-md)}
 .cwn-veil{position:fixed;inset:0;background:#0003}
 .cwn-code-head{display:flex;align-items:center;justify-content:space-between;}
@@ -316,9 +316,9 @@ html[data-cwn-mode=desktop] #form_sheld #send_textarea{min-height:var(--cwn-ctl)
 html[data-cwn-mode=desktop] #form_sheld #qr--bar{padding-inline:76px 84px;}
 html[data-cwn-mode=desktop] #chat>.mes>.mes_block{padding-inline:0!important;margin-inline:0!important;}
 html[data-cwn-mode=desktop] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{color:#87867f;}
-.cwn-recent-wrap{display:flex;align-items:center;min-width:0;}
+.cwn-recent-wrap{display:flex;align-items:center;gap:var(--cwn-sp-xs);min-width:0;}
 .cwn-recent-wrap .cwn-recent-row{flex:1;min-width:0;}
-.cwn-recent-wrap .cwn-recent-more{flex:0 0 var(--cwn-ctl-sm);justify-content:center;font-size:var(--cwn-fs-lg);}
+.cwn-recent-wrap .cwn-recent-more{flex:0 0 var(--cwn-ctl);align-self:stretch;justify-content:center;font-size:var(--cwn-fs-lg);}
 .cwn-recent-filter{font:400 var(--cwn-fs-xs)/1.3 var(--cwn-sans);color:var(--cwn-muted)!important;}
 .cwn-recent-ops{position:fixed;z-index:60;display:flex;border:1px solid var(--cwn-line);background:var(--cwn-card);color:var(--cwn-ink);box-shadow:0 5px 15px #0002;}
 .cwn-recent-ops button{min-width:28px;}
@@ -350,7 +350,7 @@ html[data-cwn-mode=desktop]{--cwn-sans:"CWN Hanken","Segoe UI Variable Text",-ap
 html[data-cwn] :is(#chat,#form_sheld,#send_form){font-family:var(--cwn-sans);}
 html[data-cwn-mode=desktop] #send_form #qr--bar .qr--button{height:28px;min-height:28px;font:400 var(--cwn-fs-sm)/1 var(--cwn-sans);}
 /* In mobile WebViews an out-of-flow auto-height aside can collapse despite painted children. */
-html[data-cwn-mode=mobile] .cwn-rail:not([hidden]){box-sizing:border-box;bottom:auto!important;}
+html[data-cwn-mode=mobile] .cwn-rail:not([hidden]){box-sizing:border-box;height:100dvh;bottom:auto!important;}
 html[data-cwn-mode=mobile] .cwn-header .cwn-head-actions{display:none;}
 html[data-cwn-mode=mobile] .cwn-header .cwn-compose-new{margin-inline-start:auto;}
 .cwn-compose-new svg{width:21px;height:21px;display:block;}
@@ -645,7 +645,7 @@ html[data-cwn-mode=mobile][data-cwn-theme=night] #form_sheld #send_form:not([dat
 html[data-cwn] .cwn-recent-wrap .cwn-recent-row{display:grid;text-align:start}
 html[data-cwn] .cwn-recent-row .cwn-recent-name{display:block;min-width:0}
 html[data-cwn] .cwn-recent-row .cwn-recent-preview{display:none}
-html[data-cwn] .cwn-recent-wrap button.cwn-recent-more[aria-expanded=true]{opacity:1;background:var(--cwn-hover)}
+html[data-cwn] .cwn-recent-wrap button.cwn-recent-more:is(:hover,[aria-expanded=true]){opacity:1;background:color-mix(in oklab,var(--cwn-ink) 10%,var(--cwn-hover))}
 html[data-cwn] .cwn-recent-ops,.cwn-compact{box-sizing:border-box;display:flex;flex-direction:column;gap:1px;position:fixed;z-index:96;border:1px solid var(--cwn-line);box-shadow:0 4px 14px rgba(25,25,18,.09),0 1px 3px rgba(25,25,18,.05);border-radius:var(--cwn-r-md);background:var(--cwn-card);color:var(--cwn-ink);padding:var(--cwn-sp-xs);overscroll-behavior:contain;overflow:auto;width:min(223px,calc(100vw - 18px))}
 html[data-cwn] .cwn-recent-ops{width:min(166px,calc(100vw - 22px))}
 html[data-cwn] :is(.cwn-recent-ops,.cwn-compact)>button,html[data-cwn] #chat .cwn-inline>button{box-sizing:border-box;display:flex;align-items:center;gap:var(--cwn-sp-sm);padding:0 var(--cwn-sp-md);min-height:var(--cwn-ctl);flex:none;border:0;border-radius:var(--cwn-r-sm);background:none;box-shadow:none;cursor:pointer;text-align:start;color:inherit;white-space:nowrap;font:460 var(--cwn-fs-md)/1.35 var(--cwn-sans)}
@@ -655,7 +655,7 @@ html[data-cwn] .cwn-compact small{margin-left:auto}
 html[data-cwn] .cwn-compact hr{flex:none;margin:var(--cwn-sp-xs);border:0;height:1px;background:var(--cwn-line)}
 html[data-cwn] :is(.cwn-compact,.cwn-inline,.cwn-preset-sidebar,.cwn-page-head,.cwn-preset-top) svg{width:17px;height:17px;flex:none;display:block}
 html[data-cwn] :is(.cwn-compact,.cwn-recent-ops)>button:is(:hover,:focus-visible),html[data-cwn] #chat .cwn-inline button:is(:hover,:focus-visible){background:var(--cwn-hover)}
-html[data-cwn] .cwn-compact>button.cwn-warn,html[data-cwn] #chat .cwn-inline>button[data-op=erase]{color:#bd4d44}
+html[data-cwn] :is(.cwn-compact,.cwn-recent-ops)>button.cwn-warn,html[data-cwn] #chat .cwn-inline>button[data-op=erase]{color:var(--c112-danger)}
 /* 滚动外边距让开输入框上沿的 Clawd。 */
 html[data-cwn] #chat .cwn-inline{scroll-margin-bottom:36px;display:flex;flex-wrap:wrap;overflow:clip;order:12;gap:var(--cwn-sp-xs);align-items:center;flex:none;max-width:100%;margin:4px 0 8px;padding:0;color:var(--cwn-ink)}
 html[data-cwn] #chat .cwn-inline>button{font-size:var(--cwn-fs-sm);min-height:var(--cwn-ctl-sm);gap:var(--cwn-sp-xs);padding:0 var(--cwn-sp-sm);color:var(--cwn-muted);background:color-mix(in srgb,var(--cwn-ink) 4%, transparent)}

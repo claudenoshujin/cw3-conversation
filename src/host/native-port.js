@@ -1,3 +1,4 @@
+import { parseRecentTime } from '../core/recent-time.js';
 const UPDATE_HOOK_TIMEOUT = 5000;
 
 /** ST owns its data, native nodes, attachment lifecycle, writes, and generation. */
@@ -114,8 +115,10 @@ export function createNativePort(doc, context) {
     const {groupId,avatarId,oldFileName,newFileName}=event;
     return {group:groupId||'',avatar:groupId?'':avatarId,file:bareName(oldFileName),newFile:bareName(newFileName)};
   }
-  /** 删除事件只带文件名，归属按当前聊天算。 */
+  let deleting=null;
+  /** 删除事件只带文件名：从侧栏删的按那一条算，其余按当前聊天算。 */
   function deletedChat(name,isGroup=false){
+    if(deleting?.file===bareName(name))return deleting;
     const {group,avatar}=chatIdentity();
     return {group:isGroup?group:'',avatar:isGroup?'':avatar,file:bareName(name)};
   }
@@ -168,7 +171,7 @@ export function createNativePort(doc, context) {
   }
   let cancelArchiveHint=null;
   function closeArchiveHint(){cancelArchiveHint?.();}
-  function showArchiveHint(file, owner, operation){
+  function showArchiveHint(file, owner){
     const list=by('select_chat_div'), view=by('shadow_select_chat_popup'), win=doc.defaultView;
     closeArchiveHint();
     const visible=()=>view.style.display==='block';
@@ -188,10 +191,6 @@ export function createNativePort(doc, context) {
         marked.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
         // Native search still receives focus and remains usable. We never select or write a file.
         listObserver.disconnect();
-        // Never perform a destructive action from the recent list. Hand off
-        // management to the exact native row; it owns dialogs and file I/O.
-        if(operation==='rename')marked.querySelector('.renameChatButton').click();
-        if(operation==='export')marked.querySelector('.exportChatButton').click();
       });
     }
     function clear(){
@@ -210,7 +209,8 @@ export function createNativePort(doc, context) {
   // Keep writes and event ordering in ST. Only preflight *names*, not entire chat logs.
   let navigating = false;
   const draftOrEdit = () => !!(by('curEditTextarea') || by('send_textarea').value.trim() || by('file_form_input').files.length);
-  async function followRecent({group, avatar, file}, operation) {
+  /** 打开一条对话；manage 再打开历史窗口并标出它。那个窗口只显示当前角色的，别的角色要先切过去。 */
+  async function followRecent({group, avatar, file}, manage = false) {
     const win = doc.defaultView;
     const skip = message => { win.toastr.info(message); return {ok:false}; };
     if (navigating) return skip('正在切换对话，请稍候。');
@@ -218,8 +218,7 @@ export function createNativePort(doc, context) {
     const belongs = owner => group ? owner.group === group : !owner.group && owner.avatar === avatar;
     const matches = owner => belongs(owner) && owner.file_name === file;
     const origin = chatIdentity();
-    if (operation && !belongs(origin)) return skip('请先打开对应的聊天再管理记录。');
-    if (!operation && matches(origin)) return {ok:true};
+    if (!manage && matches(origin)) return {ok:true};
     navigating = true;
     try {
       closeArchiveHint();
@@ -238,7 +237,7 @@ export function createNativePort(doc, context) {
       // 角色没有聊天目录时，酒馆返回 {error:true} 而不是数组。
       if (![list].flat().some(x => x.file_id === file)) return skip(missing);
       if (!sameChat(chatIdentity(),origin) || occupied() || native.isChatSaving) return skip('对话状态已改变，未继续切换。');
-      if (operation) { showArchiveHint(file, origin, operation); return {ok:true}; }
+      if (manage && belongs(origin)) { showArchiveHint(file, origin); return {ok:true}; }
       if (!belongs(origin)) {
         if (group) await groups.openGroupById(group);
         else await context().selectCharacterById(getIndex(),{switchMenu:false});
@@ -253,12 +252,83 @@ export function createNativePort(doc, context) {
       if (group) native.setActiveGroup(group);
       else native.setActiveCharacter(avatar);
       native.saveSettingsDebounced();
+      if (manage) showArchiveHint(file, chatIdentity());
       return {ok:true};
     } catch {
       win.toastr.warning('未能打开指定聊天，请检查连接与原始记录。');
       return {ok:false};
     } finally { navigating = false; }
   }
+  const post=async(path,body)=>{
+    const response=await doc.defaultView.fetch(path,{method:'POST',headers:context().getRequestHeaders(),cache:'no-store',body:JSON.stringify(body)});
+    if(!response.ok)throw Error(path+' '+response.status);
+    return response.json();
+  };
+  /** 侧栏直接处理一条对话的公共步骤：一次只做一件，备好酒馆模块，出错就提示。 */
+  async function workOn({key},failed,work){
+    const win=doc.defaultView, isOpen=()=>activeRecent(true)===key, wasOpen=isOpen();
+    const skip=message=>{win.toastr.info(message);return false;};
+    if(navigating)return skip('正在处理另一条对话，请稍候。');
+    if(busy()||wasOpen&&draftOrEdit())return skip('请先处理草稿、编辑或生成中的消息。');
+    navigating=true;
+    try{
+      const [native,groups,popup,utils]=await Promise.all(['script.js','scripts/group-chats.js','scripts/popup.js','scripts/utils.js'].map(path=>importHostModule(path)));
+      // 弹窗开着时对话可能又变了，动手前再核对一次。
+      const changed=()=>(isOpen()!==wasOpen||busy()||native.is_send_press||groups.is_group_generating||native.isChatSaving)&&(skip('对话状态已改变，请重试。'),true);
+      return await work({native,groups,popup,utils,wasOpen,isOpen,changed});
+    }catch(error){
+      console.error('[CW] recent chat action failed:',error);
+      win.toastr.error(failed);
+      return false;
+    }finally{navigating=false;}
+  }
+  /** 改名。不是当前对话就不用酒馆的 renameChat：它会重载当前对话，正在看的位置会丢。 */
+  const renameRecent=item=>workOn(item,'对话没有重命名成功，可能已有同名对话。',async({native,groups,popup,wasOpen,changed})=>{
+    const {group,avatar,file}=item, {renderTemplateAsync}=await importHostModule('scripts/templates.js');
+    const answer=await popup.callGenericPopup(await renderTemplateAsync('chatRename'),popup.POPUP_TYPE.INPUT,file);
+    const name=typeof answer==='string'?answer.trim():'';
+    if(!name||name===file||changed())return false;
+    if(wasOpen){await native.renameChat(file,name);return true;}
+    const {sanitizedFileName:saved=name}=await post('api/chats/rename',{is_group:!!group,avatar_url:avatar||undefined,original_file:file+'.jsonl',renamed_file:name+'.jsonl'});
+    const {characters,eventSource,eventTypes}=context(), index=characters.findIndex(c=>c.avatar===avatar);
+    if(group)await groups.renameGroupChat(group,file,saved);
+    // 角色记着上次打开的对话，不跟着改，下次点开会多出一条空对话。
+    else if(characters[index].chat===file)await native.updateRemoteChatName(index,saved);
+    await eventSource.emit(eventTypes.CHAT_RENAMED,{avatarId:avatar||undefined,groupId:group||undefined,oldFileName:file+'.jsonl',newFileName:saved+'.jsonl'});
+    return true;
+  });
+  const exportRecent=item=>workOn(item,'对话没有导出成功，请检查连接后重试。',async({native,utils,wasOpen})=>{
+    const {group,avatar,file}=item, name=file+'.txt';
+    if(wasOpen)await native.saveChatConditional();
+    const {result}=await post('api/chats/export',{is_group:!!group,avatar_url:avatar||undefined,file:file+'.jsonl',exportfilename:name,format:'txt'});
+    utils.download(result,name,'text/plain');
+    doc.defaultView.toastr.success('对话已导出。');
+    return true;
+  });
+  /** 确认后删除一条对话。删当前对话要先切走：内存里还留着它，先删会把内容存进别的文件。 */
+  const deleteRecent=item=>workOn(item,'对话没有删除成功，请检查连接后重试。',async({native,groups,popup,utils,wasOpen,isOpen,changed})=>{
+    const {group,avatar,file,label}=item, {Popup,POPUP_RESULT}=popup;
+    if(await Popup.show.confirm('删除这个对话？','「'+utils.escapeHtml(label)+'」会被永久删除，无法撤销。',{okButton:'删除',cancelButton:'取消'})!==POPUP_RESULT.AFFIRMATIVE||changed())return false;
+    // 酒馆的删除函数失败时不抛错，只有真的删掉才发事件。
+    let gone=false;
+    const off=subscribe([group?'GROUP_CHAT_DELETED':'CHAT_DELETED'],name=>{if(bareName(name)===file)gone=true;});
+    deleting={group,avatar,file};
+    try{
+      if(group)await (wasOpen?groups.deleteGroupChat:groups.deleteGroupChatByName)(group,file);
+      else{
+        if(wasOpen){
+          const time=chat=>parseRecentTime(chat.last_mes??0)??0;
+          const [next]=Object.values(await post('api/characters/chats',{avatar_url:avatar})).filter(chat=>chat.file_name&&bareName(chat.file_name)!==file).sort((a,b)=>time(b)-time(a));
+          if(next)await context().openCharacterChat(bareName(next.file_name));
+          else await native.doNewChat();
+          if(isOpen())throw Error('Still on the chat being deleted');
+        }
+        await native.deleteCharacterChatByName(String(context().characters.findIndex(c=>c.avatar===avatar)),file);
+      }
+    }finally{off();deleting=null;}
+    if(!gone)throw Error('Native delete did not finish');
+    return true;
+  });
 
   const recentRow=()=>by('chat').querySelector(':scope > .mes.last_mes');
   function projection(row){
@@ -408,7 +478,7 @@ export function createNativePort(doc, context) {
       const ctl=by('font_scale');ctl.value=step===null?1:Number(ctl.value)+step;
       doc.defaultView.jQuery(ctl).trigger('input',{forced:true});
     },
-    recentReady,readRecents,activeRecent,followRecent,closeArchiveHint,isPinned,
+    recentReady,readRecents,activeRecent,followRecent,renameRecent,exportRecent,deleteRecent,closeArchiveHint,isPinned,
     pinnedSnapshot:()=>{const view=pinStore();return record=>Object.hasOwn(view,pinKey(record));},togglePinned,syncPinnedRename,syncPinnedDelete,renamedChat,deletedChat,nodes,context,
     autoScroll: () => {
       const { auto_scroll_chat_to_bottom: enabled, waifuMode } = context().powerUserSettings;

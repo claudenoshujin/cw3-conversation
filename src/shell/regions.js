@@ -109,14 +109,14 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
 
   off.push(mountQuotes({ doc, win, chat, header, port, lane, onNavigate: () => scroll.userMoved() }));
 
-  async function chooseHistory(item, operation) {
+  async function chooseHistory(item, manage) {
     const prior = port.activeRecent(true), intent = scroll.epoch();
-    if (!(await port.followRecent(item, operation)).ok) return;
+    if (!(await port.followRecent(item, manage)).ok) return;
     rail.closeSearch();
     closeMobileRail();
     // Opening from the welcome page may lay out the last row while #chat is still hidden.
     // Honour ST's own follow setting, with no reposition on an already open chat or a new gesture.
-    if (!operation) scroll.followHistory(port.activeRecent(true), prior, intent);
+    scroll.followHistory(port.activeRecent(true), prior, intent);
   }
 
   // 首次显示侧栏时个人菜单还没装好。

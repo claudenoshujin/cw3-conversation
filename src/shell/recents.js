@@ -48,21 +48,22 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    const hasStar=stars.has(recordKey(item)),hasPin=port.isPinned(item);
    const action=(glyph,label,fn)=>{
      const b=make('button','');b.innerHTML=icons[glyph];b.append(make('span','',label));b.type='button';b.setAttribute('aria-label',label);b.title=label;
-     b.addEventListener('click',()=>{closeMenu();fn();},{signal:scope});menu.append(b);
+     b.addEventListener('click',()=>{closeMenu();fn();},{signal:scope});menu.append(b);return b;
    };
    action('bookmark',hasStar?'取消收藏':'收藏',()=>setStar(item));
    action('pin',hasPin?'取消置顶':'置顶',()=>{port.togglePinned(item);paint();dirty=true;void load();});
-   const owner=port.chatIdentity();
-   if(item.group?item.group===owner.group:item.avatar===owner.avatar){
-    action('edit','重命名',()=>onNativeChoice(item,'rename'));
-    action('download','导出对话',()=>onNativeChoice(item,'export'));
-    action('list','管理对话',()=>onNativeChoice(item,'manage'));
-   }else action('chat','打开对话',()=>onNativeChoice(item));
+   action('edit','重命名',()=>void port.renameRecent(item));
+   action('download','导出对话',()=>void port.exportRecent(item));
+   action('list','管理对话',()=>onNativeChoice(item,true));
+   action('erase','删除对话',()=>void port.deleteRecent(item)).className='cwn-warn';
    doc.body.append(menu);
    const a=anchor.getBoundingClientRect(), b=menu.getBoundingClientRect();
    menu.style.left=Math.min(win.innerWidth-b.width-8,Math.max(8,a.right-b.width))+'px';
    menu.style.top=(a.bottom+b.height+8>win.innerHeight?Math.max(8,a.top-b.height-4):a.bottom+4)+'px';
-   doc.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!anchor.contains(e.target))closeMenu();},{capture:true,signal:scope});
+   const onRow=e=>e.target.closest('.cwn-recent-row');
+   doc.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!anchor.contains(e.target)&&!onRow(e))closeMenu();},{capture:true,signal:scope});
+   // 菜单开着时点到对话，只收起菜单，不打开它。
+   doc.addEventListener('click',e=>{if(onRow(e)){e.stopPropagation();closeMenu();}},{capture:true,signal:scope});
    doc.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeMenu();anchor.focus();}},{capture:true,signal:scope});
    container.addEventListener('scroll',closeMenu,{signal:scope,passive:true});menu.firstElementChild.focus();
  }
