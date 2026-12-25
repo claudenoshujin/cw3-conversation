@@ -134,9 +134,9 @@ html[data-cwn][data-c87-image] #send_form :is(#qr--bar .qr--button,.cwn-qr-fold)
  backdrop-filter:var(--c87-item-blur,blur(12px))!important;-webkit-backdrop-filter:var(--c87-item-blur,blur(12px))!important;
 }
 
-/* 4. 侧栏（#cwn-rail）：伪元素毛玻璃，不困住个人菜单 .c87-account。 */
+/* 4. 侧栏（#cwn-rail）：伪元素毛玻璃，不困住个人菜单 .c87-account。圆角会在玻璃之间漏出一块背景图，这里保持直角。 */
 html[data-cwn][data-c87-image] #cwn-rail{
- background:transparent!important;border-right-color:var(--c87-glass-line)!important;
+ background:transparent!important;border-right-color:var(--c87-glass-line)!important;border-radius:0;
 }
 html[data-cwn][data-c87-image] #cwn-rail::before{
  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;

@@ -58,7 +58,7 @@ html[data-cwn] #send_but,html[data-cwn] #mes_stop,html[data-cwn] #extensionsMenu
 .cwn-header .cwn-title{font-size:var(--cwn-fs-md);font-weight:600;padding:8px;min-width:0;}
 .cwn-header .cwn-head-actions{margin-inline-start:auto}
 .cwn-svg,.cwn-svg svg{width:19px;height:19px;display:block;flex:none;}
-.cwn-rail{position:fixed;top:0;bottom:0;left:0;width:var(--cwn-rail-width);display:flex;flex-direction:column;background:var(--cwn-rail);border-right:1px solid var(--cwn-line);padding:0 var(--cwn-sp-sm);}
+.cwn-rail{position:fixed;top:0;bottom:0;left:0;width:var(--cwn-rail-width);display:flex;flex-direction:column;background:var(--cwn-rail);border-right:1px solid var(--cwn-line);border-radius:0 var(--cwn-r-md) var(--cwn-r-md) 0;padding:0 var(--cwn-sp-sm);}
 html[data-cwn-mode=desktop] .cwn-rail{padding:0 var(--cwn-sp-md);}
 .cwn-brand{font:500 var(--cwn-fs-2xl)/1 var(--cwn-reading);align-items:center;justify-content:space-between;color:var(--cwn-ink);}
 .cwn-nav{overflow:auto;display:flex;flex-direction:column;gap:2px;padding-top:var(--cwn-sp-md);flex:none;}
