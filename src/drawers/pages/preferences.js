@@ -162,7 +162,6 @@ export function mountPreferences(kit){
 
   const mob=D(root,'r6mob r6prefsel');
   choice(mob,'偏好设置',names.map((s,i)=>[String(i),s]),String(active),v=>hop(+v));
-  mob.after(h);
 
   const allGroups=prefs.groups();
   const extraGroups=allGroups.filter(g=>!g.theme&&!PLACED.includes(g.id));
@@ -184,7 +183,7 @@ export function mountPreferences(kit){
 
   const prefSearch=D(h,'c129-pref-search');
   const result=D(null,'c129-pref-result');
-  h.after(result);
+  h.after(result,mob);
   result.hidden=true;
   const search=filter(prefSearch,'搜索偏好设置',searchFor);
 

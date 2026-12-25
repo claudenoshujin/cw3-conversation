@@ -520,8 +520,9 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=bac
 html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .cwn-r86-page.r6-preferences{
  & .pref-titles{display:none}
  & .pref-grid{grid-template-columns:minmax(0,1fr);gap:var(--cwn-sp-xl);margin-top:var(--cwn-sp-lg)}
- & .r6prefsel:has(+.pref-heading){border:0;padding-bottom:var(--cwn-sp-sm)}
- & .r6heading.pref-heading{display:block!important;margin-top:calc(-1*var(--cwn-sp-sm));padding:var(--cwn-sp-sm) 0 0;border:0}
+ /* 搜索行固定在顶部，底色会往下多盖一小段；间距比它大，下拉框的焦点框才不会被压住。 */
+ & .r6prefsel{border:0;padding:0;margin-top:var(--cwn-sp-lg)}
+ & .r6heading.pref-heading{display:block!important;padding-inline-end:0;padding-bottom:0;border:0}
  & .pref-heading .c129-pref-search{width:100%;margin-bottom:0}
  & .pref-group>.r6card{padding-inline:var(--cwn-sp-lg)}
  & .c192-color-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
