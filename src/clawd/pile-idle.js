@@ -1,5 +1,5 @@
 /** Owned, event-deadline choreography. No DOM reads, global sampling or idle polling. */
-export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,arrive,persist,disturb,descend,carrier,ready}){
+export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,arrive,persist,disturb,descend,carrier,ready,puff}){
  const actors=new Map(ids.map(id=>[id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep',rev:0}]));
  const jobs=new Map();let active=false,wakeTimer=null;
  const now=()=>clock.now();
@@ -12,7 +12,7 @@ export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,ar
    wakeTimer=clock.after(()=>{wakeTimer=null;const t=now();
      for(const [key,job] of [...jobs]){
        if(jobs.get(key)!==job||job.due>t)continue;
-       jobs.delete(key);if(job.rev===actors.get(job.id).rev)job.run();
+       jobs.delete(key);if(!job.id||job.rev===actors.get(job.id).rev)job.run();
      }
      arm();
    },Math.max(0,until-now()));
@@ -22,6 +22,16 @@ export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,ar
  }
  function state(id,patch){Object.assign(actors.get(id),patch);visual(id,actors.get(id));}
  function invalidate(id){actors.get(id).rev++;for(const [key,j] of jobs)if(j.id===id)jobs.delete(key);}
+ function schedulePuff(){
+   if(!puff||!active)return;
+   jobs.set('puff',{due:now()+5000,run(){
+     if(ready()){
+       const free=ids.filter(id=>actors.get(id).mode==='sleep'&&!carrier(id));
+       if(free.length)puff(free[range(0,free.length)]);
+     }
+     schedulePuff();
+   }});
+ }
  function sleep(id,first=false){
    invalidate(id);state(id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep'});
    later(id,'mode',first?range(8000,60000):range(40000,110000),()=>wake(id));
@@ -80,7 +90,7 @@ export function createPileIdle({ids,clock,rand=Math.random,visual,choose,step,ar
    later(id,'mode',range(1500,4000),()=>wander(id,left));
  }
  return {
-   start(){if(active)return;active=true;for(const id of ids)sleep(id,true);},
+   start(){if(active)return;active=true;schedulePuff();for(const id of ids)sleep(id,true);},
    stop(){if(!active)return;active=false;jobs.clear();if(wakeTimer!==null)clock.cancel(wakeTimer);wakeTimer=null;
      for(const id of ids)state(id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep'});},
    poke(id){if(!active)return false;

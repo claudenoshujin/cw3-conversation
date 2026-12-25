@@ -258,7 +258,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
           clawd.setPile(pile.ride);
         }).catch(() => win.toastr.warning('Clawd companions could not load.'));
       };
-      renderClawdScroll = (paused, hidden) => { clawd.setScrollState(paused, hidden); pile?.setSuspended(hidden); };
+      renderClawdScroll = (paused, hidden) => { clawd.setScrollState(paused, hidden); pile?.setSuspended(hidden); pile?.peek(paused && !hidden); };
       const { paused, hidden } = petScroll.state();
       renderClawdScroll(paused, hidden);
       appearance.setClawdHooks({ setCostume: clawd.setCostume, setMotion: clawd.setMotion, updatePile });

@@ -1,13 +1,36 @@
 import {clamp,clawdLimits,groundX,flightPath,trackPoint,throwSpeed} from './clawd-kinetics.js';
 // 各动作的动画时长，和 clawd-input-art.css 里的一致。
-const clipMs={land:1100,pet:2200,poke1:600,poke2:700,poke3:700,poke4:1100,rage:1500};
+const clipMs={land:1100,pet:2200,poke1:600,poke2:700,poke3:700,poke4:1100,rage:1500,sulk:3400,poke1Shy:1100,stomp:800,stompSlap:700};
 const zero={x:0,y:0},round=n=>Math.round(n*10)/10;
 /** One captured gesture, one bounded landing lease, no passive frame loop. */
 export function installClawdPointer({button,win,listen,play,resume,isMotionOff,prepare,ride,measure,form}){
  let session=null,pose={...zero},flight=null,bounds=null,parkedOn=null;
  let hold=0,frame=0,resizeFrame=0,suppress=0,taps=0,lastTap=0,disposed=false,hidden=false,observing=false;
  const now=()=>win.performance.now();
- let resizeKnown=false;
+ let resizeKnown=false,throws=0,lastThrow=0,walkTimer=0;
+ const busy=()=>!!session||!!flight;
+ function stopWalk(){
+   win.clearTimeout(walkTimer);walkTimer=0;
+   button.removeAttribute('data-walk-right');
+ }
+ function walk(){
+   if(busy()||parkedOn||hidden||!physics())return false;
+   bounds=measureNow();
+   const lane=bounds?.ground.find(([a,b])=>a<=pose.x&&pose.x<=b);
+   if(!lane)return false;
+   const [a,b]=lane,dir=b-pose.x>pose.x-a?1:-1;
+   let steps=Math.floor(Math.min(Math.max(b-pose.x,pose.x-a),(b-a)*(.2+Math.random()*.2))/3);
+   if(steps<8)return false;
+   play('walkLoop');button.toggleAttribute('data-walk-right',dir>0);
+   function step(){
+     const next=measureNow();
+     if(ride.riders()||!steps--||!next||groundX(next,pose.x+dir*3)!==pose.x+dir*3){resume();return;}
+     setPoint(pose.x+dir*3,0);trackSize();
+     walkTimer=win.setTimeout(step,300);
+   }
+   walkTimer=win.setTimeout(step,100);
+   return true;
+ }
  const sizeObserver=new win.ResizeObserver(()=>{if(resizeKnown)reframe();resizeKnown=true;});
  const physics=()=>!isMotionOff();
  function clearHold(){if(hold)win.clearTimeout(hold);hold=0;}
@@ -32,7 +55,11 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
  function finish(x,y=0,id=null,animate=true){
    clearFlight();parkedOn=id;button.toggleAttribute('data-c155-seated',Boolean(id));
    setPoint(x,y);ride.finish(pose.x,pose.y,id);
-   if(animate&&physics())play('land',clipMs.land,resume);
+   if(animate&&physics()){
+     const next=throws>=5?angry():throws>=3?(Math.random()<.5?'stomp':'stompSlap'):'land';
+     if(throws>=5)throws=0;
+     play(next,clipMs[next],resume);
+   }
    else resume();
    trackSize();
  }
@@ -42,9 +69,10 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    ride.capture(refs.body,refs.form,pose);
    return clawdLimits({...refs,pose});
  }
+ const angry=()=>Math.random()<.5?'rage':'sulk';
  function tap(){
    const t=now();taps=t-lastTap<680?taps+1:1;lastTap=t;
-   const next=taps<5?'poke'+taps:'rage';
+   const next=taps>=5?angry():taps===1&&Math.random()<.5?'poke1Shy':'poke'+taps;
    play(next,clipMs[next],resume);
  }
  function startFall(velocity=zero,cancelled=false){
@@ -124,7 +152,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    const s=session;if(!s||s.id!==e.pointerId)return;
    const dx=e.clientX-s.x,dy=e.clientY-s.y;
    if(!s.drag&&Math.abs(dx)+Math.abs(dy)<=5)return;
-   if(!s.drag){s.drag=true;clearHold();ride.start(pose.x,pose.y);parkedOn=null;button.removeAttribute('data-c155-seated');play('drag',0);}
+   if(!s.drag){s.drag=true;clearHold();ride.start(pose.x,pose.y);parkedOn=null;button.removeAttribute('data-c155-seated');play('grab',400,()=>play(Math.random()<.5?'drag':'dragSwing'));}
    setPoint(clamp(s.from.x+dx,s.bounds.minX,s.bounds.maxX),clamp(s.from.y+dy,s.bounds.minY,0));
    trackPoint(s.samples,{at:e.timeStamp,x:pose.x,y:pose.y});
  });
@@ -132,7 +160,10 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    const s=session;if(!s||s.id!==e.pointerId)return;
    resetSession();suppress=now()+700;
    if(s.drag||s.air){
-     startFall(aborted?zero:throwSpeed(s.samples,e.timeStamp),aborted||!s.drag);return;
+     const velocity=aborted?zero:throwSpeed(s.samples,e.timeStamp);
+     if(now()-lastThrow>15000)throws=0;
+     if(Math.hypot(velocity.x,velocity.y)>.3){throws++;lastThrow=now();}
+     startFall(velocity,aborted||!s.drag);return;
    }
    if(aborted)resume();
    else if(!s.held)tap();
@@ -142,9 +173,9 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
  listen(button,'pointercancel',e=>release(e,true));
  listen(button,'lostpointercapture',e=>release(e,true));
  listen(button,'click',e=>{if(!hidden&&(e.detail===0||now()>suppress)){prepare();tap();}});
- return {interrupt,reframe,suspend(next){if(hidden===next)return;hidden=next;if(next)interrupt(true);else reframe();},
+ return {interrupt,reframe,busy,walk,stopWalk,suspend(next){if(hidden===next)return;hidden=next;if(next)interrupt(true);else reframe();},
    reduce(){if(!physics()&&flight&&bounds)finish(groundX(bounds,pose.x),0,null,false);},
    supportLost(){if(parkedOn){parkedOn=null;button.removeAttribute('data-c155-seated');ride.start(pose.x,pose.y);startFall(zero,true);}},
-   dispose(){disposed=true;interrupt();sizeObserver.disconnect();button.style.removeProperty('--cwn-clawd-x');button.style.removeProperty('--cwn-clawd-y');}};
+   dispose(){disposed=true;stopWalk();interrupt();sizeObserver.disconnect();button.style.removeProperty('--cwn-clawd-x');button.style.removeProperty('--cwn-clawd-y');}};
 }
 

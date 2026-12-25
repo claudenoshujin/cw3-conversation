@@ -21,8 +21,8 @@ html[data-cwn-halloween="on"] button.cwn-clawd .clr-p-propA::before{content:"";p
 html[data-cwn-halloween="on"] button.cwn-clawd .clr-p-propB::before{content:"";position:absolute;left:-18px;top:-48px;width:84px;height:102px;background:var(--clr-bmp,none) no-repeat 0 0/100% 100%;image-rendering:pixelated;pointer-events:none}
 html[data-cwn-halloween="on"] button.cwn-clawd .clr-p-sym::before{content:"";position:absolute;left:-18px;top:-48px;width:84px;height:102px;background:var(--clr-bmp,none) no-repeat 0 0/100% 100%;image-rendering:pixelated;pointer-events:none}
 html[data-cwn-halloween="on"] button.cwn-clawd .clr-p-hat::before{content:"";position:absolute;left:-18px;top:-48px;width:84px;height:102px;background:var(--clr-bmp,none) no-repeat 0 0/100% 100%;image-rendering:pixelated;pointer-events:none}
-html[data-cwn-halloween="on"]:where(:not([data-cwn-motion="off"])) button.cwn-clawd[data-clr-eye="half"] .clr-p-eyes{box-shadow:12px 27px 0 .3px var(--cl-clawd-eye, #000),33px 27px 0 .3px var(--cl-clawd-eye, #000);--clr-bmp:none}
-html[data-cwn-halloween="on"]:where(:not([data-cwn-motion="off"])) button.cwn-clawd[data-clr-eye="shut"] .clr-p-eyes{box-shadow:9px 27px 0 .3px var(--cl-clawd-eye, #000),12px 27px 0 .3px var(--cl-clawd-eye, #000),33px 27px 0 .3px var(--cl-clawd-eye, #000),36px 27px 0 .3px var(--cl-clawd-eye, #000);--clr-bmp:none}
+html[data-cwn-halloween="on"]:where(:not([data-cwn-motion="off"])) button.cwn-clawd .clr-p-eyes[data-cwn-idle-eye="closed"]{box-shadow:12px 27px 0 .3px var(--cl-clawd-eye, #000),33px 27px 0 .3px var(--cl-clawd-eye, #000);--clr-bmp:none}
+html[data-cwn-halloween="on"]:where(:not([data-cwn-motion="off"])) button.cwn-clawd .clr-p-eyes[data-cwn-idle-eye="wide"]{box-shadow:9px 27px 0 .3px var(--cl-clawd-eye, #000),12px 27px 0 .3px var(--cl-clawd-eye, #000),33px 27px 0 .3px var(--cl-clawd-eye, #000),36px 27px 0 .3px var(--cl-clawd-eye, #000);--clr-bmp:none}
 @keyframes clrh-breathe-claw{0%{transform:translate(0,0)}43.75%{transform:translate(0,-3px)}81.25%{transform:translate(0,0)}100%{transform:translate(0,0)}}
 html[data-cwn-halloween="on"] button.cwn-clawd .clr-p-sym{transform-origin:22.5px -19.5px}
 html[data-cwn-halloween="on"] button.cwn-clawd .clr-flex{position:absolute;left:0;top:0;z-index:2;transform-origin:24px 48px}
@@ -56,13 +56,13 @@ html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip] .clr-p-body,html
 @keyframes clrh-compose-hat-a{0%{opacity:1}100%{opacity:1}}
 @keyframes clrh-compose-root-i{0%{transform:translate(0px,0px)}100%{transform:translate(0px,0px)}}
 @keyframes clrh-compose-root{0%{transform:translate(0px,0px)}100%{transform:translate(0px,0px)}}
-html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-body{animation:clrh-compose-body-t-i 200ms step-end 1 forwards, clrh-compose-body-t 1600ms step-end 200ms infinite}
-html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-eyes{animation:clrh-compose-eyes-t-i 200ms step-end 1 forwards, clrh-compose-eyes-t 1600ms step-end 200ms infinite, clrh-compose-eyes-f-i 200ms step-end 1 forwards, clrh-compose-eyes-f 1600ms step-end 200ms infinite}
-html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-clawL{animation:clrh-compose-clawL-t-i 200ms step-end 1 forwards, clrh-compose-clawL-t 1600ms step-end 200ms infinite}
-html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-clawR{animation:clrh-compose-clawR-t-i 200ms step-end 1 forwards, clrh-compose-clawR-t 1600ms step-end 200ms infinite}
-html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-sym{animation:clrh-compose-sym-t-i 200ms step-end 1 forwards, clrh-compose-sym-t 1600ms step-end 200ms infinite}
-html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-hat{animation:clrh-compose-hat-t-i 200ms step-end 1 forwards, clrh-compose-hat-t 1600ms step-end 200ms infinite, clrh-compose-hat-f-i 200ms step-end 1 forwards, clrh-compose-hat-f 1600ms step-end 200ms infinite, clrh-compose-hat-z-i 200ms step-end 1 forwards, clrh-compose-hat-z 1600ms step-end 200ms infinite, clrh-compose-hat-s-i 200ms linear 1 forwards, clrh-compose-hat-s 1600ms linear 200ms infinite, clrh-compose-hat-r-i 200ms linear 1 forwards, clrh-compose-hat-r 1600ms linear 200ms infinite, clrh-compose-hat-a-i 200ms linear 1 forwards, clrh-compose-hat-a 1600ms linear 200ms infinite}
-html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-root{animation:clrh-compose-root-i 200ms step-end 1 forwards, clrh-compose-root 1600ms step-end 200ms infinite}
+html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-body{animation:clrh-compose-body-t-i 200ms step-end 1 forwards}
+html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-eyes{animation:clrh-compose-eyes-t-i 200ms step-end 1 forwards, clrh-compose-eyes-f-i 200ms step-end 1 forwards}
+html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-clawL{animation:clrh-compose-clawL-t-i 200ms step-end 1 forwards}
+html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-clawR{animation:clrh-compose-clawR-t-i 200ms step-end 1 forwards}
+html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-sym{animation:clrh-compose-sym-t-i 200ms step-end 1 forwards}
+html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-p-hat{animation:clrh-compose-hat-t-i 200ms step-end 1 forwards, clrh-compose-hat-f-i 200ms step-end 1 forwards, clrh-compose-hat-z-i 200ms step-end 1 forwards, clrh-compose-hat-s-i 200ms linear 1 forwards, clrh-compose-hat-r-i 200ms linear 1 forwards, clrh-compose-hat-a-i 200ms linear 1 forwards}
+html[data-cwn-halloween="on"] button.cwn-clawd[data-clawd-clip="compose"] .clr-root{animation:clrh-compose-root-i 200ms step-end 1 forwards}
 
 @keyframes clrh-write-eyes-t-i{0%{left:0px;top:0px}62.5%{left:0px;top:3px}100%{left:0px;top:3px}}
 @keyframes clrh-write-eyes-t{0%{left:0px;top:3px}40%{left:0px;top:6px}45%{left:0px;top:3px}100%{left:0px;top:3px}}

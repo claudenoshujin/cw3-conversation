@@ -13,6 +13,8 @@ import { createPageKit } from '../src/drawers/pages/page-kit.js';
 import { mountCharacter } from '../src/drawers/pages/character.js';
 import { isChristmasSeason, mountNoel } from '../src/themes/noel/noel-v95.js';
 import * as routes from '../src/drawers/routes.js';
+import { bindRhythm } from '../src/clawd/clawd-rhythm.js';
+import { createAmbient } from '../src/clawd/clawd-ambient.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
 import { pileArt } from '../src/clawd/pile-sprites.js';
 import { halloweenPileCells } from '../src/clawd/pile-costume-art.js';
@@ -1520,6 +1522,42 @@ test('select-menu: takes over dropdowns only, and leaves card content and list b
   assert.equal(press(fakeSelect({ ...labelled, closest: s => s === '.mes_text' })), false, '角色卡正文不接管');
   assert.equal(press(fakeSelect({ ...labelled, matches: () => true })), false, '停用的不接管');
   assert.equal(press({ tagName: 'INPUT' }), false);
+});
+
+test('Clawd reacts once per IME commit, skips deletion and reads the last pasted mark', () => {
+  const textarea = { value: '' }, events = {}, clips = [];
+  const rhythm = bindRhythm({
+    textarea, flex: {}, win: { performance, clearTimeout() {} }, port: { subscribe: () => () => {} },
+    active: () => true, writing: () => false,
+    listen: (_, name, fn) => { events[name] = fn; },
+    compose: clip => { clips.push(clip); },
+  });
+  events.compositionstart();
+  textarea.value = 'ni';
+  events.input({ inputType: 'insertCompositionText', isComposing: true });
+  textarea.value = '你？';
+  events.compositionend({ data: '你？' });
+  events.input({ inputType: 'insertText', data: '你？' });
+  textarea.value = '你';
+  events.input({ inputType: 'deleteContentBackward' });
+  textarea.value = '你?好！';
+  textarea.selectionStart = 4;
+  events.input({ inputType: 'insertFromPaste' });
+  assert.deepEqual(clips, ['tilt', 'wow']);
+  rhythm.dispose();
+});
+
+test('Clawd cancels a pending idle clip when an interaction takes over', async () => {
+  let run;
+  const idle = createAmbient({
+    win: { setTimeout(fn) { run = fn; }, clearTimeout() {} },
+    riders: () => true, allowed: () => true, load: async () => true,
+    play: () => assert.fail('stale idle animation'),
+  });
+  idle.schedule();
+  const loading = run();
+  idle.cancel();
+  await loading;
 });
 
 test('clawd costumes: each companion gets its own art per costume', () => {

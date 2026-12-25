@@ -109,10 +109,13 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    set(node.shell,'--cwn-pile-x',x+'px');set(node.shell,'--cwn-pile-y',(-y)+'px');
    set(node.shell,'z-index',String(held?8:Math.round(y/14)+1));
    if(node.shell.hasAttribute('data-held')!==held)node.shell.toggleAttribute('data-held',held);
+   node.shell.toggleAttribute('data-riding',rides(id));
+   node.shell.toggleAttribute('data-ground',!held&&!y);
    const local=poses.get(id), supported=!held&&state[id].on.length>0;
    const art=pileArt(id,held||temporary.has(id)?{eyes:'open',pose:'dangleA'}:supported&&local?.pose==='stand'?{...local,pose:'dangleA'}:local,costume,night);
    if(node.shell.hasAttribute('data-costume')!==Boolean(costume))node.shell.toggleAttribute('data-costume',Boolean(costume));
    const pose=held?'held':local?.mode??'sleep';
+   if(pose!=='sleep')node.shell.removeAttribute('data-puff');
    if(node.shell.dataset.pose!==pose)node.shell.dataset.pose=pose;
    if(node.art.getAttribute('src')!==art)node.art.src=art;
    hit(id,x,y);
@@ -181,7 +184,17 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      animate(id,Array.from({length:13},(_,i)=>{const p=path.at(path.duration*i/12);return {translate:p.x+'px '+p.y+'px'};}),{duration:path.duration});
    }
  }
+ function spark(id){
+   for(const [x,y,delay] of [[36,6,0],[40,10,120],[34,10,220],[38,2,320]]){
+     const star=doc.createElement('i');
+     star.className='cwn-pile-star';star.style.left=x+'px';star.style.top=y+'px';
+     cache.get(id).shell.append(star);
+     const fx=star.animate([{opacity:1,scale:1},{opacity:0,scale:1.6}],{duration:500,delay,easing:'steps(4)'});
+     fx.onfinish=fx.oncancel=()=>star.remove();
+   }
+ }
  function tap(id){
+   if(id==='wizard'&&!reduced())spark(id);
    if(wild.poke(id))animate(id,[{translate:'0 0'},{offset:.25,translate:'0 -6px'},{translate:'0 0'}],{duration:460});
    else dangle(id,460);
  }
@@ -225,6 +238,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    const shell=doc.createElement('span'),art=doc.createElement('img'),grip=doc.createElement('button');
    shell.className='cwn-pile-piece';shell.dataset.clawdId=id;art.alt='';art.draggable=false;
    grip.type='button';grip.setAttribute('aria-label','Small Clawd: '+id);
+   on(shell,['animationend','animationcancel'],e=>{if(e.animationName==='cwn-puff')shell.removeAttribute('data-puff');});
    shell.append(art,grip);root.append(shell);cache.set(id,{shell,art,grip});
    on(grip,['swiped-left','swiped-right'],e=>e.stopPropagation());
    on(grip,['pointerdown'],e=>begin(e,id));on(grip,['pointermove'],e=>move(e,id));
@@ -266,6 +280,11 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  }
  const wild=createPileIdle({ids,clock:{now:()=>win.performance.now(),after:(f,ms)=>win.setTimeout(f,ms),cancel:t=>win.clearTimeout(t)},
    ready:()=>Boolean(state&&size),
+   puff(id){
+     const piece=cache.get(id).shell;
+     piece.toggleAttribute('data-small-z',Math.random()<.5);
+     piece.setAttribute('data-puff','');
+   },
    visual(id,pose){poses.set(id,{...pose});paint(id);},
    carrier:id=>ids.some(x=>state[x].on.includes(id))||seat===id,
    descend(id){
@@ -293,6 +312,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    disturb:id=>wild.glance(id),
  });
  function refreshIdle(){
+   root.toggleAttribute('data-resting',!reduced()&&!drag&&!signal.aborted);
    if(reduced()||signal.aborted||drag){
      wild.stop();for(const effect of effects.values())effect.cancel();effects.clear();
    }else wild.start();
@@ -310,6 +330,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
   on(media,['change'],refreshIdle);on(doc,['visibilitychange'],refreshIdle);refreshIdle();queueGeometry();setAppearance(dress,night);
  return {
    ride,
+   peek(on){root.toggleAttribute('data-peek',on&&!seat&&!drag&&!reduced());},
    setAppearance,setSuspended(next){
      if(next===suspended)return;
      suspended=next;root.toggleAttribute('data-cwn-scroll-hidden',suspended);
