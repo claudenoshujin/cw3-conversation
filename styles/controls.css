@@ -1,8 +1,9 @@
 /* 原生开关和图标共用滑轨。多选及固定面板保留原控件。 */
+/* 弹窗、群聊管理和作者注释直接按酒馆原有的节点选：等脚本打上标记再生效，开关会从原生样子过渡过来，打开时闪一下。 */
 html[data-cwn] body{--cwn-seg-face:var(--cwn-card);--cwn-sw-w:35px;--cwn-sw-h:20px;--cwn-sw-off:#cbc9bf;--cwn-sw-on:#64a5c9}
 html[data-cwn][data-cwn-theme=night] body{--cwn-seg-face:color-mix(in oklab,var(--cwn-ink) 24%,var(--cwn-card));--cwn-sw-off:#575752}
 html[data-cwn] :is(
- :is(.cwn-r86-page,.cwn-reading-pane,.cwn-local-settings,#left-nav-panel.cwn-preset,#completion_prompt_manager_popup,[data-cwn-group-manager],#floatingPrompt[data-c154-author-note],dialog.popup:not(.transparent_dialogue_popup,[data-cwn-ext-manager]) .popup-inputs,dialog.popup[data-cwn-new-dialog],dialog.popup :is(#regex_editor_template,#qr--modalEditor,label[for=del_char_checkbox])) input[type=checkbox]:not(.c113-world-options input,.regex_bulk_checkbox,.bulk_select_checkbox,[id$=panel_pin]),
+ :is(.cwn-r86-page,.cwn-reading-pane,.cwn-local-settings,#left-nav-panel.cwn-preset,#completion_prompt_manager_popup,#rm_group_chats_block,#floatingPrompt,dialog.popup:not(.transparent_dialogue_popup,[data-cwn-ext-manager]) .popup-inputs,dialog.popup :is(#regex_editor_template,#qr--modalEditor,label[for=del_chat_checkbox],label[for=del_char_checkbox])) input[type=checkbox]:not(.c113-world-options input,.regex_bulk_checkbox,.bulk_select_checkbox,[id$=panel_pin]),
  .r6-preferences .c173-quote-switch,
  #left-nav-panel.cwn-preset #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off),
  #WorldInfo .killSwitch:is(.fa-toggle-on,.fa-toggle-off),
