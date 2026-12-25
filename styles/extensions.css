@@ -101,6 +101,10 @@ html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openD
 }
 /* 让开左栏的标题行和标签页（含 1px 底线），两栏的第一个小标题才在同一高度。 */
 html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-management {position:sticky;top:var(--r6pad);padding-top:calc(2*var(--cwn-ctl) + var(--cwn-sp-md) + 1px);}
+/* 两栏时关闭按钮在右栏上方，左栏的标题行不用让位。 */
+@media (min-width:1051px){
+ html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-head {padding-inline-end:0;}
+}
 @media (max-width:900px){
  html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-head {gap:var(--cwn-sp-xs);}
 }

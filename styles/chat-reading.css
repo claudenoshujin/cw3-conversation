@@ -268,7 +268,7 @@ html[data-cwn] :is(body>dialog.c91-floor-panel[open]){
  & .c91-floor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--cwn-sp-sm)}
  & .c91-floor-title{font:600 var(--cwn-fs-lg)/1.3 var(--p2-serif,Georgia),serif;margin:0}
  & .c91-floor-hint{margin-top:3px;color:var(--cwn-muted);font-size:var(--cwn-fs-xs);font-variant-numeric:tabular-nums}
- & .c91-floor-close{border:0;background:none;display:grid;place-items:center;width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);font:400 var(--cwn-fs-xl)/1 system-ui;color:var(--cwn-muted)}
+ & .c91-floor-close{border:0;background:none;display:grid;place-items:center;width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);padding:0;color:var(--cwn-muted)}
  & .c91-floor-close:hover{background:var(--cwn-hover)}
  & button:focus-visible{outline:2px solid var(--cwn-muted);outline-offset:2px}
  & .c91-floor-form{display:flex;gap:var(--cwn-sp-sm);align-items:center}

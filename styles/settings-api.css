@@ -424,7 +424,7 @@ html[data-cwn] .cwn-preset-sidebar .r6subnav{
  & button.on::before{content:'';position:absolute;inset:7px auto 7px -13px;width:2px;border-radius:1px;background:var(--cwn-ink)}
 }
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .cwn-r86-page.r6-preferences{
- & .pref-heading{align-items:center;justify-content:space-between;padding-bottom:var(--cwn-sp-md);border-bottom:1px solid var(--hair);margin-bottom:0}
+ & .pref-heading{align-items:flex-start;justify-content:space-between;padding-bottom:var(--cwn-sp-md);border-bottom:1px solid var(--hair);margin-bottom:0}
  & .pref-heading .c129-pref-search{margin:0;width:min(42%,270px)}
  & .pref-heading input.r6filter{width:100%!important}
  & .c129-pref-result:not([hidden]){margin:var(--cwn-sp-md) 0 0;padding:0}

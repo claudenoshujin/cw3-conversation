@@ -145,8 +145,8 @@ html[data-cwn] #left-nav-panel.cwn-preset{color:var(--cwn-ink)!important;box-sha
 html[data-cwn-mode=mobile] #left-nav-panel.cwn-preset{position:fixed!important;inset:0!important;display:block!important;max-height:none!important;width:100%!important;max-width:100%!important;border:0!important;border-radius:0!important;}
 html[data-cwn-mode=mobile] .cwn-header[data-cwn-preset-overlay]{visibility:hidden;}
 .cwn-preset-top{position:sticky;top:0;z-index:5;color:var(--cwn-ink);padding-bottom:8px;}
-.cwn-preset-head{height:var(--cwn-ctl);display:flex;align-items:center;font:600 var(--cwn-fs-xl)/1 var(--cwn-sans);}
-.cwn-preset-close{position:absolute;inset:calc(var(--cwn-sp-xl) + (var(--cwn-ctl) - var(--cwn-ctl-sm))/2) calc((var(--cwn-sp-2xl) + var(--cwn-ctl-sm))/-2) auto auto;border:0!important;box-shadow:none!important;background:transparent!important;color:var(--cwn-muted);font-size:var(--cwn-fs-xl);line-height:1;width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);padding:0 0 4px;border-radius:var(--cwn-r-sm);cursor:pointer;}
+.cwn-preset-head{height:var(--cwn-ctl);padding-right:calc(var(--cwn-ctl) + var(--cwn-sp-sm));display:flex;align-items:center;font:600 var(--cwn-fs-xl)/1 var(--cwn-sans);}
+.cwn-preset-close{position:absolute;inset:var(--cwn-sp-xl) 0 auto auto;display:grid;place-items:center;border:0!important;box-shadow:none!important;background:transparent!important;color:var(--cwn-muted);width:var(--cwn-ctl);height:var(--cwn-ctl);padding:0;border-radius:var(--cwn-r-sm);cursor:pointer;}
 /* 酒馆自带的帮助链接会被裁成半个问号，还挨着关闭按钮。 */
 html[data-cwn] .cwn-preset .topRightInset{display:none;}
 .cwn-preset-tabs{height:var(--cwn-ctl);display:flex;align-items:stretch;gap:var(--cwn-sp-xl);margin-top:var(--cwn-sp-md);}
@@ -169,7 +169,7 @@ html[data-cwn] .cwn-preset :is(input,select,.menu_button){background:var(--cwn-c
 .cwn-reading-pane button:disabled{opacity:.5;cursor:default;}
 .cwn-reading-head,.cwn-reading-row{display:flex;justify-content:space-between;align-items:center;gap:var(--cwn-sp-sm);}
 .cwn-reading-head{font-weight:700;margin-bottom:var(--cwn-sp-md);}
-.cwn-reading-head .cwn-reading-close{font-weight:400;font-size:var(--cwn-fs-xl);padding:0 8px;}
+.cwn-reading-head .cwn-reading-close{display:grid;place-items:center;padding:0 var(--cwn-sp-xs);}
 .cwn-reading-steps{display:flex;gap:3px;}
 .cwn-reading-steps>button{min-width:32px;}
 .cwn-reading-spacing{margin-block:11px;padding-block:7px;border-block:1px solid var(--cwn-line);}
@@ -211,6 +211,7 @@ html[data-cwn] #chat>.mes[data-cwn-actions]:is(.last_mes) > :is(.swipe_left,.swi
 .cwn-quote-card{position:relative;border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);padding:8px 26px 8px 8px;margin:var(--cwn-sp-xs) 0;}
 .cwn-quote-card .cwn-quote-text{border:0;background:none;display:block;width:100%;text-align:start;padding:0;font:500 var(--cwn-fs-lg)/1.45 var(--cwn-reading);overflow-wrap:anywhere;white-space:pre-wrap;}
 .cwn-quote-origin,.cwn-quotes-empty{color:var(--cwn-muted);}
+.cwn-quotes-pane :is(.cwn-quotes-close,.cwn-quote-delete){display:grid;place-items:center;padding:0}
 .cwn-quote-delete{position:absolute;right:6px;top:5px;}
 .cwn-quote-highlight .mes_text{outline:2px solid var(--user-accent,var(--theme-accent,#d97757));outline-offset:3px;}
 .cwn-floor-nav{position:absolute;right:16px;top:-39px;display:flex;gap:4px;z-index:8;}
@@ -284,7 +285,7 @@ html[data-cwn-mode=desktop] .cwn-rail-search-pane{padding:0 var(--cwn-sp-md) var
 .cwn-rail-search-head .cwn-rail-search-input::-webkit-search-cancel-button{display:none;}
 .cwn-rail-search-head .cwn-rail-search-input::placeholder{color:var(--cwn-muted);opacity:1;}
 html[data-cwn] .cwn-rail .cwn-rail-search-head:focus-within{border-color:color-mix(in oklab,var(--cwn-ink) 28%,var(--cwn-line));}
-.cwn-rail-search-head .cwn-search-back{flex:none;display:grid;place-items:center;width:24px;height:24px;padding:0;font:400 var(--cwn-fs-lg)/1 var(--cwn-sans);color:var(--cwn-muted);}
+.cwn-rail-search-head .cwn-search-back{flex:none;display:grid;place-items:center;width:24px;height:24px;padding:0;color:var(--cwn-muted);}
 .cwn-rail-search-note{margin:var(--cwn-sp-sm) var(--cwn-rail-pad);font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans);color:var(--cwn-muted);}
 .cwn-rail-search-results{overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:0;}
 .cwn-rail-search-results .cwn-rail-search-row{flex:none;display:flex;align-items:flex-start;flex-direction:column;gap:2px;height:53px;max-width:100%;overflow:hidden;padding:5px var(--cwn-rail-pad);text-align:start;}
@@ -406,7 +407,8 @@ html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset #completion_prompt_manage
 html[data-cwn-mode=desktop] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer{position:fixed!important;min-width:0!important;right:calc(var(--cwn-preset-bound-x) + var(--cwn-sp-2xl))!important;bottom:calc(var(--cwn-preset-bound-y) + var(--cwn-sp-2xl))!important;left:calc(var(--cwn-preset-bound-x) + var(--cwn-preset-nav-w) + var(--cwn-sp-2xl) + var(--cwn-preset-list-w) + var(--cwn-sp-lg))!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;z-index:65!important;box-sizing:border-box;overflow:auto;background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line);border-radius:11px;box-shadow:none;}
 html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-preset=prompts]>.cwn-preset-sidebar{display:flex!important;}
 html[data-cwn-mode=mobile] #left-nav-panel.cwn-preset .cwn-preset-sidebar{display:none!important;}
-html[data-cwn] #top-settings-holder .cwn-native-drawer-close{top:3px;left:calc(100% - 38px);z-index:30;width:32px;height:32px;display:block;padding:0;border:0;border-radius:8px;box-shadow:none;font:400 var(--cwn-fs-xl)/1 var(--cwn-sans);cursor:pointer;}
+html[data-cwn] #top-settings-holder .cwn-native-drawer-close{top:3px;left:calc(100% - 38px);z-index:30;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;box-shadow:none;cursor:pointer;}
+
 .cwn-persona-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;}
 .cwn-persona-avatar[hidden]{display:none;}
 html[data-cwn-mode=mobile] .cwn-persona-avatar,html[data-cwn-mode=mobile] .cwn-recent-row :is(img){width:30px;height:30px;}
@@ -662,6 +664,8 @@ html[data-cwn] .cwn-compact :is(.cwn-symbol,small){display:flex;align-items:cent
 html[data-cwn] .cwn-compact small{margin-left:auto}
 html[data-cwn] .cwn-compact hr{flex:none;margin:var(--cwn-sp-xs);border:0;height:1px;background:var(--cwn-line)}
 html[data-cwn] :is(.cwn-compact,.cwn-inline,.cwn-preset-sidebar,.cwn-page-head,.cwn-preset-top) svg{width:17px;height:17px;flex:none;display:block}
+html[data-cwn] :is(.cwn-native-drawer-close,.cwn-preset-close,.cwn-reading-close,.cwn-quotes-close,.c91-floor-close)>svg{width:20px;height:20px;display:block}
+html[data-cwn] :is(.cwn-quote-delete,.cwn-search-back)>svg{width:16px;height:16px;display:block}
 html[data-cwn] :is(.cwn-compact,.cwn-recent-ops)>button:is(:hover,:focus-visible),html[data-cwn] #chat .cwn-inline button:is(:hover,:focus-visible){background:var(--cwn-hover)}
 html[data-cwn] :is(.cwn-compact,.cwn-recent-ops)>button.cwn-warn,html[data-cwn] #chat .cwn-inline>button[data-op=erase]{color:var(--c112-danger)}
 /* 滚动外边距让开输入框上沿的 Clawd。 */

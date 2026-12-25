@@ -1,4 +1,5 @@
 import {leave} from '../core/motion.js';
+import {icons} from '../core/ui-icons.js';
 /** Local phrase collection. Native identity and pagination remain in the port. */
 export function mountQuotes({doc,win,chat,header,port,lane,onNavigate}){
  const life=new AbortController(),signal=life.signal;
@@ -98,8 +99,8 @@ export function mountQuotes({doc,win,chat,header,port,lane,onNavigate}){
      const card=mk('article','cwn-quote-card');
      const view=button(q.text,'cwn-quote-text',()=>void visit(q),lease.signal);
      const source=mk('small','cwn-quote-origin',(q.owner.name||'')+' · '+q.owner.file_name);
-     const remove=button('×','cwn-quote-delete',()=>{if(persist(read().filter(x=>x.id!==q.id)))refresh();},lease.signal);
-     remove.setAttribute('aria-label','移除这条收藏');card.append(view,source,remove);list.append(card);
+     const remove=button('','cwn-quote-delete',()=>{if(persist(read().filter(x=>x.id!==q.id)))refresh();},lease.signal);
+     remove.innerHTML=icons.close;remove.setAttribute('aria-label','移除这条收藏');card.append(view,source,remove);list.append(card);
    }
  }
  function close(refocus=true){
@@ -113,7 +114,7 @@ export function mountQuotes({doc,win,chat,header,port,lane,onNavigate}){
    lease=new AbortController();const scope=lease.signal;
    panel=mk('aside','cwn-quotes-pane');panel.id='cwn-quotes-pane';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','收藏句子');
    paper.setAttribute('aria-controls',panel.id);paper.setAttribute('aria-expanded','true');bubble.hidden=true;
-   const title=mk('header','cwn-quotes-head','收藏句子'), dismiss=button('×','',()=>close(),scope);dismiss.setAttribute('aria-label','关闭收藏');title.append(dismiss);
+   const title=mk('header','cwn-quotes-head','收藏句子'), dismiss=button('','cwn-quotes-close',()=>close(),scope);dismiss.innerHTML=icons.close;dismiss.setAttribute('aria-label','关闭收藏');title.append(dismiss);
    const meta=mk('div','cwn-quotes-head');count=mk('span','');meta.append(count,button('导出文本','',exportAll,scope));
    draft=mk('div','cwn-quotes-draft');draftText=mk('p','');draft.append(draftText,button('收藏选中文字','',()=>void save(active),scope));
    list=mk('div','');panel.append(title,draft,meta,list);doc.body.append(panel);refresh();dismiss.focus();

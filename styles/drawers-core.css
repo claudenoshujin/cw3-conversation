@@ -151,11 +151,14 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  color:var(--r6ink)!important;background:var(--r6paper)!important;box-sizing:border-box!important;padding:0!important;border:0!important;border-radius:0 var(--cwn-r-lg) var(--cwn-r-lg) 0!important;box-shadow:none!important;overflow:auto!important;overscroll-behavior:contain;
  /* 页头固定：--r6top 是吸顶的起点（手机要让开顶栏），--r6pad 是页面上边距，--r6stick 是标题行占掉的总高度。 */
  --r6top:0px;--r6pad:var(--cwn-sp-xl);--r6stick:calc(var(--r6top) + var(--r6pad) + var(--cwn-ctl) + var(--cwn-sp-md));
+ /* 关闭按钮和标题在同一行，标题行右侧要给它让位；手机的关闭按钮在顶栏里，不用让。 */
+ --r6close:calc(var(--cwn-ctl) + var(--cwn-sp-sm));
  scroll-padding-top:calc(var(--r6stick) + var(--cwn-ctl) + var(--cwn-sp-md));
  >:not(.r6head,.cwn-r86-page){display:none!important}
  .r6head{display:block!important;position:sticky;z-index:22;width:100%;height:0;min-height:0;top:0;margin:0;border:0;background:none;font-size:0;pointer-events:none}
  .r6head>*{pointer-events:auto}
- .r6head .cwn-native-drawer-close{display:block!important;position:absolute!important;inset:calc(var(--cwn-sp-xl) + (var(--cwn-ctl) - var(--cwn-ctl-sm))/2) calc((var(--cwn-sp-2xl) - var(--cwn-ctl-sm))/2) auto auto!important;width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);padding:0 0 4px!important;color:var(--muted)!important;margin:0!important;font-size:var(--cwn-fs-xl);background:none!important}
+ .r6head .cwn-native-drawer-close{display:grid!important;position:absolute!important;inset:var(--cwn-sp-xl) var(--cwn-sp-2xl) auto auto!important;width:var(--cwn-ctl);height:var(--cwn-ctl);padding:0!important;color:var(--muted)!important;margin:0!important;background:none!important}
+ .r6head .cwn-native-drawer-close:hover{background:var(--cwn-hover)!important}
  .r6head .r6burger,.r6head .r6extra,.r6head .r6back[hidden]{display:none!important}
  /* 关闭按钮吸顶悬在右边距里，和标题同一行；左右边距因此能对称，滚动时也不压住卡片。 */
  .cwn-r86-page{display:block;max-width:100%;margin:0;padding:var(--cwn-sp-xl) var(--cwn-sp-2xl) var(--cwn-sp-2xl);position:relative;overflow:visible;min-height:0;color:var(--r6ink);font:400 var(--cwn-fs-md)/1.44 var(--cwn-sans)}
@@ -170,7 +173,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6flex>*,.r6tabs>*,.r6row>*{min-width:0;max-width:100%}
  .r6left{display:flex;flex:1;flex-direction:column;gap:var(--cwn-sp-xs);align-items:flex-start;color:var(--r6ink);font:450 var(--cwn-fs-md)/1.4 var(--cwn-sans)}
  /* 标题行和标签栏固定，只滚下面的内容。上边距并进页头，吸顶的位置就是原位，滚动时不会先挪一段。 */
- :is(.r6heading,.c153-detail-header){position:sticky;top:var(--r6top);z-index:20;background:var(--r6paper);margin:calc(-1*var(--r6pad)) 0 var(--cwn-sp-xl);padding-top:var(--r6pad)}
+ :is(.r6heading,.c153-detail-header){position:sticky;top:var(--r6top);z-index:20;background:var(--r6paper);margin:calc(-1*var(--r6pad)) 0 var(--cwn-sp-xl);padding-top:var(--r6pad);padding-inline-end:var(--r6close)}
  .r6heading{min-height:calc(var(--r6pad) + var(--cwn-ctl));gap:var(--cwn-sp-md)}
  /* 盖住页头下方的一小段间隙，内容滚上来时不会贴着标题；用伪元素画，不影响排版。 */
  :is(.r6heading,.c153-detail-header)::after{content:'';position:absolute;inset:100% 0 auto;height:var(--cwn-sp-md);background:var(--r6paper);pointer-events:none}
@@ -331,12 +334,12 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
 }
 html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  border-radius:0!important;width:100vw!important;max-width:100vw!important;inset:0!important;
- --r6top:56px;--r6pad:var(--cwn-sp-lg);
+ --r6top:56px;--r6pad:var(--cwn-sp-lg);--r6close:0px;
  .r6head{pointer-events:auto;display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;justify-items:center;box-sizing:border-box;padding:0 10px;min-height:56px;height:56px;background:var(--r6paper);font:600 var(--cwn-fs-lg)/22px var(--cwn-sans);border-bottom:1px solid var(--hair);color:var(--r6ink)}
  .r6head .r6burger,.r6head .r6extra,.r6head .cwn-native-drawer-close{position:absolute!important;left:6px!important;right:auto!important;top:8px!important;display:grid!important;place-items:center;padding:0!important;min-width:40px!important;width:40px!important;height:40px!important;min-height:40px!important;color:var(--r6ink)!important;border:0!important;margin:0!important}
  .r6head .r6burger svg{width:22px;height:22px}
  .r6head .cwn-native-drawer-close{left:auto!important;right:6px!important}
- .r6head .r6extra{font-weight:450;font-size:0;left:auto!important;right:45px!important;background:transparent!important;box-shadow:none!important}
+ .r6head .r6extra{font-weight:450;font-size:0;left:auto!important;right:46px!important;background:transparent!important;box-shadow:none!important}
  .r6head .r6extra.r6more{font-size:var(--cwn-fs-lg)}
  .r6head .r6extra:not(.r6more):before{content:'+';font:400 var(--cwn-fs-xl) var(--cwn-sans)}
  .r6head .r6extra:has(+.r6extra){right:82px!important}
@@ -662,7 +665,7 @@ html[data-cwn] #left-nav-panel .c89-current{display:block;min-width:0;overflow:h
 html[data-cwn][data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset{
  & .cwn-preset-head{position:relative;z-index:1;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;justify-items:center;box-sizing:border-box;gap:0;height:56px;margin-inline:calc(-1*var(--cwn-sp-lg));padding:0 var(--cwn-sp-sm);background:var(--cwn-bg);border-bottom:1px solid var(--cwn-line);overflow:visible}
  & .cwn-preset-head strong{grid-area:1/2;margin:0;font:600 var(--cwn-fs-lg)/22px var(--cwn-sans)}
- & .cwn-preset-head .c89-choose,& .cwn-preset-head .cwn-preset-close{display:grid!important;place-items:center;grid-area:1/1;position:static!important;height:var(--cwn-ctl)!important;width:var(--cwn-ctl)!important;min-width:0;padding:0!important;margin:0!important;color:var(--cwn-ink);font:400 var(--cwn-fs-xl)/1 var(--cwn-sans);border-radius:var(--cwn-r-sm)}
+ & .cwn-preset-head .c89-choose,& .cwn-preset-head .cwn-preset-close{display:grid!important;place-items:center;grid-area:1/1;position:static!important;height:var(--cwn-ctl)!important;width:var(--cwn-ctl)!important;min-width:0;padding:0!important;margin:0!important;color:var(--cwn-ink);border-radius:var(--cwn-r-sm)}
  & .cwn-preset-head .cwn-preset-close{grid-column:3}
  & .c89-choose svg{width:21px;height:21px}
  & .cwn-preset-head :is(.cwn-presets-more,.cwn-preset-pick):not([hidden]){position:absolute;top:58px;right:11px;margin:0;padding:0;min-width:0;width:36px;height:39px;color:var(--cwn-muted);gap:5px}

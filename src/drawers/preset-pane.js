@@ -12,7 +12,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const make=(name,cls,text)=>{const e=doc.createElement(name);e.className=cls;if(text!=null)e.textContent=text;return e;};
  const button=(cls,name,action)=>{const e=make('button',cls,name);e.type='button';e.addEventListener('click',action,{signal:active});return e;};
  const header=make('div','cwn-preset-head'),title=make('strong','','预设');
- const close=button('cwn-preset-close','×',onClose);close.setAttribute('aria-label','关闭预设');
+ const close=button('cwn-preset-close','',onClose);close.innerHTML=icons.close;close.setAttribute('aria-label','关闭预设');
  const tabs=make('div','cwn-preset-tabs'), search=make('input','cwn-preset-filter');
  search.type='search';search.setAttribute('aria-label','搜索提示词名称');search.placeholder='搜索提示词';
  const head=make('div','cwn-preset-top');header.append(title,close);
