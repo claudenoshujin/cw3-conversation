@@ -56,8 +56,20 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  // These two surfaces are desktop-only. A hidden direct body child still
  // invalidates the host's relational rules when removed on a long mobile chat.
  const desktopChrome=[backdrop,sidebar];
+ function syncPromptActions(){
+   if(shell.dataset.cwnMode!=='mobile')return;
+   for(const action of target.querySelectorAll('.prompt-manager-detach-action')){
+     if(action.previousElementSibling?.classList.contains('cwn-prompt-more'))continue;
+     const trigger=make('button','cwn-prompt-more');
+     trigger.type='button';trigger.innerHTML=icons.more;
+     trigger.setAttribute('aria-label',action.closest('li').querySelector('[data-pm-name]').dataset.pmName+' 更多操作');
+     trigger.setAttribute('aria-haspopup','dialog');
+     action.before(trigger);
+   }
+ }
  const syncDesktopChrome=()=>{
    const desktop=shell.dataset.cwnMode==='desktop';
+   syncPromptActions();
    for(const node of desktopChrome)if(node.isConnected!==desktop){if(desktop)doc.body.append(node);else node.remove()}
  };
  const chromeMode=new win.MutationObserver(syncDesktopChrome);
@@ -129,15 +141,48 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    if(!action)return [];
    const title=row.querySelector('[data-pm-name]').dataset.pmName;
    return [null,{heading:title},{label,warn:true,run:()=>{
-     if(edited&&editor.classList.contains('openDrawer')&&!win.confirm('移除会关闭编辑窗，未保存的修改会丢失。继续移除「'+title+'」？'))return;
-     if(action.isConnected)action.click();
+     if(shell.dataset.cwnMode==='mobile')showSheet(row);
+     else detach(action,title);
    }}];
+ }
+ function detach(action,title){
+   if(edited&&editor.classList.contains('openDrawer')&&!win.confirm('移除会关闭编辑窗，未保存的修改会丢失。继续移除「'+title+'」？'))return;
+   if(action.isConnected)action.click();
+ }
+ const sheet=make('dialog','cwn-prompt-sheet');
+ const sheetTitle=make('h2','','');
+ sheetTitle.id='cwn-prompt-title';sheet.setAttribute('aria-labelledby',sheetTitle.id);
+ const cancel=button('','取消',()=>sheet.close());
+ cancel.autofocus=true;
+ const confirm=button('','从预设移除',()=>sheet.close('remove'));
+ sheet.append(sheetTitle,make('p','','移除后仍可重新插入这条提示词。'),confirm,cancel);
+ // 宿主把抽屉外的按下事件当作关闭设置。
+ for(const event of ['mousedown','touchstart'])sheet.addEventListener(event,e=>e.stopPropagation(),{passive:true});
+ sheet.addEventListener('click',e=>{
+   e.stopPropagation();
+   if(e.target!==sheet)return;
+   const rect=sheet.getBoundingClientRect();
+   if(e.clientY<rect.top||e.clientX<rect.left||e.clientX>rect.right)sheet.close();
+ });
+ function showSheet(row){
+   const action=row.querySelector('.prompt-manager-detach-action');
+   if(!action||sheet.open)return;
+   const title=row.querySelector('[data-pm-name]').dataset.pmName;
+   sheetTitle.textContent=title;
+   sheet.returnValue='';
+   sheet.onclose=()=>{
+     sheet.remove();
+     if(!active.aborted&&sheet.returnValue==='remove')detach(action,title);
+   };
+   doc.body.append(sheet);sheet.showModal();
  }
  function promptRow(e){
    if(!e.target.closest('.prompt_manager_prompt_controls,.drag-handle'))return e.target.closest('li[data-pm-identifier]:has(.prompt-manager-detach-action)');
  }
  function showRemove(row){
-   if(row.isConnected&&row.getAttribute('aria-expanded')!=='true')menu.open(row,'提示词操作',()=>removeItems(row,'从预设移除'));
+   if(!row.isConnected)return;
+   if(shell.dataset.cwnMode==='mobile')return showSheet(row);
+   if(row.getAttribute('aria-expanded')!=='true')menu.open(row,'提示词操作',()=>removeItems(row,'从预设移除'));
  }
  let timer,held,startX,startY;
  const cancelHold=()=>{win.clearTimeout(timer);timer=0};
@@ -157,6 +202,8 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    e.preventDefault();cancelHold();held=row;showRemove(row);
  },{signal:active});
  target.addEventListener('click',e=>{
+   const trigger=e.target.closest('.cwn-prompt-more');
+   if(trigger){e.stopPropagation();showRemove(trigger.closest('li[data-pm-identifier]'));return}
    const name=e.target.closest('.prompt-manager-inspect-action');if(!name||e.altKey)return;
    const edit=name.closest('[data-pm-identifier]').querySelector(EDIT);
    if(!edit)return;
@@ -237,6 +284,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  const changeList=new win.MutationObserver(records=>{
    const next=panel.querySelector(':scope > ap-panel');
    if(next!==advanced){advanced=next;bindPath()}
+   if(records.some(r=>r.type==='childList'&&target.contains(r.target)))syncPromptActions();
    if(records.some(r=>r.target===savePrompt))edited=false;
    if(records.some(r=>target.contains(r.target))){live();read();syncSupport();filter();}if(records.some(r=>r.target.closest('#openai_api-presets')))reflect();if(panel.dataset.cwnPreset==='prompts')openNativeEditor();
  });
@@ -249,10 +297,11 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    e.preventDefault();
  },{signal:active});
  change(noPrompts()?'parameters':'prompts');
- return ()=>{chromeMode.disconnect();changeList.disconnect();cancelHold();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
+ return ()=>{chromeMode.disconnect();changeList.disconnect();cancelHold();sheet.remove();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
    for(const node of blocked)node.inert=false;
    if(blocked.length){panel.removeAttribute('aria-modal');panel.removeAttribute('role');panel.removeAttribute('aria-label');}
    if(blocked.length)restoreFocus.focus({preventScroll:true});panel.classList.remove('cwn-preset');delete panel.dataset.cwnPreset;
+   for(const n of target.querySelectorAll('.cwn-prompt-more'))n.remove();
    clearPath();panel.removeAttribute('data-cwn-compact-list');panel.removeAttribute('data-cwn-arrange');panel.querySelector('[data-cwn-active-prompt]')?.removeAttribute('data-cwn-active-prompt');
    for(const n of target.querySelectorAll('[data-cwn-preset-filtered]'))n.removeAttribute('data-cwn-preset-filtered');
  };
