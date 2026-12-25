@@ -48,13 +48,15 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
       inputScrollGeneration++;
     }
     const previousTop = observedTop;
+    // 一直贴着底部就不算移动：内容长高一两像素、iOS 到底后的回弹都会改变 scrollTop。
+    const atBottom = gap <= 6 && observedGap <= 6;
     observedTop = top;
     observedGap = gap;
     observedHeight = height;
     tail.notice(top, gap, height);
     const away = gap > 90;
     jump.hidden = !away;
-    onSample({ top, previousTop, away, moved: top !== previousTop });
+    onSample({ top, previousTop, away, moved: top !== previousTop && !atBottom });
   }
 
   const requestSample = () => lane.request('scroll-affordance', sample);
