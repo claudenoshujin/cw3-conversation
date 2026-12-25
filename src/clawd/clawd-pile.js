@@ -152,7 +152,12 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    const area=root.getBoundingClientRect(),w=Math.round(area.width);
    if(!w)return;
    const resized=w!==size;
-   if(resized){const saved=state&&size&&customized?savePile(state,size):state?null:readState();if(!state)customized=Boolean(saved);size=w;state=saved?loadPile(saved,w):home(w);}
+   if(resized){
+     // 从存的位置算，窗口变窄再变宽才能回到原处。
+     const saved=state&&!customized?null:readState()??(state&&savePile(state,size));
+     if(!state)customized=Boolean(saved);
+     size=w;state=saved?loadPile(saved,w):home(w);
+   }
    measureFloor(area);
    if(floor&&!drag)for(const id of ids)if(!rides(id))state[id].x=besideFloor(state[id].x);
    qrRects=[...form.querySelectorAll('#qr--bar .qr--button,#qr--popoutTrigger,#quick-reply-rocket-button')]

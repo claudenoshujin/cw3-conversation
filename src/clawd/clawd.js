@@ -199,6 +199,10 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
      capture:(...args)=>pile?.capture(...args),start:(...args)=>pile?.start(...args),
      move:(...args)=>pile?.move(...args),aim:(...args)=>pile?.aim(...args),contact:(...args)=>pile?.contact(...args),finish:(...args)=>pile?.finish(...args)}});
 
+ // 快捷回复按钮出现或增减时表单大小不变，要单独看着，免得大只挡住它们。
+ const formWatch=new win.MutationObserver(()=>pointer.reframe());
+ formWatch.observe(form,{childList:true,subtree:true});
+ cleanup.push(()=>formWatch.disconnect());
  reconcile();
  function setScrollState(paused,hidden){
    if(scrollPaused===paused&&scrollHidden===hidden)return;

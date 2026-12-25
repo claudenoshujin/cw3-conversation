@@ -7,6 +7,9 @@ export function loadPile(value,width){
  const result=Object.fromEntries(ids.map(id=>[id,{x:clamp(width/2+value[id].dx,width),on:[...new Set((Array.isArray(value[id].on)?value[id].on:[]).filter(x=>x!==id&&(x==='big'||ids.includes(x))))]}]));
  function cyclic(id,seen=new Set()){if(id==='big')return false;if(seen.has(id))return true;const path=new Set(seen);path.add(id);return result[id].on.some(x=>cyclic(x,path));}
  for(const id of ids)if(cyclic(id))result[id].on=[];
+ // 变窄时会一起挤到边上，把地上重叠的挪开。
+ const ground=ids.filter(id=>!result[id].on.length);
+ ground.forEach((id,i)=>{if(ground.slice(0,i).some(o=>Math.abs(result[o].x-result[id].x)<reach(o)))dropPile(result,id,result[id].x,0,width);});
  return result;
 }
 export function savePile(state,width){return Object.fromEntries(ids.map(id=>[id,{dx:Math.round(state[id].x-width/2),on:[...state[id].on]}]));}

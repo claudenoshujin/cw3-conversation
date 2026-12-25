@@ -17,7 +17,7 @@ import * as routes from '../src/drawers/routes.js';
 import { bindRhythm } from '../src/clawd/clawd-rhythm.js';
 import { createAmbient } from '../src/clawd/clawd-ambient.js';
 import { mountClawdPile } from '../src/clawd/clawd-pile.js';
-import { align, dropPile, unseat } from '../src/clawd/pile-layout.js';
+import { align, dropPile, loadPile, unseat } from '../src/clawd/pile-layout.js';
 import { pileArt } from '../src/clawd/pile-sprites.js';
 import { halloweenPileCells } from '../src/clawd/pile-costume-art.js';
 import { christmasPileCells } from '../src/themes/noel/noel-pile-art.js';
@@ -2061,6 +2061,15 @@ test('clawd-pile: a piece released near another snaps right above it', () => {
   assert.deepEqual(onBig.wizard, { x: 200, on: ['big'] });
   align(onBig, 600, 20);
   assert.equal(onBig.wizard.x, 20, 'a rider follows the big one after a reload');
+});
+
+test('clawd-pile: pieces pushed to the same edge by a narrow window never share a spot', () => {
+  const saved = { cowboy: { dx: 339, on: [] }, shades: { dx: 373, on: [] }, wizard: { dx: 339, on: ['cowboy'] } };
+  for (const width of [838, 772, 320, 140]) {
+    const state = loadPile(saved, width);
+    assert.ok(Math.abs(state.cowboy.x - state.shades.x) >= 34, `width ${width}`);
+    assert.equal(state.wizard.x, state.cowboy.x, 'the rider stays on its base');
+  }
 });
 
 test('suggest-list: filters by label or value, and hands the native list attribute back on leave', () => {
