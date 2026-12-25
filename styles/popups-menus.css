@@ -468,7 +468,6 @@ html[data-cwn] #select_chat_popup #select_chat_div .select_chat_block_mes{font:4
 }
 
 html[data-cwn] #right-nav-panel .r6-characters .r6charbar>.c114-grid-toggle{display:inline-flex!important}
-html[data-cwn] #right-nav-panel .r6-characters #rm_print_characters_block:not(.bulk_select) .r6charactions{justify-self:end!important}
 @media(max-width:535px){
  /* 窄屏放不下会单独占一行；同一个功能在旁边的“⋯”菜单里。 */
  html[data-cwn] #right-nav-panel .r6-characters .r6charbar>.c114-grid-toggle{display:none!important}

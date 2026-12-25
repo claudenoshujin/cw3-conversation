@@ -249,13 +249,10 @@ html[data-cwn] #right-nav-panel[data-c114-creation=group] .c114-creation-surface
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--cwn-sp-sm)!important
  }
  html[data-cwn-mode=mobile] body.charListGrid #top-settings-holder #right-nav-panel.openDrawer[data-cwn-live=characters] #rm_print_characters_block > :is(.character_select,.group_select){
-  grid-template-columns:minmax(0,1fr) var(--cwn-ctl)!important;grid-template-rows:42px minmax(34px,auto)!important;max-width:100%!important
+  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:42px minmax(34px,auto)!important;max-width:100%!important
  }
  html[data-cwn-mode=mobile] body.charListGrid #top-settings-holder #right-nav-panel.openDrawer[data-cwn-live=characters] #rm_print_characters_block > :is(.character_select,.group_select)>:is(.character_select_container,.group_select_container){
-  grid-area:2/1/3/3!important
- }
- html[data-cwn-mode=mobile] body.charListGrid #top-settings-holder #right-nav-panel.openDrawer[data-cwn-live=characters] #rm_print_characters_block .r6charactions{
-  grid-area:1/2!important;justify-self:end!important;max-width:var(--cwn-ctl)
+  grid-area:2/1!important
  }
 }
 /* 新建群聊：宽窄窗口用同一套排布 */
