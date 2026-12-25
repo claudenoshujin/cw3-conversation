@@ -52,12 +52,9 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    };
    action('bookmark',hasStar?'取消收藏':'收藏',()=>setStar(item));
    action('pin',hasPin?'取消置顶':'置顶',()=>{port.togglePinned(item);paint();dirty=true;void load();});
-   const owner=port.chatIdentity();
-   if(item.group?item.group===owner.group:item.avatar===owner.avatar){
-    action('edit','重命名',()=>onNativeChoice(item,'rename'));
-    action('download','导出对话',()=>onNativeChoice(item,'export'));
-    action('list','管理对话',()=>onNativeChoice(item,'manage'));
-   }
+   action('edit','重命名',()=>void port.renameRecent(item));
+   action('download','导出对话',()=>void port.exportRecent(item));
+   action('list','管理对话',()=>onNativeChoice(item,true));
    action('erase','删除对话',()=>void port.deleteRecent(item)).className='cwn-warn';
    doc.body.append(menu);
    const a=anchor.getBoundingClientRect(), b=menu.getBoundingClientRect();
