@@ -35,7 +35,6 @@ html[data-cwn] #cwn-rail .cwn-recent-wrap .cwn-history-face>img+img{clip-path:in
 /* Keep horizontal clipping stable per mobile mode, not per drawer action. */
 html[data-cwn-mode=mobile],html[data-cwn-mode=mobile] body{overflow-x:clip}
 html[data-cwn-mode=mobile] body>.cwn-veil:not([hidden]){inset:0 0 0 var(--cwn-rail-width);display:block;position:fixed;z-index:50;height:100dvh;width:calc(100vw - var(--cwn-rail-width));padding:0;margin:0;border:0;touch-action:none}
-html[data-cwn-mode=mobile] :is(#sheld,.cwn-header)[data-cwn-rail-shift]{clip-path:inset(0 calc(100% - (100vw - var(--cwn-rail-width))) 0 0)}
 /* Keep exactly one copy action when the CW code toolbar is mounted. */
 html[data-cwn] #chat>.mes .mes_text>pre>.cwn-code-head~code>i.code-copy{display:none!important}
 /* R109: no misleading send affordance when ST explicitly reports no connection. */

@@ -203,8 +203,12 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  },{signal:active});
  target.addEventListener('click',e=>{
    const trigger=e.target.closest('.cwn-prompt-more');
-   if(trigger){e.stopPropagation();showRemove(trigger.closest('li[data-pm-identifier]'));return}
-   const name=e.target.closest('.prompt-manager-inspect-action');if(!name||e.altKey)return;
+   if(trigger){e.stopPropagation();showRemove(trigger.closest('li[data-pm-identifier]'))}
+ },{signal:active,capture:true});
+ // 挂在 window 上：预设类扩展会在 document 上抢先处理，把“编辑”变成“查看”，没有生成记录时就是一片空白。
+ win.addEventListener('click',e=>{
+   const name=e.target.closest?.('.prompt-manager-inspect-action');
+   if(!name||e.altKey||!target.contains(name)||held?.contains(name)&&e.detail)return;
    const edit=name.closest('[data-pm-identifier]').querySelector(EDIT);
    if(!edit)return;
    e.stopPropagation();e.preventDefault();edit.click();

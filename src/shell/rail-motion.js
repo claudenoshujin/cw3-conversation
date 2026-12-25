@@ -27,7 +27,8 @@ export function createRailMotion({ root, rail, header, chatShell }) {
     const run = (node, frame) => { const a = motion(node, [frame(from), frame(to)]); if (a) playing.push(a); };
     run(rail, p => ({ transform: `translateX(${(p - 1) * 100}%)` }));
     if (mobile) {
-      const push = p => ({ transform: `translateX(${p * width}px)`, clipPath: `inset(0 ${p * width}px 0 0)` });
+      // 不裁切：裁切会让阅读层的毛玻璃失效，开侧栏时背景图忽然变清晰；溢出由 body 裁掉。
+      const push = p => ({ transform: `translateX(${p * width}px)` });
       run(header, push);
       run(chatShell, push);
     } else {

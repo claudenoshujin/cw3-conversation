@@ -107,6 +107,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    const family=prefs.get('fontFamily').replace(/[^\p{L}\p{N} \-_]/gu,'').trim();
    if(family)root.style.setProperty('--c87-family','"'+family+'",serif');else root.style.removeProperty('--c87-family');
    enabled('c87Image',prefs.get('transparent'));enabled('c87Veil',prefs.get('blur'));
+   enabled('c87BgBlur',prefs.get('imageBlur')&&Number(prefs.get('radius'))>0);
    root.style.setProperty('--c87-opacity',prefs.get('opacity')+'%');root.style.setProperty('--c87-dim',prefs.get('dim')+'%');
    root.style.setProperty('--c87-radius',(prefs.get('imageBlur')?prefs.get('radius'):0)+'px');
    root.style.setProperty('--c87-effect',({gray:'grayscale(1)',warm:'sepia(.5)',soft:'saturate(.5)',vivid:'saturate(1.45)'})[prefs.get('effect')]||'saturate(1)');
@@ -118,7 +119,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
  const watched=['theme','dawn','dusk','layout','clawd','pile','motion','decorations','halloween','halloweenMotion','recentSize','lines','reading-face','surface','quote-tone','reading-weight','weightScope','fontFamily','transparent','blur','opacity','dim','imageBlur','radius','effect',...COLOR_LIST.map(([k])=>'tint-'+k)];
  const offPrefs=prefs.subscribe(watched,key=>apply(key));
  apply();
- return {close,dispose(){offPrefs();close();clearTimeout(alarm);$('#send_textarea').classList.remove('c87-lines');for(const key of ['cwnNoPet','cwnNoDecoration','cwnFont','cwnPaper','cwnQuoteTone','c87WeightAll','c87Image','c87Veil'])delete root.dataset[key];
+ return {close,dispose(){offPrefs();close();clearTimeout(alarm);$('#send_textarea').classList.remove('c87-lines');for(const key of ['cwnNoPet','cwnNoDecoration','cwnFont','cwnPaper','cwnQuoteTone','c87WeightAll','c87Image','c87Veil','c87BgBlur'])delete root.dataset[key];
    for(const s of ['--c87-lines','--c87-family','--c87-opacity','--c87-dim','--c87-radius','--c87-effect','--r90-weight','--cwn-weight',...COLOR_LIST.map(([k])=>'--user-'+k)])root.style.removeProperty(s)
  }}
 }

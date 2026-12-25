@@ -22,17 +22,20 @@ export function mountComposer({ doc, win, root, chat, port, lane, scrollEpoch, m
 
   const menus = [doc.getElementById('options'), doc.getElementById('extensionsMenu')];
   // Native controls keep their own open/close/selection semantics. Measure
-  // only when either real mobile menu is requested, never while the user types.
+  // only when either real composer menu is requested, never while the user types.
   listen(form, 'click', event => {
-    if (root.dataset.cwnMode !== 'mobile') return;
     const trigger = event.target.closest('#extensionsMenuButton,#options_button');
     if (!trigger) return;
     const button = form.querySelector('#extensionsMenuButton');
     const menu = menus[trigger === button ? 1 : 0];
     const left = button.getBoundingClientRect(), source = trigger.getBoundingClientRect();
-    const room = Math.max(120, Math.floor(source.top - win.visualViewport.offsetTop - 26));
+    const room = Math.max(120, Math.floor(source.top - (win.visualViewport?.offsetTop || 0) - 26));
     menu.style.setProperty('--cwn-native-menu-cap', room + 'px');
-    if (trigger !== button) menu.style.setProperty('--cwn-native-menu-x', Math.round(left.left - source.left) + 'px');
+    if (root.dataset.cwnMode === 'mobile' && trigger !== button) {
+      menu.style.setProperty('--cwn-native-menu-x', Math.round(left.left - source.left) + 'px');
+    } else {
+      menu.style.removeProperty('--cwn-native-menu-x');
+    }
   }, { capture: true });
 
   const offGen = port.subscribe(['GENERATION_STARTED', 'GENERATION_ENDED', 'GENERATION_STOPPED'], () => lane.request('composer', paintComposer));
