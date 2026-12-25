@@ -1081,8 +1081,8 @@ test('preferences page: every registered field gets a control, including ones ad
     prefs.registerGroup('tmp-theme', {
       label: '临时主题', order: 80,
       theme: [{ key: 'tmpTheme', label: '雪夜' }],
-      fields: [['tmpTheme', '雪夜主题', false], ['tmpSnow', '启用雪花', true], ['tmpGlow', '微光', false]],
-      deps: { tmpGlow: s => s.tmpSnow },
+      fields: [['tmpTheme', '雪夜主题', false], ['tmpSnow', '启用雪花', true], ['tmpGlow', '微光', false], ['tmpDress', '临时换装', false, null, { costume: true }]],
+      deps: { tmpGlow: s => s.tmpSnow, tmpDress: s => s.tmpTheme },
     });
 
     const panel = doc.createElement('div');
@@ -1151,7 +1151,7 @@ test('preferences page: every registered field gets a control, including ones ad
       assert.equal(pages['外观'].get(key) || 0, 1, `${modeTag} 外观.${key} once`);
       assert.equal(totalCounts.get(key) || 0, 1, `${modeTag} total.${key} once`);
     }
-    for (const [key, page] of [['tmpFlag', '消息'], ['tmpSize', '消息'], ['tmpOn', '界面'], ['tmpText', '界面']]) {
+    for (const [key, page] of [['tmpDress', 'Clawd'], ['tmpFlag', '消息'], ['tmpSize', '消息'], ['tmpOn', '界面'], ['tmpText', '界面']]) {
       assert.equal(pages[page].get(key) || 0, 1, `${modeTag} ${page}.${key} once`);
       assert.equal(totalCounts.get(key) || 0, 1, `${modeTag} total.${key} once`);
     }
@@ -1224,6 +1224,10 @@ test('preferences page: every registered field gets a control, including ones ad
     assert.equal(text.hidden, true, `${modeTag} unknown group deps`);
 
     openPage('Clawd');
+    const dress = control('临时换装').closest('.r6row');
+    assert.equal(dress.hidden, true, `${modeTag} theme costume hidden when pack off`);
+    prefs.set('tmpTheme', true);
+    assert.equal(dress.hidden, false, `${modeTag} theme costume shown when pack on`);
     const nextClawd = !prefs.get('clawd');
     prefs.set('clawd', nextClawd);
     assert.equal(control('显示 Clawd').checked, nextClawd, `${modeTag} reverse sync clawd`);
@@ -1237,6 +1241,7 @@ test('preferences page: every registered field gets a control, including ones ad
     assert.deepEqual(hits('临时外观项'), ['外观']);
     assert.deepEqual(hits('雪夜'), ['外观']);
     assert.deepEqual(hits('启用雪花'), ['外观']);
+    assert.deepEqual(hits('临时换装'), ['Clawd']);
     for (const word of ['临时分组', '临时分组文本']) assert.deepEqual(hits(word), ['界面'], `${modeTag} ${word}`);
     assert.deepEqual(hits('临时组件选项'), ['消息'], `${modeTag} component search`);
     kit.reset();

@@ -167,13 +167,13 @@ export function mountPreferences(kit){
   const allGroups=prefs.groups();
   const extraGroups=allGroups.filter(g=>!g.theme&&!PLACED.includes(g.id));
   const groupText=ids=>allGroups.filter(g=>ids.includes(g.id)).flatMap(g=>[g.label,...g.fields.map(f=>f.label)]).join(' ');
-  const themeGroupTags=allGroups.filter(g=>g.theme).flatMap(g=>[g.label,...[g.theme].flat().map(t=>t.label),...g.fields.map(f=>f.label)]).join(' ');
+  const themeGroupTags=allGroups.filter(g=>g.theme).flatMap(g=>[g.label,...[g.theme].flat().map(t=>t.label),...g.fields.filter(f=>!f.costume).map(f=>f.label)]).join(' ');
   const cards=nativeCards();
   // 自绘内容和别称；酒馆原生项的文字由 cards 提供。
   const keywords={
    外观:'风格、主题、官网、纯白、明暗、日间、夜间、按时段、文字粗细、引号、CW自定义配色、导入导出配色、酒馆原生UI主题、主题文件、主题调色 '+groupText(['appearance'])+' '+themeGroupTags+' '+(by('#color-picker-block')?.textContent||''),
    界面:'显示、CW布局、侧栏、窗口布局 '+groupText(['layout',...extraGroups.map(g=>g.id)]),
-   Clawd:'堆叠、待机动效、装饰、万圣节、节日动画 '+groupText(['clawd']),
+   Clawd:'堆叠、待机动效、装饰、万圣节、节日动画 '+groupText(['clawd'])+' '+allGroups.flatMap(g=>g.fields.filter(f=>f.costume).map(f=>f.label)).join(' '),
    消息:'显示头像、生成计时、生成、流式、帧率 '+groupText(['components']),
    聊天:'续写、自动滑动',
    角色:'角色处理、角色卡优先级、标签、模糊搜索',
@@ -235,7 +235,7 @@ export function mountPreferences(kit){
    }
    // 主题自带的选项各成一张卡片，只在选中该主题时出现。
    for(const g of themeGroups){
-    const ownKeys=[g.theme].flat().map(t=>t.key),fields=g.fields.filter(f=>!ownKeys.includes(f.key));
+    const ownKeys=[g.theme].flat().map(t=>t.key),fields=g.fields.filter(f=>!ownKeys.includes(f.key)&&!f.costume);
     if(!fields.length)continue;
     const inUse=state=>ownKeys.some(k=>Boolean(state[k]));
     const box=section(L,g.label);
@@ -368,10 +368,8 @@ export function mountPreferences(kit){
    const clawdGroup=allGroups.find(g=>g.id==='clawd');
    const baseCard=section(L,'常规');
    const holidayCard=section(R,'节日换装');
-   for(const f of clawdGroup?.fields||[]){
-    const target=f.key==='halloween'||f.key==='halloweenMotion'?holidayCard:baseCard;
-    cwField(target,f,clawdGroup.deps?.[f.key]);
-   }
+   for(const f of clawdGroup?.fields||[])if(!f.costume)cwField(baseCard,f,clawdGroup.deps?.[f.key]);
+   for(const g of allGroups)for(const f of g.fields)if(f.costume)cwField(holidayCard,f,g.deps?.[f.key]);
    syncDeps();
    return;
   }

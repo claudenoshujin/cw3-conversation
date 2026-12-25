@@ -19,7 +19,7 @@ export function mountNoel({doc,port,lane,prefs,welcome,dressPile}){
    ['noelIcons','圣诞细线图标',true],
    ['noelSnow','启用微雪',true],
    ['noelDrift','微雪位置','drift',[['drift','扉页与桌面两侧'],['cover','仅扉页飘雪'],['static','扉页静态微雪']]],
-   ['noelClawd','圣诞 Clawd','santa',[['santa','圣诞老人'],['reindeer','麋鹿'],['tree','小松树'],['off','不换装']]],
+   ['noelClawd','圣诞 Clawd','santa',[['santa','圣诞老人'],['reindeer','麋鹿'],['tree','小松树'],['off','不换装']],{costume:true}],
   ],
   deps:{
    noelMid:s=>s.noel,
