@@ -159,7 +159,7 @@ export function mountPreferences(kit){
    const themeGroups=allGroups.filter(g=>g.theme);
    const packs=themeGroups.flatMap(g=>g.theme);
    const currentTheme=()=>packs.find(t=>prefs.get(t.key))?.key??prefs.get('surface');
-   const themeSelect=choice(row(style,'主题'),'主题',[['classic','官网'],['plain','纯白'],...packs.map(t=>[t.key,t.label])],currentTheme(),v=>{
+   const themeSelect=choice(row(style,'主题'),'主题',[['classic','官网'],...packs.map(t=>[t.key,t.label])],currentTheme(),v=>{
     for(const {key} of packs)changePref(key,key===v);
     if(!packs.some(t=>t.key===v))changePref('surface',v);
    });

@@ -81,7 +81,7 @@ const CORE_GROUPS = [
 
 const STANDALONE = [
  ['enabled', true],
- ['surface', 'classic', [['classic', '官网'], ['plain', '纯白']]],
+ ['surface', 'classic', [['classic', '官网']]],
  ['story', true],
  ['reading-spacing', '', null, { legacy: ['readingSpacing'], validate: asSpacing }],
  ...COLOR_LIST.map(([k]) => ['tint-' + k, '', null, { validate: v => (colorOK(v) ? v : '') }]),

@@ -410,12 +410,12 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6book>span
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6books:not(:has(>.r6book:not([hidden])))::before{content:"没有世界书";display:block;padding-block:var(--cwn-sp-2xl);text-align:center;color:var(--muted);font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)}
 
 /* 激活设置：借用原生控件，不改保存方式。滑块两列，标签在左、数值在右、滑块在下；开关排在滑块后面，也分两列。 */
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiActivationSettings{display:grid!important;gap:var(--cwn-sp-lg);padding:0 var(--cwn-sp-lg) var(--cwn-sp-lg);min-width:0}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiActivationSettings{display:grid!important;gap:var(--cwn-sp-xl);padding:var(--cwn-sp-lg);border-top:1px solid var(--hair);min-width:0}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation :is(#wiSliders,#wiCheckboxes){
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cwn-sp-md) var(--cwn-sp-xl);min-width:0
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cwn-sp-lg) clamp(28px,4.5vw,52px);min-width:0
 }
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiCheckboxes{row-gap:0}
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders>div{display:grid!important;grid-template-columns:minmax(0,1fr) 60px;align-items:center;gap:0 var(--cwn-sp-md);min-width:0}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiCheckboxes{row-gap:var(--cwn-sp-xs);padding-top:var(--cwn-sp-md);border-top:1px solid var(--hair)}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders>div{display:grid!important;grid-template-columns:minmax(0,1fr) 60px;align-items:center;gap:var(--cwn-sp-xs) var(--cwn-sp-md);min-width:0}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders>div>small{
  grid-area:1/1;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:start;color:var(--r6ink);font-size:var(--cwn-fs-sm);line-height:1.4
 }
@@ -425,7 +425,7 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders>div>input[type=range]{
  grid-area:2/1/auto/-1;width:100%!important;min-width:0!important;height:var(--cwn-ctl-sm)!important;min-height:0!important;margin:0!important;touch-action:none
 }
-html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders>div:has(>select){grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,220px)}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders>div:has(>select){grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,220px);padding-top:var(--cwn-sp-xs)}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiSliders>div>select{grid-area:1/2;margin:0!important}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiCheckboxes>label{
  display:flex!important;flex-direction:row-reverse;justify-content:space-between;align-items:center;min-width:0;min-height:44px;gap:var(--cwn-sp-sm);margin:0;padding:0

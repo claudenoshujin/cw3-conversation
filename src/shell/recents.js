@@ -33,12 +33,13 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    if(chat.newFile){const moved=ref({...chat,file:chat.newFile});next.set(recordKey(moved),moved);}
    saveStars(next);
  }
+ const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  function prettyDate(date){
-   const ms=parseRecentTime(date);if(ms===null)return '更早';
+   const ms=parseRecentTime(date);if(ms===null)return 'Older';
    const today=new Date();today.setHours(0,0,0,0);const d=new Date(ms);d.setHours(0,0,0,0);
    const days=Math.round((today-d)/86400000);
-   if(days<=0)return '今天';if(days===1)return '昨天';
-   return days<7?d.toLocaleDateString('zh-CN',{month:'short',day:'numeric'}):'更早';
+   if(days<=0)return 'Today';if(days===1)return 'Yesterday';
+   return days<7?`${MONTHS[d.getMonth()]} ${d.getDate()}`:'Older';
  }
  function closeMenu(){if(!menu)return;menuLife.abort();leave(menu);menu=null;}
  function openMenu(item,anchor){
@@ -97,7 +98,7 @@ export function mountRecents({doc,win,container,port,onNativeChoice}){
    for(const item of [...items].sort((a,b)=>Number(pinned(b))-Number(pinned(a)) || (parseRecentTime(b.date)??0)-(parseRecentTime(a.date)??0))){
      if(existing.has(item.key)||starOnly&&!stars.has(recordKey(item)))continue;
      existing.add(item.key);
-     const day=pinned(item)?'置顶':prettyDate(item.date);
+     const day=pinned(item)?'Pinned':prettyDate(item.date);
      if(!groups.has(day)){const block=make('section','');block.dataset.cwnRecentBucket=day;if(pinned(item))block.setAttribute("data-cwn-recent-pinned","");block.append(make('h3','cwn-recent-group',day));groups.set(day,block);fragment.append(block);}
      const rec=rows.get(item.key)??create(item);rows.set(item.key,rec);rec.item=item;
      rec.name.textContent=item.label;rec.preview.textContent=item.preview;

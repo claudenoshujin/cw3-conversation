@@ -2283,3 +2283,42 @@ test('background prefs & composer menus: reading veil defaults on, single floor 
   menus.dispose();
   unmountFloor();
 });
+
+test('surface theme & English recent date grouping: plain removed and dates match Today / Yesterday / Mon D / Older', async () => {
+  const { doc, win } = createFakeDom();
+  win.localStorage.setItem('cw3:surface', 'plain');
+  const prefs = createPrefs(win);
+  assert.equal(prefs.get('surface'), 'classic', 'legacy plain surface falls back to classic');
+
+  const container = doc.createElement('div');
+  doc.body.append(container);
+  const now = new Date();
+  now.setHours(12, 0, 0, 0);
+  const ago = days => now.getTime() - days * 86400000;
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const threeDays = new Date(ago(3));
+  const expected3 = `${MONTHS[threeDays.getMonth()]} ${threeDays.getDate()}`;
+
+  const port = {
+    recentReady: () => true,
+    currentAccount: async () => 'default',
+    pinnedSnapshot: () => item => item.file === 'pinned',
+    isPinned: item => item.file === 'pinned',
+    activeRecent: () => null,
+    subscribe: () => () => {},
+    readRecents: async () => [
+      { key: 'k0', avatar: 'a.png', file: 'pinned', label: 'A', date: ago(20), preview: '' },
+      { key: 'k1', avatar: 'a.png', file: 't0', label: 'A', date: ago(0), preview: '' },
+      { key: 'k2', avatar: 'a.png', file: 't1', label: 'A', date: ago(1), preview: '' },
+      { key: 'k3', avatar: 'a.png', file: 't3', label: 'A', date: ago(3), preview: '' },
+      { key: 'k4', avatar: 'a.png', file: 't14', label: 'A', date: ago(14), preview: '' },
+    ],
+  };
+  const recents = mountRecents({ doc, win, container, port, onNativeChoice: () => {} });
+  recents.show(true);
+  await Promise.resolve();
+  await Promise.resolve();
+  const headings = [...container.querySelectorAll('.cwn-recent-group')].map(el => el.textContent);
+  assert.deepEqual(headings, ['Pinned', 'Today', 'Yesterday', expected3, 'Older']);
+  recents.dispose();
+});

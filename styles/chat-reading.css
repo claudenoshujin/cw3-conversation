@@ -345,6 +345,7 @@ html[data-cwn] #sheld #chat>.mes .mes_reasoning_header .thinking-icon{display:no
 
 /* 正在思考时不限高：酒馆只滚动整个对话，限高会让新内容停在框外。 */
 html[data-cwn] #chat>.mes[data-reasoning-state=thinking]{--think-max:none}
+html[data-cwn][data-cwn-theme=night]{--cwn-think-bar:#e85d52}
 /* 思考过程：标题和头像、时间同一行，点开后在下方展开成整栏宽的卡片。 */
 html[data-cwn] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_block:not(:has(.edit_textarea))>.mes_reasoning_details{
  box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;margin:0 0 var(--cwn-sp-md)!important;padding:0!important;
@@ -365,7 +366,10 @@ html[data-cwn] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_
   transition:background-color var(--cwn-dur-fast) var(--cwn-ease),color var(--cwn-dur-fast) var(--cwn-ease);
  }
  & .mes_reasoning_header:hover{background:var(--cwn-hover)!important;color:var(--cwn-ink)!important}
- & .mes_reasoning_header::before{content:none!important}
+ & .mes_reasoning_header::before{
+  content:""!important;flex:none;width:2px;height:13px;border-radius:999px;
+  background:var(--cwn-think-bar,#dc4c41);margin-inline-end:2px;
+ }
  & .mes_reasoning_header_title{color:inherit!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
  & .mes_reasoning_arrow{
   position:static!important;inset:auto!important;flex:none;width:auto!important;height:auto!important;
@@ -408,8 +412,8 @@ html[data-cwn][data-c90][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is
   grid-area:1/2!important;position:static!important;width:100%!important;max-width:100%!important;min-width:0!important;
   margin:0 0 var(--r90-lead)!important;padding:0!important;
   &>.mes_reasoning_summary{
-   min-height:var(--r90-author)!important;padding-inline-start:10px!important;
-   &::before{content:"·";color:var(--cwn-line);font-weight:700;margin-inline-end:2px;user-select:none}
+   min-height:var(--r90-author)!important;padding-inline-start:6px!important;
+   &::before{content:none!important}
   }
   & .mes_reasoning_header_block{height:var(--r90-author)!important}
   &[open]>.mes_reasoning,&[open]>.reasoning_edit_textarea{

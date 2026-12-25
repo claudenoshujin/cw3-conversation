@@ -131,6 +131,11 @@ html[data-cwn] dialog.popup .tag_view_item{gap:var(--cwn-sp-sm);min-height:var(-
 /* 酒馆把列表选项写成深色底，浅色主题里会变成一块黑。 */
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content select[multiple]>option{background:none;color:inherit}
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content select[multiple]>option:checked{background:var(--cwn-quote)}
+/* 角色世界书弹窗在开窗动画结束后才把多选框转成 Select2，动画期间先等高透明占位，避免闪现原生的「-- 未找到世界书 --」列表。 */
+html[data-cwn] dialog.popup[opening] .character_world .character_extra_world_info_selector:not(.select2-hidden-accessible){
+ display:block!important;height:var(--cwn-ctl)!important;min-height:var(--cwn-ctl)!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;
+}
+html[data-cwn] dialog.popup .character_world .character_extra_world_info_selector option[value=""]:not(:only-child){display:none}
 /* 弹窗里的普通输入框和带图标的按钮跟按钮行等高。用 :where 压低优先级，扩展自己的排版照样优先。 */
 html[data-cwn] :where(dialog.popup:not(.transparent_dialogue_popup) .popup-content) :where(input,select).text_pole{min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-md);border-radius:var(--cwn-r-sm)}
 html[data-cwn] :where(dialog.popup:not(.transparent_dialogue_popup) .popup-content) :where(select).text_pole{padding-inline-end:var(--cwn-sp-xl)}
