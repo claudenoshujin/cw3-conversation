@@ -181,8 +181,8 @@ html[data-cwn] #left-nav-panel.cwn-preset .cwn-preset-tabs{border-bottom:1px sol
 html[data-cwn] #left-nav-panel.cwn-preset .cwn-preset-pick{background:none;border:none}
 html[data-cwn] #left-nav-panel.cwn-preset .cwn-preset-amount{font:400 var(--cwn-fs-xs)/1.2 var(--cwn-sans);color:var(--cwn-muted);padding-left:var(--cwn-sp-sm)}
 html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-compact-list]:not([data-cwn-arrange]) #completion_prompt_manager :is(.completion_prompt_manager_header,.completion_prompt_manager_footer,.drag-handle,.prompt_manager_prompt_tokens){display:none!important}
-html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list li[data-pm-identifier]:not([data-cwn-preset-filtered]){display:flex;align-items:center;gap:var(--cwn-sp-sm);border-radius:var(--cwn-r-sm)}
-html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list li[data-pm-identifier]:is(:hover,[data-cwn-active-prompt]){background:var(--cwn-hover)!important}
+html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list li[data-pm-identifier]:not([data-cwn-preset-filtered]){display:flex;align-items:center;gap:var(--cwn-sp-sm);border-radius:0}
+html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list li[data-pm-identifier]:is(:hover,[data-cwn-active-prompt]){background:var(--r6hi,var(--cwn-hover))!important}
 html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list [data-pm-name]{flex:1}
 html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list [data-pm-name]>.fa-fw:has(~ .prompt-manager-inspect-action){display:none}
 html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list [data-pm-name] .prompt-manager-inspect-action{font:450 var(--cwn-fs-md)/1.3 var(--cwn-sans)}
@@ -237,8 +237,11 @@ html[data-cwn] #right-nav-panel[data-cwn-drawer] #avatar_controls .menu_button:n
 html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset.openDrawer{height:100dvh!important;min-height:100dvh!important}
 html[data-cwn-mode=desktop] #top-settings-holder #left-nav-panel.cwn-preset[data-cwn-preset=prompts] #completion_prompt_manager{width:var(--cwn-preset-list-w)!important;min-width:var(--cwn-preset-list-w)!important;box-sizing:border-box!important}
 html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset[data-cwn-preset=prompts] #completion_prompt_manager{width:100%!important;min-width:0!important}
-html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager :is(.range-block,.range-block-range,#completion_prompt_manager_list){width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 100%;border:none!important;padding:0!important;margin:0!important}
-html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list li[data-pm-identifier]{border:none!important;border-bottom:0!important;height:auto!important;min-height:var(--cwn-ctl)!important;margin-block:1px!important}
+html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager :is(.range-block,.range-block-range){width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 100%;border:none!important;padding:0!important;margin:0!important}
+html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list{width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 100%;padding:0!important;margin:0!important;box-sizing:border-box}
+html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset:not([data-cwn-arrange]) #completion_prompt_manager_list{overflow:clip}
+html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list li[data-pm-identifier]{border:none!important;border-bottom:0!important;height:auto!important;min-height:var(--cwn-ctl)!important;margin-block:0!important}
+html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset #completion_prompt_manager_list li[data-pm-identifier]:not([data-cwn-preset-filtered]) ~ li[data-pm-identifier]:not([data-cwn-preset-filtered]){border-top:1px solid color-mix(in oklab,var(--hair,var(--cwn-line)) 78%,transparent)!important}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] #completion_prompt_manager_popup_entry_form_save{display:flex;align-items:center;width:auto!important;min-width:76px!important;white-space:nowrap;padding:var(--cwn-sp-sm) var(--cwn-sp-md)}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] #completion_prompt_manager_popup_entry_form_save:after{white-space:nowrap}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] :is(.select2-selection__choice,.select2-selection__placeholder){color:var(--cwn-ink)!important}
