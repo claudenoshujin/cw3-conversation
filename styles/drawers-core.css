@@ -13,6 +13,7 @@ html[data-cwn] #top-settings-holder [data-cwn-drawer].drawer-content.openDrawer{
 html[data-cwn] .cwn-page-head{position:sticky;top:0;z-index:22;display:flex;align-items:center;background:var(--cwn-bg);gap:var(--cwn-sp-sm);min-height:58px;margin-bottom:var(--cwn-sp-md);color:var(--cwn-ink);font:600 var(--cwn-fs-xl)/1.3 var(--cwn-sans);border-bottom:1px solid var(--cwn-line)}
 html[data-cwn] #top-settings-holder [data-cwn-drawer] .cwn-page-head .cwn-native-drawer-close{position:static;margin:0 0 0 auto;background:none;color:var(--cwn-ink);font-size:var(--cwn-fs-xl)}
 html[data-cwn] [data-cwn-heading-duplicate],html[data-cwn] #top-settings-holder #left-nav-panel.openDrawer[data-cwn-pick] #openai_api-presets:not(:has(ap-preset-banner)){display:none!important}
+html[data-cwn] #top-settings-holder .select2-selection__rendered{color:var(--cwn-ink)!important}
 html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) :is(select,input.text_pole,textarea:not(.select2-search__field),.select2-selection,.menu_button){background:var(--cwn-card)!important;color:var(--cwn-ink)!important;border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);box-shadow:none}
 /* 酒馆默认只留 3–5px，框里的字会贴着边框；个别页面有更具体的尺寸时以那边为准。 */
 html[data-cwn] :where(#top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset)) :where(select:not([multiple],[size],.select2-hidden-accessible),input.text_pole){min-height:var(--cwn-ctl);padding-inline:var(--cwn-sp-md)}
@@ -384,9 +385,9 @@ html[data-cwn] #chat>.mes .mes_reasoning_details:not([open]) :is(.mes_reasoning_
 html[data-cwn] #chat>.mes .mes_reasoning_details:not([open]){margin:0!important;padding:0!important}
 html[data-cwn] #chat>.mes .mes_reasoning_details .mes_reasoning_header_title{color:var(--cwn-muted)!important}
 html[data-cwn] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{justify-content:flex-start!important;align-items:center;gap:4px!important;overflow:clip;flex-wrap:nowrap;}
-html[data-cwn] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint){height:var(--cwn-ctl-sm)!important;width:var(--cwn-ctl-sm)!important;margin:0!important;justify-content:center!important;flex:none!important}
+html[data-cwn] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.cwn-row-roll){height:var(--cwn-ctl-sm)!important;width:var(--cwn-ctl-sm)!important;margin:0!important;justify-content:center!important;flex:none!important}
 html[data-cwn-theme=day][data-cwn-paper=plain]{--base-bg:#fff}
-html[data-cwn-mode=mobile] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint){flex-shrink:1!important}
+html[data-cwn-mode=mobile] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.cwn-row-roll){flex-shrink:1!important}
 
 /* R86  /  second pass: mounted ST against the R5/R11 reference, not a reskin of the native drawer. */
 html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] {
@@ -490,7 +491,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  & .c87-main :is(h3,small){display:block;overflow-wrap:anywhere}
  & .c87-hero-actions{gap:var(--cwn-sp-sm)}
  & .c87-hero-actions #favorite_button{margin:0!important;min-width:var(--cwn-ctl);height:var(--cwn-ctl);box-shadow:none!important;border-radius:var(--cwn-r-sm)!important}
- & .c87-excerpt{white-space:pre-wrap;text-align:start;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;width:100%;font-size:var(--cwn-fs-md);max-height:96px;padding:var(--cwn-sp-md) var(--cwn-sp-lg);cursor:text}
+ & .r6btn.c87-excerpt{white-space:pre-wrap;text-align:start;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;width:100%;font-size:var(--cwn-fs-md);max-height:96px;border-block:var(--cwn-sp-md) solid transparent!important;padding:0 var(--cwn-sp-lg);cursor:text} /* 上下留白用透明边框：写成内边距时，被截断的下一行会露出半截 */
  & .c87-card-columns .r6sect+.r6sect>.r6card:first-child{margin-top:var(--cwn-sp-xl)}
  & .c87-story .r6label{display:flex;align-items:center;justify-content:space-between}
  /* 放大按钮比标题高，用负边距收回来，左右两栏的标题才在同一行。 */
@@ -608,6 +609,7 @@ html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset[data-
 
  & #completion_prompt_manager_list .prompt_manager_prompt_controls{gap:0!important}
  & #completion_prompt_manager_list .prompt-manager-edit-action{width:32px;min-height:40px;display:inline-grid;place-items:center;font-size:var(--cwn-fs-sm)!important;padding:0;margin:0}
+ & #completion_prompt_manager_list .prompt_manager_prompt_controls>:is(.bai-bai-preset-prompt-icon-button,.bai-bai-preset-prompt-action-button):not(.prompt-manager-toggle-action){flex-basis:var(--cwn-ctl-sm)!important;height:var(--cwn-ctl)!important}
 }
 html[data-cwn-mode=mobile] #top-settings-holder{--c88-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2385817c' stroke-width='1.55' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5'/%3E%3Cpath d='m12.6 12.6 4.1 4.1'/%3E%3C/svg%3E")}
 

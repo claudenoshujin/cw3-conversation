@@ -187,7 +187,7 @@ html[data-cwn][data-cwn-mode=mobile] #character_popup[data-cwn-character-layout=
 }
 html[data-cwn][data-cwn-mode=mobile] #character_popup[data-cwn-character-layout=sections] .c99-advanced-pane [data-cwn-character-section]
  .inline-drawer-content h4 {margin-top:var(--cwn-sp-md);}
-html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters] .cwn-r86-page .c87-story .r6card :is(textarea,.c87-excerpt) {
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=characters] .cwn-r86-page .c87-story .r6card textarea {
  padding:var(--cwn-sp-md) var(--cwn-sp-lg)!important;
 }
 

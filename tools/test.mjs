@@ -1188,6 +1188,16 @@ test('ui-icons: every preference card names an icon that exists', () => {
   assert.deepEqual(used.filter(key => !icons[key]), []);
 });
 
+// 类名是拼出来的，清理样式时直接搜搜不到，曾经被当成死规则删掉。
+test('message-actions: every generated button class still has a style rule', () => {
+  const source = fs.readFileSync(new URL('../src/chat/message-actions.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../styles/base-shell.css', import.meta.url), 'utf8');
+  const names = [...source.matchAll(/\bicon\('[^']+','(\w+)'\)/g)].map(m => m[1]);
+  assert.ok(names.includes('roll'));
+  // 左右翻页按钮在 .cwn-row-variants 里统一定样式。
+  for (const name of names.filter(name => !['left', 'right'].includes(name))) assert.ok(css.includes('.cwn-row-' + name), name);
+});
+
 test('motion: leave and slideMark respect the shared duration and never strand a node', async () => {
   const make = (duration) => {
     const calls = [];

@@ -286,12 +286,17 @@ html[data-cwn] #sheld #send_form #rightSendForm>#quick-reply-rocket-button{
 html[data-cwn] #left-nav-panel.cwn-preset .bai-bai-preset-global-library-header{
  color:var(--cwn-ink);background:var(--cwn-quote)!important;
 }
+html[data-cwn] #left-nav-panel.cwn-preset .bai-bai-preset-backup-details{
+ color:var(--cwn-ink);background:var(--cwn-card);border-color:var(--cwn-line);border-radius:var(--cwn-r-md);
+}
 html[data-cwn][data-cwn-mode=mobile] #completion_prompt_manager_popup.openDrawer{
  inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:100dvh!important;
  box-sizing:border-box;overflow:auto;overscroll-behavior:contain;border-radius:0;
  background:var(--cwn-bg)!important;color:var(--cwn-ink);padding:var(--cwn-sp-md) var(--cwn-sp-lg);
  --SmartThemeBodyColor:var(--cwn-ink);
  & .completion_prompt_manager_popup_entry_form{padding:0;gap:var(--cwn-sp-md)}
+ /* 酒馆只把用不到的“深度”“顺序”变透明，换行后会空出一大块。 */
+ & :is(#completion_prompt_manager_depth_block,#completion_prompt_manager_order_block)[style*=hidden]{display:none}
  & .completion_prompt_manager_popup_entry_form>.flex-container.gap10px{
    flex-wrap:wrap;
    &>.completion_prompt_manager_popup_entry_form_control{flex:1 1 105px;min-width:0}

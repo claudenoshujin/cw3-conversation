@@ -114,6 +114,9 @@ html[data-cwn] dialog.popup .swipe_picker_block{
  border-color:var(--c112-line);border-radius:var(--cwn-r-sm);margin-top:var(--cwn-sp-sm);padding:var(--cwn-sp-sm) var(--cwn-sp-md);
 }
 html[data-cwn] dialog.popup .tag_view_item{gap:var(--cwn-sp-sm);min-height:var(--cwn-ctl);margin:0}
+/* 酒馆把列表选项写成深色底，浅色主题里会变成一块黑。 */
+html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content select[multiple]>option{background:none;color:inherit}
+html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content select[multiple]>option:checked{background:var(--cwn-quote)}
 /* 弹窗里的普通输入框和带图标的按钮跟按钮行等高。用 :where 压低优先级，扩展自己的排版照样优先。 */
 html[data-cwn] :where(dialog.popup:not(.transparent_dialogue_popup) .popup-content) :where(input,select).text_pole{min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-md);border-radius:var(--cwn-r-sm)}
 html[data-cwn] :where(dialog.popup:not(.transparent_dialogue_popup) .popup-content) :where(select).text_pole{padding-inline-end:var(--cwn-sp-xl)}
