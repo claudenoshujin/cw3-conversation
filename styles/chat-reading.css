@@ -323,15 +323,30 @@ html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form #rightSendForm>#quic
  &>.qr-character-avatar{width:26px;height:26px;max-width:100%;max-height:100%;margin:0}
  &:focus-visible{outline:2px solid var(--cwn-muted);outline-offset:1px}
 }
-/* 手机输入框里的按钮比通用控件小 15%；其他扩展加进来的图标取酒馆的变量，跟着一起缩。点按范围仍是原来的大小。 */
+/* 输入框里的按钮不论是酒馆的还是其他扩展加的，都用同样的大小、圆底和图标尺寸。 */
+html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form #nonQRFormItems :is(#leftSendForm,#rightSendForm){
+ --tool-icon:var(--cwn-fs-lg);--bottomFormIconSize:var(--tool-icon);--bottomFormBlockSize:var(--cwn-ctl);
+ font-size:var(--tool-icon);
+ &>#quick-reply-rocket-button>i{font-size:var(--tool-icon)!important}
+}
+html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form #rightSendForm>:is(div.interactable,#mes_impersonate,#mes_continue):not(#send_but,#mes_stop){
+ flex:none;box-sizing:border-box;width:var(--cwn-ctl);height:var(--cwn-ctl);margin:0;padding:0;border-radius:50%;background:var(--cwn-quote);font-size:var(--tool-icon);line-height:1;
+ &>i{font-size:inherit}
+}
+/* 手机上按钮比通用控件小 15%，点按范围仍撑到原来的大小。 */
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form{min-height:100px}
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #nonQRFormItems :is(#leftSendForm,#rightSendForm){
- --cwn-ctl:34px;--bottomFormIconSize:calc(var(--mainFontSize)*1.615);--bottomFormBlockSize:var(--cwn-ctl);
- font-size:var(--bottomFormIconSize);
+ --cwn-ctl:34px;--tool-icon:var(--cwn-fs-md);
  &>:is(#extensionsMenuButton,#options_button,#send_but,#mes_stop)::before{width:16px;height:16px}
- &>#quick-reply-rocket-button>i{font-size:var(--cwn-fs-md)!important}
- &>:is(#extensionsMenuButton,#options_button,#send_but,#mes_stop,#quick-reply-rocket-button){position:relative;overflow:visible;
+ &>:is(div.interactable,#extensionsMenuButton,#options_button,#send_but,#mes_stop,#mes_impersonate,#mes_continue,#quick-reply-rocket-button){position:relative;overflow:visible;
    &::after{content:"";position:absolute;inset:-3px -2px}
+ }
+}
+/* 消息下方的按钮间距 4px，点按范围撑满间距，相邻两个不重叠。 */
+html[data-cwn][data-cwn-mode=mobile] #sheld #chat>.mes[is_system=false]:is([data-cwn-actions],[is_user=true])>.mes_block{overflow:clip;overflow-clip-margin:8px}
+html[data-cwn][data-cwn-mode=mobile] #sheld #chat>.mes[is_user][is_system=false]:is([data-cwn-actions],[is_user=true])>.mes_block>.ch_name>.mes_buttons{overflow:visible;
+ &>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.cwn-save-row,.cwn-row-roll),&>.cwn-row-variants button{position:relative;
+   &::after{content:"";position:absolute;inset:-4px -2px}
  }
 }
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #leftSendForm>.cwn-qr-fold:not([hidden]){

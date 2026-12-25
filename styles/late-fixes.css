@@ -200,7 +200,7 @@ html[data-cwn] #chat .mes_text{
 }
 /* The native mobile stylesheet pins both tool groups to a single icon width. */
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #nonQRFormItems{
- grid-template-columns:minmax(0,1fr) 0 minmax(0,1fr);
+ grid-template-columns:auto 0 minmax(0,1fr);
  & :is(#leftSendForm,#rightSendForm){
    width:auto;min-width:0;max-width:100%;flex-flow:row wrap;align-self:end;gap:var(--cwn-sp-xs);
  }
