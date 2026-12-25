@@ -3,11 +3,12 @@
 html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar,.cwn-compact),
 html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar,.cwn-compact) *,
 html[data-cwn] .cwn-preset-sidebar input::placeholder{text-shadow:none!important}
-html[data-cwn-mode=desktop] body>.cwn-preset-sidebar{display:flex;position:fixed;z-index:66;flex-direction:column;box-sizing:border-box;inset:var(--cwn-preset-bound-y) auto var(--cwn-preset-bound-y) var(--cwn-preset-bound-x);width:var(--cwn-preset-nav-w);padding:var(--cwn-sp-lg) var(--cwn-sp-md);background:var(--cwn-rail);border-right:1px solid var(--cwn-line);border-radius:var(--cwn-r-lg) 0 0 var(--cwn-r-lg);overflow:auto;pointer-events:auto}
+html[data-cwn-mode=desktop] body>.cwn-preset-sidebar{display:flex;position:fixed;z-index:66;flex-direction:column;box-sizing:border-box;inset:var(--cwn-preset-bound-y) auto auto var(--cwn-preset-bound-x);width:var(--cwn-preset-nav-w);height:calc(100dvh - 2*var(--cwn-preset-bound-y));padding:var(--cwn-sp-lg) var(--cwn-sp-md);background:var(--cwn-rail);border-right:1px solid var(--cwn-line);border-radius:var(--cwn-r-lg) 0 0 var(--cwn-r-lg);overflow:auto;pointer-events:auto}
 html[data-cwn] .cwn-preset-sidebar .cwn-preset-side-link:not([hidden]){display:flex;gap:var(--cwn-sp-sm);align-items:center;min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-sm);border-radius:var(--cwn-r-sm)}
 html[data-cwn] .cwn-preset-sidebar small{opacity:1;margin-top:var(--cwn-sp-lg);padding:0 var(--cwn-sp-sm) var(--cwn-sp-xs)}
 html[data-cwn] .cwn-preset-sidebar .cwn-preset-side-search{flex:none;height:var(--cwn-ctl);padding:0 var(--cwn-sp-sm);border-radius:var(--cwn-r-sm)}
-html[data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-drawer]{position:fixed!important;inset:var(--cwn-preset-bound-y) var(--cwn-preset-bound-x) var(--cwn-preset-bound-y) calc(var(--cwn-preset-bound-x) + var(--cwn-preset-nav-w))!important;max-width:none!important;max-height:none!important;width:auto!important;padding:0 var(--cwn-sp-2xl) var(--cwn-sp-2xl)!important;border-radius:0 var(--cwn-r-lg) var(--cwn-r-lg) 0!important;box-shadow:0 14px 56px #0002!important}
+/* 右栏左缘压进侧栏 1px 分隔线下方，消除高分屏小数缩放造成的 1px 竖缝。 */
+html[data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-drawer]{position:fixed!important;inset:var(--cwn-preset-bound-y) var(--cwn-preset-bound-x) auto calc(var(--cwn-preset-bound-x) + var(--cwn-preset-nav-w) - 1px)!important;max-width:none!important;max-height:none!important;width:auto!important;padding:0 var(--cwn-sp-2xl) var(--cwn-sp-2xl)!important;border-radius:0 var(--cwn-r-lg) var(--cwn-r-lg) 0!important;box-shadow:0 14px 56px #0002!important}
 html[data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-drawer]{position:fixed!important;inset:0!important;max-width:none!important;max-height:none!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;padding:0 var(--cwn-sp-lg) var(--cwn-sp-xl)!important;border-radius:0!important}
 html[data-cwn] #top-settings-holder [data-cwn-drawer].drawer-content.openDrawer{box-sizing:border-box;color:var(--cwn-ink)!important;background:var(--cwn-bg)!important;border:1px solid var(--cwn-line)!important;overflow:auto;font-family:var(--cwn-sans);--SmartThemeBodyColor:var(--cwn-ink);--SmartThemeEmColor:var(--cwn-muted);--SmartThemeBorderColor:var(--cwn-line);--SmartThemeBlurTintColor:var(--cwn-bg);--SmartThemeShadowColor:transparent}
 html[data-cwn] .cwn-page-head{position:sticky;top:0;z-index:22;display:flex;align-items:center;background:var(--cwn-bg);gap:var(--cwn-sp-sm);min-height:58px;margin-bottom:var(--cwn-sp-md);color:var(--cwn-ink);font:600 var(--cwn-fs-xl)/1.3 var(--cwn-sans);border-bottom:1px solid var(--cwn-line)}
@@ -98,10 +99,15 @@ html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset,html[data-cwn] #t
 html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list{max-height:none!important}
 html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list>li:not([data-pm-identifier]){display:none}
 html[data-cwn-mode=desktop] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer{border:none;border-inline-start:1px solid var(--cwn-line);border-radius:0;top:calc(var(--cwn-preset-bound-y) + var(--cwn-sp-xl) + 2*var(--cwn-ctl) + 2*var(--cwn-sp-md) + 1px)!important;padding:0 0 0 var(--cwn-sp-lg)}
-html[data-cwn] #completion_prompt_manager_popup:is([data-cwn-inline-editor],.openDrawer) .completion_prompt_manager_popup_entry_form{display:flex;flex-direction:column;gap:var(--cwn-sp-lg)}
+/* 原生 promptmanager.css 给提示词框和外层容器写了 flex:1 与 height:100%，会盖掉浏览器拖动缩放写入的行内 height。 */
+html[data-cwn] #completion_prompt_manager_popup:is([data-cwn-inline-editor],.openDrawer) :is(#completion_prompt_manager_popup_edit,.completion_prompt_manager_popup_entry_form){height:auto!important}
+html[data-cwn] #completion_prompt_manager_popup:is([data-cwn-inline-editor],.openDrawer) .completion_prompt_manager_popup_entry{flex:0 0 auto!important}
+html[data-cwn] #completion_prompt_manager_popup:is([data-cwn-inline-editor],.openDrawer) .completion_prompt_manager_popup_entry_form{display:flex;flex-direction:column;gap:var(--cwn-sp-lg);padding-bottom:var(--cwn-sp-sm)}
+html[data-cwn] #completion_prompt_manager_popup:is([data-cwn-inline-editor],.openDrawer) .completion_prompt_manager_popup_entry_form_control:has(#completion_prompt_manager_popup_entry_form_prompt){flex:0 0 auto!important}
+html[data-cwn] #completion_prompt_manager_popup:is([data-cwn-inline-editor],.openDrawer) #completion_prompt_manager_popup_entry_form_prompt{flex:0 0 auto!important;resize:vertical!important;min-height:120px;max-height:none!important;width:100%;box-sizing:border-box}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] #completion_prompt_manager_popup_edit>h3{display:none}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .completion_prompt_manager_popup_entry_form>.completion_prompt_manager_popup_entry_form_control{order:-1}
-html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] #completion_prompt_manager_popup_entry_form_prompt{font:400 var(--cwn-fs-md)/1.75 var(--cwn-sans);padding:var(--cwn-sp-md);height:clamp(160px,29vh,370px);margin-top:var(--cwn-sp-md)}
+html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] #completion_prompt_manager_popup_entry_form_prompt{font:400 var(--cwn-fs-md)/1.75 var(--cwn-sans);padding:var(--cwn-sp-md);height:clamp(140px,21vh,230px);margin-top:var(--cwn-sp-md)}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .completion_prompt_manager_popup_entry_form_control .text_muted{font-size:var(--cwn-fs-xs)}
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] .completion_prompt_manager_popup_entry_form_control :is(input,select,.select2-selection){border-radius:var(--cwn-r-sm);border:1px solid var(--cwn-line);color:var(--cwn-ink);background:var(--cwn-card)}
 /* 三个框挤一行会截掉提示字，放不下就换行。 */
@@ -593,9 +599,6 @@ html[data-cwn] #chat>.mes .mes_text{font-weight:var(--cwn-weight,400)!important}
 html[data-cwn][data-cwn-quote-tone=off] #chat .mes_text q{color:inherit!important}
 html[data-cwn][data-cwn-no-pet] :is(.cwn-clawd,.cwn-pile),html[data-cwn][data-cwn-no-decoration] :is(.clr-p-propA,.clr-p-propB,.clr-p-sym){display:none!important}
 html[data-cwn] #form_sheld #send_form #send_textarea.c87-lines{min-height:min(calc(38px + (var(--c87-lines,1) - 1)*1.4em),32dvh)!important}
-html[data-cwn][data-c87-image] :is(#sheld,#chat,#form_sheld){background:transparent!important}
-html[data-cwn][data-c87-image] #sheld{background-color:rgb(0 0 0 / var(--c87-dim))!important}
-html[data-cwn][data-c87-image][data-c87-veil] #chat{background:color-mix(in srgb,var(--cwn-bg) var(--c87-opacity),transparent)!important}
 
 /* R88 · mobile. Preserve the host header and the transcript's layout bounds.
    Only the portrait and its caption change coordinates. */

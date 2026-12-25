@@ -27,6 +27,8 @@ import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../src/shell/suggest-list.js';
 import { isDeletePrompt } from '../src/shell/delete-confirm.js';
 import { mountOutsideClose } from '../src/shell/outside-close.js';
+import { mountFloorNavigation } from '../src/chat/floor-navigation.js';
+import { mountCompactMenus } from '../src/shell/compact-menus.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
 import { icons } from '../src/core/ui-icons.js';
 import { fold, leave, slideMark } from '../src/core/motion.js';
@@ -2011,4 +2013,55 @@ test('delete-confirm: only real deletions are flagged, judged by the title unles
     ['Are you sure you want to restore the group avatar?', 'Your custom image will be deleted'], ['你确定吗？', '重置提示词顺序']];
   for (const args of yes) assert.equal(isDeletePrompt(...args), true, args.join(' | '));
   for (const args of no) assert.equal(isDeletePrompt(...args), false, args.join(' | '));
+});
+
+test('background prefs & composer menus: reading veil defaults on, floor bar has one picker, native composer buttons stay unfolded', () => {
+  const { doc, win } = createFakeDom();
+  const prefs = createPrefs(win);
+  assert.equal(prefs.get('blur'), true, '半透明阅读层默认开启，避免透传背景时正文不可读');
+  assert.equal(prefs.get('opacity'), '72');
+
+  const sheld = doc.createElement('div'); sheld.id = 'sheld';
+  const chat = doc.createElement('div'); chat.id = 'chat';
+  const formSheld = doc.createElement('div'); formSheld.id = 'form_sheld';
+  const extBtn = doc.createElement('button'); extBtn.id = 'extensionsMenuButton';
+  const optBtn = doc.createElement('button'); optBtn.id = 'options_button';
+  const jump = doc.createElement('button'); jump.className = 'cwn-bottom-jump';
+  formSheld.append(extBtn, optBtn);
+  sheld.append(chat, formSheld);
+  doc.body.append(sheld);
+
+  const port = {
+    floorEnd: () => 6,
+    canTemporary: () => false,
+    nativeHistory: () => {},
+    subscribe: () => () => {},
+    messageIdentity: () => null,
+    userFloors: () => ({ items: [], before: 0 }),
+  };
+  const unmountFloor = mountFloorNavigation({ doc, win, chat, anchor: formSheld, jump, port, onIntent: () => {} });
+  const nav = sheld.querySelector('.cwn-floor-nav');
+  assert.equal(nav.querySelectorAll('.cwn-floor-previous').length, 0, '不再出现重复的第二个楼层按钮');
+  assert.equal(nav.querySelectorAll('.c90-floor').length, 1);
+  assert.equal(nav.querySelectorAll('.cwn-bottom-jump').length, 1);
+
+  let nativeExtClicks = 0, nativeOptClicks = 0;
+  extBtn.addEventListener('click', () => nativeExtClicks++);
+  optBtn.addEventListener('click', () => nativeOptClicks++);
+
+  const menus = mountCompactMenus({
+    doc, win, port, chat,
+    people: { open: () => {} },
+    go: () => {},
+    openNewChat: () => {},
+    temp: doc.createElement('button'),
+  });
+  extBtn.click();
+  optBtn.click();
+  assert.equal(nativeExtClicks, 1, '+ 按钮不再被折叠拦截，直接触发酒馆原生扩展菜单');
+  assert.equal(nativeOptClicks, 1, '≡ 按钮不再被折叠拦截，直接触发酒馆原生选项');
+  assert.equal(doc.querySelector('.cwn-compact'), null);
+
+  menus.dispose();
+  unmountFloor();
 });

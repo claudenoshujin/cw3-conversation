@@ -65,8 +65,8 @@ const CORE_GROUPS = [
   id: 'background', label: '背景', order: 50,
   fields: [
    ['transparent', '使用酒馆背景', false, null, { legacy: ['bg-transparent'] }],
-   ['blur', '半透明阅读层', false, null, { legacy: ['bg-blur'] }],
-   ['opacity', '阅读层不透明度', '68', [0, 100, 1]],
+   ['blur', '半透明阅读层', true, null, { legacy: ['bg-blur'] }],
+   ['opacity', '阅读层不透明度', '72', [0, 100, 1]],
    ['imageBlur', '模糊背景图', false, null, { legacy: ['bg-image-blur'] }],
    ['radius', '模糊半径', '8', [0, 30, 1]],
    ['dim', '压暗背景', '0', [0, 85, 1]],

@@ -316,3 +316,243 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .r
 }
 /* 手机上时间和模型图标收紧一点，避免图标掉到第二行。 */
 html[data-cwn][data-cwn-mode=mobile] #chat>.mes>.mes_block>.ch_name>.flex1>.flex-container{column-gap:3px!important}
+
+/* 透传酒馆背景（[data-c87-image]）半透明毛玻璃适配。
+   不把 backdrop-filter 直接挂到 #cwn-rail / .cwn-header / #sheld / #top-settings-holder，
+   避免困住里面的 position:fixed 浮层；统一用 ::before 伪元素或独立叶子层承接毛玻璃。 */
+html[data-cwn][data-c87-image]{
+ --c87-glass-rail:color-mix(in oklab,var(--cwn-rail) 78%,transparent);
+ --c87-glass-sheet:color-mix(in oklab,var(--cwn-card) 82%,transparent);
+ --c87-glass-card:color-mix(in oklab,var(--cwn-bg) 56%,transparent);
+ --c87-glass-field:color-mix(in oklab,var(--cwn-card) 74%,transparent);
+ --c87-glass-composer:color-mix(in oklab,var(--cwn-card) 84%,transparent);
+ --c87-glass-pill:color-mix(in oklab,var(--cwn-card) 84%,transparent);
+ --c87-glass-bubble:color-mix(in oklab,color-mix(in oklab,var(--cwn-card) 60%,var(--cwn-quote)) 88%,transparent);
+ --c87-glass-line:color-mix(in oklab,var(--cwn-ink) 14%,var(--cwn-line));
+ --c87-glass-highlight:rgb(255 255 255 / .36);
+ --c87-glass-shadow:0 12px 36px rgb(16 14 12 / .18);
+ --c87-glass-muted:color-mix(in oklab,var(--cwn-ink) 66%,var(--cwn-muted));
+}
+html[data-cwn][data-cwn-theme=night][data-c87-image]{
+ --c87-glass-rail:color-mix(in oklab,var(--cwn-rail) 76%,transparent);
+ --c87-glass-sheet:color-mix(in oklab,var(--cwn-card) 80%,transparent);
+ --c87-glass-card:color-mix(in oklab,var(--cwn-bg) 56%,transparent);
+ --c87-glass-field:color-mix(in oklab,var(--cwn-bg) 68%,transparent);
+ --c87-glass-composer:color-mix(in oklab,var(--cwn-card) 82%,transparent);
+ --c87-glass-pill:color-mix(in oklab,var(--cwn-card) 82%,transparent);
+ --c87-glass-bubble:color-mix(in oklab,var(--cwn-card) 84%,transparent);
+ --c87-glass-line:rgb(255 255 255 / .14);
+ --c87-glass-highlight:rgb(255 255 255 / .08);
+ --c87-glass-shadow:0 14px 40px rgb(0 0 0 / .44);
+ --c87-glass-muted:color-mix(in oklab,var(--cwn-ink) 68%,var(--cwn-muted));
+}
+
+/* 1. 宿主背景图：模糊半径、图片效果、压暗统一作用于全视口背景层。
+   手机端酒馆把 body 设为 position:fixed，须把 body 底色让位给 html，#bg1 才能透出。 */
+html[data-cwn][data-c87-image]{background-color:var(--cwn-bg)}
+html[data-cwn][data-c87-image] > body{overflow:clip;background-color:transparent!important}
+html[data-cwn][data-c87-image] :is(#bg1,#bg_custom,#bg_animation){
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ filter:blur(var(--c87-radius,0px)) var(--c87-effect,saturate(1))!important;
+ box-shadow:inset 0 0 0 100vmax rgb(0 0 0 / var(--c87-dim,0%))!important;
+}
+html[data-cwn][data-c87-image][data-c87-bg-blur] :is(#bg1,#bg_custom,#bg_animation){transform:scale(1.06)!important}
+
+/* 2. 主聊天区、顶栏与半透明阅读层。所有 backdrop-filter 带 !important，避免被酒馆默认 FastUI (body.no-blur *) 清空。 */
+html[data-cwn][data-c87-image] :is(#sheld,#chat,#form_sheld){background:transparent!important}
+html[data-cwn][data-c87-image] .cwn-header{
+ background:transparent!important;isolation:auto!important;
+ --r90-muted:var(--c87-glass-muted);--p2-quiet:var(--c87-glass-muted);
+}
+html[data-cwn][data-c87-image] .cwn-header::after{display:none!important}
+html[data-cwn][data-c87-image] .cwn-header::before{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+}
+html[data-cwn][data-c87-image][data-c87-veil] .cwn-header::before,
+html[data-cwn][data-c87-image][data-c87-veil] #sheld::before{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:color-mix(in oklab,var(--cwn-bg) var(--c87-opacity,72%),transparent);
+ backdrop-filter:blur(18px) saturate(1.25)!important;-webkit-backdrop-filter:blur(18px) saturate(1.25)!important;
+}
+html[data-cwn][data-c87-image][data-c87-veil] #sheld::before{z-index:0}
+html[data-cwn][data-c87-image] #sheld>#chat{position:relative;z-index:1}
+html[data-cwn][data-c87-image] #sheld>#form_sheld{position:relative;z-index:2}
+
+/* 关闭全屏半透明阅读层时，用柔和毛玻璃卡片托底单条正文与顶栏，保证背景清晰且文字始终可读。 */
+html[data-cwn][data-c87-image]:not([data-c87-veil]) .cwn-header::before{
+ background:color-mix(in oklab,var(--cwn-bg) 74%,transparent);
+ backdrop-filter:blur(18px) saturate(1.25)!important;-webkit-backdrop-filter:blur(18px) saturate(1.25)!important;
+ border-bottom:1px solid var(--c87-glass-line);
+}
+html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=false][is_system=false]{
+ background:color-mix(in oklab,var(--cwn-bg) 78%,transparent)!important;
+ backdrop-filter:blur(16px) saturate(1.2)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;
+ border:1px solid var(--c87-glass-line)!important;border-radius:var(--cwn-r-lg)!important;
+ padding:var(--cwn-sp-md) var(--cwn-sp-lg)!important;margin-block:var(--cwn-sp-sm)!important;
+ box-shadow:0 4px 18px rgb(0 0 0 / .08);
+}
+html[data-cwn][data-c90][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea))>.mesAvatarWrapper{
+ inset:var(--cwn-sp-md) auto auto var(--cwn-sp-lg)!important;
+}
+html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name{
+ padding:2px 8px;border-radius:999px;
+ background:color-mix(in oklab,var(--cwn-bg) 72%,transparent);
+ backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+}
+
+/* 提高透明背景下正文、时间戳、引用、思考栏和消息按钮的对比度。 */
+html[data-cwn][data-c87-image] #sheld{
+ --r90-muted:var(--c87-glass-muted);--p2-quiet:var(--c87-glass-muted);--p2-narration:var(--cwn-ink);
+}
+html[data-cwn][data-c87-image] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.mes_text{
+ background:var(--c87-glass-bubble)!important;border:1px solid var(--c87-glass-line)!important;
+ backdrop-filter:blur(16px) saturate(1.25)!important;-webkit-backdrop-filter:blur(16px) saturate(1.25)!important;
+ box-shadow:0 2px 12px rgb(0 0 0 / .08);
+}
+html[data-cwn][data-c87-image] #sheld #chat>.mes :is(.timestamp,.mes_reasoning_header,.mes_reasoning_header_title,.cwn-row-count){
+ color:var(--c87-glass-muted)!important;
+}
+html[data-cwn][data-c87-image] #sheld #chat>.mes[data-cwn-actions] .mes_buttons>:is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint,.mes_bookmark,.cwn-row-roll,.cwn-save-row),
+html[data-cwn][data-c87-image] #sheld #chat>.mes[is_user=true] .mes_buttons .mes_button{
+ color:var(--c87-glass-muted)!important;opacity:.95;
+}
+html[data-cwn][data-c87-image] #chat>.mes .mes_text>blockquote:not([class],[id],[style]),
+html[data-cwn][data-c87-image] #chat>.mes .mes_text>pre:has(>.cwn-code-head)>code{
+ background:var(--c87-glass-card)!important;border-color:var(--c87-glass-line)!important;
+}
+
+/* 3. 输入框与底部控件（+ / ≡ / 楼层 / 回到底部）：加高对比度毛玻璃胶囊，深浅壁纸上都清晰可见。 */
+html[data-cwn][data-c87-image] #form_sheld #send_form{
+ background:var(--c87-glass-composer)!important;
+ backdrop-filter:blur(22px) saturate(1.3)!important;-webkit-backdrop-filter:blur(22px) saturate(1.3)!important;
+ border-color:var(--c87-glass-line)!important;
+ box-shadow:0 6px 24px rgb(0 0 0 / .14),inset 0 1px 0 var(--c87-glass-highlight)!important;
+}
+html[data-cwn][data-c87-image] #form_sheld #send_form #send_textarea::placeholder{color:var(--c87-glass-muted)!important}
+html[data-cwn][data-c87-image][data-cwn-mode=desktop] #form_sheld #leftSendForm :is(#extensionsMenuButton,#options_button),
+html[data-cwn][data-c87-image] body #sheld:not([data-cwn-welcome]) .cwn-floor-nav>button:not([hidden]){
+ background:var(--c87-glass-pill)!important;color:var(--cwn-ink)!important;
+ border:1px solid var(--c87-glass-line)!important;
+ backdrop-filter:blur(16px) saturate(1.3)!important;-webkit-backdrop-filter:blur(16px) saturate(1.3)!important;
+ box-shadow:0 2px 10px rgb(0 0 0 / .14),inset 0 1px 0 var(--c87-glass-highlight)!important;
+}
+html[data-cwn][data-c87-image][data-cwn-mode=desktop] #form_sheld #leftSendForm{gap:6px}
+html[data-cwn][data-c87-image][data-cwn-mode=desktop] #form_sheld #leftSendForm :is(#extensionsMenuButton,#options_button):hover,
+html[data-cwn][data-c87-image] body #sheld:not([data-cwn-welcome]) .cwn-floor-nav>button:not([hidden]):hover{
+ background:color-mix(in oklab,var(--cwn-card) 94%,transparent)!important;color:var(--cwn-ink)!important;
+}
+html[data-cwn][data-c87-image][data-cwn-mode=mobile] #form_sheld #leftSendForm :is(#extensionsMenuButton,#options_button){
+ background:var(--c87-glass-field)!important;color:var(--cwn-ink)!important;border:1px solid var(--c87-glass-line)!important;
+}
+html[data-cwn][data-c87-image] #send_form :is(#qr--bar .qr--button,.cwn-qr-fold){
+ background:var(--c87-glass-pill)!important;color:var(--cwn-ink)!important;border:1px solid var(--c87-glass-line)!important;
+ backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+}
+
+/* 4. 侧栏（#cwn-rail）：伪元素毛玻璃，不困住个人菜单 .c87-account。 */
+html[data-cwn][data-c87-image] #cwn-rail{
+ background:transparent!important;border-right-color:var(--c87-glass-line)!important;
+}
+html[data-cwn][data-c87-image] #cwn-rail::before{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:var(--c87-glass-rail);
+ backdrop-filter:blur(24px) saturate(1.3)!important;-webkit-backdrop-filter:blur(24px) saturate(1.3)!important;
+}
+html[data-cwn][data-c87-image] #cwn-rail .cwn-search{
+ background:var(--c87-glass-field)!important;border-color:var(--c87-glass-line)!important;color:var(--c87-glass-muted);
+}
+html[data-cwn][data-c87-image] #cwn-rail .cwn-rail-search-pane{
+ background:color-mix(in oklab,var(--cwn-rail) 90%,transparent)!important;
+ backdrop-filter:blur(24px) saturate(1.3)!important;-webkit-backdrop-filter:blur(24px) saturate(1.3)!important;
+}
+html[data-cwn][data-c87-image] #cwn-rail .cwn-footer{border-top-color:var(--c87-glass-line)}
+html[data-cwn][data-c87-image] #cwn-rail :is(.cwn-history,.cwn-recent-group,.cwn-recent-filter,.c88-theme){color:var(--c87-glass-muted)!important}
+
+/* 5. 设置抽屉、预设抽屉与二级侧栏（不要给内部吸顶子节点再套 backdrop-filter，否则 Chromium 会打断外层毛玻璃）。 */
+html[data-cwn][data-c87-image] .cwn-preset-backdrop{background:rgb(0 0 0 / .32)}
+html[data-cwn][data-c87-image] body>.cwn-preset-sidebar{
+ background:var(--c87-glass-rail)!important;
+ backdrop-filter:blur(28px) saturate(1.35)!important;-webkit-backdrop-filter:blur(28px) saturate(1.35)!important;
+ border-right-color:var(--c87-glass-line)!important;
+ box-shadow:inset 0 1px 0 var(--c87-glass-highlight);
+}
+html[data-cwn][data-c87-image] .cwn-preset-sidebar .cwn-preset-side-search{
+ background:var(--c87-glass-field)!important;border-color:var(--c87-glass-line)!important;
+}
+html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-drawer],
+html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live],
+html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset.openDrawer{
+ background:var(--c87-glass-sheet)!important;
+ backdrop-filter:blur(28px) saturate(1.35)!important;-webkit-backdrop-filter:blur(28px) saturate(1.35)!important;
+ border-color:var(--c87-glass-line)!important;
+ box-shadow:var(--c87-glass-shadow),inset 0 1px 0 var(--c87-glass-highlight)!important;
+}
+html[data-cwn][data-cwn-mode=desktop][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset.openDrawer:not(.ap-panel-covering){
+ left:calc(var(--cwn-preset-bound-x) + var(--cwn-preset-nav-w) - 1px)!important;
+ padding-left:var(--cwn-sp-2xl)!important;border-radius:0 var(--cwn-r-lg) var(--cwn-r-lg) 0!important;
+}
+html[data-cwn][data-cwn-mode=desktop][data-c87-image] #left-nav-panel.cwn-preset:not(.ap-panel-covering) #openai_api-presets{left:80px}
+html[data-cwn][data-cwn-mode=desktop][data-c87-image] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer{
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ border-inline-start-color:var(--c87-glass-line)!important;
+}
+html[data-cwn][data-cwn-mode=mobile][data-c87-image] #completion_prompt_manager_popup.openDrawer{
+ background:var(--c87-glass-sheet)!important;
+ backdrop-filter:blur(26px) saturate(1.3)!important;-webkit-backdrop-filter:blur(26px) saturate(1.3)!important;
+}
+html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
+ --r6base:var(--c87-glass-card);--field:var(--c87-glass-field);
+ --edge:var(--c87-glass-line);--hair:var(--c87-glass-line);
+ --muted:var(--c87-glass-muted);
+}
+/* 玻璃抽屉里页头与外层融为一体，不叠第二层色块造成内缩白框；关闭按钮（.r6head）照常留在右上角。 */
+html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] :is(.r6heading,.c153-detail-header,.r6tabs,.c115-wi-toolbar,.c114-world-toolbar),
+html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset .cwn-preset-top,
+html[data-cwn][data-c87-image] .cwn-page-head{
+ position:static!important;background:transparent!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-cwn][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] :is(.r6heading,.c153-detail-header)::after{display:none!important}
+html[data-cwn][data-cwn-mode=mobile][data-c87-image] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .r6head,
+html[data-cwn][data-cwn-mode=mobile][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset .cwn-preset-head{
+ background:var(--c87-glass-sheet)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ border-bottom-color:var(--c87-glass-line)!important;
+}
+html[data-cwn][data-c87-image] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list,
+html[data-cwn][data-c87-image] [data-cwn-world-editor] #world_popup_entries_list:has(>.world_entry){
+ background:var(--c87-glass-card)!important;border-color:var(--c87-glass-line)!important;
+}
+html[data-cwn][data-c87-image] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) :is(select,input.text_pole,textarea:not(.select2-search__field),.select2-selection,.menu_button),
+html[data-cwn][data-c87-image] #left-nav-panel.cwn-preset .cwn-preset-filter,
+html[data-cwn][data-c87-image] [data-c115-world] :is(.c115-wi-query,.c115-wi-order){
+ background-color:var(--c87-glass-field)!important;border-color:var(--c87-glass-line)!important;
+}
+
+/* 6. 酒馆原生选项/扩展菜单、CW 弹层与各类弹窗。 */
+html[data-cwn][data-c87-image] :is(#options,#extensionsMenu,.cwn-compact,.c87-account,.cwn-reading-pane,.cwn-quotes-pane,.cwn-people-pane,.cwn-recent-ops,#character_context_menu,.select2-dropdown[data-c154-world-single]),
+html[data-cwn][data-c87-image] #chat>.mes[data-cwn-actions] .mes_buttons>.extraMesButtons.visible{
+ background:var(--c87-glass-sheet)!important;
+ backdrop-filter:blur(26px) saturate(1.35)!important;-webkit-backdrop-filter:blur(26px) saturate(1.35)!important;
+ border-color:var(--c87-glass-line)!important;
+ box-shadow:var(--c87-glass-shadow),inset 0 1px 0 var(--c87-glass-highlight)!important;
+}
+html[data-cwn][data-c87-image] :is(#options,#extensionsMenu)::before{
+ position:static!important;background:transparent!important;
+ color:var(--c87-glass-muted);border-bottom:1px solid var(--c87-glass-line);
+ margin-bottom:var(--cwn-sp-xs);padding-bottom:var(--cwn-sp-sm);
+}
+html[data-cwn][data-c87-image] .c87-account :is(.c87-opt:last-child:not(:only-child,.c87-side>*),.cwn-rail-sort-reset)::before{background:transparent;border-top-color:var(--c87-glass-line)}
+html[data-cwn][data-c87-image] .c87-account .cwn-rail-sort-reset{background:color-mix(in oklab,var(--cwn-card) 92%,transparent)}
+html[data-cwn][data-c87-image] .select2-dropdown[data-c154-world-single] .select2-results__options{background:transparent!important}
+html[data-cwn][data-c87-image] :is(dialog.popup:not(.transparent_dialogue_popup),body>dialog.c91-floor-panel[open],body>dialog.cwn-prompt-sheet[open],#select_chat_popup,#dialogue_popup,#bulk_tag_popup,#dialogue_del_mes,#floatingPrompt,#cfgConfig,#logprobsViewer){
+ background:var(--c87-glass-sheet)!important;
+ backdrop-filter:blur(28px) saturate(1.35)!important;-webkit-backdrop-filter:blur(28px) saturate(1.35)!important;
+ border-color:var(--c87-glass-line)!important;
+ box-shadow:var(--c87-glass-shadow),inset 0 1px 0 var(--c87-glass-highlight)!important;
+}
+html[data-cwn][data-c87-image] body>dialog.popup[data-c154-dialog] .popup-controls{background:transparent!important}
+html[data-cwn][data-c87-image] #select_chat_popup #select_chat_search{background-color:var(--c87-glass-field)!important;border-color:var(--c87-glass-line)!important}
+html[data-cwn][data-c87-image] .cwn-generation-clock{
+ background:var(--c87-glass-pill)!important;border-color:var(--c87-glass-line)!important;
+ backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+}
