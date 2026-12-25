@@ -2251,7 +2251,7 @@ test('delete-confirm: only real deletions are flagged, judged by the title unles
   for (const args of no) assert.equal(isDeletePrompt(...args), false, args.join(' | '));
 });
 
-test('background prefs & composer menus: reading veil defaults on, previous-message button stays, composer buttons open the tidy menu', () => {
+test('background prefs & composer menus: reading veil defaults on, previous-message button stays, composer buttons open native menus directly', () => {
   const { doc, win } = createFakeDom();
   win.visualViewport = { offsetLeft: 0, offsetTop: 0, width: 800, height: 600, addEventListener() {} };
   Object.assign(win, { addEventListener() {}, removeEventListener() {}, getComputedStyle: () => ({ getPropertyValue: () => '0' }) });
@@ -2293,10 +2293,13 @@ test('background prefs & composer menus: reading veil defaults on, previous-mess
     openNewChat: () => {},
     temp: doc.createElement('button'),
   });
+  let nativeClicks = 0;
   for (const button of [extBtn, optBtn]) {
+    button.addEventListener('click', () => { nativeClicks++; });
     button.click();
-    assert.equal(button.getAttribute('aria-expanded'), 'true', button.id + ' 要打开整理过的菜单');
+    assert.equal(button.getAttribute('aria-expanded'), null, button.id + ' 不再被折叠为紧凑子菜单');
   }
+  assert.equal(nativeClicks, 2, '点击 + 与 ≡ 直接透传给酒馆原生菜单');
 
   menus.dispose();
   unmountFloor();

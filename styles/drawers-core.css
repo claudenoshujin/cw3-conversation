@@ -252,7 +252,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6toolbar{padding:var(--cwn-sp-md) var(--cwn-sp-lg);min-height:var(--cwn-row)}
  .r6toolbar label{margin-left:auto;gap:var(--cwn-sp-sm)}
  .r6toolbar #context_presets{max-width:265px!important}
- .cwn-r86-page .r6story #context_story_string{display:block;min-height:clamp(330px,55dvh,610px)!important;height:clamp(330px,55dvh,610px)!important;font-family:Consolas,monospace!important;line-height:1.6!important;overflow:auto!important;resize:vertical!important}
+ .cwn-r86-page .r6story #context_story_string{display:block;min-height:180px;height:clamp(330px,55dvh,610px);max-height:none!important;font-family:Consolas,monospace!important;line-height:1.6!important;overflow:auto!important;resize:vertical!important}
  .r6story .r6card,.r6raw .r6card{padding:var(--cwn-sp-lg)}
  .r6-formatting .r6control textarea{resize:vertical!important;white-space:pre-wrap}
  .r6heading #character_search_bar,.r6heading input.r6filter{width:min(32%,300px)!important}
@@ -290,7 +290,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  .r6persona :is(.r6persona-head,.r6current) img{width:57px;height:57px;border-radius:50%;object-fit:cover}
  .r6persona-head #your_name{font-size:var(--cwn-fs-lg);line-height:1.4;margin:0}
  .r6person-desc>.r6card{padding:var(--cwn-sp-md) var(--cwn-sp-lg) 0}
- .r6person-desc #persona_description{height:clamp(168px,26dvh,330px)!important;overflow:auto!important;resize:vertical!important}
+ .r6person-desc #persona_description{min-height:120px;height:clamp(168px,26dvh,330px);max-height:none!important;overflow:auto!important;resize:vertical!important}
  .r6person-desc .r6row{padding-inline:0}
  .r6person-desc .r6flex{justify-content:space-between;margin-bottom:var(--cwn-sp-sm)}
  .r6bgoptions{margin-bottom:var(--cwn-sp-xl)}
@@ -375,7 +375,7 @@ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDr
  .r6toolbar{flex-wrap:wrap;font-size:var(--cwn-fs-sm)}
  .r6toolbar #context_presets{width:0!important;flex:1!important}
  .r6toolbar .r6flex{flex:none;width:100%;justify-content:space-between;border-top:1px solid var(--hair);padding-top:var(--cwn-sp-md);margin-top:var(--cwn-sp-xs)}
- .cwn-r86-page .r6story #context_story_string{height:clamp(120px,20dvh,219px)!important;min-height:110px!important}
+ .cwn-r86-page .r6story #context_story_string{height:clamp(120px,20dvh,219px);min-height:110px}
  .r6worldtitle{margin-top:0}
  .r6worldtitle.all{margin-top:var(--cwn-sp-xl)}
  .r6charbar{padding-bottom:var(--cwn-sp-md)}
@@ -526,7 +526,8 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{
  & .c87-picture{height:56px;width:56px;flex:none;border-radius:var(--cwn-r-md);object-fit:cover}
  & .c87-title{min-width:0}
  & .c87-title h3{font:600 var(--cwn-fs-xl)/1.35 var(--cwn-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- & .c87-story textarea{width:100%!important;min-height:145px!important;height:auto!important;resize:vertical;max-height:45dvh;padding:var(--cwn-sp-md) var(--cwn-sp-lg)!important}
+ /* 高度不加 !important：拖右下角写的是行内高度，会被它压住。用 id 才能盖过通用输入框的单行高度。 */
+ & .c87-story :is(#description_textarea,#firstmessage_textarea){width:100%!important;min-height:145px;height:180px;resize:vertical!important;max-height:none!important;padding:var(--cwn-sp-md) var(--cwn-sp-lg)!important}
  & .c87-main :is(h3,small){display:block;overflow-wrap:anywhere}
  & .c87-hero-actions{gap:var(--cwn-sp-sm)}
  & .c87-hero-actions #favorite_button{margin:0!important;min-width:var(--cwn-ctl);height:var(--cwn-ctl);box-shadow:none!important;border-radius:var(--cwn-r-sm)!important}

@@ -729,12 +729,13 @@ html[data-cwn] #chat>.mes[is_user=true]>.mes_block>.mes_text{margin-inline-start
 html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.ch_name>.flex-container:first-child>.flex-container{flex-direction:row;gap:6px}
 html[data-cwn] #chat>.mes[is_user=false]>.mes_block>.ch_name>.flex-container:first-child{min-height:23px}
 
-/* Bug 13: keep SillyTavern character sprites (#expression-holder) and Visual Novel mode (body.waifuMode) visible. */
+/* Bug 13: keep SillyTavern character sprites (#expression-holder) and Visual Novel mode (body.waifuMode) visible.
+   立绘可见状态由 regions.js 同步到 html[data-cwn-sprite]，避免 body:has() 在拉伸窗口时触发整页样式重算。 */
 html[data-cwn] body.waifuMode :is(#visual-novel-wrapper,#expression-holder){z-index:15;}
 html[data-cwn][data-cwn-mode] body.waifuMode #sheld:not([data-cwn-welcome]){top:auto!important;bottom:var(--cwn-ime-inset,0px)!important;height:min(46dvh,420px)!important;max-height:calc(100vh - 56px - var(--cwn-ime-inset,0px))!important;max-height:calc(100dvh - 56px - var(--cwn-ime-inset,0px))!important;z-index:20;border-top:1px solid var(--cwn-line)!important;}
 html[data-cwn]:not([data-c87-image]) body.waifuMode #sheld:not([data-cwn-welcome]){background:color-mix(in srgb,var(--cwn-bg) 84%,transparent)!important;}
 html[data-cwn] body.waifuMode #sheld:not([data-cwn-welcome])>:is(#chat,#form_sheld){background:transparent!important;}
-html[data-cwn]:not([data-c87-image]) body:not(.waifuMode):has(#expression-holder:not([style*="display: none"]):not([style*="display:none"]) img[src]:not([src=""]):not([style*="display: none"]):not([style*="display:none"])) #expression-holder{z-index:15;}
-html[data-cwn]:not([data-c87-image]) body:not(.waifuMode):has(#expression-holder:not([style*="display: none"]):not([style*="display:none"]) img[src]:not([src=""]):not([style*="display: none"]):not([style*="display:none"])) #sheld:not([data-cwn-welcome]){z-index:20;background:transparent!important;}
-html[data-cwn]:not([data-c87-image]) body:not(.waifuMode):has(#expression-holder:not([style*="display: none"]):not([style*="display:none"]) img[src]:not([src=""]):not([style*="display: none"]):not([style*="display:none"])) #sheld:not([data-cwn-welcome])>:is(#chat,#form_sheld){background:transparent!important;}
-html[data-cwn]:not([data-c87-image]) body:not(.waifuMode):has(#expression-holder:not([style*="display: none"]):not([style*="display:none"]) img[src]:not([src=""]):not([style*="display: none"]):not([style*="display:none"])) #sheld:not([data-cwn-welcome])>#chat>.mes[is_system=false]{background:color-mix(in srgb,var(--cwn-bg) 76%,transparent);border-radius:14px;}
+html[data-cwn][data-cwn-sprite]:not([data-c87-image]) body:not(.waifuMode) #expression-holder{z-index:15;}
+html[data-cwn][data-cwn-sprite]:not([data-c87-image]) body:not(.waifuMode) #sheld:not([data-cwn-welcome]){z-index:20;background:transparent!important;}
+html[data-cwn][data-cwn-sprite]:not([data-c87-image]) body:not(.waifuMode) #sheld:not([data-cwn-welcome])>:is(#chat,#form_sheld){background:transparent!important;}
+html[data-cwn][data-cwn-sprite]:not([data-c87-image]) body:not(.waifuMode) #sheld:not([data-cwn-welcome])>#chat>.mes[is_system=false]{background:color-mix(in srgb,var(--cwn-bg) 76%,transparent);border-radius:14px;}

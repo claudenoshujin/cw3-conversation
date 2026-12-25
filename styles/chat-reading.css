@@ -329,8 +329,8 @@ html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #leftSendForm
    position-anchor:--cwn-composer;position-area:top center;inset:auto!important;transform:none!important;
    width:100%!important;max-height:calc(100% - 72px)!important;margin:0 0 var(--cwn-sp-sm);
  }
- /* 面板盖住 Clawd 的上半身，只露出脚，打开时先藏起来。 */
- html[data-cwn] body:has(>#qr-assistant.visible) :is(.cwn-clawd,.cwn-pile){visibility:hidden}
+ /* 面板盖住 Clawd 的上半身，只露出脚，打开时先藏起来（状态由 regions.js 同步到 html[data-cwn-qr-assistant]）。 */
+ html[data-cwn][data-cwn-qr-assistant] :is(.cwn-clawd,.cwn-pile){visibility:hidden}
 }
 /* CW's explicit mobile disclosure supersedes QR's native hover-only height.
    Stay above the story floor toolbar and measure the real wrapped rows. */
