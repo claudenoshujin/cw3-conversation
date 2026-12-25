@@ -406,7 +406,7 @@ html[data-cwn] .cwn-r86-page .c114-bulk-toolbar :is(#bulkSelectedCount,span[aria
 html[data-cwn] .cwn-r86-page :is(#rm_print_characters_block.bulk_select .character_select:has(.bulk_select_checkbox:checked),.folder-group-selected){
  outline-color:color-mix(in srgb,var(--r6ink) 57%,var(--edge));outline-width:1px
 }
-html[data-cwn] .cwn-r86-page #rm_print_characters_block.bulk_select .character_select:has(.bulk_select_checkbox:checked){background:var(--r6hi)}
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] #rm_print_characters_block.bulk_select>.character_select:has(.bulk_select_checkbox:checked){background:var(--r6hi)!important}
 html[data-cwn] .cwn-r86-page.c114-bg-bulk .folder-group-selected{box-shadow:0 0 0 2px var(--r6paper),0 0 0 3px var(--r6ink)}
 html[data-cwn] body.charListGrid .r6-characters #rm_print_characters_block>:is(.character_select,.group_select){align-content:start
 }
@@ -711,3 +711,114 @@ html[data-cwn] .cwn-clawd>.c155-pet-hit{
 html[data-cwn] .cwn-clawd[data-c155-seated]{z-index:6;pointer-events:none}
 html[data-cwn] .cwn-clawd[data-clawd-clip=fly]{z-index:10}
 
+/* 世界书绑定弹窗（角色 / 聊天 / 用户角色）：统一左对齐标题、清晰分区层次与下拉控件外观。 */
+html[data-cwn] dialog.popup:not(.transparent_dialogue_popup):has(:is(.character_world,.chat_world,.persona_world)){
+ width:min(520px,var(--c112-fit));
+ & :is(.character_world,.chat_world,.persona_world){
+  display:flex;flex-direction:column;align-items:stretch;gap:0;text-align:start!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) > .range-block-title:first-child{
+  width:100%;margin:0 0 var(--cwn-sp-lg);padding:0;text-align:start!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) > .range-block-title:first-child :is(h3,h4){
+  margin:0!important;padding:0!important;text-align:start!important;
+  font:600 var(--cwn-fs-xl)/1.35 var(--cwn-sans)!important;color:var(--c112-ink);letter-spacing:-.015em;
+ }
+ & .character_world > h4,
+ & .character_world > .range-block-title:not(:first-child) h4{
+  margin:0 0 var(--cwn-sp-xs)!important;padding:0!important;text-align:start!important;
+  font:600 var(--cwn-fs-md)/1.4 var(--cwn-sans)!important;color:var(--c112-ink);letter-spacing:0;
+ }
+ & .character_world > .range-block-title:not(:first-child){
+  width:100%;margin:var(--cwn-sp-xl) 0 var(--cwn-sp-xs);padding-top:var(--cwn-sp-lg);
+  border-top:1px solid var(--c112-line);text-align:start!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .range-block-counter{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:var(--cwn-sp-xs)!important;
+  width:100%!important;max-width:100%!important;margin:0 0 var(--cwn-sp-md)!important;padding:0!important;
+  text-align:start!important;color:var(--c112-quiet)!important;font:400 var(--cwn-fs-xs)/1.55 var(--cwn-sans)!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .range-block-counter br{display:none!important}
+ & :is(.character_world,.chat_world,.persona_world) .range-block-range{width:100%;margin:0;padding:0}
+ & :is(.character_world,.chat_world,.persona_world) select:not(.select2-hidden-accessible){
+  appearance:none!important;width:100%!important;min-height:var(--cwn-ctl)!important;box-sizing:border-box;
+  margin:0!important;padding:0 30px 0 var(--cwn-sp-md)!important;
+  border:1px solid var(--c112-line)!important;border-radius:var(--cwn-r-sm)!important;
+  background-color:var(--c114-fill)!important;color:var(--c112-ink)!important;box-shadow:none!important;
+  font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)!important;
+  background-image:linear-gradient(45deg,transparent 41%,var(--c112-quiet) 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,var(--c112-quiet) 41% 59%,transparent 59%)!important;
+  background-position:right 14px center,right 10px center!important;background-size:5px 5px!important;background-repeat:no-repeat!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-container{
+  width:100%!important;font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection{
+  box-sizing:border-box!important;min-height:var(--cwn-ctl)!important;height:auto!important;
+  border:1px solid color-mix(in oklab,var(--c112-line) 90%,var(--c112-ink))!important;border-radius:var(--cwn-r-sm)!important;
+  background:var(--c114-fill)!important;color:var(--c112-ink)!important;box-shadow:none!important;
+  transition:border-color var(--cwn-dur-fast) var(--cwn-ease);
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-container--focus .select2-selection,
+ & :is(.character_world,.chat_world,.persona_world) .select2-container--open .select2-selection{
+  border-color:color-mix(in oklab,var(--c112-ink) 38%,var(--c112-line))!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--single{
+  display:flex!important;align-items:center!important;padding:0 30px 0 var(--cwn-sp-md)!important;position:relative;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--single .select2-selection__rendered{
+  padding:0!important;color:var(--c112-ink)!important;line-height:1.4!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--single .select2-selection__arrow{
+  position:absolute!important;top:0!important;right:0!important;width:30px!important;height:100%!important;
+  display:grid!important;place-items:center!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--single .select2-selection__arrow b{
+  position:static!important;margin:0!important;width:6px!important;height:6px!important;
+  border:solid var(--c112-quiet)!important;border-width:0 1.5px 1.5px 0!important;
+  transform:translateY(-1.5px) rotate(45deg);
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--multiple{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;
+  padding:5px var(--cwn-sp-md)!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--multiple .select2-selection__rendered{
+  display:contents!important;padding:0!important;margin:0!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--multiple .select2-search--inline{
+  flex:1 1 120px;min-width:0;margin:0!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--multiple .select2-search__field{
+  width:100%!important;min-height:24px!important;margin:0!important;padding:0!important;
+  border:0!important;background:transparent!important;color:var(--c112-ink)!important;
+  font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)!important;box-shadow:none!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--multiple .select2-search__field::placeholder{
+  color:var(--c112-quiet)!important;opacity:1!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--multiple .select2-selection__choice{
+  display:inline-flex!important;align-items:center!important;gap:4px!important;
+  margin:0!important;padding:2px 8px!important;border:1px solid var(--c112-line)!important;
+  border-radius:6px!important;background:var(--cwn-hover)!important;color:var(--c112-ink)!important;
+  font:400 var(--cwn-fs-xs)/1.35 var(--cwn-sans)!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--multiple .select2-selection__choice__remove{
+  position:static!important;margin:0!important;padding:0 2px 0 0!important;border:0!important;
+  background:none!important;color:var(--c112-quiet)!important;font-weight:500!important;
+ }
+ & :is(.character_world,.chat_world,.persona_world) .select2-selection--multiple .select2-selection__choice__remove:hover{
+  color:var(--c112-ink)!important;
+ }
+ & .select2-dropdown{
+  border:1px solid var(--c112-line)!important;border-radius:var(--cwn-r-md)!important;
+  background:var(--c112-face)!important;color:var(--c112-ink)!important;
+  box-shadow:0 8px 24px rgb(0 0 0 / .14)!important;padding:var(--cwn-sp-xs)!important;
+ }
+ & .select2-results__option{
+  border-radius:var(--cwn-r-sm)!important;padding:var(--cwn-sp-sm) var(--cwn-sp-md)!important;
+  background:transparent!important;color:var(--c112-ink)!important;font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)!important;
+ }
+ & .select2-results__option--highlighted[aria-selected],
+ & .select2-results__option[aria-selected=true]{
+  background:var(--cwn-hover)!important;color:var(--c112-ink)!important;
+ }
+}

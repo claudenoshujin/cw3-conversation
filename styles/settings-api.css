@@ -157,11 +157,10 @@ html[data-cwn] #right-nav-panel[data-c114-creation] :is(#form_create,#rm_group_c
 .cwn-r86-page .c114-bulk-toolbar{display:flex;flex-wrap:wrap}
 .cwn-r86-page .c114-bulk-toolbar[hidden],.cwn-r86-page .c114-bulk-toolbar [hidden]{display:none!important}
 .cwn-r86-page #rm_print_characters_block.bulk_select .r6charactions,.cwn-r86-page.c114-bg-bulk .r6photo{display:none!important}
-.cwn-r86-page #rm_print_characters_block.bulk_select .bulk_select_checkbox{grid-column:3;grid-row:1;justify-self:center;align-self:center;position:static!important;width:18px!important;height:18px!important;pointer-events:none}
 .cwn-r86-page #rm_print_characters_block.bulk_select .character_select:has(.bulk_select_checkbox:checked),.cwn-r86-page.c114-bg-bulk .folder-group-selected{outline:2px solid currentColor;outline-offset:-2px}
 body.charListGrid .r6-characters #rm_print_characters_block{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))!important}
 body.charListGrid .r6-characters #rm_print_characters_block>:is(.character_select,.group_select){gap:6px!important;justify-items:start;align-items:center}
-body.charListGrid .r6-characters #rm_print_characters_block :is(.r6charactions,.bulk_select_checkbox){grid-area:1/2!important}
+body.charListGrid .r6-characters #rm_print_characters_block .r6charactions{grid-area:1/2!important}
 
 html[data-cwn] #right-nav-panel[data-c114-creation] .cwn-r86-page .c114-creation-surface>.r6card{padding:0;border:0;background:none}
 html[data-cwn] .cwn-r86-page .c114-creation-surface #rm_ch_create_block{margin:0}
