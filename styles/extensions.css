@@ -16,10 +16,9 @@ html[data-cwn] .c130-ext-badge {
 html[data-cwn] .c130-ext-version {
  display:inline-flex;align-items:center;max-width:100%;border-radius:6px;background:var(--x-tint);color:var(--x-muted);padding:3px 5px;font-size:var(--cwn-fs-xs);line-height:1.2;white-space:nowrap;
 }
-html[data-cwn] :is(.c130-ext-launch,.c130-ext-options) .r6label {font-size:var(--cwn-fs-sm);font-weight:500;}
+html[data-cwn] .c130-ext-options .r6label {font-size:var(--cwn-fs-sm);font-weight:500;}
 html[data-cwn] .c130-ext-action {width:100%;text-align:start;
 }
-html[data-cwn] .c130-ext-action+.c130-ext-action,.c130-ext-options .r6row+.c130-ext-action {border-top:1px solid var(--x-line);}
 html[data-cwn] .c130-ext-action>.r6svg {color:var(--x-muted);}
 html[data-cwn] .c130-ext-action>.r6svg:last-child {margin-inline-start:auto;}
 html[data-cwn] .c130-ext-subpage>.c130-ext-heading {margin:0 0 var(--cwn-sp-lg);}
@@ -34,11 +33,6 @@ html[data-cwn] .c130-ext-list :is(button,input):focus-visible {outline-offset:-2
 @media(max-width:700px){
  html[data-cwn] .c130-ext-layout {display:grid;grid-template-columns:minmax(0,1fr);gap:0;}
  html[data-cwn] .c130-ext-layout>.c130-ext-aside {display:contents;}
- html[data-cwn] .c130-ext-layout .c130-ext-launch {grid-row:1;margin:0 0 var(--cwn-sp-md);}
- html[data-cwn] .c130-ext-layout .c130-ext-launch>h3 {display:none;}
- html[data-cwn] .c130-ext-layout .c130-ext-launch>.r6card {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
- html[data-cwn] .c130-ext-layout .c130-ext-launch .c130-ext-action {font-size:var(--cwn-fs-sm);white-space:nowrap;}
- html[data-cwn] .c130-ext-layout .c130-ext-launch .c130-ext-action+.c130-ext-action {border-top:0;border-inline-start:1px solid var(--x-line);}
  html[data-cwn] .c130-ext-layout .c130-ext-options {grid-row:5;margin:var(--cwn-sp-md) 0 0;}
  html[data-cwn] .c130-ext-detail-grid {grid-template-columns:minmax(0,1fr);gap:var(--cwn-sp-lg);}
 }
@@ -48,11 +42,7 @@ html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[da
  background:transparent!important;border:0!important;box-shadow:none!important;justify-content:flex-start!important;
  padding:0 var(--cwn-sp-lg);min-height:var(--cwn-row);
 }
-@media(max-width:700px){
- html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .cwn-r86-page .c130-ext-launch button.c130-ext-action+.c130-ext-action {
-  border-inline-start:1px solid var(--x-line)!important;
- }
-}
+html[data-cwn][data-cwn-mode] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .cwn-r86-page :is(.r6row,.c130-ext-action)+button.c130-ext-action {border-top:1px solid var(--x-line)!important;}
 
 
 html[data-cwn] .c130-ext-detail-main .c114-plugin-pane>.r6card>.inline-drawer>.inline-drawer-header>.inline-drawer-icon {

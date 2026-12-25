@@ -185,7 +185,6 @@ export function mountExtensions(kit){
   paintSort();
 
   const [L,R]=phone?cols(root,'r6ratio'):[D(main,'r6col'),D(desktopLayout,'c130-ext-aside c132-ext-management')];
-  if(!phone)actionLine(section(R,'管理','c130-ext-launch'),'管理扩展','gear',()=>native('extensions_details'));
   const ctl=section(R,'选项',phone?'':'c130-ext-options');
   checkbox(ctl,'扩展有更新时通知我','extensions_notify_updates','打开酒馆时检查一次');
   const {m,core,orderId,write,hidden,setHidden,stockList}=extensionCatalog();
@@ -204,7 +203,10 @@ export function mountExtensions(kit){
   if(phone){
    btn(row(ctl,'旧版 Extras API'),'打开',extras,'r6flat c131-old-extras').setAttribute('aria-label','旧版 Extras API');
    btn(row(ctl,'管理扩展','使用酒馆原生启停与版本管理。'),'打开',()=>native('extensions_details'),'r6flat').setAttribute('aria-label','管理扩展');
-  }else actionLine(ctl,'旧版 Extras API','plug',extras,'c131-old-extras');
+  }else{
+   actionLine(ctl,'管理扩展','gear',()=>native('extensions_details'));
+   actionLine(ctl,'旧版 Extras API','plug',extras,'c131-old-extras');
+  }
   const names=['全部','已停用','已隐藏'];
   const tabsButtons=names.map((name,i)=>tab(tabs,name,()=>{mode=i;paintTabs();refresh()}));
   const install=simpleAction(h,'plus','安装扩展',()=>native('third_party_extension_button'),phone?'c187-install':'c132-ext-install');
