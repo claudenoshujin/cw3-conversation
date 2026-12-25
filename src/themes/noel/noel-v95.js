@@ -84,7 +84,7 @@ export function mountNoel({doc,port,lane,prefs,welcome,dressPile}){
    snow.append(bit);
   }
   led.append(icon('v95-wire'));header.append(led);sheld.prepend(snow);
-  doc.getElementById('send_form')?.append(snowCap);
+  doc.getElementById('send_form')?.prepend(snowCap);
   doc.querySelector('#cwn-rail .cwn-brand-label')?.append(holly);
   return {led,snow,snowCap,holly,bow,issue,letter,caption};
  }
@@ -106,7 +106,7 @@ export function mountNoel({doc,port,lane,prefs,welcome,dressPile}){
   if(active.led.dataset.noelLights!==lights)active.led.dataset.noelLights=lights;
   if(root.dataset.cwNoelMid!==mid)root.dataset.cwNoelMid=mid;
   root.toggleAttribute('data-cw-noel-icons',prefs.get('noelIcons'));
-  if(active.snowCap&&!active.snowCap.isConnected)doc.getElementById('send_form')?.append(active.snowCap);
+  if(active.snowCap&&!active.snowCap.isConnected)doc.getElementById('send_form')?.prepend(active.snowCap);
   active.snow.dataset.drift=prefs.get('noelDrift');
   active.snow.hidden=!prefs.get('noelSnow');
   if(active.snowCap)active.snowCap.hidden=!prefs.get('noelSnow');
