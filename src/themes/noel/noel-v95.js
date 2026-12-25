@@ -68,10 +68,10 @@ export function mountNoel({doc,port,lane,prefs,welcome,dressPile}){
   const led=icon('nv95-led-host'),snow=icon('nv95-snow'),holly=icon('nv95-holly');
   const bow=icon('nv95-cover-bow'),issue=icon('nv95-cover-issue'),letter=create('span','nv95-cover-greeting'),caption=icon('nv95-cover-caption');
 
-  // R7 snow is stationary, not an animation. All twelve flecks belong to this decorative surface.
-  const flakes=[[4,15,10],[7,21,5],[12,19,7],[6,26,12],[2,32,6],[8,69,8],[4,74,5],[5,32,9],[2,40,6],[9,45,11],[11,49,7],[4,56,7]];
+  // 雪花只落在左右两侧 12% 以内，正文在它上层：[离边百分比, 静止时的高度, 大小]。
+  const flakes=[[3,15,16],[7,21,12],[12,19,13],[5,26,20],[1,32,12],[8,69,15],[2,74,13],[10,50,17],[3,88,14],[4,32,16],[1,40,12],[9,45,19],[11,68,13],[2,56,14],[6,14,12],[3,80,18],[8,90,13],[12,24,15]];
   for(const [i,[x,y,size]] of flakes.entries()){
-   const bit=create('i','');bit.style.setProperty(i<7?'right':'left',x+'%');bit.style.top=y+'%';bit.style.setProperty('--n179-size',size+'px');bit.style.setProperty('--drift',(25+i%6*3)+'s');bit.style.setProperty('--lead',-(i*7%31)+'s');snow.append(bit);
+   const bit=create('i','');bit.style.setProperty(i<flakes.length/2?'right':'left',x+'%');bit.style.top=y+'%';bit.style.setProperty('--n179-size',size+'px');bit.style.setProperty('--drift',(25+i%6*3)+'s');bit.style.setProperty('--lead',-(i*7%31)+'s');snow.append(bit);
   }
   led.append(icon('v95-wire'));header.append(led);sheld.prepend(snow);
   doc.querySelector('#cwn-rail .cwn-brand-label')?.append(holly);

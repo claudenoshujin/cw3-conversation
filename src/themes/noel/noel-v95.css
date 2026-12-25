@@ -134,11 +134,9 @@ html[data-cw-noel=r9i] #sheld[data-cwn-welcome] .nv95-snow:not([hidden]){
 }
 .nv95-snow>i{
  display:block;position:absolute;inline-size:var(--n179-size);block-size:var(--n179-size);
- background:var(--orn-wire);mask:var(--nv95-snow) center/contain no-repeat;opacity:.19;
+ background:var(--orn-wire);mask:var(--nv95-snow) center/contain no-repeat;--snow:.75;opacity:var(--snow);
 }
-.nv95-snow>i:nth-child(n+8){opacity:.13}
-html[data-cwn-theme=night] .nv95-snow>i{opacity:.27}
-html[data-cwn-theme=night] .nv95-snow>i:nth-child(n+8){opacity:.18}
+.nv95-snow>i:nth-child(3n){--snow:.5}
 html[data-cw-noel=r9i] #sheld[data-cwn-welcome] :is(.cwn-welcome-mark,.cwn-welcome-line){display:none!important}
 html[data-cw-noel=r9i] #sheld[data-cwn-welcome] .nv95-cover-greeting{display:block;}
 html[data-cwn][data-cw-noel=r9i] #sheld[data-cwn-welcome] .cwn-welcome-hero{
@@ -331,13 +329,13 @@ html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=f
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text{margin-inline-start:0!important;max-width:100%!important}
 html[data-cw-noel=r9i][data-cwn-mode=desktop] #sheld:not([data-cwn-welcome]) .nv95-snow[data-drift=drift]:not([hidden]){
  display:block;position:absolute;inset:0;pointer-events:none;overflow:clip;z-index:0;
- mask-image:linear-gradient(to right,black,transparent max(0px,50% - 350px),transparent min(100%,50% + 350px),black)
 }
-@media(max-width:1120px){html[data-cw-noel=r9i] #sheld:not([data-cwn-welcome]) .nv95-snow{display:none!important}}
+/* 对话区和外层同色，去掉它的底色，雪才不会被盖住。 */
+html[data-cwn][data-cw-noel=r9i][data-cwn-mode=desktop]:not([data-c87-image]) #sheld:not([data-cwn-welcome]):has(>.nv95-snow[data-drift=drift]:not([hidden]))>#chat{background:transparent!important}
 @media(prefers-reduced-motion:no-preference){
  html[data-cw-noel=r9i]:not([data-cwn-motion=off]) .nv95-snow:not([data-drift=static])>i{top:-28px!important;animation:cw184Snow var(--drift) linear var(--lead) infinite}
 }
-@keyframes cw184Snow{0%{transform:translateY(0);opacity:0}12%,88%{opacity:.21}50%{transform:translate(14px,52vh) rotate(55deg)}100%{transform:translate(-6px,108vh) rotate(110deg);opacity:0}}
+@keyframes cw184Snow{0%{transform:translateY(0);opacity:0}12%,88%{opacity:var(--snow)}50%{transform:translate(14px,52vh) rotate(55deg)}100%{transform:translate(-6px,108vh) rotate(110deg);opacity:0}}
 html[data-cw-noel-icons] #cwn-rail .cwn-foot-new .cwn-svg svg{visibility:hidden}
 html[data-cw-noel-icons] img.cwn-icon[data-cwn-route]{filter:none}
 html[data-cw-noel-icons][data-cwn-theme=day] :is(.c87-account .cwn-svg,.cwn-svg[data-cwn-route]){color:#56687A}
