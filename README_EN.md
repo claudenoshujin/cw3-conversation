@@ -25,15 +25,15 @@
 - **Light/Dark Modes & Custom Tints**: Switch between Day, Night, Follow System, or Scheduled dawn/dusk transitions. Customize **9 color slots** (page, composer, bubble, rail, ink, muted, divider, accent, hover) backed by a 3-layer cascade (`user > theme > base`) so themes never override your picks.
 
 ### Reading & Chat Experience
-- **Quick Reading Panel (`Aa`)**: Adjust font scale, line spacing (`1.2×–2.2×`), long-form story mode, and avatar visibility right from the top bar. Preferences also offer 6 font families plus local custom fonts, `300–700` font weight, and dialogue quote tinting; the **Background** page controls the SillyTavern background veil, blur, dim, and filters.
+- **Quick Reading Panel (`Aa`)**: Adjust font scale, line spacing (`1.2×–2.2×`), long-form story mode, and avatar visibility right from the top bar. Preferences also offer 6 font families plus local custom fonts, `300–700` font weight, and dialogue quote tinting; the **Background** page turns on the SillyTavern background image with a frosted-glass interface, plus controls for the reading veil, blur, dim, and filters.
 - **Thoughtful Long-Chat Tools**: Floor jump navigation, message quote bookmarks, light/dark high-contrast code highlighting with one-click copy, frame-batched streaming updates, optional generation timer, spoiler-free character card masking, and character sprite / Visual Novel mode support.
 
 ### Streamlined Sidebar & Unified Controls
-- **Focused Navigation**: The sidebar keeps only 4 daily destinations (**Presets, API Connection, World Info, Characters**) plus New Chat and Recent Chats (pinning, favorites, rename/delete sync, full-library search, `Ctrl / Cmd + K` shortcut). Preferences, Extensions, Formatting, Background, Persona Switching, and Rail Editing live neatly inside the bottom-left **Account Menu**, while third-party topbar extension drawers are surfaced dynamically under **More**.
+- **Focused Navigation**: The sidebar keeps only 4 daily destinations (**Presets, API Connection, World Info, Characters**) plus New Chat and Recent Chats (pin, favorite, rename, export, or delete any character's chat directly, full-library search, `Ctrl / Cmd + K` shortcut). Preferences, Extensions, Formatting, Background, Persona Switching, and Rail Editing live neatly inside the bottom-left **Account Menu**, while third-party topbar extension drawers are surfaced dynamically under **More**.
 - **Consistent Custom Controls**: Sliding toggles, custom popover dropdowns and `<datalist>` suggestion menus (replacing jarring OS popups), unified sliders, a 7-step typography scale, and shared motion curves honoring `prefers-reduced-motion`.
 
 ### Interactive Mascot Clawd
-- **Playful Desktop Companion**: Blinks, performs ambient idle animations, and reacts to typing and generation states. Drag Clawd, flick it with inertia, **catch mini-Clawds mid-air**, and stack them into a **Clawd Pile** where unsupported pieces tumble down naturally.
+- **Playful Desktop Companion**: Blinks, performs ambient idle animations, and reacts to typing and generation states. Drag Clawd, flick it with inertia, **catch mini-Clawds mid-air**, and release one above another to snap it into a **Clawd Pile**, where unsupported pieces tumble down naturally.
 - **Lazy-Loaded & Toggleable**: Includes Christmas and Halloween outfits (heavy art loads on demand), with independent toggles for Clawd, piling, idle motion, and decorations.
 
 ---
@@ -66,6 +66,8 @@ Copy this repository into your current SillyTavern user's `extensions/cw3-conver
 - **Clawd**: Go to **Preferences → Clawd** to toggle Clawd, Clawd Pile, idle motion, decorations, and the Halloween outfit.
 - **Background**: Adjust it on the **Background** page.
 - **Christmas Options**: With the Christmas theme selected, adjust micro-lights, snow, icons, and more under **Preferences → Appearance → 风格** (Style).
+- **Updates & Release Notes**: Go to **Extensions → Claude Web**, click “更新 Claude Web” (Update Claude Web), and refresh. Release notes for each version appear on the same page (in Chinese).
+- **Extension List**: Less-used built-in components are tucked into “已隐藏” (Hidden) by default. Use “⋯ → 在列表显示” (Show in list) to bring one back.
 - **Restore Native UI**: Go to **Extensions → Claude Web**, turn off “启用 Claude Web” (Enable Claude Web). The page reloads immediately into stock SillyTavern (chats, presets, and cards are untouched).
 - **Switch Back to 2.0**: Disable 3.0, re-enable your 2.0 extension, and refresh.
 
@@ -87,7 +89,7 @@ Zero bundler, pure native ESM organized into 7 unidirectional layers — see [do
 
 ```text
 entry.js / shell.css      Root entry points referenced by manifest.json
-styles/                   11 cascade-ordered component stylesheets
+styles/                   12 cascade-ordered component stylesheets
 src/
 ├── core/                 Host-free utilities, single prefs store (prefs.js), icons & motion
 ├── host/                 Sole boundary for SillyTavern internals & TauriTavern patches
