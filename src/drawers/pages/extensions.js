@@ -247,8 +247,8 @@ export function mountExtensions(kit){
      el('span','',item.label,goTo);if(item.version)el('small','','v'+item.version,goTo);
      if(!item.component&&item.id!==core){
       const tail=btn(b,'⋯',anchor=>menu.open(anchor,'扩展操作',()=>[
-       {label:hidden.has(item.id)?'在列表显示':'在列表隐藏',run:()=>{setHidden(item.id,!hidden.has(item.id));refresh()}},
-       {label:'管理扩展',run:()=>native('extensions_details')}
+       {icon:'list',label:hidden.has(item.id)?'在列表显示':'在列表隐藏',run:()=>{setHidden(item.id,!hidden.has(item.id));refresh()}},
+       {icon:'plug',label:'管理扩展',run:()=>native('extensions_details')}
       ]),'r6flat r6more');
       tail.title=item.label+' 操作';tail.setAttribute('aria-label',tail.title);
      }

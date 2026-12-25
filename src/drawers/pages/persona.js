@@ -1,7 +1,7 @@
 export function mountPersona(kit){
  const {$,by,phone,root,heading,simpleAction,native,more,el,cols,D,borrow,btn,watch,on,defer,section,field,row,switcher,checkbox}=kit;
  const h=heading('用户角色');simpleAction(h,'plus','创建用户角色',()=>native('create_dummy_persona'),'r6mobile');
- more(h,'用户角色操作',[['备份','personas_backup'],['导入','personas_restore'],['网格视图','persona_grid_toggle'],['使用统计',()=>native(by('.user_stats_button'))]]).classList.add('r6mobile');
+ more(h,'用户角色操作',[['备份','personas_backup','download'],['导入','personas_restore','fileImport'],['网格视图','persona_grid_toggle','grid'],['使用统计',()=>native(by('.user_stats_button')),'chart']]).classList.add('r6mobile');
  const [L,R]=cols(root,'r6persona'),tools=D(L,'r6flex r6search');borrow(tools,'persona_search_bar').placeholder='搜索…';
  borrow(tools,'persona_sort_order');const list=$('user_avatar_block');
  const current=D(L,'r6current');el('h3','r6label','当前',current);
@@ -10,7 +10,7 @@ export function mountPersona(kit){
  borrow(D(L,'c129-persona-pagination'),'persona_pagination_container');
  borrow(L,list);
  const head=D(R,'r6flex r6persona-head');btn(head,'‹',()=>root.classList.remove('editing'),'r6mob r6flat');const portrait=el('img','',null,head);portrait.alt='';
- const meta=D(head,'r6left');borrow(meta,'your_name');el('small','','当前用户角色',meta);simpleAction(head,'edit','改名',()=>native('persona_rename_button'));more(head,'编辑用户角色',[['更换头像','persona_set_image_button'],['复制','persona_duplicate_button'],['人设世界书','persona_lore_button'],['更换人设世界书',()=>{const more=$('persona-management-dropdown');more.selectedIndex=1;more.dispatchEvent(new Event('change',{bubbles:true}))}],['同步用户名','sync_name_button'],['删除用户角色','persona_delete_button']]);
+ const meta=D(head,'r6left');borrow(meta,'your_name');el('small','','当前用户角色',meta);simpleAction(head,'edit','改名',()=>native('persona_rename_button'));more(head,'编辑用户角色',[['更换头像','persona_set_image_button','image'],['复制','persona_duplicate_button','clone'],['人设世界书','persona_lore_button','book'],['更换人设世界书',()=>{const more=$('persona-management-dropdown');more.selectedIndex=1;more.dispatchEvent(new Event('change',{bubbles:true}))},'edit'],['同步用户名','sync_name_button','redo'],null,['删除用户角色','persona_delete_button','erase',true]]);
  const update=()=>{const n=list.querySelector('.selected img')||list.querySelector('img');if(n)avatar.src=portrait.src=n.src;title.textContent=$('your_name').textContent.trim()};
  update();watch(list,update,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});watch($('your_name'),update,{childList:true,subtree:true});
  on(list,'click',e=>{if(e.target.closest('.avatar-container')){root.classList.add('editing');defer(update,260)}});
