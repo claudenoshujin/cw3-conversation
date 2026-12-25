@@ -22,6 +22,7 @@ import { mountRecents } from '../src/shell/recents.js';
 import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../src/shell/suggest-list.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
+import { icons } from '../src/core/ui-icons.js';
 import { leave, slideMark } from '../src/core/motion.js';
 
 // ---------------------------------------------------------------------------
@@ -1178,6 +1179,13 @@ test('route-icons: every route icon file exists and routes without a file fall b
     assert.ok(fs.existsSync(new URL(icon.src)), key);
   }
   assert.match(routeIcon(doc, 'persona').innerHTML, /^<svg/);
+});
+
+test('ui-icons: every preference card names an icon that exists', () => {
+  const source = fs.readFileSync(new URL('../src/drawers/pages/preferences.js', import.meta.url), 'utf8');
+  const used = [...source.matchAll(/\bcard\(\w+,'[^']+','(\w+)'/g)].map(m => m[1]);
+  assert.ok(used.length);
+  assert.deepEqual(used.filter(key => !icons[key]), []);
 });
 
 test('motion: leave and slideMark respect the shared duration and never strand a node', async () => {
