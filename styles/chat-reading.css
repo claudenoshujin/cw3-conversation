@@ -431,6 +431,9 @@ html[data-cwn][data-c90][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is
 html[data-cwn][data-c90][data-cwn-mode=mobile] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block:has(>.mes_reasoning_details):not(:has(.edit_textarea)){
  &>.ch_name>.flex1{max-width:58vw!important}
  &>.mes_reasoning_details>.mes_reasoning_summary{padding-inline-start:6px!important;flex-wrap:wrap}
+ /* 时间后面还有模型图标时，320 宽剩不下多少地方：标题和箭头不换行，只缩短标题。 */
+ &>.mes_reasoning_details .mes_reasoning_header_block{flex:1 1 0!important}
+ &>.mes_reasoning_details .mes_reasoning_header{flex-wrap:nowrap;padding-inline:var(--cwn-sp-xs)!important}
  &>.mes_reasoning_details .mes_reasoning{padding:var(--cwn-sp-sm) var(--cwn-sp-md)!important}
  /* 标题那行放不下操作图标，改放进卡片顶部靠右，和卡片连成一块。生成时酒馆会藏起图标，卡片保持原样。 */
  &>.mes_reasoning_details[open]{

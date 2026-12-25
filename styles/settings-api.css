@@ -427,6 +427,8 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .c
  & .pref-heading .c129-pref-search{margin:0;width:min(42%,270px)}
  & .pref-heading input.r6filter{width:100%!important}
  & .c129-pref-result:not([hidden]){margin:var(--cwn-sp-md) 0 0;padding:0}
+ /* 两行标题比关闭按钮高，按按钮的高度居中，中线才对得上。 */
+ & .pref-titles{display:grid;align-content:center;height:var(--cwn-ctl)}
  & .pref-titles small{display:block;margin-bottom:3px}
  & .pref-grid{gap:var(--cwn-sp-2xl)}
  & .pref-group>.r6card>label.checkbox_label{min-height:48px!important;cursor:pointer}

@@ -25,6 +25,7 @@ import { mountRecents } from '../src/shell/recents.js';
 import { attachCapabilities } from '../src/shell/account.js';
 import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../src/shell/suggest-list.js';
+import { isDeletePrompt } from '../src/shell/delete-confirm.js';
 import { mountOutsideClose } from '../src/shell/outside-close.js';
 import { ROUTE_FILES, routeIcon } from '../src/core/route-icons.js';
 import { icons } from '../src/core/ui-icons.js';
@@ -2001,4 +2002,13 @@ test('outside-close: a press outside cancels a popup, but never one that was typ
   assert.equal(closed, 0, '点历史对话窗口里面不关');
   press(history, 20);
   assert.equal(closed, 1, '历史对话窗口也能点外面关');
+});
+
+test('delete-confirm: only real deletions are flagged, judged by the title unless the title says nothing', () => {
+  const yes = [['删除角色？', '此操作无法撤销'], ['解散群聊？', ''], ['', '你确定要删除这个正则吗？'], ['你确定吗？', '将永久删除文件。'],
+    ['Delete the World/Lorebook: "a"?', ''], ['', 'Are you sure you want to delete this prompt?'], ['Are you sure?', 'This will permanently delete the file.']];
+  const no = [['开始新聊天？', '同时删除当前聊天文件'], ['', 'Preset name already exists. Overwrite?'], ['OpenRouter API key already exists', 'Your existing key will not be deleted.'],
+    ['Are you sure you want to restore the group avatar?', 'Your custom image will be deleted'], ['你确定吗？', '重置提示词顺序']];
+  for (const args of yes) assert.equal(isDeletePrompt(...args), true, args.join(' | '));
+  for (const args of no) assert.equal(isDeletePrompt(...args), false, args.join(' | '));
 });
