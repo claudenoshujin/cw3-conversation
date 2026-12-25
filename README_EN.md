@@ -24,11 +24,11 @@
 **Claude Web 3.0** (`cw3-conversation`) is a standalone frontend UI extension for SillyTavern. It lives separately from Claude Web 2.0 and does **not** replace or overwrite your 2.0 installation.
 
 ### Themes & Palette
-- **Three Built-in Looks**: The default **Official (官网)** theme uses `claude.com`'s actual light/dark palette (warm alabaster `#faf9f5` / deep charcoal `#1f1e1d`), alongside a crisp **Pure White (纯白)** surface and a pluggable **Christmas theme (“平安夜来信” / Christmas Eve Letter)** with micro-lights, snow flecks, line icons, and a festive welcome cover (auto-enabled Dec 20–26 unless you pick a theme manually; Official theme otherwise).
+- **Three Built-in Looks**: The default **Official (官网)** theme uses a warm-paper light/dark palette (warm paper `#f7f5f0` / deep charcoal `#1d1c1a`), alongside a crisp **Pure White (纯白)** surface and a pluggable **Christmas theme (“平安夜来信” / Christmas Eve Letter)** with micro-lights, snow flecks, line icons, and a festive welcome cover (auto-enabled Dec 20–26 unless you pick a theme manually; Official theme otherwise).
 - **Light/Dark Modes & Custom Tints**: Switch between Day, Night, Follow System, or Scheduled dawn/dusk transitions. Customize **9 color slots** (page, composer, bubble, rail, ink, muted, divider, accent, hover) backed by a 3-layer cascade (`user > theme > base`) so themes never override your picks.
 
 ### Reading & Chat Experience
-- **Quick Reading Panel (`Aa`)**: Adjust font scale, line spacing (`1.2×–2.2×`), long-form story mode, and avatar visibility right from the top bar. Preferences also offer 6 font families plus local custom fonts, `300–700` font weight, dialogue quote tinting, and SillyTavern background veil/blur/dim/filter controls.
+- **Quick Reading Panel (`Aa`)**: Adjust font scale, line spacing (`1.2×–2.2×`), long-form story mode, and avatar visibility right from the top bar. Preferences also offer 6 font families plus local custom fonts, `300–700` font weight, and dialogue quote tinting; the **Background** page controls the SillyTavern background veil, blur, dim, and filters.
 - **Thoughtful Long-Chat Tools**: Floor jump navigation, message quote bookmarks, light/dark high-contrast code highlighting with one-click copy, frame-batched streaming updates, optional generation timer, spoiler-free character card masking, and character sprite / Visual Novel mode support.
 
 ### Streamlined Sidebar & Unified Controls
@@ -66,8 +66,10 @@ Copy this repository into your current SillyTavern user's `extensions/cw3-conver
 ## Quick Usage & Rollback
 
 - **Themes, Light/Dark, Fonts & Colors**: Open the bottom-left **Account Menu → Preferences → Appearance** (or tap the moon button at the bottom of the sidebar for instant Day/Night switching).
-- **Clawd, Backgrounds & Christmas Options**: Go to **Extensions → Claude Web** to toggle Clawd, Clawd Pile, idle motion, Halloween outfit, and Christmas micro-lights/snow/decorations.
-- **Restore Native UI**: Go to **Extensions → Claude Web**, turn off “启用这个扩展” (Enable this extension) and confirm. The page reloads into stock SillyTavern (chats, presets, and cards are untouched).
+- **Clawd**: Go to **Preferences → Clawd** to toggle Clawd, Clawd Pile, idle motion, decorations, and the Halloween outfit.
+- **Background**: Adjust it on the **Background** page.
+- **Christmas Options**: With the Christmas theme selected, adjust micro-lights, snow, icons, and more under **Preferences → Appearance → 风格** (Style).
+- **Restore Native UI**: Go to **Extensions → Claude Web**, turn off “启用 Claude Web” (Enable Claude Web). The page reloads immediately into stock SillyTavern (chats, presets, and cards are untouched).
 - **Switch Back to 2.0**: Disable 3.0, re-enable your 2.0 extension, and refresh.
 
 ---
