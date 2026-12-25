@@ -52,6 +52,17 @@ html[data-cwn] .cwn-local-settings .c87-nav-copy {display:flex;flex-direction:co
 html[data-cwn] .cwn-local-settings .c87-nav-title {font-weight:500;color:var(--cwn-ink);}
 html[data-cwn] .cwn-local-settings .c87-nav-desc {font-size:var(--cwn-fs-xs);color:var(--cwn-muted);line-height:1.4;}
 html[data-cwn] .cwn-local-settings .c87-nav-arrow {flex:none;color:var(--cwn-muted);font-size:var(--cwn-fs-lg);line-height:1;}
+html[data-cwn] .cwn-notice {padding:var(--cwn-sp-lg);color:var(--x-ink);font:400 var(--cwn-fs-md)/1.7 var(--cwn-sans);}
+html[data-cwn] .cwn-notice :is(h4,h5) {margin:var(--cwn-sp-lg) 0 var(--cwn-sp-sm);color:inherit;font:600 var(--cwn-fs-md)/1.4 var(--cwn-sans);}
+html[data-cwn] .cwn-notice h4 {font-size:var(--cwn-fs-lg);}
+html[data-cwn] .cwn-notice h4:not(:first-child) {margin-top:var(--cwn-sp-2xl);}
+html[data-cwn] .cwn-notice>:first-child {margin-top:0;}
+html[data-cwn] .cwn-notice>:last-child {margin-bottom:0;}
+html[data-cwn] .cwn-notice ul {margin:0;padding-inline-start:1.2em;}
+html[data-cwn] .cwn-notice li+li {margin-top:var(--cwn-sp-xs);}
+html[data-cwn] .cwn-notice code {padding:1px 5px;border:0;border-radius:6px;background:color-mix(in oklab,var(--x-ink) 8%,transparent);color:inherit;}
+html[data-cwn] .cwn-notice p {margin:var(--cwn-sp-md) 0 0;}
+html[data-cwn] .cwn-notice em {color:var(--x-muted);font-size:var(--cwn-fs-sm);font-style:normal;}
 html[data-cwn] .c130-ext-list :is(button,input):focus-visible {outline-offset:-2px;
 }
 @media(max-width:700px){
@@ -200,7 +211,7 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=ext
 html[data-cwn] .r6-extensions .c153-detail .c153-detail-header{display:grid;align-items:center;gap:var(--cwn-sp-sm);min-width:0;}
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading{min-width:0;flex-wrap:wrap;}
 /* 名称加说明比标题行高，上下均匀溢出，中线才和右边的关闭按钮一致。 */
-html[data-cwn-mode=desktop] .r6-extensions .c153-detail .c153-detail-header>.c130-ext-heading{height:var(--cwn-ctl);flex-wrap:nowrap}
+html[data-cwn-mode=desktop] .r6-extensions .c153-detail .c153-detail-header>.c130-ext-heading{position:relative;z-index:1;height:var(--cwn-ctl);flex-wrap:nowrap} /* 副标题会超出这个高度，要压在页头的遮挡层上面 */
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading-text{flex:1 1 160px;}
 html[data-cwn] .r6-extensions .c153-detail .c130-ext-heading h2{white-space:normal;overflow-wrap:anywhere;}
 html[data-cwn] .r6-extensions .c153-detail .c153-note{color:var(--muted);}

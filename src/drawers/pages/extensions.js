@@ -3,7 +3,6 @@ import {resolveExtensionSource,nativeStandaloneComponents,nativeExtensionLabels}
 
 // 每天会用到的原生扩展：配专属图标，单独排在最前。
 const nativeIcons={regex:'terminal','quick-reply':'reply','connection-manager':'plug'};
-const NOTICE_URL='https://github.com/claudenoshujin/cw3-conversation/blob/main/NOTICE.md';
 
 export function mountExtensions(kit){
  const {$,by,many,doc,win,panel,phone,menu,root,port,go,bridge,reset,registerCleanup,D,el,svg,btn,section,borrow,native,switcher,row,heading,filter,cols,checkbox,tab,simpleAction,backward,on,watch}=kit;
@@ -105,15 +104,30 @@ export function mountExtensions(kit){
    actionLine(settings,'查看酒馆原生扩展设置','gear',()=>bridge.reveal(source.native||$('extensions_settings')));
   }
   const side=(item.manifest||item.third)&&section(D(grid,'c130-ext-detail-actions'),'此扩展','c130-ext-options');
-  if(item.manifest){
+  // Claude Web 的启停只用左侧那一个开关：关掉后在酒馆原生扩展页还能开回来。
+  if(item.manifest&&item.id!==visit.core){
    const sw=switcher(row(side,'启用这个扩展','重新加载后生效'),'启用 '+item.label,!extensionDisabled(item),enabled=>changeExtension(item,enabled,sw));
-   if(item.id!==visit.core){
-    switcher(row(side,'在扩展列表显示','只影响列表，不会停用扩展'),'在扩展列表显示',!visit.isHidden(item),shown=>visit.setHidden(item.id,!shown));
-   }
+   switcher(row(side,'在扩展列表显示','只影响列表，不会停用扩展'),'在扩展列表显示',!visit.isHidden(item),shown=>visit.setHidden(item.id,!shown));
   }
   if(item.third)actionLine(side,'更新 '+item.label,'fileImport',button=>updateExtension(item,button));
-  if(item.id===visit.core)actionLine(side,'更新公告','list',()=>win.open(NOTICE_URL,'_blank','noopener'));
+  if(item.id===visit.core)void showNotice(grid);
   panel.scrollTop=0;title.focus({preventScroll:true});
+ }
+ /** 把扩展自带的 NOTICE.md 直接显示在详情页里。 */
+ async function showNotice(grid){
+  let html='';
+  try{
+   const response=await win.fetch(new URL('../../../NOTICE.md',import.meta.url),{cache:'no-cache'});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const {showdown,DOMPurify}=await port.importHostModule('lib.js');
+   // 文件的大标题和分区标题重复，去掉；其余标题降到分区标题之下。
+   const text=(await response.text()).replace(/^# .*/,'');
+   html=DOMPurify.sanitize(new showdown.Converter({noHeaderId:true,headerLevelStart:3}).makeHtml(text));
+  }catch(error){console.warn('[CW] 更新公告读取失败',error)}
+  if(!grid.isConnected)return;
+  const card=section(grid,'更新公告');
+  if(html)D(card,'cwn-notice').innerHTML=html;
+  else el('p','c153-note r6status','更新公告没有加载出来，请刷新页面重试。',card);
  }
  async function updateExtension({id,label:name,manifest},button){
   const label=button.querySelector('span:not(.r6svg)');
