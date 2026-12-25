@@ -25,7 +25,7 @@ import { christmasPileCells } from '../src/themes/noel/noel-pile-art.js';
 import { mountRailOrdering } from '../src/shell/rail-order.js';
 import { mountRecents } from '../src/shell/recents.js';
 import { attachCapabilities } from '../src/shell/account.js';
-import { mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
+import { dropRoom, mountSelectMenu, optionRows } from '../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../src/shell/suggest-list.js';
 import { hexToHsv, hsvToHex, hsvToRgba, mountColorPanel, parseHex } from '../src/shell/color-panel.js';
 import { isDeletePrompt } from '../src/shell/delete-confirm.js';
@@ -1903,10 +1903,17 @@ test('select-menu: rows follow option state, groups become headings, hidden opti
   assert.deepEqual(optionRows(select, () => {}), [{ label: '没有可选项', disabled: true }]);
 });
 
+test('select-menu: a Select2 list opens below while it reasonably fits, and above only near the bottom', () => {
+  assert.equal(dropRoom({ top: 598, bottom: 642 }, 813), 163, '下方略矮于列表时仍向下开，在列表里滚动');
+  assert.equal(dropRoom({ top: 700, bottom: 740 }, 800), 692, '贴近底部时用上方');
+  assert.equal(dropRoom({ top: 40, bottom: 80 }, 200), 112, '上下都不够时选大的一边');
+});
+
 test('select-menu: takes over dropdowns only, and leaves card content and list boxes alone', () => {
   const { doc } = createFakeDom();
   const handlers = {};
   doc.addEventListener = (type, fn) => { handlers[type] = fn; };
+  doc.defaultView.jQuery = () => ({ on() {}, off() {} });
   mountSelectMenu({ doc, signal: new AbortController().signal });
   // 菜单本身需要真实布局，在酒馆里测；这里拦下默认动作就算接管。
   const taken = Symbol('taken');

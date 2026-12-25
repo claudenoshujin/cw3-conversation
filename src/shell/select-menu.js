@@ -17,7 +17,27 @@ export function optionRows(select,pick){
  return rows.length?rows:[{label:'没有可选项',disabled:true}];
 }
 
+const EDGE=8,MIN_ROOM=160;
+/** 算出 Select2 列表能用多高：下方够用就向下开，不够才用上方。 */
+export function dropRoom(box,height){
+ const below=height-box.bottom-EDGE,above=box.top-EDGE;
+ return below>=MIN_ROOM||below>=above?below:above;
+}
+
+/** Select2 翻到上方后会一直记着，下次打开前清掉，让它重新判断。 */
+function mountSelect2Room({doc,signal}){
+ const win=doc.defaultView,page=win.jQuery(doc);
+ page.on('select2:opening.cwnRoom',e=>{
+  const select2=win.jQuery(e.target).data('select2'),drop=select2?.dropdown.$dropdown?.[0];
+  if(!drop)return;
+  drop.classList.remove('select2-dropdown--above','select2-dropdown--below');
+  drop.style.setProperty('--cwn-drop-room',dropRoom(select2.$container[0].getBoundingClientRect(),win.innerHeight)+'px');
+ });
+ signal.addEventListener('abort',()=>page.off('.cwnRoom'),{once:true});
+}
+
 export function mountSelectMenu({doc,signal}){
+ mountSelect2Room({doc,signal});
  const win=doc.defaultView,menu=makeMenu(doc);
  let tap=null,opened=null;
  // 角色卡正文里的下拉框归角色卡管。桌面上的多选框是摊开的列表，不是下拉；手机上会收成一行，也要接管。

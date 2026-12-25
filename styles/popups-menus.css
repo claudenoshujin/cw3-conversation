@@ -478,7 +478,7 @@ html[data-cwn] #bulk_tag_popup #bulk_tag_popup_cancel{border-color:transparent;c
 html[data-cwn] #bulk_tag_popup #bulk_tag_popup_cancel:hover{color:var(--cwn-ink);background:var(--cwn-hover)}
 
 /* R154 secondary surfaces: tags are assigned only to the exact native instances. */
-html[data-cwn] :is(#floatingPrompt[data-c154-author-note],body>dialog.popup[data-c154-dialog],.select2-dropdown[data-c154-world-single]){
+html[data-cwn] :is(#floatingPrompt[data-c154-author-note],body>dialog.popup[data-c154-dialog],.select2-dropdown){
  --s154-paper:var(--cwn-bg);--s154-field:var(--cwn-card,var(--cwn-bg));--s154-ink:var(--cwn-ink);--s154-rule:var(--cwn-line);
  --s154-muted:var(--cwn-muted);--s154-soft:color-mix(in srgb,var(--s154-ink) 4%,var(--s154-field));
  --s154-hover:color-mix(in srgb,var(--s154-ink) 9%,var(--s154-field));--s154-side:var(--c112-pad);
@@ -645,34 +645,40 @@ html[data-cwn] body>dialog.popup[data-c154-dialog=library] .attachmentListItemNa
 html[data-cwn] body>dialog.popup[data-c154-dialog=library] :is(.attachmentListItemCreated,.attachmentListItemSize){font-size:var(--cwn-fs-xs);color:var(--s154-muted);min-width:0;}
 html[data-cwn] body>dialog.popup[data-c154-dialog=library] .attachmentBulkActionsContainer{margin:0;}
 html[data-cwn] body>dialog.popup[data-c154-dialog=library] .attachmentBulkActionsContainer .menu_button{max-width:100%;}
-/* 宽度默认跟着书名走，书名短时要保证列表放得下。 */
-html[data-cwn] .select2-dropdown[data-c154-world-single]{
- box-sizing:border-box;min-width:min(280px,calc(100vw - 32px));border:1px solid var(--s154-rule)!important;border-radius:var(--cwn-r-md)!important;
+/* Select2 弹出列表。可用高度由 shell/select-menu.js 在打开时写入，放不下就在列表里滚动。 */
+html[data-cwn] .select2-dropdown{
+ display:flex;flex-direction:column;max-height:var(--cwn-drop-room);
+ box-sizing:border-box;border:1px solid var(--s154-rule)!important;border-radius:var(--cwn-r-md)!important;
  padding:var(--cwn-sp-xs);background:var(--s154-paper)!important;color:var(--s154-ink)!important;box-shadow:0 8px 20px #1112;
- font:var(--cwn-fs-md)/1.4 var(--cwn-sans);
+ font:var(--cwn-fs-md)/1.4 var(--cwn-sans);text-shadow:none;
 }
-html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-search__field{
+/* 宽度默认跟着书名走，书名短时要保证列表放得下。 */
+html[data-cwn] .select2-dropdown[data-c154-world-single]{min-width:min(280px,calc(100vw - 32px))}
+html[data-cwn] .select2-dropdown .select2-results{display:flex;flex-direction:column;min-height:0}
+html[data-cwn] .select2-dropdown .select2-search__field{
  min-height:var(--cwn-ctl);margin:0;color:var(--s154-ink)!important;background:var(--s154-field)!important;
  border:1px solid var(--s154-rule)!important;
 }
-html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-search__field:focus{
+html[data-cwn] .select2-dropdown .select2-search__field:focus{
  border-color:var(--s154-muted)!important;outline:1px solid var(--s154-muted);
 }
-html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-results__options{
+html[data-cwn] .select2-dropdown .select2-results__options{
  background:var(--s154-paper)!important;color:var(--s154-ink)!important;
 }
-html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-results__option{
+html[data-cwn] .select2-dropdown .select2-results__option--selectable{opacity:1}
+html[data-cwn] .select2-dropdown .select2-results__option--disabled{filter:none;opacity:.5}
+html[data-cwn] .select2-dropdown .select2-results__option{
  display:block;box-sizing:border-box;min-height:var(--cwn-ctl);padding:var(--cwn-sp-sm) var(--cwn-sp-2xl) var(--cwn-sp-sm) var(--cwn-sp-md)!important;
  border-radius:var(--cwn-r-sm);background:none!important;color:var(--s154-ink)!important;
  overflow-wrap:anywhere;position:relative;
 }
-html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-results__option::before{content:none!important;display:none!important;}
-html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-results__option--selected{font-weight:600;
+html[data-cwn] .select2-dropdown .select2-results__option::before{content:none!important;display:none!important;}
+html[data-cwn] .select2-dropdown .select2-results__option--selected{font-weight:600;
 }
-html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-results__option--selected::after{
+html[data-cwn] .select2-dropdown .select2-results__option--selected::after{
  content:'';position:absolute;top:50%;right:12px;width:5px;height:9px;border:solid var(--s154-ink);border-width:0 1.6px 1.6px 0;transform:translateY(-63%) rotate(45deg);
 }
-html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-results__option--highlighted[aria-selected]{
+html[data-cwn] .select2-dropdown .select2-results__option--highlighted[aria-selected]{
  background:var(--s154-hover)!important;
 }
 
@@ -821,6 +827,15 @@ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup):has(:is(.character_
  & .select2-results__option[aria-selected=true]{
   background:var(--cwn-hover)!important;color:var(--c112-ink)!important;
  }
+}
+
+/* 酒馆的其他浮层：标签联想、快捷回复右键菜单、浮动窗和命令补全。美化主题常把面板底色设为透明，这里换回界面底色。 */
+html[data-cwn] :is(.ui-autocomplete,.ctx-menu,.draggable:not(.zoomed_avatar)){
+ --SmartThemeBlurTintColor:var(--cwn-card);--SmartThemeBodyColor:var(--cwn-ink);--SmartThemeBorderColor:var(--cwn-line);
+}
+html[data-cwn] body[data-stscript-style=theme]{
+ --ac-style-color-background:var(--cwn-card);--ac-style-color-border:var(--cwn-line);--ac-style-color-text:var(--cwn-ink);
+ --ac-style-color-selectedText:var(--cwn-ink);--ac-style-color-hoveredText:var(--cwn-ink);--ac-style-color-notSelectableText:var(--cwn-ink);
 }
 
 /* 提示条（Toast）：只换外观。位置、停留时长、点一下关闭和扩展的调用都走酒馆原有的 toastr。 */
