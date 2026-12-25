@@ -237,9 +237,9 @@ html[data-cwn][data-cwn-mode=mobile] #completion_prompt_manager_popup.openDrawer
    &>.completion_prompt_manager_popup_entry_form_control{flex:1 1 105px;min-width:0}
  }
  & .text_muted{font-size:var(--cwn-fs-xs);color:var(--cwn-muted)}
- & :is(input:not([type=checkbox],[type=radio]),select,textarea,.tt-codemirror-editor,.select2-selection,.menu_button){
+ & :is(input:not([type=checkbox],[type=radio]),select,textarea:not(.select2-search__field),.tt-codemirror-editor,.select2-selection,.menu_button){
    color:var(--cwn-ink)!important;background-color:var(--cwn-card)!important;
-   border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);box-shadow:none;
+   border:1px solid var(--cwn-line)!important;border-radius:var(--cwn-r-sm);box-shadow:none;
  }
  & :is(select,input:not([type=checkbox],[type=radio])){min-height:var(--cwn-ctl)}
  & :is(select,option){color:var(--cwn-ink);background-color:var(--cwn-card)}
