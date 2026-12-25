@@ -14,7 +14,6 @@ html[data-cwn] :is(#options,#extensionsMenu){
  min-width:0!important;max-height:min(var(--cwn-native-menu-cap,calc(100dvh - 32px)),430px)!important;
  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
  backdrop-filter:none!important;
- scrollbar-width:thin;
 }
 html[data-cwn] #options>.options-content{padding:0!important;max-height:none!important;overflow:visible!important;}
 html[data-cwn] :is(#options,#extensionsMenu)::before{
@@ -60,7 +59,7 @@ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content{
  min-width:0;min-height:0;margin:0;padding:0;overflow-wrap:anywhere;overscroll-behavior:contain;
 }
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content{
- overflow-y:auto;scrollbar-width:thin;
+ overflow-y:auto;
 }
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content :is(.popup-header,h3):first-child{
  font:600 var(--cwn-fs-lg)/1.35 var(--cwn-sans);
@@ -136,7 +135,7 @@ html[data-cwn] :is(#dialogue_popup,#bulk_tag_popup){width:min(485px,var(--c112-f
 html[data-cwn] #bulk_tag_shadow_popup #bulk_tag_popup{padding:var(--c112-pad)}
 html[data-cwn] #bulk_tag_shadow_popup #bulk_tag_popup #dialogue_popup_controls .menu_button{padding:var(--cwn-sp-xs) var(--cwn-sp-md)}
 html[data-cwn] #dialogue_popup :is(#dialogue_popup_holder,#dialogue_popup_text){min-height:0;min-width:0;overscroll-behavior:contain;padding-inline:0;}
-html[data-cwn] #dialogue_popup #dialogue_popup_text{overflow:auto;scrollbar-width:thin;}
+html[data-cwn] #dialogue_popup #dialogue_popup_text{overflow:auto;}
 html[data-cwn] #select_chat_popup{
  width:min(760px,var(--c112-fit));max-width:var(--c112-fit);max-height:min(86dvh,calc(100dvh - 26px));
 }
@@ -151,7 +150,7 @@ html[data-cwn] #select_chat_popup #select_chat_cross{
  display:grid;place-items:center;border-radius:var(--cwn-r-sm);opacity:1;
 }
 html[data-cwn] #select_chat_popup #select_chat_search{grid-column:1;margin:0;}
-html[data-cwn] #select_chat_popup #select_chat_div{min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;}
+html[data-cwn] #select_chat_popup #select_chat_div{min-height:0;overflow:auto;overscroll-behavior:contain;}
 html[data-cwn] #select_chat_popup .select_chat_block{gap:var(--cwn-sp-xs);
 }
 html[data-cwn] #select_chat_popup .select_chat_block :is(.select_chat_block_filename,.select_chat_block_mes){min-width:0;overflow-wrap:anywhere;}
@@ -498,7 +497,7 @@ html[data-cwn] #floatingPrompt[data-c154-author-note] .c154-an-tab[aria-selected
 }
 html[data-cwn] #floatingPrompt[data-c154-author-note] [name=floatingPromptHolder]{
  flex:1 1 auto;min-height:0;overflow:auto!important;overscroll-behavior:contain;padding:var(--cwn-sp-lg) var(--s154-side) var(--s154-side);
- margin:0;scrollbar-width:thin;
+ margin:0;
 }
 html[data-cwn] #floatingPrompt[data-c154-author-note] [name=floatingPromptHolder]>:not(.c154-an-current),
 html[data-cwn] #floatingPrompt[data-c154-author-note] .c154-an-current>.inline-drawer-toggle,
@@ -558,7 +557,7 @@ html[data-cwn] body>dialog.popup[data-c154-dialog]>.popup-body{
 }
 html[data-cwn] body>dialog.popup[data-c154-dialog] .popup-content{
  flex:1 1 auto;min-height:0;max-width:100%;margin:0!important;padding:var(--s154-side)!important;
- overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;
+ overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;
 }
 html[data-cwn] body>dialog.popup[data-c154-dialog=story] .c154-title{
  flex:none;padding:var(--cwn-sp-md) var(--s154-side);border-bottom:1px solid var(--s154-rule);
@@ -638,7 +637,7 @@ html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-search__field:
  border-color:var(--s154-muted)!important;outline:1px solid var(--s154-muted);
 }
 html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-results__options{
- background:var(--s154-paper)!important;color:var(--s154-ink)!important;scrollbar-width:thin;
+ background:var(--s154-paper)!important;color:var(--s154-ink)!important;
 }
 html[data-cwn] .select2-dropdown[data-c154-world-single] .select2-results__option{
  display:block;box-sizing:border-box;min-height:var(--cwn-ctl);padding:var(--cwn-sp-sm) var(--cwn-sp-2xl) var(--cwn-sp-sm) var(--cwn-sp-md)!important;

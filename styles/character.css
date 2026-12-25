@@ -3,7 +3,7 @@ html[data-cwn] #character_popup[data-cwn-character-advanced] {
  --c97-ink:var(--cwn-ink);--c97-sub:var(--cwn-muted);--c97-line:var(--cwn-line);
  --c97-bg:var(--cwn-bg);--c97-card:var(--cwn-card);--c97-hover:var(--cwn-hover);
  box-sizing:border-box;min-height:0;
- margin-inline:auto;color:var(--c97-ink);overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-block:68px 56px;-webkit-backdrop-filter:none;
+ margin-inline:auto;color:var(--c97-ink);overscroll-behavior:contain;scroll-padding-block:68px 56px;-webkit-backdrop-filter:none;
 }
 html[data-cwn] #character_popup[data-cwn-character-advanced] > hr {display:none;}
 html[data-cwn] #character_popup[data-cwn-character-advanced] #character_popup_text {z-index:2;display:flex;flex-direction:column;align-items:flex-start;
@@ -126,7 +126,7 @@ html[data-cwn] #character_popup[data-cwn-character-layout=sections] .c99-advance
 }
 html[data-cwn] #character_popup[data-cwn-character-layout=sections] .c99-advanced-tab:hover {color:var(--c97-ink);background:var(--c97-hover);}
 html[data-cwn] #character_popup[data-cwn-character-layout=sections] .c99-advanced-main {
- min-width:0;min-height:0;scrollbar-width:thin;overscroll-behavior:contain;
+ min-width:0;min-height:0;overscroll-behavior:contain;
  padding:var(--cwn-sp-xl) var(--cwn-sp-2xl) var(--cwn-sp-2xl);scroll-padding-block:16px;
 }
 html[data-cwn] #character_popup[data-cwn-character-layout=sections] .c99-advanced-pane {

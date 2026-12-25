@@ -37,7 +37,12 @@ html[data-cwn]{
 }
 html[data-cwn] > body{background-color:var(--cwn-bg);color:var(--cwn-ink)}
 html[data-cwn] #sheld{left:0!important;right:0!important;margin:0!important;width:auto!important;max-width:none!important;border:0!important;box-shadow:none!important;background:var(--cwn-bg)!important;top:52px!important;}
-html[data-cwn] #chat{background:var(--cwn-bg)!important;scrollbar-gutter:stable both-edges;gap:0!important;color:var(--cwn-ink);padding-inline:var(--cwn-gutter)!important;}
+/* 不显示滚动条，滚动照常。角色卡正文可能自己画了滚动条，只处理里面的代码块；后一条给不认 scrollbar-width 的旧内核。 */
+html[data-cwn],html[data-cwn] :is(:not(.mes_text *),.mes_text pre,.mes_text pre code){
+ scrollbar-width:none!important;
+ &::-webkit-scrollbar{display:none!important}
+}
+html[data-cwn] #chat{background:var(--cwn-bg)!important;gap:0!important;color:var(--cwn-ink);padding-inline:var(--cwn-gutter)!important;}
 html[data-cwn] #chat>.mes{background:transparent;color:var(--cwn-ink);border:0;box-shadow:none;padding:12px 0 6px;}
 html[data-cwn] #chat>.mes .mes_text{color:var(--cwn-ink);font:400 var(--cwn-fs-lg)/1.62 var(--cwn-reading);overflow-wrap:anywhere;}
 html[data-cwn] #chat>.mes[is_user=true] .mes_text{width:fit-content;border-radius:17px;background:var(--cwn-quote);font:400 var(--cwn-fs-md)/1.6 var(--cwn-sans)}
@@ -115,7 +120,7 @@ html[data-cwn] #chat>.mes .mes_text{padding-inline:0;}
 html[data-cwn] .cwn-bottom-jump{right:16px;top:-39px;z-index:8;}
 html[data-cwn] #chat>.mes .mes_buttons{color:var(--cwn-muted);filter:none;}
 .cwn-nav{flex-shrink:0;}
-.cwn-recents{min-height:0;flex:1;scrollbar-width:thin;padding-bottom:var(--cwn-sp-md)}
+.cwn-recents{min-height:0;flex:1;padding-bottom:var(--cwn-sp-md)}
 .cwn-footer{flex-shrink:0;}
 .cwn-recent-items{display:flex;flex-direction:column;gap:var(--cwn-sp-lg);padding-top:var(--cwn-sp-sm)}
 .cwn-recent-group{color:var(--cwn-muted);}
@@ -127,7 +132,7 @@ html[data-cwn] #chat>.mes .mes_buttons{color:var(--cwn-muted);filter:none;}
 html[data-cwn-mode=mobile] .cwn-rail .cwn-recent-row{height:50px;font-size:var(--cwn-fs-lg)}
 html[data-cwn-mode=mobile] .cwn-recent-group{margin-inline:15px}
 /* Native prompt list lease: no clone, no duplicate sortable, no persistent listener. */
-html[data-cwn] #left-nav-panel.cwn-preset{color:var(--cwn-ink)!important;box-shadow:none!important;scrollbar-width:thin;font-family:var(--cwn-sans);padding:0 var(--cwn-sp-2xl) var(--cwn-sp-2xl)!important;border:1px solid var(--cwn-line);}
+html[data-cwn] #left-nav-panel.cwn-preset{color:var(--cwn-ink)!important;box-shadow:none!important;font-family:var(--cwn-sans);padding:0 var(--cwn-sp-2xl) var(--cwn-sp-2xl)!important;border:1px solid var(--cwn-line);}
 html[data-cwn-mode=mobile] #left-nav-panel.cwn-preset{position:fixed!important;inset:0!important;display:block!important;max-height:none!important;width:100%!important;max-width:100%!important;border:0!important;border-radius:0!important;}
 html[data-cwn-mode=mobile] .cwn-header[data-cwn-preset-overlay]{visibility:hidden;}
 .cwn-preset-top{position:sticky;top:0;z-index:5;color:var(--cwn-ink);padding-bottom:8px;}
