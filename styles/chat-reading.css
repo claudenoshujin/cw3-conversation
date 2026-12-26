@@ -152,6 +152,11 @@ html[data-cwn][data-c90][data-cwn-mode] {
  & body:not(.no-timer) #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]:has(>.mesAvatarWrapper>.mes_timer:not(:empty)),
  & body:not(.no-tokenCount) #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]:has(>.mesAvatarWrapper>.tokenCounterDisplay:not(:empty)){--cwn-head-lift:7px}
 }
+/* 避免全屏最小高度把输入栏推出视口，让消息区只占剩余高度。 */
+html[data-cwn][data-c90][data-cwn-mode=mobile] body:not(.waifuMode) #sheld:not([data-cwn-welcome]){
+ min-height:0!important;
+ &>#chat{min-height:0!important;flex:1 1 0px!important}
+}
 /* The host's invisible 9 drawer handles still reserve 329px at a 320px
    viewport. Shrink only the handles, never clip the panels or the page. */
 @media(max-width:370px){
