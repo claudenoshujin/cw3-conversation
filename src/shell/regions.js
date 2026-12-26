@@ -108,7 +108,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   });
   off.push(reading.dispose);
 
-  off.push(mountQuotes({ doc, win, chat, header, port, lane, onNavigate: () => scroll.userMoved() }));
+  off.push(mountQuotes({ doc, win, chat, header, port, lane, landOn: row => scroll.landOn(row) }));
 
   async function chooseHistory(item, manage) {
     const prior = port.activeRecent(true), intent = scroll.epoch();

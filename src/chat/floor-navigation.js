@@ -1,7 +1,7 @@
 import {motion} from '../core/motion.js';
 import {icons} from '../core/ui-icons.js';
 /** Floor navigation: local picker UI; host is sole owner of loading/scrolling. */
-export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent}){
+export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,landOn}){
  const active=new AbortController(), signal=active.signal, view=win.visualViewport;
  const mk=(tag,cls,text)=>{const el=doc.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el;};
  const previous=mk('button','cwn-floor-previous');previous.type='button';
@@ -27,8 +27,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent}){
    const row=await port.revealMessage(source);
    if(ticket!==operation)return;
    if(!row){close(true);win.toastr.warning('这一楼没有加载出来，请稍后再试。');return;}
-   const offset=row.getBoundingClientRect().top-chat.getBoundingClientRect().top;
-   chat.scrollTop+=offset-20;close(true);
+   landOn(row);close(true);
  }
  function beforeViewport(){
    const line=chat.getBoundingClientRect().top+8;

@@ -1,7 +1,7 @@
 import {leave} from '../core/motion.js';
 import {icons} from '../core/ui-icons.js';
 /** Local phrase collection. Native identity and pagination remain in the port. */
-export function mountQuotes({doc,win,chat,header,port,lane,onNavigate}){
+export function mountQuotes({doc,win,chat,header,port,lane,landOn}){
  const life=new AbortController(),signal=life.signal;
  const mk=(tag,cls,text)=>{const el=doc.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el;};
  const button=(text,cls,action,scope=signal)=>{const b=mk('button',cls,text);b.type='button';b.addEventListener('click',action,{signal:scope});return b;};
@@ -86,7 +86,7 @@ export function mountQuotes({doc,win,chat,header,port,lane,onNavigate}){
    if(ticket!==epoch)return;
    if(!row){notify('warning','原消息没有加载出来，请稍后再试。');return;}
    if(!clean(row.querySelector('.mes_text').textContent).includes(clean(q.text))){notify('warning','原消息中找不到这句话。');return;}
-   onNavigate();close(false);chat.scrollTop+=row.getBoundingClientRect().top-chat.getBoundingClientRect().top-20;
+   close(false);landOn(row);
    highlight?.classList.remove('cwn-quote-highlight');
    highlight=row;row.classList.add('cwn-quote-highlight');win.clearTimeout(highlightTimer);
    highlightTimer=win.setTimeout(()=>row.classList.remove('cwn-quote-highlight'),1800);
