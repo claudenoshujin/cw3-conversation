@@ -12,6 +12,10 @@ html[data-cwn-mode=mobile]{--cwn-ctl:40px;--cwn-ctl-sm:32px}
 html[data-cwn-mode=desktop] :is(#top-settings-holder,#completion_prompt_manager_popup,dialog.popup){--cwn-sp-lg:20px;--cwn-sp-xl:32px;--cwn-sp-2xl:40px;--cwn-row:60px;--cwn-cols-aside:minmax(0,1fr) min(38%,380px)}
 /* 聊天栏：正文、气泡、消息按钮和输入框共用一个栏宽和左右边距。--cwn-act-edge 把 17px 图标两侧的空白移到栏外，图标才和文字对齐。 */
 html[data-cwn]{--cwn-col:840px;--cwn-gutter:24px;--cwn-act-edge:calc((17px - var(--cwn-ctl-sm))/2)}
+/* 桌面可拖动输入框边缘改宽高，拖出来的尺寸由 composer-resize.js 写进 --cwn-col-set 和 --cwn-input-set；放不下时各处用 100% 兜住。立绘模式对话区矮，输入框压得更低。 */
+html[data-cwn-mode=desktop]{--cwn-col:max(560px,var(--cwn-col-set,840px));--cwn-input-min:max(var(--cwn-ctl),min(var(--cwn-input-set,0px),45dvh,360px))}
+html[data-cwn-mode=desktop] body.waifuMode{--cwn-input-min:max(var(--cwn-ctl),min(var(--cwn-input-set,0px),18dvh,140px))}
+html[data-cwn] #sheld[data-cwn-welcome]{--cwn-col:840px}
 html[data-cwn-mode=mobile]{--cwn-gutter:20px}
 @media(max-width:370px){html[data-cwn-mode=mobile]{--cwn-gutter:16px}}
 /* 侧栏每一行都用同一个左右内边距，图标、头像和标题排成一条左缘。 */
@@ -264,6 +268,33 @@ html[data-cwn] #send_form[data-cwn-draft] #send_but{--cwn-composer-icon:url("dat
 html[data-cwn] #mes_stop>i{display:none}
 html[data-cwn] #mes_stop{--cwn-composer-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='7' y='7' width='10' height='10' rx='2'/%3E%3C/svg%3E");}
 html[data-cwn-mode=desktop] #form_sheld #send_form{max-width:var(--cwn-col);margin-inline:auto;border-radius:var(--cwn-r-lg)!important;}
+/* 输入框边缘的拖拽把手：平时透明，停留片刻才浮出细线。层级高于积雪，低于 Clawd。 */
+.cwn-resize{display:none}
+html[data-cwn-mode=desktop] #sheld:not([data-cwn-welcome]) .cwn-resize{display:block;position:absolute;z-index:2;touch-action:none;outline:0;
+ &::after{content:"";position:absolute;opacity:0;border:0 solid var(--cwn-line);transition:opacity var(--cwn-dur-fast) var(--cwn-ease)}
+ &:hover::after{opacity:1;transition-delay:var(--cwn-dur-fast)}
+ &:focus-visible::after{opacity:1;border-color:var(--cwn-muted)}
+ &:is([data-edge=w],[data-edge=e]){inset-block:var(--cwn-r-lg) 0;width:8px;cursor:ew-resize}
+ &[data-edge=w]{left:-5px;&::after{inset-block:0 var(--cwn-r-lg);left:3px;border-left-width:3px}}
+ &[data-edge=e]{right:-5px;&::after{inset-block:0 var(--cwn-r-lg);right:3px;border-right-width:3px}}
+ &[data-edge=n]{inset-inline:var(--cwn-r-lg);top:-5px;height:8px;cursor:ns-resize;&::after{inset-inline:0;top:3px;border-top-width:3px}}
+ &:is([data-edge=nw],[data-edge=ne]){top:-5px;width:calc(var(--cwn-r-lg) + 5px);height:calc(var(--cwn-r-lg) + 5px);&::after{inset:3px;border-top-width:3px}}
+ &[data-edge=nw]{left:-5px;cursor:nwse-resize;clip-path:polygon(0 0,100% 0,100% 10px,10px 100%,0 100%);&::after{border-left-width:3px;border-top-left-radius:var(--cwn-r-lg)}}
+ &[data-edge=ne]{right:-5px;cursor:nesw-resize;clip-path:polygon(0 0,100% 0,100% 100%,calc(100% - 10px) 100%,0 10px);&::after{border-right-width:3px;border-top-right-radius:var(--cwn-r-lg)}}
+}
+/* 拖动时整页固定光标，不选中文字；iframe 会收走指针，先不让它接。 */
+html[data-cwn-resizing]{user-select:none;-webkit-user-select:none;
+ & iframe{pointer-events:none!important}
+ &:is([data-cwn-resizing=w],[data-cwn-resizing=e]) *{cursor:ew-resize!important}
+ &[data-cwn-resizing=n] *{cursor:ns-resize!important}
+ &[data-cwn-resizing=nw] *{cursor:nwse-resize!important}
+ &[data-cwn-resizing=ne] *{cursor:nesw-resize!important}
+}
+html[data-cwn-resizing=w] #sheld .cwn-resize[data-edge=w]::after{opacity:1!important;border-color:var(--cwn-accent)!important}
+html[data-cwn-resizing=e] #sheld .cwn-resize[data-edge=e]::after{opacity:1!important;border-color:var(--cwn-accent)!important}
+html[data-cwn-resizing=n] #sheld .cwn-resize[data-edge=n]::after{opacity:1!important;border-color:var(--cwn-accent)!important}
+html[data-cwn-resizing=nw] #sheld .cwn-resize[data-edge=nw]::after{opacity:1!important;border-color:var(--cwn-accent)!important}
+html[data-cwn-resizing=ne] #sheld .cwn-resize[data-edge=ne]::after{opacity:1!important;border-color:var(--cwn-accent)!important}
 html[data-cwn-mode=desktop] #form_sheld #send_form #nonQRFormItems{grid-template-rows:auto;grid-template-columns:1fr auto;padding-block:0;}
 html[data-cwn-mode=desktop] #form_sheld #send_textarea{grid-column:1;grid-row:1;resize:none;}
 html[data-cwn-mode=desktop] #form_sheld #rightSendForm{grid-column:2;grid-row:1;}
@@ -341,7 +372,7 @@ html[data-cwn-mode=desktop] #sheld{top:52px!important;bottom:0!important;height:
 html[data-cwn-mode=desktop] .cwn-header{height:52px;padding-inline:var(--cwn-sp-sm);}
 html[data-cwn-mode=desktop] #form_sheld{padding-bottom:calc(var(--cwn-ctl-sm) + 2*var(--cwn-sp-sm));}
 html[data-cwn-mode=desktop] #form_sheld #send_form{padding:var(--cwn-sp-sm);}
-html[data-cwn-mode=desktop] #form_sheld #send_textarea{min-height:var(--cwn-ctl);padding:6px var(--cwn-sp-sm);font-size:var(--cwn-fs-lg);line-height:1.45;}
+html[data-cwn-mode=desktop] #form_sheld #send_textarea{min-height:var(--cwn-input-min);padding:6px var(--cwn-sp-sm);font-size:var(--cwn-fs-lg);line-height:1.45;}
 html[data-cwn-mode=desktop] #form_sheld #qr--bar{padding-inline:76px 84px;}
 html[data-cwn-mode=desktop] #chat>.mes>.mes_block{padding-inline:0!important;margin-inline:0!important;}
 html[data-cwn-mode=desktop] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons{color:var(--cwn-muted);}

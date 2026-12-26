@@ -1,5 +1,6 @@
 import {leave} from '../core/motion.js';
 import {icons} from '../core/ui-icons.js';
+import {holdView} from './hold-view.js';
 /** Reading overlay is scoped and live only when opened. */
 export function mountReading({doc, win, chat, port, header, prefs, beforeOpen}) {
  const root=doc.documentElement;
@@ -8,13 +9,9 @@ export function mountReading({doc, win, chat, port, header, prefs, beforeOpen}) 
  // Switching reading modes is explicit, not a per-frame operation. Keep the
  // current paragraph (or, at the tail, the pin) anchored through reflow.
  function switchStory(on){
-   const pinned=chat.scrollHeight-chat.clientHeight-chat.scrollTop<8;
-   const rect=chat.getBoundingClientRect(), x=rect.left+rect.width*.5, y=rect.top+Math.min(70,rect.height/2);
-   const anchor=!pinned&&doc.elementsFromPoint(x,y).find(el=>chat.contains(el)&&el.matches('.mes_text>p,.mes_text,.mes'));
-   const pos=anchor&&anchor.getBoundingClientRect().top-rect.top;
+   const restore=holdView(chat);
    prefs.set('story',on);
-   if (pinned)chat.scrollTop=chat.scrollHeight;
-   else if(anchor)chat.scrollTop+=anchor.getBoundingClientRect().top-chat.getBoundingClientRect().top-pos;
+   restore();
  }
  function paint(){
    chat.toggleAttribute('data-cwn-spacing',!!spacing);if(spacing)chat.style.setProperty('--cwn-reading-spacing',spacing);else chat.style.removeProperty('--cwn-reading-spacing');

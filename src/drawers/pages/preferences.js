@@ -5,8 +5,9 @@ const PAGES=['外观','界面','Clawd','消息','聊天','角色','高级','账�
 // 酒馆原生设置放在哪：[页, 列, 卡片标题, 控件 id, 卡片样式]。同一页按这里的顺序从上往下排。
 // 没写进来的原生项（酒馆或扩展新增的）自动归到“高级 → 其他”，避免漏掉。
 const GROUP='pref-group',SLIDERS='pref-group pref-layout',STOCK='c113-stock-prefs';
+const REPLACED='#hideChatAvatarsEnabled,#chat_width_slider';
 const NATIVE_CARDS=[
- ['界面',0,'尺寸','chat_width_slider font_scale',SLIDERS],
+ ['界面',0,'尺寸','font_scale',SLIDERS],
  ['界面',0,'通知与声音','toastr_position play_message_sound play_sound_unfocused',GROUP],
  ['界面',1,'动效与模糊','reduced_motion fast_ui_mode noShadowsmode background_thumbnails_animation blur_strength shadow_width',SLIDERS],
  ['界面',1,'面板与滑块','movingUImode MovingUI-presets-block enableZenSliders enableLabMode',STOCK],
@@ -51,8 +52,8 @@ export function mountPreferences(kit){
    ...['themeToggles','AvatarAndChatDisplay','FontBlurChatWidthBlock','CharacterHandlingToggles','ChatMessageHandlingToggles','MiscellaneousToggles'].flatMap(rows)
     .flatMap(n=>n.matches('.checkbox-container')||n.querySelector('#chat_truncation')?[...n.children]:[n]),
    ...['[name="STscriptToggles"]','[name="AutoCompleteToggle"]','#UI-language-block','#account_controls','#version_display'].map(by).filter(Boolean)
-  // “显示头像”由我们自己的开关代替。
-  ].filter(n=>!n.matches('#hideChatAvatarsEnabled')&&!n.querySelector('#hideChatAvatarsEnabled'));
+  // “显示头像”由我们自己的开关代替，“页面宽度”改为直接拖动输入框边缘。
+  ].filter(n=>!n.matches(REPLACED)&&!n.querySelector(REPLACED));
   const cards=NATIVE_CARDS.map(([page,col,label,ids,cl])=>{
    const nodes=[];
    for(const id of ids.split(' ').filter(Boolean)){
