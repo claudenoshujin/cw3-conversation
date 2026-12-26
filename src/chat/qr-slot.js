@@ -1,7 +1,11 @@
-/** Stock and plugin-owned QR controls are never cloned; only their own slot is sized. */
+import { createQrDrawer } from './qr-drawer.js';
+import { createQrPopout } from './qr-popout.js';
+
 export function attachQrSlot({win,doc,form,lane}){
  const shell=doc.getElementById('form_sheld'),textarea=doc.getElementById('send_textarea');
  const life=new AbortController(),active=life.signal,narrow=win.matchMedia('(max-width:700px)');
+ const drawer=createQrDrawer({win,doc,form,signal:active});
+ const popout=createQrPopout({win,doc,signal:active});
  const compact=win.matchMedia('(max-width:700px) and (max-height:500px) and (orientation:landscape)');
  // QR 助手还没分类过的按钮：等它自己处理要 200 毫秒，窄屏上会先闪出来。
  const pending=':is([id^="script_container_"],.qr--buttons:has(>.qr--button>.qr--button-label)):not(.qrq-whitelisted-original,.qrq-hidden-by-plugin,.qrq-mixed-content,.qrq-wrapper-visible)';
@@ -9,13 +13,14 @@ export function attachQrSlot({win,doc,form,lane}){
  let qr=null,open=null,closed=false;
  const resize=new win.ResizeObserver(()=>lane.request('qr-slot',size));
  function size(){
-   const height=!closed&&qr?.getBoundingClientRect().height||0;
+   const height=!closed&&!form.hasAttribute('data-cwn-drawer')&&qr?.getBoundingClientRect().height||0;
    shell.toggleAttribute('data-cwn-qr',height>0);
    if(height)shell.style.setProperty('--cwn-qr-space',Math.ceil(height+11)+'px');else shell.style.removeProperty('--cwn-qr-space');
  }
  function render(){
-   const plugin=qr&&doc.body.classList.contains('qra-enabled')&&doc.getElementById('qrq-auto-shrink-style-tag');
-   if(!plugin){
+   const plugin=qr&&doc.body.classList.contains('qra-enabled');
+   drawer.sync(plugin ? null : qr);
+   if(!plugin||!doc.getElementById('qrq-auto-shrink-style-tag')||form.querySelector('#quick-reply-rocket-button')){
      closed=false;toggle.remove();form.removeAttribute('data-cwn-qr-fold');
    }else{
      if(!toggle.isConnected)form.querySelector('#leftSendForm').append(toggle);
@@ -27,20 +32,45 @@ export function attachQrSlot({win,doc,form,lane}){
    lane.request('qr-slot',size);
  }
  function classify(){
-   if(narrow.matches&&doc.body.classList.contains('qra-enabled')&&qr?.querySelector(pending))win.quickReplyMenu.applyWhitelistDOMChanges();
+   if(narrow.matches&&doc.body.classList.contains('qra-enabled')&&qr?.querySelector(pending))win.quickReplyMenu?.applyWhitelistDOMChanges?.();
  }
- const qrChildren=new win.MutationObserver(()=>lane.request('qr-plugin-classify',classify));
+ const qrChildren=new win.MutationObserver(records=>{
+   if(records.every(r=>drawer.head.contains(r.target)))return;
+   if(doc.body.classList.contains('qra-enabled')){
+     if(records.some(r=>r.type==='childList'))lane.request('qr-plugin-classify',classify);
+   }else lane.request('qr-render',render);
+ });
+ // 酒馆会记住浮窗位置，窗口移出视口时仍可从输入栏收回。
+ const restore=doc.createElement('button');
+ restore.type='button';
+ restore.className='cwn-qr-restore';
+ restore.textContent='收回快捷回复';
+ restore.addEventListener('click',()=>doc.querySelector('#qr--popout .qr--close')?.click(),{signal:active});
  function bind(){
+   const popoutNode=doc.getElementById('qr--popout');
+   const floating=!!popoutNode?.querySelector('.qr--close');
+   popout.sync(floating?popoutNode:null);
+   if(floating&&!restore.isConnected)form.querySelector('#leftSendForm').after(restore);
+   if(!floating)restore.remove();
    const next=form.querySelector(':scope > #qr--bar');
    if(qr===next)return;
    resize.disconnect();qrChildren.disconnect();qr=next;
-   if(qr){resize.observe(qr);qrChildren.observe(qr,{childList:true,subtree:true});lane.request('qr-plugin-classify',classify);}
+   if(qr){resize.observe(qr);qrChildren.observe(qr,{childList:true,subtree:true,characterData:true,attributeFilter:['hidden','class','style']});lane.request('qr-plugin-classify',classify);}
    render();
  }
  const mount=new win.MutationObserver(bind);
  mount.observe(form,{childList:true});
- const styles=new win.MutationObserver(()=>lane.request('qr-render',render));
+ mount.observe(doc.body,{childList:true});
+ active.addEventListener('abort',()=>restore.remove());
+ const styles=new win.MutationObserver(records=>{
+   if(!qr)return;
+   const enabled=doc.body.classList.contains('qra-enabled');
+   if(enabled||records.some(r=>r.target===doc.body&&r.oldValue?.split(/\s+/).includes('qra-enabled')))lane.request('qr-render',render);
+ });
  styles.observe(doc.head,{childList:true});
+ styles.observe(doc.body,{attributeFilter:['class'],attributeOldValue:true});
+ styles.observe(form.querySelector('#rightSendForm'),{childList:true});
+ life.signal.addEventListener('abort',drawer.detach);
  toggle.addEventListener('click',()=>{open=!open;render();},{signal:active});
  for(const m of [narrow,compact])m.addEventListener('change',render,{signal:active});
  textarea.addEventListener('pointerdown',()=>{
