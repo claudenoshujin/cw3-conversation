@@ -106,6 +106,8 @@ html[data-cwn][data-c90][data-cwn-mode] {
     &>p[data-c90-voice]{font-family:var(--r90-ui)!important}
  }
  & body #sheld #chat>.mes[is_system=false]{
+   &>.del_checkbox{width:20px;height:20px;margin:7px 10px 0;transform:none;opacity:1}
+   &:has(>.del_checkbox:checked[style*="display: grid"]){background:color-mix(in srgb,var(--c112-danger) 9%,transparent);border-radius:var(--cwn-r-md)}
    box-sizing:border-box;width:min(var(--cwn-col),100%)!important;max-width:100%!important;margin-inline:auto!important;padding:var(--r90-gap) 0!important;
    &>.mes_block{box-sizing:border-box;position:relative;padding:0!important;margin:0!important;min-width:0;max-width:100%;width:100%}
    &:not(:has(.edit_textarea))>.mes_block>.mes_text{
@@ -123,6 +125,8 @@ html[data-cwn][data-c90][data-cwn-mode] {
    }
    &[is_user=false][data-cwn-actions]:not(:has(.edit_textarea)){--r90-pad:calc(var(--r90-face) + 8px);
      &>.mesAvatarWrapper{position:absolute;inset:calc(var(--r90-gap) + (var(--r90-author) - var(--r90-face))/2) auto auto 0;z-index:1;margin:0;padding:0;width:auto!important;height:calc(var(--r90-face) + 2px)!important;min-width:var(--r90-face)!important;min-height:var(--r90-face)!important;max-width:calc(100% - 36px);border-radius:0!important;grid-template-columns:var(--r90-face);grid-auto-flow:column;grid-auto-columns:max-content;grid-template-rows:1fr auto;column-gap:8px;align-items:end;pointer-events:none}
+     /* 删除时绝对定位的头像要和正文一起让出复选框及其间距。 */
+     &>.del_checkbox[style*="display: grid"]~.mesAvatarWrapper{left:40px}
      &>.mesAvatarWrapper>.avatar{grid-column:1;grid-row:1/-1;align-self:start;pointer-events:auto}
      &>.mesAvatarWrapper :is(.avatar,.avatar img){width:var(--r90-face)!important;height:var(--r90-face)!important;min-width:var(--r90-face)!important;min-height:var(--r90-face)!important;object-fit:cover;margin:0!important;cursor:pointer}
      &>.mesAvatarWrapper>:not(.avatar,.mesIDDisplay,.mes_timer,.tokenCounterDisplay){display:none!important}
