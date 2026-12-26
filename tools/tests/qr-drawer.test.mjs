@@ -32,6 +32,26 @@ test('合并显示的 QR 仍按集合分组，重名按钮独立，重绘后常�
   assert.deepEqual(collectGroups(bar, settings), []);
 });
 
+test('脚本按钮用酒馆助手里的脚本名分组，查不到时显示“脚本”', () => {
+  const { doc } = createFakeDom();
+  const bar = doc.createElement('div');
+  doc.body.append(bar);
+  for (const id of ['abc-1', 'abc-2']) {
+    const container = doc.createElement('div');
+    container.id = 'script_container_' + id;
+    container.className = 'qr--buttons';
+    const node = doc.createElement('div');
+    node.className = 'qr--button';
+    node.textContent = '重新处理变量';
+    container.append(node);
+    bar.append(container);
+  }
+  const frame = doc.createElement('iframe');
+  frame.id = 'TH-script--MVU--变量框架--abc-1';
+  doc.body.append(frame);
+  assert.deepEqual(collectGroups(bar).map(group => group.name), ['MVU--变量框架', '脚本']);
+});
+
 test('qr-popout: 拖标题栏移动、限幅记忆、关闭键可点击且不触发拖拽、detach 完整清理', () => {
   const { doc, win, storage } = createFakeDom();
   win.innerWidth = 1000;

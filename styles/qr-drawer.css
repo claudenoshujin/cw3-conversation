@@ -16,15 +16,15 @@ html[data-cwn] #sheld #form_sheld #send_form[data-cwn-drawer] {
     & svg {flex:none;width:18px;height:18px}
   }
   & .cwn-qr-pins:not(:empty) {
-    display:flex;min-width:0;align-items:center;overflow-x:auto;scrollbar-width:none;
+    display:flex;min-width:0;align-items:center;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;
     & button {max-width:15em;display:block;overflow:hidden;text-overflow:ellipsis}
   }
   &[data-cwn-drawer=closed] > #qr--bar {display:none!important}
   &[data-cwn-drawer=open] > #qr--bar:not(.displayNone) {
     z-index:30;box-sizing:border-box;display:flex!important;flex-direction:column;
     align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;gap:10px;opacity:1;
-    inset:auto 0 calc(100% + 36px);margin-inline:auto!important;width:min(460px,100%);height:auto!important;
-    max-height:min(55dvh,420px);overflow:auto!important;padding:12px 14px 15px!important;
+    inset:auto 0 calc(100% + 36px);margin-inline:auto 0!important;width:min(460px,100%);height:auto!important;
+    max-height:min(55dvh,420px);overflow:hidden auto!important;overscroll-behavior:contain;padding:12px 14px 15px!important;
     background:var(--cwn-card)!important;color:var(--cwn-ink);border:1px solid var(--cwn-line);
     border-radius:18px;box-shadow:0 10px 32px #0002,0 2px 6px #0001!important;
     & .cwn-qr-head {
@@ -32,20 +32,19 @@ html[data-cwn] #sheld #form_sheld #send_form[data-cwn-drawer] {
       & strong {margin-inline:4px auto;font:600 var(--cwn-fs-md)/1.4 var(--cwn-sans)}
       & > button:last-of-type {font-size:var(--cwn-fs-lg)}
     }
-    & .cwn-qr-tabs {
-      display:flex;flex:0 0 100%;overflow:auto;scrollbar-width:none;border-bottom:1px solid var(--cwn-line);
-      & button {height:38px;border-radius:0}
-      & [aria-pressed=true] {color:#cd704d;background:transparent;box-shadow:inset 0 -2px currentColor}
-    }
     & .qr--buttons:has(> .qr--buttons) {display:contents}
-    & .qr--buttons[data-cwn-inactive] {display:none!important}
-    & .qr--buttons:has(> .qr--button):not([data-cwn-inactive]) {
+    & .qr--buttons:has(> .qr--button) {
       display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px!important;flex:none;
       margin:0!important;padding:0!important;width:100%;border:0!important;background:transparent!important;
     }
     & .qr--buttons:is(.qr--color,.qr--borderColor) {
       background:transparent!important;border:0!important;
-      &::before,&::after,& .qr--button::before {content:none!important;display:none!important}
+      &:not([data-cwn-group])::before,&::after,& .qr--button::before {content:none!important;display:none!important}
+    }
+    & .qr--buttons .qr--buttons {grid-column:1/-1}
+    & [data-cwn-group]::before {
+      content:attr(data-cwn-group);display:block;grid-column:1/-1;width:auto;margin:2px 4px 0;background:none;
+      color:var(--cwn-muted);font:500 var(--cwn-fs-xs)/1.4 var(--cwn-sans);overflow-wrap:anywhere;
     }
     & .qr--buttons .qr--button {
       margin:0!important;width:100%;min-width:0;height:auto;min-height:40px;max-width:none;padding:6px 8px!important;
@@ -119,15 +118,15 @@ html[data-cwn][data-cwn-mode=mobile] #qr--popout {
   max-height:min(62dvh,calc(100dvh - 140px - env(safe-area-inset-bottom)))!important;
 }
 html[data-cwn] #send_form .cwn-qr-restore {
-  grid-area:2/2;justify-self:center;cursor:pointer;white-space:nowrap;
+  grid-area:2/2;justify-self:end;cursor:pointer;white-space:nowrap;
   background:var(--cwn-quote);color:var(--cwn-ink);border:0;border-radius:10px;
   padding:6px 10px;font:500 var(--cwn-fs-sm)/1.4 var(--cwn-sans);
 }
 html[data-cwn][data-cwn-mode=desktop] #send_form .cwn-qr-restore {
-  position:absolute;grid-area:auto;top:calc(100% + 1px + 2*var(--cwn-sp-sm));left:50%;transform:translateX(-50%);
+  position:absolute;grid-area:auto;top:calc(100% + 1px + 2*var(--cwn-sp-sm));inset-inline-end:0;
 }
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #nonQRFormItems:has(.cwn-qr-restore) {
-  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-columns:auto minmax(0,1fr) auto;
 }
 html[data-cwn] #sheld[data-cwn-welcome] .cwn-qr-restore {display:none}
 html[data-cwn] #send_form[data-cwn-drawer] #qr--bar:not([data-cwn-editing]) > #qr--popoutTrigger {
@@ -140,12 +139,12 @@ html[data-cwn] #send_form[data-cwn-drawer] #qr--bar[data-cwn-editing] > #qr--pop
   &::after {content:"移到浮窗";font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)}
 }
 html[data-cwn][data-cwn-mode=desktop] #sheld #form_sheld #send_form[data-cwn-drawer] .cwn-qr-dock {
-  position:absolute;inset-inline:0;margin-inline:auto;width:max-content;max-width:calc(100% - 150px);
+  position:absolute;inset-inline-end:0;width:max-content;max-width:calc(100% - 150px);
   top:calc(100% + 1px + 2*var(--cwn-sp-sm));height:var(--cwn-ctl-sm);
 }
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form[data-cwn-drawer] #nonQRFormItems {
-  grid-template-columns:minmax(72px,1fr) minmax(34px,max-content) minmax(72px,1fr);
-  & .cwn-qr-dock {grid-column:2;grid-row:2;--cwn-ctl:34px}
+  grid-template-columns:auto minmax(34px,1fr) auto;
+  & .cwn-qr-dock {grid-area:2/2;justify-self:end;max-width:100%;--cwn-ctl:34px}
   & .cwn-qr-trigger {width:var(--cwn-ctl);height:var(--cwn-ctl);border-radius:50%;background:var(--cwn-quote)}
 }
 @media(max-width:360px) {
