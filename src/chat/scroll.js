@@ -1,4 +1,5 @@
 import { createTailLease } from './tail-lease.js';
+import { createRowHold } from './row-hold.js';
 import { mountFloorNavigation } from './floor-navigation.js';
 
 const DOWN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
@@ -32,10 +33,17 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
   function userMoved() {
     inputScrollGeneration++;
     tail.stop();
+    landing.stop();
+  }
+
+  /** 跳到某一楼。补载旧楼层期间贴底可能又被接上，定位前要再断开一次。 */
+  function landOn(row) {
+    userMoved();
+    landing.hold(row);
   }
 
   function toBottom() {
-    ++inputScrollGeneration;
+    userMoved();
     chat.scrollTo({ top: chat.scrollHeight, behavior: 'instant' });
     if (!port.isBusy()) tail.hold(port.atLast(), true);
   }
@@ -62,11 +70,15 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
   const requestSample = () => lane.request('scroll-affordance', sample);
 
   const tail = createTailLease({ win, chat, port, lane, epoch, paintScroll: sample });
-  off.push(tail.stop);
+  const landing = createRowHold({ win, chat });
+  off.push(tail.stop, landing.stop);
 
-  off.push(mountFloorNavigation({ doc, win, chat, anchor, jump, port, onIntent: userMoved }));
+  off.push(mountFloorNavigation({ doc, win, chat, anchor, jump, port, onIntent: userMoved, landOn }));
 
-  listen(chat, 'scroll', requestSample, { passive: true });
+  listen(chat, 'scroll', () => {
+    landing.notice();
+    requestSample();
+  }, { passive: true });
   for (const type of ['wheel', 'touchmove', 'pointerdown']) listen(chat, type, userMoved, { passive: true });
   listen(chat, 'keydown', e => {
     if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) userMoved();
@@ -74,6 +86,7 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
 
   off.push(port.subscribe(['CHAT_CHANGED'], () => {
     tail.stop();
+    landing.stop();
     nativeFollow = null;
     requestSample();
     const mark = inputScrollGeneration;
@@ -127,5 +140,5 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
     off.forEach(fn => fn());
   }
 
-  return { epoch, userMoved, toBottom, follow, followHistory, requestSample, jump, dispose };
+  return { epoch, userMoved, landOn, toBottom, follow, followHistory, requestSample, jump, dispose };
 }
