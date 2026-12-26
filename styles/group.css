@@ -407,7 +407,7 @@ html[data-cwn] [data-cwn-group-manager] #rm_group_members .group_member_icon .ri
 html[data-cwn] [data-cwn-group-manager] #rm_group_members .group_member_icon .right_menu_button[data-action]::before {
  content:""!important;box-sizing:border-box;display:block;inline-size:16px;block-size:16px;
  margin:0;padding:0;color:inherit;background:currentColor;
- mask:var(--c102-member-glyph) center / contain no-repeat;
+ -webkit-mask:var(--c102-member-glyph) center / contain no-repeat;mask:var(--c102-member-glyph) center / contain no-repeat;
 }
 html[data-cwn] [data-cwn-group-manager] #rm_group_members .group_member_icon [data-action=disable]::before {--c102-member-glyph:var(--c102-mute);}
 html[data-cwn] [data-cwn-group-manager] #rm_group_members .group_member_icon [data-action=enable]::before {--c102-member-glyph:var(--c102-unmute);}
