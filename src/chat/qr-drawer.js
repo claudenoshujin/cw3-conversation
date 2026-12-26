@@ -55,7 +55,7 @@ export function createQrDrawer({ doc, win, form, signal }) {
   trigger.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 14 6 5h12l3 9v5H3ZM3 14h6l1 2h4l1-2h6"/></svg>';
   const pins = doc.createElement('span');
   pins.className = 'cwn-qr-pins';
-  dock.append(trigger, pins);
+  dock.append(pins, trigger);
   const head = doc.createElement('div');
   head.className = 'cwn-qr-head';
   const title = doc.createElement('strong');
