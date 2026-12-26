@@ -1,6 +1,7 @@
 html[data-cwn] #sheld #form_sheld #send_form[data-cwn-drawer] {
   & .cwn-qr-dock {
-    display:flex;align-items:center;min-width:0;
+    display:flex;align-items:center;min-width:0;gap:4px;
+    & .cwn-qr-pins:empty {display:none}
   }
   & :is(.cwn-qr-trigger,.cwn-qr-pins button,.cwn-qr-head button) {
     display:inline-flex;align-items:center;justify-content:center;
@@ -12,10 +13,10 @@ html[data-cwn] #sheld #form_sheld #send_form[data-cwn-drawer] {
   }
   & .cwn-qr-trigger {
     width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);padding:0;
+    & svg {flex:none;width:18px;height:18px}
   }
   & .cwn-qr-pins:not(:empty) {
     display:flex;min-width:0;align-items:center;overflow-x:auto;scrollbar-width:none;
-    border-inline-start:1px solid var(--cwn-line);padding-inline-start:5px;margin-inline-start:4px;
     & button {max-width:15em;display:block;overflow:hidden;text-overflow:ellipsis}
   }
   &[data-cwn-drawer=closed] > #qr--bar {display:none!important}
@@ -61,17 +62,16 @@ html[data-cwn] #sheld #form_sheld #send_form[data-cwn-drawer] {
   }
 }
 html[data-cwn][data-cwn-mode=desktop] #sheld #form_sheld #send_form[data-cwn-drawer] .cwn-qr-dock {
-  position:absolute;inset-inline:calc(50% - var(--cwn-ctl-sm)/2) 0;
+  position:absolute;inset-inline:0;margin-inline:auto;width:max-content;max-width:calc(100% - 150px);
   top:calc(100% + 1px + 2*var(--cwn-sp-sm));height:var(--cwn-ctl-sm);
 }
 html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form[data-cwn-drawer] #nonQRFormItems {
-  grid-template-columns:minmax(min-content,calc(50% - 17px - var(--cwn-sp-sm))) minmax(34px,1fr) auto;
+  grid-template-columns:minmax(72px,1fr) minmax(34px,max-content) minmax(72px,1fr);
   & .cwn-qr-dock {grid-column:2;grid-row:2;--cwn-ctl:34px}
   & .cwn-qr-trigger {width:var(--cwn-ctl);height:var(--cwn-ctl);border-radius:50%;background:var(--cwn-quote)}
 }
 @media(max-width:360px) {
   html[data-cwn] #sheld #form_sheld #send_form[data-cwn-drawer] .cwn-qr-pins:not(:empty) {
-    padding-inline-start:2px;
     & button {padding-inline:4px}
   }
 }
