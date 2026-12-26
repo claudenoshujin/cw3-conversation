@@ -11,7 +11,8 @@ html[data-cwn-mode=mobile]{--cwn-ctl:40px;--cwn-ctl-sm:32px}
 /* 桌面的设置页和弹窗地方够，留白放宽一档；侧栏、对话流和手机不变。 */
 html[data-cwn-mode=desktop] :is(#top-settings-holder,#completion_prompt_manager_popup,dialog.popup){--cwn-sp-lg:20px;--cwn-sp-xl:32px;--cwn-sp-2xl:40px;--cwn-row:60px;--cwn-cols-aside:minmax(0,1fr) min(38%,380px)}
 /* 聊天栏：正文、气泡、消息按钮和输入框共用一个栏宽和左右边距。--cwn-act-edge 把 17px 图标两侧的空白移到栏外，图标才和文字对齐。 */
-html[data-cwn]{--cwn-col:840px;--cwn-gutter:24px;--cwn-act-edge:calc((17px - var(--cwn-ctl-sm))/2)}
+/* 对话宽度跟随酒馆的“页面宽度”滑块，最窄 840px；放不下时各处用 100% 兜住。 */
+html[data-cwn]{--cwn-col:max(840px,var(--sheldWidth,50vw));--cwn-gutter:24px;--cwn-act-edge:calc((17px - var(--cwn-ctl-sm))/2)}
 html[data-cwn-mode=mobile]{--cwn-gutter:20px}
 @media(max-width:370px){html[data-cwn-mode=mobile]{--cwn-gutter:16px}}
 /* 侧栏每一行都用同一个左右内边距，图标、头像和标题排成一条左缘。 */
