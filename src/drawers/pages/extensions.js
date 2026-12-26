@@ -1,6 +1,7 @@
 import {hostExtensions} from '../../host/version-gate.js';
 import {mountDragSort} from '../../core/drag-sort.js';
 import {icons} from '../../core/ui-icons.js';
+import {requestUpdate,updateAll,updatingAll} from '../extension-updates.js';
 import {resolveExtensionSource,nativeStandaloneComponents,nativeExtensionLabels} from '../../host/extension-sources.js';
 
 // 每天会用到的原生扩展：配专属图标，单独排在最前。
@@ -9,6 +10,7 @@ const nativeIcons={regex:'terminal','quick-reply':'reply','connection-manager':'
 export function mountExtensions(kit){
  const {$,by,many,doc,win,panel,phone,menu,root,port,go,bridge,reset,registerCleanup,D,el,svg,btn,section,borrow,native,switcher,row,heading,filter,cols,checkbox,tab,simpleAction,backward,on,watch}=kit;
  let listState;
+ const updateHost={win,port,isGlobal:id=>hostExtensions.extensionTypes[id]==='global'};
 
  function reopenExtensionList(){reset();extensions(listState)}
  function extHeading(hostNode,title,note,item){
@@ -131,21 +133,14 @@ export function mountExtensions(kit){
   if(html)D(card,'cwn-notice').innerHTML=html;
   else el('p','c153-note r6status','更新公告没有加载出来，请刷新页面重试。',card);
  }
- async function updateExtension({id,label:name,manifest},button){
-  const label=button.querySelector('span:not(.r6svg)');
+ async function updateExtension(item,button){
+  const {label:name}=item,label=button.querySelector('span:not(.r6svg)');
   button.disabled=true;
   label.textContent='正在更新…';
   try{
-   const response=await win.fetch('/api/extensions/update',{
-    method:'POST',headers:port.context().getRequestHeaders(),
-    body:JSON.stringify({extensionName:id.slice('third-party'.length),global:hostExtensions.extensionTypes[id]==='global'})
-   });
-   if(response.status===403){win.toastr.error(name+' 是全局扩展，只有管理员可以更新。');return}
-   if(!response.ok)throw Error('HTTP '+response.status);
-   const data=await response.json();
-   if(typeof data.isUpToDate!=='boolean')throw Error('Invalid update result');
-   if(!data.isUpToDate)await port.runExtensionUpdateHook(id,manifest);
-   win.toastr.success(name+(data.isUpToDate?' 已是最新版本。':' 已更新，刷新页面后生效。'));
+   const result=await requestUpdate(updateHost,item);
+   if(result==='forbidden')win.toastr.error(name+' 是全局扩展，只有管理员可以更新。');
+   else win.toastr.success(name+(result==='current'?' 已是最新版本。':' 已更新，刷新页面后生效。'));
   }catch(error){
    console.warn('[CW] 更新失败',error);
    win.toastr.error(name+' 更新失败，请检查网络和安装方式后重试。');
@@ -201,12 +196,18 @@ export function mountExtensions(kit){
   const box=D(h,'c94-drawer-search');svg(box,'search');
   const search=filter(box,'搜索扩展',()=>refresh());search.value=query;
   let sortMode=false;
-  const sortBtn=btn(h,'',()=>{sortMode=!sortMode;paintSort();refresh()},'c87-sort-toggle c94-drawer-sort');
+  const setSort=on=>{sortMode=on;paintSort();refresh()};
+  // 平时是“⋯”菜单，排序时变成“完成”按钮。
+  const sortBtn=btn(h,'',()=>sortMode?setSort(false):menu.open(sortBtn,'扩展选项',()=>[
+   {icon:'list',label:'排序和隐藏',run:()=>{setSort(true);sortBtn.focus({preventScroll:true})}},
+   {icon:'download',label:updatingAll()?'正在更新全部扩展…':'更新全部扩展',disabled:updatingAll(),run:()=>updateAll(updateHost,stockList.filter(item=>item.third))}
+  ]),'c87-sort-toggle c94-drawer-sort');
   function paintSort(){
-   sortBtn.setAttribute('aria-pressed',String(sortMode));
-   sortBtn.setAttribute('aria-label',sortMode?'完成排序':'排序和隐藏');
-   sortBtn.title=sortBtn.getAttribute('aria-label');
-   if(sortMode)sortBtn.textContent='完成';else sortBtn.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 8 3-3 3 3m-6 4 3 3 3-3"/></svg>';
+   sortBtn.title=sortMode?'完成排序':'扩展选项';
+   sortBtn.setAttribute('aria-label',sortBtn.title);
+   sortBtn.classList.toggle('c94-sorting',sortMode);
+   if(sortMode){sortBtn.textContent='完成';sortBtn.removeAttribute('aria-haspopup');sortBtn.removeAttribute('aria-expanded')}
+   else{sortBtn.replaceChildren();svg(sortBtn,'more');sortBtn.setAttribute('aria-haspopup','menu')}
   }
   paintSort();
 

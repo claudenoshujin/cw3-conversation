@@ -107,7 +107,7 @@ html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openD
  width:var(--cwn-ctl)!important;height:var(--cwn-ctl)!important;min-width:var(--cwn-ctl)!important;min-height:var(--cwn-ctl)!important;margin:0!important;padding:0!important;
  border-radius:var(--cwn-r-sm)!important;
 }
-html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-head .c94-drawer-sort[aria-pressed=true] {
+html[data-cwn][data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .c132-ext-head .c94-drawer-sort.c94-sorting {
  min-width:var(--cwn-ctl)!important;font-size:var(--cwn-fs-xs)!important;
 }
 /* 让开左栏的标题行和标签页（含 1px 底线），两栏的第一个小标题才在同一高度。 */

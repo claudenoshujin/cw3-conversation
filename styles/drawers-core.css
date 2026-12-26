@@ -823,8 +823,7 @@ html[data-cwn] #top-settings-holder .cwn-r86-page .c94-drawer-search{
 }
 html[data-cwn] #top-settings-holder .r6-extensions .c94-drawer-sort{
  width:var(--cwn-ctl);min-height:var(--cwn-ctl);padding:0;
- &>svg{width:17px;height:17px}
- &[aria-pressed=true]{min-width:51px}
+ &.c94-sorting{min-width:51px}
 }
 
 /* A single field outline, including the host's more specific drawer inputs. */
