@@ -5,7 +5,7 @@
 **把 SillyTavern 变成专注阅读的 Claude 风格对话空间——附带可互动的桌面吉祥物 Clawd。**
 
 <p>
-  <img alt="Version 3.0.0" src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-3.0.0-C6613F?style=flat&labelColor=F0EEE6" />
+  <img alt="Version 3.0.1" src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-3.0.1-C6613F?style=flat&labelColor=F0EEE6" />
   <img alt="For SillyTavern" src="https://img.shields.io/badge/%E9%80%82%E7%94%A8-SillyTavern-5E5D59?style=flat&labelColor=F0EEE6" />
   <a href="LICENSE"><img alt="License GPL-3.0-only" src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF-GPL--3.0--only-5E5D59?style=flat&labelColor=F0EEE6" /></a>
 </p>
