@@ -37,9 +37,9 @@ test('prefs: cw3:* persistence, normalization, subscribe/unsubscribe', () => {
   // Boolean serialization ('on'/'off') & numeric clamping
   assert.equal(prefs.set('genTimer', true), true);
   assert.equal(storage.getItem('cw3:genTimer'), 'on');
-  assert.equal(prefs.set('lines', 99), true);
-  assert.equal(prefs.get('lines'), '8');
-  assert.equal(storage.getItem('cw3:lines'), '8');
+  assert.equal(prefs.set('opacity', 120), true);
+  assert.equal(prefs.get('opacity'), '100');
+  assert.equal(storage.getItem('cw3:opacity'), '100');
 
   // Unsubscribe stops further notifications
   unsubKey();
@@ -59,8 +59,13 @@ test('prefs: legacy claude-web:* fallback reads and cw3:* precedence', () => {
   const prefs = createPrefs({ localStorage: storage });
   assert.equal(prefs.get('theme'), 'auto');
   assert.equal(prefs.get('transparent'), true);
-  // cw3:lines takes precedence over claude-web:composer-lines
-  assert.equal(prefs.get('lines'), '3');
+  // 旧的行数换算成像素，cw3:lines 优先于 claude-web:composer-lines
+  assert.equal(prefs.get('composerHeight'), '83');
+  assert.equal(createPrefs({ localStorage: createStorage({ 'claude-web:composer-lines': '5' }) }).get('composerHeight'), '128');
+  assert.equal(createPrefs({ localStorage: createStorage({ 'cw3:lines': '1' }) }).get('composerHeight'), '');
+  // 还原过默认高度后，旧的行数不能再冒出来
+  prefs.set('composerHeight', '');
+  assert.equal(createPrefs({ localStorage: storage }).get('composerHeight'), '');
 
   const nightLegacy = createPrefs({ localStorage: createStorage({ 'claude-web:variant': 'night' }) });
   assert.equal(nightLegacy.get('theme'), 'night');

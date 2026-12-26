@@ -165,6 +165,7 @@ test('preferences page: every registered field gets a control, including ones ad
     const control = id => { const n = doc.createElement('input'); n.id = id; const wrap = doc.createElement('div'); wrap.append(n); return wrap; };
     const named = name => nodes.find(n => n.getAttribute('name') === name);
     named('themeToggles').append(...['zoomed_avatar_magnification', 'hotswapEnabled', 'hideChatAvatarsEnabled', 'tmpUnknown'].map(control));
+    named('FontBlurChatWidthBlock').append(...['chat_width_slider', 'font_scale'].map(control));
     const pair = doc.createElement('div');
     pair.append(control('chat_truncation'), control('streaming_fps'));
     named('ChatMessageHandlingToggles').append(pair);
@@ -268,10 +269,12 @@ test('preferences page: every registered field gets a control, including ones ad
       assert.equal(totalCounts.get(key) || 0, 1, `${modeTag} total.${key} once`);
     }
     // 酒馆原生项：认识的进指定页，不认识的（酒馆或扩展新增）进“高级”，每项只出现一次。
-    for (const [id, page] of [['zoomed_avatar_magnification', '消息'], ['hotswapEnabled', '角色'], ['chat_truncation', '聊天'], ['streaming_fps', '消息'], ['tmpUnknown', '高级']]) {
+    for (const [id, page] of [['zoomed_avatar_magnification', '消息'], ['hotswapEnabled', '角色'], ['chat_truncation', '聊天'], ['streaming_fps', '消息'], ['font_scale', '界面'], ['tmpUnknown', '高级']]) {
       const seen = ALL_CATEGORIES.filter(name => { openPage(name); return root.querySelector('#' + id); });
       assert.deepEqual(seen, [page], `${modeTag} native ${id}`);
     }
+    // “页面宽度”已由拖动输入框边缘代替，任何一页都不出现，也不落进“高级”的“其他”。
+    assert.deepEqual(ALL_CATEGORIES.filter(name => { openPage(name); return root.querySelector('#chat_width_slider'); }), [], `${modeTag} chat_width_slider`);
     openPage('外观');
     assert.ok(!root.querySelector('#hideChatAvatarsEnabled'), `${modeTag} replaced native toggle stays out`);
 

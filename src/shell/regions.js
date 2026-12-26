@@ -285,7 +285,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   const pileDress = () => prefs.get('halloween') ? halloweenDress : themeDress;
 
   const composer = mountComposer({
-    doc, win, root, chat, port, lane,
+    doc, win, root, chat, port, lane, prefs,
     scrollEpoch: scroll.epoch,
     mountCompanion: ({ form, textarea, listen: composerListen, owned }) => {
       const clawd = mountClawd({ doc, win, form, textarea, port, listen: composerListen, owned, root, chat, header, rail: rail.rail });

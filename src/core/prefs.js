@@ -8,6 +8,16 @@ export const COLOR_LIST = [
 ];
 export const colorOK = s => /^#[a-f\d]{6}$/i.test(s);
 
+// 旧的“输入框高度”按行数存，换算成等高的像素，升级后高度不变。
+const LINE_PX = 22.4, ONE_LINE_PX = 38;
+function linesToPixels(raw) {
+ const lines = Math.min(8, Number(raw('cw3:lines') ?? raw('claude-web:composer-lines')));
+ return lines > 1 ? ONE_LINE_PX + (lines - 1) * LINE_PX : null;
+}
+
+// 空值表示用默认尺寸；下限和样式里的 --cwn-col、--cwn-input-min 一致。
+const asPixels = min => raw => Number(raw) >= min ? String(Math.round(raw)) : '';
+
 const asSpacing = raw => raw >= 1.2 && raw <= 2.2 ? Number(raw).toFixed(1) : '';
 
 const CORE_GROUPS = [
@@ -35,7 +45,6 @@ const CORE_GROUPS = [
   id: 'layout', label: '布局', order: 20,
   fields: [
    ['layout', '设备布局', 'auto', [['auto', '自动'], ['desktop', '桌面'], ['mobile', '手机']]],
-   ['lines', '输入框高度', '1', [1, 8, 1], { legacy: ['composer-lines'] }],
    ['recentSize', '侧栏「最近」大小', 'l', [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']], { legacy: ['recents-size'] }],
    ['recentDate', '侧栏「最近」日期', 'en', [['en', '英文（Dec 25）'], ['zh', '中文（12月25日）']]],
    ['avatars', '显示头像', true, null, { legacy: ['avatars'] }],
@@ -86,6 +95,8 @@ const STANDALONE = [
  ['enabled', true],
  ['story', true],
  ['reading-spacing', '', null, { legacy: ['readingSpacing'], validate: asSpacing }],
+ ['chatWidth', '', null, { validate: asPixels(560) }],
+ ['composerHeight', '', null, { validate: asPixels(37), legacyRead: linesToPixels }],
  ...COLOR_LIST.map(([k]) => ['tint-' + k, '', null, { validate: v => (colorOK(v) ? v : '') }]),
 ];
 

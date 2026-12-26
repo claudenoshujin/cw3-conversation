@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { mountChatScroll } from '../../src/chat/scroll.js';
+import { mountComposerResize } from '../../src/chat/composer-resize.js';
+import { createPrefs } from '../../src/core/prefs.js';
 import { mountMessageActions } from '../../src/chat/message-actions.js';
 import { createFakeDom, createImmediateLane } from './fake-dom.mjs';
 
@@ -51,6 +53,97 @@ test('scroll: mountChatScroll encapsulates inputScrollGeneration via epoch/userM
   scroll.dispose();
   life.abort();
   assert.equal(scroll.jump.isConnected, false);
+});
+
+// 用数字模拟样式：宽度限制在 560–1200，高度限制在 36–360，内容再多就由内容撑高。
+function resizable(stored = {}) {
+  const { doc, win, storage } = createFakeDom();
+  for (const [k, v] of Object.entries(stored)) storage.setItem(k, v);
+  doc.elementsFromPoint = () => [];
+  const root = doc.documentElement, prefs = createPrefs(win), page = { content: 38 };
+  const [chat, form, textarea] = ['div', 'form', 'textarea'].map(tag => doc.createElement(tag));
+  form.append(textarea);
+  doc.body.append(chat, form);
+  const set = (name, fallback) => parseFloat(root.style.getPropertyValue(name)) || fallback;
+  Object.defineProperty(form, 'offsetWidth', { get: () => Math.min(1200, Math.max(560, set('--cwn-col-set', 840))) });
+  Object.defineProperty(textarea, 'offsetHeight', { get: () => Math.max(36, page.content, Math.min(360, set('--cwn-input-set', 0))) });
+  const release = mountComposerResize({ doc, root, chat, form, textarea, lane: createImmediateLane(), prefs });
+  const edge = name => form.querySelector('[data-edge="' + name + '"]');
+  const fire = (name, type, x = 0, y = 0) => edge(name).dispatchEvent({ type, pointerId: 1, button: 0, clientX: x, clientY: y });
+  for (const name of ['w', 'e', 'n', 'nw', 'ne']) edge(name).setPointerCapture = () => {};
+  const drag = (name, x, y, end = 'pointerup') => { fire(name, 'pointerdown'); fire(name, 'pointermove', x, y); fire(name, end, x, y); };
+  return { root, form, textarea, storage, prefs, page, edge, fire, drag, release };
+}
+
+test('拖动输入框边缘：居中缩放、宽高限幅，松手才保存', () => {
+  const { root, storage, prefs, fire, drag } = resizable();
+  fire('e', 'pointerdown');
+  fire('e', 'pointermove', 50, 0);
+  assert.equal(root.dataset.cwnResizing, 'e');
+  assert.equal(root.style.getPropertyValue('--cwn-col-set'), '940px');
+  assert.equal(storage.getItem('cw3:chatWidth'), null);
+  fire('e', 'pointerup', 50, 0);
+  assert.equal(storage.getItem('cw3:chatWidth'), '940');
+  assert.equal(root.hasAttribute('data-cwn-resizing'), false);
+
+  drag('w', -30, 0);
+  assert.equal(prefs.get('chatWidth'), '1000');
+  drag('e', 900, 0);
+  assert.equal(prefs.get('chatWidth'), '1200');
+  drag('e', -900, 0);
+  assert.equal(prefs.get('chatWidth'), '560');
+
+  drag('n', 0, -100);
+  assert.equal(prefs.get('composerHeight'), '138');
+  assert.equal(prefs.get('chatWidth'), '560');
+  drag('n', 0, -900);
+  assert.equal(prefs.get('composerHeight'), '360');
+  drag('n', 0, 900);
+  assert.equal(prefs.get('composerHeight'), '');
+
+  // 角上同时调两项；指针捕获被收走也算松手
+  drag('ne', 20, -60, 'lostpointercapture');
+  assert.equal(prefs.get('chatWidth'), '600');
+  assert.equal(prefs.get('composerHeight'), '98');
+});
+
+test('拖动输入框边缘：双击、取消、键盘和卸载', () => {
+  const { root, form, prefs, page, edge, fire, drag, release } = resizable({ 'cw3:chatWidth': '1000', 'cw3:composerHeight': '120' });
+  assert.equal(root.style.getPropertyValue('--cwn-col-set'), '1000px');
+  fire('e', 'pointerdown');
+  fire('e', 'pointermove', 40, 0);
+  fire('e', 'pointercancel');
+  assert.equal(root.style.getPropertyValue('--cwn-col-set'), '1000px');
+  drag('e', 0, 0);
+  assert.equal(prefs.get('chatWidth'), '1000');
+
+  // 内容撑高时往下拖，存的是设定值而不是内容高度
+  page.content = 200;
+  drag('n', 0, 50);
+  assert.equal(prefs.get('composerHeight'), '150');
+  page.content = 38;
+
+  fire('w', 'dblclick');
+  assert.equal(prefs.get('chatWidth'), '');
+  assert.equal(prefs.get('composerHeight'), '150');
+  assert.ok(!root.style.getPropertyValue('--cwn-col-set'));
+  fire('n', 'dblclick');
+  assert.equal(prefs.get('composerHeight'), '');
+
+  let leaked = 0;
+  form.addEventListener('keydown', () => leaked++);
+  const press = (name, key) => edge(name).dispatchEvent({ type: 'keydown', key, bubbles: true });
+  press('e', 'ArrowRight');
+  assert.equal(prefs.get('chatWidth'), '860');
+  press('n', 'ArrowUp');
+  assert.equal(prefs.get('composerHeight'), '58');
+  press('e', 'Enter');
+  assert.equal(prefs.get('chatWidth'), '');
+  assert.equal(leaked, 0, '方向键不能传到酒馆，否则会换回复');
+
+  release();
+  assert.equal(form.querySelectorAll('.cwn-resize').length, 0);
+  assert.ok(!root.style.getPropertyValue('--cwn-input-set'));
 });
 
 test('message-actions security guard: blocks forged roll buttons and allows only mounted controls', () => {

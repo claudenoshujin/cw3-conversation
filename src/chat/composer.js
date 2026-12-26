@@ -1,9 +1,10 @@
 import { attachQrSlot } from './qr-slot.js';
+import { mountComposerResize } from './composer-resize.js';
 import { mountComposerViewport } from './composer-viewport.js';
 import { attachImePin } from '../host/tauritavern.js';
 
-// Owns busy/draft state, mobile native menu measurement, QR slot, viewport, and IME pin.
-export function mountComposer({ doc, win, root, chat, port, lane, scrollEpoch, mountCompanion }) {
+// Owns busy/draft state, mobile native menu measurement, QR slot, edge resizing, viewport, and IME pin.
+export function mountComposer({ doc, win, root, chat, port, lane, prefs, scrollEpoch, mountCompanion }) {
   const { form, textarea } = port.nodes();
   const life = new AbortController(), signal = life.signal, owned = new Set();
   const listen = (node, event, fn, options = {}) => node.addEventListener(event, fn, { ...options, signal });
@@ -17,6 +18,7 @@ export function mountComposer({ doc, win, root, chat, port, lane, scrollEpoch, m
 
   const releaseCompanion = mountCompanion({ form, textarea, listen, owned, signal });
   const releaseQr = attachQrSlot({ win, doc, form, lane });
+  const releaseResize = mountComposerResize({ doc, root, chat, form, textarea, lane, prefs });
   const releaseViewport = mountComposerViewport({ doc, win, area: textarea, shell: chat.parentElement, root, lane, listen });
   attachImePin({ doc, win, root, chat, port, lane, area: textarea, listen, signal, epoch: scrollEpoch });
 
@@ -46,6 +48,7 @@ export function mountComposer({ doc, win, root, chat, port, lane, scrollEpoch, m
       offGen();
       life.abort();
       releaseCompanion();
+      releaseResize();
       releaseViewport();
       releaseQr();
       for (const menu of menus) {

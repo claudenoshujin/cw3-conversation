@@ -724,7 +724,6 @@ html[data-cwn][data-c87-weight-all] :is(#cwn-rail,.cwn-header,.cwn-r86-page) :is
 html[data-cwn] #chat>.mes .mes_text{font-weight:var(--cwn-weight,400)!important}
 html[data-cwn][data-cwn-quote-tone=off] #chat .mes_text q{color:inherit!important}
 html[data-cwn][data-cwn-no-pet] :is(.cwn-clawd,.cwn-pile),html[data-cwn][data-cwn-no-decoration] :is(.clr-p-propA,.clr-p-propB,.clr-p-sym){display:none!important}
-html[data-cwn] #form_sheld #send_form #send_textarea.c87-lines{min-height:min(calc(38px + (var(--c87-lines,1) - 1)*1.4em),32dvh)!important}
 
 /* R88 · mobile. Preserve the host header and the transcript's layout bounds.
    Only the portrait and its caption change coordinates. */
