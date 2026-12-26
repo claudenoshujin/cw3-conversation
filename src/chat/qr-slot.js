@@ -38,7 +38,16 @@ export function attachQrSlot({win,doc,form,lane}){
      if(records.some(r=>r.type==='childList'))lane.request('qr-plugin-classify',classify);
    }else lane.request('qr-render',render);
  });
+ // 酒馆会记住浮窗位置，窗口移出视口时仍可从输入栏收回。
+ const restore=doc.createElement('button');
+ restore.type='button';
+ restore.className='cwn-qr-restore';
+ restore.textContent='收回快捷回复';
+ restore.addEventListener('click',()=>doc.querySelector('#qr--popout .qr--close')?.click(),{signal:active});
  function bind(){
+   const floating=!!doc.querySelector('#qr--popout .qr--close');
+   if(floating&&!restore.isConnected)form.querySelector('#leftSendForm').after(restore);
+   if(!floating)restore.remove();
    const next=form.querySelector(':scope > #qr--bar');
    if(qr===next)return;
    resize.disconnect();qrChildren.disconnect();qr=next;
@@ -47,6 +56,8 @@ export function attachQrSlot({win,doc,form,lane}){
  }
  const mount=new win.MutationObserver(bind);
  mount.observe(form,{childList:true});
+ mount.observe(doc.body,{childList:true});
+ active.addEventListener('abort',()=>restore.remove());
  const styles=new win.MutationObserver(records=>{
    if(!qr)return;
    const enabled=doc.body.classList.contains('qra-enabled');
