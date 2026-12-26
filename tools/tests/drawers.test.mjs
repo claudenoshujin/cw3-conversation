@@ -7,6 +7,7 @@ import { createPrefs } from '../../src/core/prefs.js';
 import { createPageKit } from '../../src/drawers/pages/page-kit.js';
 import { mountCharacter } from '../../src/drawers/pages/character.js';
 import { mountPreferences } from '../../src/drawers/pages/preferences.js';
+import { updateAll, updatingAll } from '../../src/drawers/extension-updates.js';
 import * as routes from '../../src/drawers/routes.js';
 
 test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoiler-free masking on desktop and mobile', () => {
@@ -378,4 +379,46 @@ test('routes: exports only hostActions returning { scope, reveal } without dead 
   assert.deepEqual(Object.keys(actions).sort(), ['reveal', 'scope']);
   actions.scope('character');
   assert.equal(wentTo, 'characters');
+});
+
+test('更新全部扩展：单个失败不影响其他，结果合并提示，进行中不重复发起', async () => {
+  const replies = { '/a': [200, { isUpToDate: false }], '/b': [200, { isUpToDate: true }], '/c': [403], '/d': [500], '/e': 'offline' };
+  const sent = [], hooks = [], toasts = [];
+  const toast = type => text => { toasts.push([type, text]); return type; };
+  const host = {
+    isGlobal: id => id === 'third-party/c',
+    port: { context: () => ({ getRequestHeaders: () => ({}) }), runExtensionUpdateHook: async id => hooks.push(id) },
+    win: {
+      toastr: { info: toast('info'), success: toast('success'), warning: toast('warning'), error: toast('error'), clear: toast('clear') },
+      fetch: async (_, { body }) => {
+        const request = JSON.parse(body), reply = replies[request.extensionName];
+        sent.push(request);
+        if (reply === 'offline') throw new TypeError('offline');
+        return { status: reply[0], ok: reply[0] === 200, json: async () => reply[1] };
+      },
+    },
+  };
+  const items = names => names.map(n => ({ id: 'third-party/' + n, label: n.toUpperCase() }));
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    const first = updateAll(host, items(['a', 'b', 'c', 'd', 'e']));
+    assert.equal(updatingAll(), true);
+    await updateAll(host, items(['a']));
+    await first;
+  } finally { console.warn = warn; }
+  assert.equal(updatingAll(), false);
+  assert.equal(sent.length, 5);
+  assert.deepEqual(sent.filter(r => r.global).map(r => r.extensionName), ['/c']);
+  assert.deepEqual(hooks, ['third-party/a']);
+  assert.deepEqual(toasts.slice(1), [
+    ['clear', 'info'],
+    ['success', '已更新 1 个扩展：A。刷新页面后生效。'],
+    ['warning', '只有管理员可以更新这 1 个扩展：C。'],
+    ['error', '未能更新 2 个扩展：D、E。请检查网络和安装方式后重试。'],
+  ]);
+
+  toasts.length = 0;
+  await updateAll(host, items(['b']));
+  assert.deepEqual(toasts.at(-1), ['success', '全部扩展已是最新版本。']);
 });

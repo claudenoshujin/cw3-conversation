@@ -759,7 +759,8 @@ html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset[data-
  & .cwn-query-bar .cwn-preset-filter{box-sizing:border-box!important;padding:0 var(--cwn-sp-md) 0 36px!important;margin:0!important;font:400 var(--cwn-fs-lg)/1.3 var(--cwn-sans)!important;height:var(--cwn-ctl)!important;border-radius:var(--cwn-r-sm)!important;min-width:0!important;flex:1 1 0!important;background-image:var(--c88-search)!important;background-position:11px center!important;background-size:17px 17px!important;background-repeat:no-repeat!important}
  & #completion_prompt_manager{padding:0!important;border:0!important;margin:0!important}
  & #completion_prompt_manager :is(.range-block,.range-block-range,#completion_prompt_manager_list){padding-inline:0!important;margin:0!important;border:none!important}
- & #completion_prompt_manager_list>li[data-pm-identifier]:not([data-cwn-preset-filtered]){box-sizing:border-box!important;height:auto!important;min-height:48px!important;gap:var(--cwn-sp-sm)!important;padding:0 0 0 var(--cwn-sp-sm)!important;margin:0!important;border-radius:0!important;border-bottom:1px solid var(--cwn-line)!important}
+ /* 右边少 5px：开关和“⋯”自带 5px 的点按留白，看上去两边都是 16px。 */
+ & #completion_prompt_manager_list>li[data-pm-identifier]:not([data-cwn-preset-filtered]){box-sizing:border-box!important;height:auto!important;min-height:48px!important;gap:var(--cwn-sp-sm)!important;padding:0 calc(var(--cwn-sp-lg) - 5px) 0 var(--cwn-sp-lg)!important;margin:0!important;border-radius:0!important;border-bottom:1px solid var(--cwn-line)!important}
  & #completion_prompt_manager_list [data-pm-name], & #completion_prompt_manager_list .prompt-manager-inspect-action{font:400 var(--cwn-fs-md)/19px var(--cwn-sans)!important;overflow:hidden;text-overflow:ellipsis}
  & #completion_prompt_manager_list [data-pm-name]{display:flex!important;align-items:center;min-height:44px;gap:var(--cwn-sp-xs)}
  & #completion_prompt_manager_list .prompt-manager-inspect-action{
@@ -823,8 +824,7 @@ html[data-cwn] #top-settings-holder .cwn-r86-page .c94-drawer-search{
 }
 html[data-cwn] #top-settings-holder .r6-extensions .c94-drawer-sort{
  width:var(--cwn-ctl);min-height:var(--cwn-ctl);padding:0;
- &>svg{width:17px;height:17px}
- &[aria-pressed=true]{min-width:51px}
+ &.c94-sorting{min-width:51px}
 }
 
 /* A single field outline, including the host's more specific drawer inputs. */
