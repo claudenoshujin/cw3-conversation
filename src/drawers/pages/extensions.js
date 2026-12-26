@@ -200,7 +200,8 @@ export function mountExtensions(kit){
   // 平时是“⋯”菜单，排序时变成“完成”按钮。
   const sortBtn=btn(h,'',()=>sortMode?setSort(false):menu.open(sortBtn,'扩展选项',()=>[
    {icon:'list',label:'排序和隐藏',run:()=>{setSort(true);sortBtn.focus({preventScroll:true})}},
-   {icon:'download',label:updatingAll()?'正在更新全部扩展…':'更新全部扩展',disabled:updatingAll(),run:()=>updateAll(updateHost,stockList.filter(item=>item.third))}
+   {icon:'download',label:updatingAll()?'正在更新全部扩展…':'更新全部扩展',disabled:updatingAll(),run:()=>updateAll(updateHost,stockList.filter(item=>item.third))},
+   {icon:'plug',label:'管理扩展',run:()=>native('extensions_details')}
   ]),'c87-sort-toggle c94-drawer-sort');
   function paintSort(){
    sortBtn.title=sortMode?'完成排序':'扩展选项';
@@ -281,11 +282,14 @@ export function mountExtensions(kit){
      const goTo=btn(b,'',()=>openItem(item),'r6flat r6apptitle c153-identity');
      el('span','',item.label,goTo);if(item.version)el('small','','v'+item.version,goTo);
      if(!item.component&&item.id!==core){
-      const tail=btn(b,'⋯',anchor=>menu.open(anchor,'扩展操作',()=>[
-       {icon:'list',label:isHidden(item)?'在列表显示':'在列表隐藏',run:()=>{setHidden(item.id,!isHidden(item));refresh()}},
-       {icon:'plug',label:'管理扩展',run:()=>native('extensions_details')}
-      ]),'r6flat r6more');
-      tail.title=item.label+' 操作';tail.setAttribute('aria-label',tail.title);
+      const label=isHidden(item)?'显示':'隐藏';
+      const toggle=btn(b,label,()=>{
+       const at=many(L,'.c153-visibility').indexOf(toggle);
+       setHidden(item.id,!isHidden(item));refresh();
+       // 这一行可能已从当前列表移走，把焦点交给顶上来的那一行。
+       many(L,'.c153-visibility').slice(0,at+1).at(-1)?.focus({preventScroll:true});
+      },'r6flat c153-visibility');
+      toggle.setAttribute('aria-label','在列表'+label+' '+item.label);
      }
      on(b,'click',()=>goTo.click());
     }
