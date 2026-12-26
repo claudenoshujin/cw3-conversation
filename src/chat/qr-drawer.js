@@ -37,6 +37,8 @@ export function createQrDrawer({ doc, win, form, signal }) {
   const storageKey = 'cw3:qr-pins';
   const storage = () => win.SillyTavern?.getContext()?.accountStorage ?? win.localStorage;
   const left = form.querySelector('#leftSendForm');
+  const dock = doc.createElement('span');
+  dock.className = 'cwn-qr-dock';
   function button(label, action) {
     const node = doc.createElement('button');
     node.type = 'button';
@@ -52,6 +54,7 @@ export function createQrDrawer({ doc, win, form, signal }) {
   trigger.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 14 6 5h12l3 9v5H3ZM3 14h6l1 2h4l1-2h6"/></svg>';
   const pins = doc.createElement('span');
   pins.className = 'cwn-qr-pins';
+  dock.append(trigger, pins);
   const head = doc.createElement('div');
   head.className = 'cwn-qr-head';
   const title = doc.createElement('strong');
@@ -154,8 +157,7 @@ export function createQrDrawer({ doc, win, form, signal }) {
     bar.removeAttribute('data-cwn-editing');
     form.removeAttribute('data-cwn-drawer');
     head.remove();
-    trigger.remove();
-    pins.remove();
+    dock.remove();
     bar = null;
     open = editing = false;
   }
@@ -166,7 +168,7 @@ export function createQrDrawer({ doc, win, form, signal }) {
     if (!current.length) return detach();
     if (!bar) {
       bar = next;
-      left.append(trigger, pins);
+      left.after(dock);
       try {
         const list = JSON.parse(storage().getItem(storageKey) ?? '[]');
         if (Array.isArray(list)) saved = new Set(list);
