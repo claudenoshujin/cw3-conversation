@@ -419,3 +419,60 @@ test('native-port: 命令和没连 API 不算开始生成，欢迎页只留给�
   assert.equal(show({ extra: { type: 'welcome_prompt' } }, { extra: {} }), false, '有了真正的消息就离开欢迎页');
   assert.equal(show({ is_user: true, extra: {} }), false);
 });
+
+test('native-port: closeOtherDrawers synchronously closes stray unpinned .openDrawer nodes while keeping target and pinned drawers', () => {
+  const { doc } = createFakeDom();
+  const holder = doc.createElement('div');
+  holder.id = 'top-settings-holder';
+  doc.body.append(holder);
+
+  const makeDrawer = (id, open = false, pinned = false) => {
+    const wrap = doc.createElement('div');
+    wrap.id = id;
+    wrap.className = 'drawer';
+    const toggle = doc.createElement('div');
+    toggle.className = 'drawer-toggle';
+    const icon = doc.createElement('div');
+    icon.className = 'drawer-icon ' + (open ? 'openIcon' : 'closedIcon');
+    toggle.append(icon);
+    const panel = doc.createElement('div');
+    panel.className = 'drawer-content ' + (open ? 'openDrawer' : 'closedDrawer') + (pinned ? ' pinnedOpen' : '');
+    toggle.addEventListener('click', () => {
+      const wasOpen = panel.classList.contains('openDrawer');
+      panel.classList.toggle('openDrawer', !wasOpen);
+      panel.classList.toggle('closedDrawer', wasOpen);
+      icon.classList.toggle('openIcon', !wasOpen);
+      icon.classList.toggle('closedIcon', wasOpen);
+    });
+    wrap.append(toggle, panel);
+    holder.append(wrap);
+    return { wrap, toggle, icon, panel };
+  };
+
+  for (const id of [
+    'rightNavHolder', 'ai-config-button', 'sys-settings-button', 'user-settings-button',
+    'extensions-settings-button', 'WI-SP-button', 'advanced-formatting-button',
+    'backgrounds-button', 'persona-management-button',
+  ]) {
+    makeDrawer(id, id === 'backgrounds-button');
+  }
+  const stray = doc.createElement('div');
+  stray.id = 'floatingPrompt';
+  stray.className = 'drawer-content openDrawer';
+  const pinned = doc.createElement('div');
+  pinned.id = 'pinnedPanel';
+  pinned.className = 'drawer-content openDrawer pinnedOpen';
+  const hiddenExt = makeDrawer('hidden-ext', true);
+  hiddenExt.wrap.hidden = true;
+  doc.body.append(stray, pinned);
+
+  const port = createNativePort(doc, () => ({}));
+  port.closeOtherDrawers('persona');
+
+  assert.equal(doc.getElementById('backgrounds-button').querySelector('.drawer-content').classList.contains('openDrawer'), false);
+  assert.equal(stray.classList.contains('openDrawer'), false, '残留的未固定 .openDrawer 应同步收起');
+  assert.equal(stray.classList.contains('closedDrawer'), true);
+  assert.equal(hiddenExt.panel.classList.contains('openDrawer'), false, '隐藏扩展的 .openDrawer 也应同步收起');
+  assert.equal(hiddenExt.icon.classList.contains('closedIcon'), true);
+  assert.equal(pinned.classList.contains('openDrawer'), true, '固定的面板保持不变');
+});

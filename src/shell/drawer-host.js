@@ -9,8 +9,13 @@ import { icons } from '../core/ui-icons.js';
 export function createDrawerHost({ doc, win, root, holder, header, getRail, port, prefs, closeRail, onPanelChange }) {
   let panelKey = null, panelWatch = null, releasePanel = null;
   let extraWatch = null, extraClose = null;
-  let finishClosing = null, closingKey = null;
+  let finishClosing = null, closingKey = null, activeFades = [];
   let opener = null;
+
+  function cancelFades() {
+    for (const fade of activeFades.splice(0)) fade.cancel();
+    holder.removeAttribute('data-cwn-modal-fading');
+  }
 
   // The preset overlay changes only its host/header/rail. Avoid marking the body or chat subtree.
   function paintPresetSurface(open) {
@@ -82,11 +87,14 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
       if (repeated) return;
     }
     if (panelKey === key && !initialPlugin) {
+      cancelFades();
       const fades = fadeDialog(port.drawerPanel(key), 'out', { fill: 'forwards' });
       if (fades.length) {
         closingKey = key;
+        holder.setAttribute('data-cwn-modal-fading', '');
         finishClosing = () => {
           finishClosing = null;
+          holder.removeAttribute('data-cwn-modal-fading');
           // 淡出期间酒馆可能已经自己关掉面板，再切换一次反而会重新打开。
           if (panelKey === key) route(key);
           for (const fade of fades) fade.cancel();
@@ -111,6 +119,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
     if (!from) opener = doc.activeElement;
     // 导航会整个重建，离开偏好设置时把旧的二级列表带到新导航里淡出。
     let outgoing = key === from ? null : doc.querySelector('body>.cwn-preset-sidebar>.r6subnav');
+    cancelFades();
     panelWatch?.disconnect();
     releasePanel?.(); releasePanel = null;
     clearExtra();
@@ -121,16 +130,26 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
       const open = panel.classList.contains('openDrawer');
       panelKey = open ? key : null;
       holder.toggleAttribute('data-cwn-native-open', open);
+      holder.toggleAttribute('data-cwn-modal-open', open);
       root.toggleAttribute('data-cwn-native-open', open);
       onPanelChange(panelKey);
       if (open && !releasePanel) {
         releasePanel = dressPanel(panel, key, initialPlugin, from);
-        if (!from) fadeDialog(panel, 'in');
+        if (!from) {
+          const fades = fadeDialog(panel, 'in');
+          if (fades.length) {
+            activeFades = fades;
+            holder.setAttribute('data-cwn-modal-fading', '');
+            fades[0].finished.then(() => {
+              if (activeFades === fades) { activeFades = []; holder.removeAttribute('data-cwn-modal-fading'); }
+            }, () => {});
+          }
+        }
         const nav = outgoing && doc.querySelector('body>.cwn-preset-sidebar');
         if (nav) { nav.append(outgoing); leave(outgoing, FAST); }
         outgoing = null;
       }
-      if (!open) { releasePanel?.(); releasePanel = null; returnFocus(panel); }
+      if (!open) { cancelFades(); releasePanel?.(); releasePanel = null; returnFocus(panel); }
     }
 
     panelWatch = new win.MutationObserver(reflect);
@@ -162,10 +181,12 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
 
   function dispose() {
     finishClosing?.();
+    cancelFades();
     panelWatch?.disconnect();
     releasePanel?.();
     clearExtra();
     holder.removeAttribute('data-cwn-native-open');
+    holder.removeAttribute('data-cwn-modal-open');
     root.removeAttribute('data-cwn-native-open');
   }
 

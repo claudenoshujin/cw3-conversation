@@ -44,11 +44,15 @@ html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form.no-connection #right
 html[data-cwn] #sheld[data-cwn-welcome] .cwn-floor-nav{display:none!important}
 html[data-cwn] #sheld #form_sheld{background-color:transparent!important}
 
-/* R110: a freshly closed host drawer must not reclaim native geometry during
-   its display transition after CW has restored the live controls. Only main drawers. */
+/* R110: host drawers mount and close at final geometry; suppress ST's
+   allow-discrete height transition and hide-scroll animation in all states. */
+html[data-cwn] #top-settings-holder>.drawer>.drawer-content,
+html[data-cwn] #top-settings-holder #completion_prompt_manager_popup{
+ transition:none!important;animation:none!important
+}
 html[data-cwn] #top-settings-holder>.drawer>.drawer-content.closedDrawer,
 html[data-cwn] #top-settings-holder #completion_prompt_manager_popup.closedDrawer{
- display:none!important;transition:none!important;animation:none!important
+ display:none!important
 }
 html[data-cwn] #sheld>.c110-empty-chat{
  position:absolute;inset-inline:var(--cwn-sp-lg);top:clamp(84px,43%,50dvh);z-index:31;margin:0;text-align:center;
