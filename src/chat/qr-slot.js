@@ -1,9 +1,11 @@
 import { createQrDrawer } from './qr-drawer.js';
+import { createQrPopout } from './qr-popout.js';
 
 export function attachQrSlot({win,doc,form,lane}){
  const shell=doc.getElementById('form_sheld'),textarea=doc.getElementById('send_textarea');
  const life=new AbortController(),active=life.signal,narrow=win.matchMedia('(max-width:700px)');
  const drawer=createQrDrawer({win,doc,form,signal:active});
+ const popout=createQrPopout({win,doc,signal:active});
  const compact=win.matchMedia('(max-width:700px) and (max-height:500px) and (orientation:landscape)');
  // QR 助手还没分类过的按钮：等它自己处理要 200 毫秒，窄屏上会先闪出来。
  const pending=':is([id^="script_container_"],.qr--buttons:has(>.qr--button>.qr--button-label)):not(.qrq-whitelisted-original,.qrq-hidden-by-plugin,.qrq-mixed-content,.qrq-wrapper-visible)';
@@ -45,7 +47,9 @@ export function attachQrSlot({win,doc,form,lane}){
  restore.textContent='收回快捷回复';
  restore.addEventListener('click',()=>doc.querySelector('#qr--popout .qr--close')?.click(),{signal:active});
  function bind(){
-   const floating=!!doc.querySelector('#qr--popout .qr--close');
+   const popoutNode=doc.getElementById('qr--popout');
+   const floating=!!popoutNode?.querySelector('.qr--close');
+   popout.sync(floating?popoutNode:null);
    if(floating&&!restore.isConnected)form.querySelector('#leftSendForm').after(restore);
    if(!floating)restore.remove();
    const next=form.querySelector(':scope > #qr--bar');
