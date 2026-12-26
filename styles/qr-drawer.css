@@ -55,11 +55,16 @@ html[data-cwn] #sheld #form_sheld #send_form[data-cwn-drawer] {
     &[data-cwn-editing] .qr--button[data-cwn-pinned] {box-shadow:inset 0 0 0 1px #cd704d}
   }
 }
-@media(min-width:1001px) {
-  html[data-cwn] #send_form[data-cwn-drawer] #qr--bar.popoutVisible {
-    & > #qr--popoutTrigger {top:12px;right:12px}
-    & .cwn-qr-head > button:last-of-type {margin-right:32px}
-  }
+/* 酒馆把浮窗初始位置放在左侧，关闭键需要高于侧栏。 */
+html[data-cwn] #qr--popout {z-index:49}
+html[data-cwn] #send_form[data-cwn-drawer] #qr--bar:not([data-cwn-editing]) > #qr--popoutTrigger {
+  display:none;
+}
+html[data-cwn] #send_form[data-cwn-drawer] #qr--bar[data-cwn-editing] > #qr--popoutTrigger {
+  position:static;order:1;align-self:flex-start;flex:none;gap:7px;
+  width:auto;min-height:32px;margin:0;padding:0 8px;
+  color:var(--cwn-muted);background:transparent;border:0;box-shadow:none;
+  &::after {content:"移到浮窗";font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)}
 }
 html[data-cwn][data-cwn-mode=desktop] #sheld #form_sheld #send_form[data-cwn-drawer] .cwn-qr-dock {
   position:absolute;inset-inline:0;margin-inline:auto;width:max-content;max-width:calc(100% - 150px);
