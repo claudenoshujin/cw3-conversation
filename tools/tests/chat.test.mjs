@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { mountChatScroll } from '../../src/chat/scroll.js';
+import { createRowHold } from '../../src/chat/row-hold.js';
 import { mountMessageActions } from '../../src/chat/message-actions.js';
 import { createFakeDom, createImmediateLane } from './fake-dom.mjs';
 
@@ -51,6 +52,46 @@ test('scroll: mountChatScroll encapsulates inputScrollGeneration via epoch/userM
   scroll.dispose();
   life.abort();
   assert.equal(scroll.jump.isConnected, false);
+});
+
+// 布局用数字模拟：目标楼层上方内容的总高度是 above，滚动位置决定它离对话区顶部多远。
+function heldRow() {
+  const { doc, win } = createFakeDom();
+  let resized;
+  win.ResizeObserver = class { constructor(fn) { resized = fn; } observe() {} disconnect() {} };
+  const chat = doc.createElement('div'), row = doc.createElement('div');
+  chat.append(row);
+  doc.body.append(chat);
+  const page = { above: 1000 };
+  chat.scrollHeight = 5000;
+  chat.getBoundingClientRect = () => ({ top: 0 });
+  row.getBoundingClientRect = () => ({ top: page.above - chat.scrollTop });
+  const landing = createRowHold({ win, chat });
+  landing.hold(row);
+  const grow = by => { page.above += by; chat.scrollHeight += by; resized(); };
+  return { chat, row, landing, grow, gap: () => page.above - chat.scrollTop };
+}
+
+test('跳楼层：上方状态栏晚一步长高或变矮，目标楼层仍停在原位', () => {
+  const { gap, grow, landing } = heldRow();
+  assert.equal(gap(), 20);
+  grow(760);
+  landing.notice();
+  assert.equal(gap(), 20);
+  grow(-300);
+  assert.equal(gap(), 20);
+});
+
+test('跳楼层：页面被用户或酒馆滚走后不再拽回，并还原滚动锚定', () => {
+  for (const viaScrollEvent of [true, false]) {
+    const { chat, grow, landing } = heldRow();
+    assert.equal(chat.style.overflowAnchor, 'none');
+    chat.scrollTop = 3000;
+    if (viaScrollEvent) landing.notice();
+    grow(760);
+    assert.equal(chat.scrollTop, 3000);
+    assert.ok(!chat.style.overflowAnchor);
+  }
 });
 
 test('message-actions security guard: blocks forged roll buttons and allows only mounted controls', () => {
