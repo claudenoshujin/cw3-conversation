@@ -74,7 +74,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  };
  const chromeMode=new win.MutationObserver(syncDesktopChrome);
  chromeMode.observe(shell,{attributes:true,attributeFilter:['data-cwn-mode']});
- syncDesktopChrome();slideNavigation(sidebar,from,'presets');
+ syncDesktopChrome();
  const query=s=>panel.querySelector(s);
  const invoke=(icon,label,selector,warn=false)=>({icon,label,warn,disabled:!query(selector),run:()=>query(selector).click()});
  // 酒馆只在聊天补全接口下显示提示词列表，其他接口时列表留空或被隐藏。
@@ -399,6 +399,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    e.preventDefault();
  },{signal:active});
  change(noPrompts()?'parameters':'prompts');
+ slideNavigation(sidebar,from,'presets');
  return ()=>{for(let i=paramRestores.length-1;i>=0;i--)paramRestores[i]();chromeMode.disconnect();changeList.disconnect();cancelHold();sheet.remove();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
    for(const node of blocked)node.inert=false;
    if(blocked.length){panel.removeAttribute('aria-modal');panel.removeAttribute('role');panel.removeAttribute('aria-label');}

@@ -170,7 +170,10 @@ html[data-cwn] .cwn-preset #completion_prompt_manager_list .completion_prompt_ma
 
 html[data-cwn-mode=desktop] #top-settings-holder[data-cwn-preset-overlay][data-cwn-native-open]{z-index:63!important}
 html[data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer[data-cwn-drawer]{height:calc(100dvh - 2*var(--cwn-preset-bound-y))!important;min-width:0!important}
-html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-drawer]{transition:none!important;transform:none!important;display:block!important}
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-drawer]{transition:none!important;animation:none!important;transform:none!important;display:block!important}
+/* 桌面实底模式下由持久宿主层托住右栏底色，避免切换面板重建图层时透过遮罩洞口闪出底层聊天。 */
+html[data-cwn-mode=desktop]:not([data-c87-image]) #top-settings-holder[data-cwn-modal-open]:not([data-cwn-modal-fading])::before{content:'';position:fixed;z-index:0;inset:var(--cwn-preset-bound-y) var(--cwn-preset-bound-x) auto calc(var(--cwn-preset-bound-x) + var(--cwn-preset-nav-w) - 1px);height:calc(100dvh - 2*var(--cwn-preset-bound-y));border-radius:0 var(--cwn-r-lg) var(--cwn-r-lg) 0;background:var(--cwn-card);pointer-events:none}
+html[data-cwn-mode=desktop][data-cwn-theme=night]:not([data-c87-image]) #top-settings-holder[data-cwn-modal-open]:not([data-cwn-modal-fading])::before{background:var(--cwn-bg)}
 /* 面板和导航是两块，缩放都以整个弹窗的中心为准。 */
 html[data-cwn-mode=desktop] #top-settings-holder .drawer-content.openDrawer{transform-origin:calc(50vw - var(--cwn-preset-bound-x) - var(--cwn-preset-nav-w)) 50%}
 html[data-cwn-mode=desktop] body>.cwn-preset-sidebar{transform-origin:calc(50vw - var(--cwn-preset-bound-x)) 50%}

@@ -506,10 +506,26 @@ export function createNativePort(doc, context) {
     importHostModule, runExtensionUpdateHook, warnMissing, invoke, extraDrawers,
     closeOtherDrawers: keep => {
       for (const [key, id] of Object.entries(endpoint)) {
-        if (key !== keep && by(id).querySelector(':scope > .drawer-content.openDrawer')) drawer(key);
+        if (key !== keep && by(id)?.querySelector(':scope > .drawer-content.openDrawer')) drawer(key);
       }
-      for (const extra of extraDrawers()) {
+      const extras = extraDrawers();
+      for (const extra of extras) {
         if (extra.id !== keep && extra.panel?.classList.contains('openDrawer')) extra.toggle.click();
+      }
+      // 酒馆的 doNavbarIconClick 只要发现页面里还有未固定的 .openDrawer，就会先等待动画时长再开新面板，
+      // 造成切换抽屉时短暂消失。把残留的未固定面板同步收起，让目标抽屉在同一次点击内立即打开。
+      const keepPanel = endpoint[keep]
+        ? by(endpoint[keep])?.querySelector(':scope > .drawer-content')
+        : extras.find(extra => extra.id === keep)?.panel;
+      for (const node of doc.querySelectorAll('.openDrawer')) {
+        if (node === keepPanel || node.classList.contains('pinnedOpen')) continue;
+        const icon = node.closest?.('.drawer')?.querySelector('.openIcon');
+        if (icon && !icon.classList.contains('drawerPinnedOpen')) {
+          icon.classList.remove('openIcon');
+          icon.classList.add('closedIcon');
+        }
+        node.classList.remove('openDrawer');
+        node.classList.add('closedDrawer');
       }
     },
     drawer, subscribe, info, drawerPanel: key => by(endpoint[key]).querySelector(':scope > .drawer-content'),
