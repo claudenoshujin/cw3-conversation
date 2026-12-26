@@ -152,5 +152,5 @@ html[data-cwn] :is([data-cwn-world-editor],[data-cwn-group-manager],#left-nav-pa
 html[data-cwn] #select_chat_popup #select_chat_cross::before,
 html[data-cwn] #floatingPrompt[data-c154-author-note] #ANClose::before{
  content:"";display:block;width:20px;height:20px;background:currentColor;
- mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='m5 5 14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;
+ --cwn-mask-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='m5 5 14 14M19 5 5 19'/%3E%3C/svg%3E");-webkit-mask:var(--cwn-mask-icon) center/contain no-repeat;mask:var(--cwn-mask-icon) center/contain no-repeat;
 }

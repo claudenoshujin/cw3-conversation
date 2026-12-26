@@ -16,7 +16,7 @@ html[data-cwn][data-cwn-mode=mobile] #sheld #chat{
     &>.mes_block>.ch_name>.mes_buttons{padding:0;margin-inline:0 -8.5px!important;gap:var(--cwn-sp-xs);align-items:center}
     &>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint){font-size:0!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--cwn-ctl-sm)!important;height:var(--cwn-ctl-sm)!important;margin:0;padding:0;color:var(--cwn-muted);filter:none;opacity:1}
     &>.mes_block>.ch_name>.mes_buttons>.mes_edit{order:-1}
-    &>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint)::before{content:"";width:15px;height:15px;background:currentColor;mask:var(--cwn-action-glyph) center/contain no-repeat}
+    &>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint)::before{content:"";width:15px;height:15px;background:currentColor;-webkit-mask:var(--cwn-action-glyph) center/contain no-repeat;mask:var(--cwn-action-glyph) center/contain no-repeat}
  }
  &>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block{
     box-sizing:border-box;min-width:0;
@@ -247,8 +247,8 @@ html[data-cwn][data-c90][data-cwn-mode] {
       &>.mes_edit_done::before,&>.mes_edit_cancel::before{display:none!important}
       &>.mes_edit_done,&>.mes_edit_cancel{flex:none;white-space:nowrap;letter-spacing:.03em}
       &>.mes_edit_done:hover{background:var(--cwn-accent)!important;color:white!important}
-      &>.mes_edit_done::after{content:'';display:block;width:17px;height:17px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 18 18%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m3.6 9.4 3.5 3.4 7.1-7.7%27/%3E%3C/svg%3E") center/contain no-repeat}
-      &>.mes_edit_cancel::after{content:'';display:block;width:16px;height:16px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 18 18%27 fill=%27none%27 stroke=%27black%27 stroke-width=%271.7%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m5 5 8 8m0-8-8 8%27/%3E%3C/svg%3E") center/contain no-repeat}
+      &>.mes_edit_done::after{content:'';display:block;width:17px;height:17px;flex:none;background:currentColor;--cwn-mask-icon:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 18 18%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m3.6 9.4 3.5 3.4 7.1-7.7%27/%3E%3C/svg%3E");-webkit-mask:var(--cwn-mask-icon) center/contain no-repeat;mask:var(--cwn-mask-icon) center/contain no-repeat}
+      &>.mes_edit_cancel::after{content:'';display:block;width:16px;height:16px;flex:none;background:currentColor;--cwn-mask-icon:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 18 18%27 fill=%27none%27 stroke=%27black%27 stroke-width=%271.7%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m5 5 8 8m0-8-8 8%27/%3E%3C/svg%3E");-webkit-mask:var(--cwn-mask-icon) center/contain no-repeat;mask:var(--cwn-mask-icon) center/contain no-repeat}
       &>.mes_edit_delete:hover{color:var(--p2-accent)!important}
    }
    & #curEditTextarea{border-color:var(--p2-line)!important;background:var(--cwn-card)!important;box-shadow:none!important}

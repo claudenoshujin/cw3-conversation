@@ -11,7 +11,7 @@ export function mountComposerViewport({doc,win,area,shell,root,lane,listen}){
    if(!tracking)return;
    if(root.dataset.cwnMode!=='mobile'){stop();return;}
    const hidden=win.innerHeight-vv.height;
-   set(Math.abs(vv.scale-1)<=0.04&&hidden>=86?Math.max(0,Math.min(420,Math.round(hidden-vv.offsetTop))):0);
+   set(Math.abs(vv.scale-1)<=0.04?Math.max(0,Math.min(420,Math.round(hidden-vv.offsetTop))):0);
    if(doc.activeElement!==area&&!current)stop();
  }
  const queue=()=>lane.request('composer-ime',measure);
