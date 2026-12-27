@@ -79,14 +79,15 @@ test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoi
       chatMetadata: {},
       powerUserSettings: { spoiler_free_mode: spoilerSetting },
     };
+    const menus = {};
     const kit = createPageKit({
       doc, win, panel, phone, root,
       port: { avatarUrl: () => '', context: () => ctx },
-      menu: { close() {} },
+      menu: { close() {}, open: (_, label, items) => { menus[label] = items(); } },
     });
 
     mountCharacter(kit);
-    return { kit, root, chBlock, groupBlock, tagList, charTagsView, groupTagsView, desc, first };
+    return { doc, kit, menus, root, chBlock, groupBlock, tagList, charTagsView, groupTagsView, desc, first };
   }
 
   // Desktop with spoiler_free_mode = true
@@ -140,6 +141,24 @@ test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoi
     assert.equal(s.desc.hidden, false);
     assert.equal(s.first.hidden, false);
     assert.equal(s.root.querySelectorAll('.c87-excerpt').length, 0);
+
+    // 导出直接点格式，不经过会跑到屏幕左上角的原生小框
+    const exported = [];
+    for (const format of ['png', 'json']) {
+      const item = s.doc.createElement('div');
+      item.className = 'export_format';
+      item.setAttribute('data-format', format);
+      item.addEventListener('click', () => exported.push(format));
+      s.doc.body.append(item);
+    }
+    for (const id of ['import_character_info', 'convert_to_persona', 'character_source', 'replace_update', 'import_tags', 'set_as_assistant']) {
+      const option = s.doc.createElement('option');
+      option.id = id;
+      s.doc.body.append(option);
+    }
+    s.root.querySelector('.r6more').click();
+    for (const item of s.menus['角色操作'].filter(item => item?.label.startsWith('导出'))) item.run();
+    assert.deepEqual(exported, ['png', 'json']);
     s.kit.reset();
   }
 });
