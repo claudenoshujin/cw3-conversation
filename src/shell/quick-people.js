@@ -35,23 +35,52 @@ export function mountQuickPeople({doc,win,chat,header,port,root,lane}){
    anchor=from;lease=new AbortController();const signal=lease.signal;
    panel=mk('aside','cwn-people-pane');panel.setAttribute('role','dialog');panel.setAttribute('aria-label','切换角色卡');
    const input=mk('input','cwn-people-query');input.type='search';input.placeholder='搜索角色卡';input.setAttribute('aria-label','搜索角色卡');
-   const entries=mk('div','cwn-people-items');panel.append(input,entries);doc.body.append(panel);anchor.setAttribute('aria-expanded','true');
+   const entries=mk('div','cwn-people-items');entries.setAttribute('role','listbox');entries.id='cwn-people-items';
+   input.setAttribute('role','combobox');input.setAttribute('aria-expanded','true');input.setAttribute('aria-controls',entries.id);
+   panel.append(input,entries);doc.body.append(panel);anchor.setAttribute('aria-expanded','true');
    const people=port.actorOptions();
+   let active=-1;
+   const selectable=()=>[...entries.querySelectorAll('[data-cwn-actor]')];
+   function mark(index){
+    const rows=selectable();
+    if(!rows.length){active=-1;input.removeAttribute('aria-activedescendant');return;}
+    rows[active]?.setAttribute('aria-selected','false');
+    active=((index%rows.length)+rows.length)%rows.length;
+    rows[active].setAttribute('aria-selected','true');
+    rows[active].scrollIntoView?.({block:'nearest'});
+    input.setAttribute('aria-activedescendant',rows[active].id);
+   }
    function paintNames(){
     const needle=input.value.trim().toLocaleLowerCase(),frag=doc.createDocumentFragment();
+    let idx=0;
     for(const person of people){
      if(needle&&!person.name.toLocaleLowerCase().includes(needle))continue;
-     const b=mk('button','cwn-people-item',person.name);b.type='button';b.dataset.cwnActor=person.avatar;
+     const b=mk('button','cwn-people-item',person.name);b.type='button';b.id='cwn-people-opt-'+(idx++);
+     b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.dataset.cwnActor=person.avatar;
      b.prepend(portrait(person));if(person.active)b.setAttribute('aria-current','true');frag.append(b);
     }
     if(!frag.childElementCount)frag.append(mk('div','cwn-empty','没有匹配的角色'));entries.replaceChildren(frag);
+    active=-1;input.removeAttribute('aria-activedescendant');
    }
    function place(){
     const r=anchor.getBoundingClientRect(),w=panel.offsetWidth;
     panel.style.left=Math.min(win.innerWidth-w-8,Math.max(8,r.left+(r.width-w)/2))+'px';
     panel.style.top=r.bottom+5+'px';panel.style.maxHeight=Math.min(390,Math.max(88,win.innerHeight-r.bottom-16))+'px'
    }
-   input.addEventListener('input',paintNames,{signal});paintNames();place();win.addEventListener('resize',place,{signal});
+   input.addEventListener('input',paintNames,{signal});
+   input.addEventListener('keydown',e=>{
+    if(e.isComposing||e.keyCode===229)return;
+    const rows=selectable();
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+     if(!rows.length)return;
+     e.preventDefault();
+     mark(active<0?(e.key==='ArrowDown'?0:-1):active+(e.key==='ArrowDown'?1:-1));
+    }else if(e.key==='Enter'&&rows.length){
+     e.preventDefault();
+     (rows[active>=0?active:0])?.click();
+    }
+   },{signal});
+   paintNames();place();win.addEventListener('resize',place,{signal});
    if(root.dataset.cwnMode==='desktop')input.focus({preventScroll:true});
    entries.addEventListener('click',async e=>{
     const avatar=e.target.closest('[data-cwn-actor]')?.dataset.cwnActor;

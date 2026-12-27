@@ -176,6 +176,15 @@ test('preferences page: every registered field gets a control, including ones ad
   for (const phone of [false, true]) {
     const { doc, win } = createFakeDom({ mode: phone ? 'mobile' : 'desktop' });
     win.getComputedStyle = () => ({ getPropertyValue: () => '#112233' });
+    let styleChanged, frame;
+    win.MutationObserver = class {
+      constructor(fn) { this.fn = fn; }
+      observe(node, opts) {
+        if (node === doc.documentElement && opts.attributes && (!opts.attributeFilter || opts.attributeFilter.includes('style'))) styleChanged = this.fn;
+      }
+      disconnect() {}
+    };
+    win.requestAnimationFrame = fn => { frame = fn; return 1; };
     const prefs = createPrefs(win);
     const coreGroups = prefs.groups();
 
@@ -352,14 +361,41 @@ test('preferences page: every registered field gets a control, including ones ad
     const hits = value => {
       search.value = value;
       search.dispatchEvent({ type: 'input' });
-      return root.querySelectorAll('.c129-pref-result button').map(b => b.textContent);
+      return root.querySelectorAll('.c129-pref-result button').map(b => b.children.length ? b.children.map(c => c.textContent).join('') : b.textContent);
     };
-    assert.deepEqual(hits('临时外观项'), ['外观']);
-    assert.deepEqual(hits('雪夜'), ['外观']);
-    assert.deepEqual(hits('启用雪花'), ['外观']);
-    assert.deepEqual(hits('临时换装'), ['Clawd']);
-    for (const word of ['临时分组', '临时分组文本']) assert.deepEqual(hits(word), ['界面'], `${modeTag} ${word}`);
-    assert.deepEqual(hits('临时组件选项'), ['消息'], `${modeTag} component search`);
+    assert.deepEqual(hits('临时外观项'), ['外观 · 风格']);
+    assert.deepEqual(hits('雪夜'), ['外观 · 风格', '外观 · 临时主题']);
+    assert.deepEqual(hits('启用雪花'), ['外观 · 临时主题']);
+    assert.deepEqual(hits('临时换装'), ['Clawd · 节日换装']);
+    for (const word of ['临时分组', '临时分组文本']) assert.deepEqual(hits(word), ['界面 · 临时分组'], `${modeTag} ${word}`);
+    assert.deepEqual(hits('临时组件选项'), ['消息 · 消息信息'], `${modeTag} component search`);
+
+    // 实时取色预览 + 单项恢复默认
+    openPage('外观');
+    const bgPicker = control('页面');
+    const bgCell = bgPicker.closest('.c192-color-item');
+    prefs.set('tint-bg', '#abcdef');
+    frame();
+    frame = null;
+    bgPicker.value = '#123456';
+    bgPicker.dispatchEvent({ type: 'input' });
+    styleChanged?.();
+    frame?.();
+    assert.equal(bgPicker.value, '#123456', '下一帧不能用已保存的旧色覆盖预览');
+    assert.equal(doc.documentElement.style.getPropertyValue('--user-bg'), '#123456', `${modeTag} live color preview on input`);
+    assert.equal(bgCell.hasAttribute('data-cwn-dirty'), true, `${modeTag} dirty marker shown`);
+    writes.length = 0;
+    bgCell.querySelector('.c192-color-reset-one').click();
+    assert.equal(doc.documentElement.style.getPropertyValue('--user-bg'), '', `${modeTag} single color reset clears user var`);
+    assert.ok(writes.includes('tint-bg'), `${modeTag} single color reset persists empty tint`);
+
+    // 5 档字重离散切换
+    const weightBtns = root.querySelectorAll('.cwn-weight-seg button');
+    assert.deepEqual(weightBtns.map(b => b.textContent), ['300', '400', '500', '600', '700']);
+    writes.length = 0;
+    weightBtns[3].click();
+    assert.equal(control('文字粗细').value, '600', `${modeTag} 5-step weight button updates value`);
+    assert.ok(writes.includes('reading-weight'), `${modeTag} 5-step weight button persists`);
     kit.reset();
   }
 });

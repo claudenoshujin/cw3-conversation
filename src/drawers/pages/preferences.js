@@ -1,5 +1,6 @@
 import {COLOR_LIST,colorOK} from '../../core/prefs.js';
 import {slideMark} from '../../core/motion.js';
+import {icons} from '../../core/ui-icons.js';
 
 const PAGES=['外观','界面','Clawd','消息','聊天','角色','高级','账户和语言'];
 // 酒馆原生设置放在哪：[页, 列, 卡片标题, 控件 id, 卡片样式]。同一页按这里的顺序从上往下排。
@@ -66,15 +67,33 @@ export function mountPreferences(kit){
   return cards;
  }
 
- function render(active){
-  function hop(i){
-   if(i===active)return;
+ function render(active,focusCard=''){
+  function hop(i,cardTitle=''){
+   if(i===active&&!cardTitle)return;
+   if(i===active){
+    highlightCard(cardTitle);
+    return;
+   }
    reset();
-   render(i);panel.scrollTop=0;
+   render(i,cardTitle);if(!cardTitle)panel.scrollTop=0;
    const links=many(nav,'.r6subnav button');
    for(const mark of ['::before','::after'])slideMark(links[active],links[i],mark);
-   root.querySelector('.c113-pref-title')?.focus({preventScroll:true});
+   if(!cardTitle)root.querySelector('.c113-pref-title')?.focus({preventScroll:true});
   }
+  let pulseTimer=0,pulseNode=null;
+  function highlightCard(cardTitle){
+   if(!cardTitle)return;
+   const head=[...root.querySelectorAll('.r6sect > .r6label')].find(n=>n.textContent.trim()===cardTitle);
+   const target=head?.parentElement;
+   if(!target)return;
+   win.clearTimeout?.(pulseTimer);
+   pulseNode?.classList.remove('cwn-pref-hit');
+   pulseNode=target;
+   target.scrollIntoView?.({behavior:'smooth',block:'nearest'});
+   target.classList.add('cwn-pref-hit');
+   pulseTimer=win.setTimeout?.(()=>{target.classList.remove('cwn-pref-hit');if(pulseNode===target)pulseNode=null;},1600)||0;
+  }
+  registerCleanup(()=>{win.clearTimeout?.(pulseTimer);pulseNode?.classList.remove('cwn-pref-hit');});
 
   const bindings=new Map();
   const depChecks=[];
@@ -180,7 +199,39 @@ export function mountPreferences(kit){
    高级:'自定义 CSS、自动补全',
    账户和语言:'版本'
   };
-  const searchText=names.map(name=>fold([name,keywords[name],...cards.filter(c=>c.page===name).flatMap(c=>[c.label,...c.nodes.map(n=>n.textContent)])].join(' ')));
+  // 构建卡片级搜索索引：每条记录对应「分区 · 卡片」，点击可直达并短暂高亮。
+  const appGroupRef=allGroups.find(g=>g.id==='appearance');
+  const layoutGroupRef=allGroups.find(g=>g.id==='layout');
+  const clawdGroupRef=allGroups.find(g=>g.id==='clawd');
+  const compGroupRef=allGroups.find(g=>g.id==='components');
+  const cardKeywords={
+   动效与模糊:'阴影 减弱动态效果 模糊 动效',
+   流式显示:'平滑流式 帧率',
+   消息信息:'生成计时 生成',
+   自动滑动与续写:'续写 自动滑动',
+   角色列表:'角色处理 标签 模糊搜索',
+   提示词:'角色卡优先级',
+   脚本:'自动补全',
+   自定义样式:'自定义 CSS',
+   宿主版本:'版本',
+  };
+  const cardIndex=[
+   {page:0,card:'风格',hay:fold('外观 风格 主题 官网 明暗 日间 夜间 跟随系统 按时段 '+(appGroupRef?.fields.filter(f=>!['reading-face','fontFamily','reading-weight','weightScope','quote-tone'].includes(f.key)).map(f=>f.label).join(' ')||'')+' '+allGroups.filter(g=>g.theme).flatMap(g=>[g.theme].flat().map(t=>t.label)).join(' '))},
+   {page:0,card:'文字',hay:fold('外观 文字 正文字体 宋体 无衬线 楷体 等宽 黑体 自定义 字重 文字粗细 引号 变色 作用范围')},
+   {page:0,card:'CW 自定义配色',hay:fold('外观 CW 自定义配色 颜色 取色 导入导出配色 '+COLOR_LIST.map(c=>c[1]).join(' '))},
+   {page:0,card:'酒馆原生 UI 主题',hay:fold('外观 酒馆原生 UI 主题 主题文件 导入 导出 另存为')},
+   {page:0,card:'酒馆主题调色',hay:fold('外观 酒馆主题调色 调色 '+(by('#color-picker-block')?.textContent||''))},
+   ...allGroups.filter(g=>g.theme).map(g=>({page:0,card:g.label,hay:fold('外观 主题 '+g.label+' '+[g.theme].flat().map(t=>t.label).join(' ')+' '+g.fields.filter(f=>!f.costume).map(f=>f.label).join(' '))})),
+   {page:1,card:'布局与侧栏',hay:fold('界面 显示 CW布局 侧栏 窗口布局 栏宽 输入框高度 还原默认 '+(layoutGroupRef?.fields.map(f=>f.label).join(' ')||''))},
+   ...extraGroups.map(g=>({page:1,card:g.label,hay:fold('界面 '+g.label+' '+g.fields.map(f=>f.label).join(' '))})),
+   {page:2,card:'常规',hay:fold('Clawd 常规 堆叠 待机动效 装饰 翻看历史 '+(clawdGroupRef?.fields.filter(f=>!f.costume).map(f=>f.label).join(' ')||''))},
+   {page:2,card:'节日换装',hay:fold('Clawd 节日换装 万圣节 圣诞 节日动画 '+allGroups.flatMap(g=>g.fields.filter(f=>f.costume).map(f=>f.label)).join(' '))},
+   ...cards.filter(c=>c.nodes.length||c.label==='头像'||c.label==='消息信息').map(c=>({
+    page:names.indexOf(c.page),
+    card:c.label,
+    hay:fold([c.page,c.label,cardKeywords[c.label]||'',c.label==='头像'?'显示头像':'',c.label==='消息信息'?(compGroupRef?.fields.map(f=>f.label).join(' ')||''):'',...c.nodes.map(n=>n.textContent)].join(' '))
+   })),
+  ];
 
   const prefSearch=D(h,'c129-pref-search');
   const result=D(null,'c129-pref-result');
@@ -190,16 +241,21 @@ export function mountPreferences(kit){
 
   function searchFor(value){
    result.replaceChildren();result.hidden=!value;if(!value)return;
-   const needle=fold(value);let count=0;
-   for(const [i,hay] of searchText.entries()){
-    if(!hay.includes(needle))continue;
-    count++;
-    btn(result,names[i],()=>{
-     if(i===active){search.value='';searchFor('');title.focus({preventScroll:true})}
-     else hop(i);
-    },'r6flat');
+   const needle=fold(value),seen=new Set();let count=0;
+   for(const item of cardIndex){
+    if(item.page<0||!item.hay.includes(needle))continue;
+    const key=item.page+':'+item.card;
+    if(seen.has(key))continue;
+    seen.add(key);count++;
+    const chip=btn(result,'',()=>{
+     search.value='';searchFor('');
+     hop(item.page,item.card);
+    },'r6flat cwn-pref-hit-chip');
+    el('span','cwn-pref-hit-page',names[item.page]+' · ',chip);
+    el('span','',item.card,chip);
+    if(count>=12)break;
    }
-   if(!count)el('small','r6status','没有匹配的设置分区。',result);
+   if(!count)el('small','r6status','没有匹配的设置项。',result);
   }
   on(search,'keydown',e=>{
    if(e.key==='Enter'&&result.firstElementChild?.tagName==='BUTTON'){
@@ -260,15 +316,37 @@ export function mountPreferences(kit){
    if(fontFamilyDef)cwField(fonts,fontFamilyDef,appGroup.deps?.fontFamily);
    const w=D(fonts,'r6type');const bar=D(w,'r6flex');el('span','','文字粗细',bar);
    const out=el('small','',null,bar);
-   const range=el('input','',null,w);range.type='range';range.setAttribute('aria-label','文字粗细');range.min='300';range.max='700';range.step='50';range.value=prefs.get('reading-weight');
+   const WEIGHTS=['300','400','500','600','700'];
+   const snapWeight=v=>{const n=Math.round(Number(v)/100)*100;return String(Math.max(300,Math.min(700,Number.isFinite(n)?n:400)))};
+   const range=el('input','',null,w);range.type='range';range.hidden=true;range.tabIndex=-1;range.setAttribute('aria-label','文字粗细');range.min='300';range.max='700';range.step='100';range.value=snapWeight(prefs.get('reading-weight'));
+   const weightSeg=D(w,'r6seg cwn-weight-seg');weightSeg.setAttribute('role','group');weightSeg.setAttribute('aria-label','文字粗细档位');
+   const weightButtons=new Map();
    const demo=D(w,'r6demo');
    const quote=el('p','','「雾从湖边飘起。」沿着潮湿的木板路绕过树林，远处的灯渐渐亮起来。',demo);
    el('p','','那就先画出路的尽头。',demo);
-   const paintWeight=()=>{out.textContent=range.value;demo.style.setProperty('font-weight',range.value.replace('550','600'),'important')};
-   btn(bar,'恢复默认',()=>{range.value='400';paintWeight();changePref('reading-weight','400')},'r6flat');
-   on(range,'input',paintWeight);on(range,'change',()=>{changePref('reading-weight',range.value)});
+   const paintWeight=(animateFrom=null)=>{
+    const cur=snapWeight(range.value);
+    range.value=cur;
+    out.textContent=cur;
+    demo.style.setProperty('font-weight',cur,'important');
+    for(const [val,b] of weightButtons){
+     const on=val===cur;
+     b.classList.toggle('on',on);
+     b.setAttribute('aria-pressed',String(on));
+    }
+    if(animateFrom&&weightButtons.get(cur)!==animateFrom)slideMark(animateFrom,weightButtons.get(cur));
+   };
+   for(const val of WEIGHTS){
+    const b=btn(weightSeg,val,()=>{
+     const prev=[...weightButtons.values()].find(x=>x.classList.contains('on'));
+     range.value=val;paintWeight(prev);changePref('reading-weight',val);
+    },'r6tab');
+    weightButtons.set(val,b);
+   }
+   btn(bar,'恢复默认',()=>{const prev=[...weightButtons.values()].find(x=>x.classList.contains('on'));range.value='400';paintWeight(prev);changePref('reading-weight','400')},'r6flat');
+   on(range,'input',()=>paintWeight());on(range,'change',()=>{paintWeight();changePref('reading-weight',range.value)});
    paintWeight();
-   syncHooks.push(key=>{if(key==='reading-weight'){range.value=prefs.get('reading-weight');paintWeight()}});
+   syncHooks.push(key=>{if(key==='reading-weight'){range.value=snapWeight(prefs.get('reading-weight'));paintWeight()}});
    const scopeSelect=choice(row(fonts,'作用范围'),'作用范围',[['chat','聊天正文'],['all','正文和界面文字']],prefs.get('weightScope'),v=>changePref('weightScope',v));
    bind('weightScope',scopeSelect);
    const quoteOn=prefs.get('quote-tone');
@@ -312,14 +390,26 @@ export function mountPreferences(kit){
     if(m)return '#'+m.slice(1,4).map(x=>Math.max(0,Math.min(255,Number(x))).toString(16).padStart(2,'0')).join('');
     return '#ffffff';
    }
+   const pickerCells={};
    function syncPickers(){
-    for(const [k] of COLOR_LIST)pickers[k].value=prefs.get('tint-'+k)||actualColor(k);
+    for(const [k] of COLOR_LIST){
+     const custom=prefs.get('tint-'+k);
+     pickers[k].value=custom||actualColor(k);
+     pickerCells[k]?.toggleAttribute('data-cwn-dirty',Boolean(custom));
+    }
    }
    for(const [k,text] of COLOR_LIST){
-    const cell=el('label','c192-color-item',null,colorGrid);
-    el('span','',text,cell);
-    const input=pickers[k]=el('input','',null,cell);
-    input.type='color';input.setAttribute('aria-label',text);
+    const cell=pickerCells[k]=D(colorGrid,'c192-color-item');
+    const id='cwn-tint-'+k;
+    const hit=el('label','c192-color-hit',null,cell);hit.htmlFor=id;
+    el('span','',text,hit);
+    el('i','c192-color-dot',null,hit).setAttribute('aria-hidden','true');
+    const right=D(cell,'c192-color-right');
+    const resetOne=btn(right,'',()=>{host.style.removeProperty('--user-'+k);changePref('tint-'+k,'');syncPickers();},'r6flat c192-color-reset-one');
+    resetOne.innerHTML=icons.reset;resetOne.title='恢复「'+text+'」默认色';resetOne.setAttribute('aria-label','恢复'+text+'默认色');
+    const input=pickers[k]=el('input','',null,right);
+    input.id=id;input.type='color';input.setAttribute('aria-label',text);
+    on(input,'input',()=>{host.style.setProperty('--user-'+k,input.value);cell.setAttribute('data-cwn-dirty','');});
     on(input,'change',()=>changePref('tint-'+k,input.value));
    }
    syncPickers();
@@ -347,7 +437,7 @@ export function mountPreferences(kit){
    btn(colorTools,'清除自定义',()=>prefs.resetColors(),'r6flat c192-color-reset');
    let pickerRaf=0;
    const schedulePickers=()=>{pickerRaf||=win.requestAnimationFrame(()=>{pickerRaf=0;syncPickers()})};
-   watch(host,schedulePickers,{attributes:true});
+   watch(host,schedulePickers,{attributes:true,attributeFilter:['data-cwn-theme','data-cw-noel']});
    syncHooks.push(key=>{if(key.startsWith('tint-'))schedulePickers()});
    registerCleanup(()=>win.cancelAnimationFrame(pickerRaf));
 
@@ -358,6 +448,7 @@ export function mountPreferences(kit){
    borrow(section(R,'酒馆主题调色','c129-palette'),'color-picker-block');
 
    syncDeps();
+   if(focusCard)win.requestAnimationFrame?.(()=>highlightCard(focusCard));
    return;
   }
 
@@ -369,6 +460,7 @@ export function mountPreferences(kit){
    for(const f of clawdGroup?.fields||[])if(!f.costume)cwField(baseCard,f,clawdGroup.deps?.[f.key]);
    for(const g of allGroups)for(const f of g.fields)if(f.costume)cwField(holidayCard,f,g.deps?.[f.key]);
    syncDeps();
+   if(focusCard)win.requestAnimationFrame?.(()=>highlightCard(focusCard));
    return;
   }
 
@@ -378,6 +470,14 @@ export function mountPreferences(kit){
    const cwLayout=section(columns[0],'布局与侧栏');
    for(const f of layoutGroup?.fields||[]){
     if(f.key!=='avatars')cwField(cwLayout,f,layoutGroup.deps?.[f.key]);
+   }
+   if(!phone){
+    const resetSize=btn(row(cwLayout,'对话栏宽与输入框高度','桌面可拖动输入框边缘调整，双击还原'),'还原默认',()=>{
+     changePref('chatWidth','');changePref('composerHeight','');syncSizeReset();
+    },'r6flat');
+    const syncSizeReset=()=>{resetSize.disabled=!prefs.get('chatWidth')&&!prefs.get('composerHeight')};
+    syncSizeReset();
+    syncHooks.push(key=>{if(key==='chatWidth'||key==='composerHeight')syncSizeReset()});
    }
   }
   // 这两张卡片里还有我们自己的选项，排在酒馆原生项前面。
@@ -405,6 +505,7 @@ export function mountPreferences(kit){
    }
   }
   syncDeps();
+  if(focusCard)win.requestAnimationFrame?.(()=>highlightCard(focusCard));
  }
 
  render(0);

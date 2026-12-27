@@ -28,11 +28,12 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
      const resize=new win.ResizeObserver(align);resize.observe(panel);scope.addEventListener('abort',()=>resize.disconnect(),{once:true});align()
    };
    const row=(title,fn,desc,box=menu)=>{const b=doc.createElement('button');b.type='button';b.className='c87-opt';b.textContent=title;
-     if(desc){const mark=doc.createElement('small');mark.textContent=desc;b.append(mark)}
+     if(desc){const mark=doc.createElement('small');if(typeof desc==='string')mark.textContent=desc;else mark.append(desc);b.append(mark)}
      b.addEventListener('click',fn,{signal:scope});box.append(b);return b};
-   const glyphRow=(glyph,title,fn,desc)=>{const mark=doc.createElement('span');mark.className='cwn-svg';mark.innerHTML=menuGlyphs[glyph];const b=row(title,fn,desc);b.prepend(mark);return b};
+   const glyph=name=>{const mark=doc.createElement('span');mark.className='cwn-svg';mark.setAttribute('aria-hidden','true');mark.innerHTML=menuGlyphs[name];return mark};
+   const glyphRow=(name,title,fn,desc)=>{const b=row(title,fn,desc);b.prepend(glyph(name));return b};
    const pageRow=([key,title])=>row(title,()=>{close(true);go(key)}).prepend(routeIcon(doc,key));
-   const enter=(title,fn)=>{menu.replaceChildren();const back=row('‹  '+title,home);back.classList.add('c87-subhead');back.focus();fn(menu)};
+   const enter=(title,fn)=>{menu.replaceChildren();const back=row(title,home);back.classList.add('c87-subhead');back.prepend(glyph('l'));back.focus();fn(menu)};
    // 右边放得下就在旁边展开，放不下（手机）才在原处切换。
    const expand=(from,title,fn)=>{
      const opened=from.getAttribute('aria-expanded')==='true';closeSide();if(opened)return;
@@ -58,7 +59,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
      if(box===menu)row('管理用户角色',()=>{close();go('persona')})
     }catch{label.remove();if(!scope.aborted)row('打开用户角色设置',()=>{close();go('persona')},'',box)}
    };
-   const branch=(glyph,title,fn)=>{const b=glyphRow(glyph,title,()=>expand(b,title,fn),'›');b.setAttribute('aria-expanded','false')};
+   const branch=(name,title,fn)=>{const b=glyphRow(name,title,()=>expand(b,title,fn),glyph('r'));b.setAttribute('aria-expanded','false')};
    function home(){menu.replaceChildren();
      const small=doc.createElement('small');small.textContent=port.info().persona;menu.append(small);
      branch('users','切换用户角色',people);
@@ -77,10 +78,22 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
  let begin=null;
  on(doc,'touchstart',e=>{
    const t=e.touches[0];begin=null;
-   if(!prefs.get('sideSwipe')||e.touches.length!==1||root.dataset.cwnMode!=='mobile'||!rail.hidden||t.clientX>21||e.target.closest('textarea,input,dialog,[contenteditable=true],.drawer-content,.cwn-compact')||$('#top-settings-holder[data-cwn-native-open]'))return;
-   begin={x:t.clientX,y:t.clientY}
+   if(!prefs.get('sideSwipe')||e.touches.length!==1||root.dataset.cwnMode!=='mobile'||$('#top-settings-holder[data-cwn-native-open]'))return;
+   if(rail.hidden){
+     if(t.clientX>21||e.target.closest('textarea,input,dialog,[contenteditable=true],.drawer-content,.cwn-compact'))return;
+     begin={x:t.clientX,y:t.clientY,mode:'open'};
+   }else{
+     if(!e.target.closest('#cwn-rail,.cwn-veil')||e.target.closest('input,textarea,[contenteditable=true],.cwn-sort-grip,.c87-account,.cwn-compact'))return;
+     begin={x:t.clientX,y:t.clientY,mode:'close'};
+   }
  },{passive:true});
- on(doc,'touchend',e=>{if(!begin)return;const t=e.changedTouches[0],dx=t.clientX-begin.x,dy=t.clientY-begin.y;begin=null;if(dx>58&&Math.abs(dy)<dx*.5&&rail.hidden)setRail(true)},{passive:true});
+ on(doc,'touchend',e=>{
+   if(!begin)return;
+   const t=e.changedTouches[0],dx=t.clientX-begin.x,dy=t.clientY-begin.y,mode=begin.mode;
+   begin=null;
+   if(mode==='open'&&dx>58&&Math.abs(dy)<dx*.5&&rail.hidden)setRail(true);
+   else if(mode==='close'&&dx<-58&&Math.abs(dy)<Math.abs(dx)*.5&&!rail.hidden)setRail(false);
+ },{passive:true});
  on(doc,'touchcancel',()=>begin=null,{passive:true});
  function timer(){
    clearTimeout(alarm);if(prefs.get('theme')!=='schedule')return;

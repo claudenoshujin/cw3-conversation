@@ -33,7 +33,13 @@ const CORE_GROUPS = [
    ['fontFamily', '本机字体名称', '', 'text'],
    ['quote-tone', '引号内文字变色', false],
    ['weightScope', '文字粗细应用范围', 'chat', [['chat', '聊天正文'], ['all', '正文和界面文字']]],
-   ['reading-weight', '文字粗细', '400', [300, 700, 50]],
+   ['reading-weight', '文字粗细', '400', [300, 700, 100], {
+    validate: raw => {
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return '400';
+      return String(Math.max(300, Math.min(700, Math.round(n / 100) * 100)));
+    },
+   }],
   ],
   deps: {
    fontFamily: s => s['reading-face'] === 'custom',

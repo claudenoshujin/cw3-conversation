@@ -8,6 +8,8 @@ import { createNativePort } from '../../src/host/native-port.js';
 import { mountFloorNavigation } from '../../src/chat/floor-navigation.js';
 import { mountRailOrdering } from '../../src/shell/rail-order.js';
 import { mountRecents } from '../../src/shell/recents.js';
+import { mountRailSearch } from '../../src/shell/rail-search.js';
+import { createRowHold } from '../../src/chat/row-hold.js';
 import { attachCapabilities } from '../../src/shell/account.js';
 import { dropRoom, mountSelectMenu, optionRows } from '../../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../../src/shell/suggest-list.js';
@@ -109,6 +111,54 @@ test('rail-order: dragging, the handle menu and reset all apply to the sidebar a
   order.dispose();
 });
 
+test('楼层返回保留原消息的可见部分，补载旧消息后仍对齐', async () => {
+  const { doc, win } = createFakeDom();
+  const chat = doc.createElement('div'), anchor = doc.createElement('form'), row = doc.createElement('div');
+  doc.body.append(chat, anchor);
+  row.className = 'mes';
+  chat.append(row);
+  let above = 700;
+  chat.scrollTop = 800;
+  row.getBoundingClientRect = () => ({ top: above - chat.scrollTop, bottom: above + 300 - chat.scrollTop });
+  const landing = createRowHold({ win, chat });
+  const dispose = mountFloorNavigation({
+    doc, win, chat, anchor, jump: doc.createElement('button'), landOn: landing.hold, onIntent: landing.stop,
+    port: { subscribe: () => () => {}, previousUserFloor: () => 1, messageIdentity: () => ({}),
+      revealMessage: async () => { above += 2000; return row; } },
+  });
+  doc.querySelector('.cwn-floor-previous').click();
+  await Promise.resolve();
+  assert.equal(chat.scrollTop, 2680);
+  doc.querySelector('.cwn-floor-back').click();
+  assert.equal(chat.scrollTop, 2800);
+  dispose();
+  landing.stop();
+});
+
+test('搜索分批重排后回车仍打开原选中的聊天', () => {
+  const { doc, win } = createFakeDom();
+  const brand = doc.createElement('div');
+  doc.body.append(brand);
+  let emit, opened;
+  mountRailSearch({ doc, win, brand, rail: doc.body, lane: { request: (_, fn) => fn() },
+    port: { searchLibrary: (_, signal, send) => { emit = send; } }, onChoose: item => { opened = item.key; } });
+  const trigger = brand.querySelector('button');
+  trigger.querySelector = () => ({ cloneNode: () => doc.createElement('svg') });
+  trigger.click();
+  const input = brand.querySelector('input'), press = key => input.dispatchEvent({ type: 'keydown', key });
+  input.value = 'a';
+  input.dispatchEvent({ type: 'input' });
+  press('Enter');
+  const add = last => emit('row', { key: String(last), last, name: 'a' });
+  add(1);
+  press('ArrowDown');
+  add(2);
+  assert.equal(doc.querySelector('[aria-selected=true]').dataset.cwnResult, '1');
+  for (let i = 3; i <= 51; i++) add(i);
+  press('Enter');
+  assert.equal(opened, '1');
+});
+
 test('recents: favorites follow chat rename and delete even before the rail is opened', async () => {
   const key = 'cw3:chat-tools:me:favorites';
   const star = (avatar, file) => ({ group: '', avatar, file_name: file + '.jsonl' });
@@ -152,9 +202,13 @@ test('recents: chats are grouped by day in English or Chinese, and only pinned r
     accountStorage: { getItem: () => null, setItem() {} },
   }));
   const prefs = createPrefs(win), container = doc.createElement('div');
-  let pinned = '';
+  let pinned = '', opened = 0;
+  doc.body.append(container);
+  win.visualViewport = { offsetLeft: 0, offsetTop: 0, width: 800, height: 600, addEventListener() {} };
+  win.addEventListener = () => {};
+  win.getComputedStyle = () => ({ getPropertyValue: () => '0' });
   const recents = mountRecents({
-    doc, win, container, prefs, onNativeChoice() {},
+    doc, win, container, prefs, onNativeChoice() { opened++; },
     port: { ...native, currentAccount: async () => 'me', activeRecent: () => null, pinnedSnapshot: () => item => item.file === pinned, subscribe: () => () => {} },
   });
   const settle = async () => { for (let i = 0; i < 4; i++) await new Promise(resolve => setTimeout(resolve)); };
@@ -170,6 +224,14 @@ test('recents: chats are grouped by day in English or Chinese, and only pinned r
   await settle();
   assert.deepEqual(heads(), ['置顶', '今天', `${old.getFullYear()}年3月5日`]);
   assert.equal(names()[0], `Alice · ${old.getFullYear()}年3月5日`, '置顶没有日期标题，名字后面保留日期');
+  container.querySelector('.cwn-recent-more').click();
+  const other = container.querySelectorAll('.cwn-recent-name')[1];
+  other.dispatchEvent({ type: 'pointerdown' });
+  other.click();
+  assert.equal(opened, 0, '第一次点其他对话只收起菜单');
+  assert.equal(doc.querySelector('.cwn-compact'), null);
+  other.click();
+  assert.equal(opened, 1);
   recents.dispose();
 });
 
@@ -219,7 +281,8 @@ test('account menu: personas open beside the menu, and replace it only when ther
       rows(side())[0].click();
     } else {
       assert.equal(side(), null);
-      assert.deepEqual(names(menu()), ['‹  切换用户角色', '甲', '乙', '管理用户角色']);
+      assert.deepEqual(names(menu()), ['切换用户角色', '甲', '乙', '管理用户角色']);
+      assert.ok(rows(menu())[0].querySelector('.cwn-svg')?.innerHTML.includes('<svg'), 'back row uses SVG arrow instead of text glyph');
       rows(menu())[1].click();
     }
     assert.deepEqual(picked, ['a.png']);
@@ -528,4 +591,26 @@ test('background prefs & composer menus: reading veil defaults on, previous-mess
 
   menus.dispose();
   unmountFloor();
+});
+
+test('mobile sideSwipe: swiping left on open rail closes the sidebar symmetrically', () => {
+  const { doc, win, storage } = createFakeDom({ mode: 'mobile' });
+  const rail = doc.createElement('aside');
+  rail.id = 'cwn-rail';
+  rail.hidden = false;
+  const persona = doc.createElement('button');
+  rail.append(persona);
+  doc.body.append(rail);
+  const calls = [], life = new AbortController();
+  const account = attachCapabilities({
+    doc, win, root: doc.documentElement, rail, chat: null, persona, editRail() {},
+    prefs: createPrefs({ localStorage: storage }),
+    port: { info: () => ({ persona: '我' }), context: () => ({ powerUserSettings: { personas: {} } }) },
+    go() {}, setRail: open => calls.push(open), appearance() {}, refreshClawd() {}, signal: life.signal,
+  });
+  rail.dispatchEvent({ type: 'touchstart', touches: [{ clientX: 220, clientY: 200 }] });
+  rail.dispatchEvent({ type: 'touchend', changedTouches: [{ clientX: 110, clientY: 205 }] });
+  assert.deepEqual(calls, [false], 'left swipe on open rail closes sidebar');
+  account.dispose();
+  life.abort();
 });

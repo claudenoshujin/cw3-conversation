@@ -58,7 +58,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   /** 给已打开的原生面板换上 CW 外观，返回还原函数。 */
   function dressPanel(panel, key, initialPlugin, from) {
     if (key === 'presets') {
-      const release = mountPresetPane({ doc, panel, from, onClose: () => go('presets'), onRoute: go });
+      const release = mountPresetPane({ doc, panel, port, from, onClose: () => go('presets'), onRoute: go });
       paintPresetSurface(true);
       return () => { release(); paintPresetSurface(false); };
     }

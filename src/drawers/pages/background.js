@@ -2,7 +2,7 @@
 const TILE_ICONS={lock:'pin',unlock:'pin',copy:'clone',edit:'edit',delete:'erase',folder:'plus','set-cover':'image','rename-folder':'edit','delete-folder':'erase'};
 
 export function mountBackground(kit){
- const {$,win,panel,menu,root,phone,prefs,changePref,heading,simpleAction,native,more,D,section,field,btn,choice,switcher,el,on,watch,row,tab,borrow,resolveButton,many,registerCleanup,trackLocal}=kit;
+ const {$,win,host,panel,menu,root,phone,prefs,changePref,heading,simpleAction,native,more,D,section,field,btn,choice,switcher,el,on,watch,row,tab,borrow,resolveButton,many,registerCleanup,trackLocal}=kit;
  const h=heading('背景');simpleAction(h,'plus','添加背景',()=>native('add_background_button_top'));more(h,'背景操作',[['新建文件夹','bg_add_folder_button','plus'],['批量管理',()=>toggleBackgroundBatch(),'list'],['回到顶部',()=>panel.scrollTo({top:0,behavior:'instant'}),'up']]);
  const options=D(root,'r6card r6bgoptions');field(options,'填充方式','background_fitting');
  btn(row(options,'按聊天内容自动选择','让 AI 选一张适合的背景'),'自动选择',()=>native('auto_background'));
@@ -32,7 +32,17 @@ export function mountBackground(kit){
     control.value=String(prefs.get(k));control.setAttribute('aria-label',label);
     const unit=unitFor(k);
     output=el('output','c192-range-val',control.value+unit,line);
-    on(control,'input',()=>{output.value=control.value+unit});
+    const livePreview=()=>{
+     output.value=control.value+unit;
+     if(k==='opacity')host.style.setProperty('--c87-opacity',control.value+'%');
+     else if(k==='dim')host.style.setProperty('--c87-dim',control.value+'%');
+     else if(k==='radius'){
+      const on=prefs.get('imageBlur')&&Number(control.value)>0;
+      if(on)host.dataset.c87BgBlur='on';else delete host.dataset.c87BgBlur;
+      host.style.setProperty('--c87-radius',(prefs.get('imageBlur')?control.value:0)+'px');
+     }
+    };
+    on(control,'input',livePreview);
     on(control,'change',()=>changePref(k,control.value));
    }else{
     line=row(cwGrid,label);

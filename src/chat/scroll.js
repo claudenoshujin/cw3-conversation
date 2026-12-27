@@ -37,9 +37,9 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
   }
 
   /** 跳到某一楼。补载旧楼层期间贴底可能又被接上，定位前要再断开一次。 */
-  function landOn(row) {
+  function landOn(row, offset) {
     userMoved();
-    landing.hold(row);
+    landing.hold(row, offset);
   }
 
   function toBottom() {

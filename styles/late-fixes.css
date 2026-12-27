@@ -38,7 +38,7 @@ html[data-cwn] #cwn-rail .cwn-recent-wrap .cwn-history-face>img+img{clip-path:in
 html[data-cwn-mode=mobile],html[data-cwn-mode=mobile] body{overflow-x:clip}
 html[data-cwn-mode=mobile] body>.cwn-veil:not([hidden]){inset:0 0 0 var(--cwn-rail-width);display:block;position:fixed;z-index:50;height:100dvh;width:calc(100vw - var(--cwn-rail-width));padding:0;margin:0;border:0;touch-action:none}
 /* Keep exactly one copy action when the CW code toolbar is mounted. */
-html[data-cwn] #chat>.mes .mes_text>pre>.cwn-code-head~code>i.code-copy{display:none!important}
+html[data-cwn] #chat>.mes .mes_text pre>.cwn-code-head~code>i.code-copy{display:none!important}
 /* R109: no misleading send affordance when ST explicitly reports no connection. */
 html[data-cwn][data-cwn-mode] #sheld #form_sheld #send_form.no-connection #rightSendForm #send_but.displayNone{display:none!important}
 html[data-cwn] #sheld[data-cwn-welcome] .cwn-floor-nav{display:none!important}

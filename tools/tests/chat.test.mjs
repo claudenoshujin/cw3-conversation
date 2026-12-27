@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { mountChatScroll } from '../../src/chat/scroll.js';
 import { createRowHold } from '../../src/chat/row-hold.js';
 import { mountComposerResize } from '../../src/chat/composer-resize.js';
+import { createCodeBlocks } from '../../src/chat/code-blocks.js';
 import { createPrefs } from '../../src/core/prefs.js';
 import { mountMessageActions } from '../../src/chat/message-actions.js';
 import { createFakeDom, createImmediateLane } from './fake-dom.mjs';
@@ -272,4 +273,57 @@ test('message-actions: every generated button class still has a style rule', () 
   assert.ok(names.includes('roll'));
   // 左右翻页按钮在 .cwn-row-variants 里统一定样式。
   for (const name of names.filter(name => !['left', 'right'].includes(name))) assert.ok(css.includes('.cwn-row-' + name), name);
+});
+
+test('code-blocks: decorates nested pre>code in blockquote/li while skipping custom components', () => {
+  const { doc, win } = createFakeDom();
+  const row = doc.createElement('div');
+  const mesText = doc.createElement('div');
+  mesText.className = 'mes_text';
+  const bq = doc.createElement('blockquote');
+  const nestedPre = doc.createElement('pre');
+  const nestedCode = doc.createElement('code');
+  nestedCode.classList.add('language-js');
+  nestedCode.textContent = 'const x = 1;';
+  nestedPre.append(nestedCode);
+  bq.append(nestedPre);
+
+  const comp = doc.createElement('div');
+  comp.setAttribute('data-component', 'card');
+  const compPre = doc.createElement('pre');
+  const compCode = doc.createElement('code');
+  compCode.textContent = 'skip me';
+  compPre.append(compCode);
+  comp.append(compPre);
+
+  mesText.append(bq, comp);
+  row.append(mesText);
+  doc.body.append(row);
+
+  const life = new AbortController();
+  const cb = createCodeBlocks({ doc, win, signal: life.signal });
+  assert.equal(cb.decorate(row), 1);
+  assert.ok(nestedPre.querySelector('.cwn-code-head'), 'nested blockquote code block gets header');
+  assert.equal(compPre.querySelector('.cwn-code-head'), null, 'custom component code block stays untouched');
+  cb.dispose();
+  life.abort();
+});
+
+test('composer-resize: shows live dimension pill during drag and syncs with prefs reset', () => {
+  const { root, form, prefs, fire, release } = resizable();
+  const pill = form.querySelector('.cwn-resize-pill');
+  assert.ok(pill);
+  assert.equal(pill.hidden, true);
+  fire('e', 'pointerdown');
+  fire('e', 'pointermove', 40, 0);
+  assert.equal(pill.hidden, false);
+  assert.ok(pill.textContent.includes('920 px'));
+  fire('e', 'pointerup', 40, 0);
+  assert.equal(prefs.get('chatWidth'), '920');
+
+  // External prefs reset (e.g., from Preferences page) updates composer CSS var live
+  prefs.set('chatWidth', '');
+  assert.equal(root.style.getPropertyValue('--cwn-col-set'), '');
+  release();
+  assert.equal(form.querySelector('.cwn-resize-pill'), null);
 });
