@@ -21,9 +21,9 @@ export function createCodeBlocks({ doc, win, signal }) {
 
   function decorate(row) {
     let added = 0;
-    for (const pre of row.querySelectorAll('.mes_text > pre')) {
+    for (const pre of row.querySelectorAll('.mes_text pre')) {
       const code = pre.querySelector(':scope > code');
-      if (!code || pre.matches('[id],[style],[data-component]') || pre.querySelector(':scope > .cwn-code-head')) continue;
+      if (!code || pre.matches('[id],[style],[data-component]') || pre.closest('[data-component]') || pre.querySelector(':scope > .cwn-code-head')) continue;
       const language = Array.from(code.classList).find(a => a.startsWith('language-'))?.slice(9) || '';
       if (language === 'html' && doc.getElementById('TH-render-enabled')?.checked
         && /^\s*(?:<!doctype\s+html\b|<html\b)/i.test(code.textContent)) continue;

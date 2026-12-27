@@ -81,6 +81,7 @@ html[data-cwn][data-c90][data-cwn-mode] {
       position:absolute;inset:auto var(--cwn-sp-xs) calc(100% + var(--nav-lift) + var(--nav-size) + var(--nav-gap)) auto;z-index:8;
       display:flex;flex-direction:column;gap:var(--nav-gap);width:var(--nav-size);height:auto;
       &>button:not([hidden]){position:relative;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0;width:var(--nav-size);min-width:0;height:var(--nav-size);color:var(--r90-muted,var(--cwn-muted));border:1px solid var(--cwn-line);border-radius:50%;background:var(--cwn-card);box-shadow:none;font-size:0}
+      &>button.cwn-floor-back:not([hidden]){border-color:color-mix(in oklab,var(--cwn-accent) 45%,var(--cwn-line));color:var(--cwn-accent)}
       &>button:hover{background:var(--cwn-hover);color:var(--cwn-ink)}
       &>button .cwn-svg{width:14px;height:14px;display:grid;place-items:center}
       &>button svg{width:14px;height:14px;display:block;flex:none}
@@ -310,7 +311,7 @@ html[data-cwn] :is(body>dialog.c91-floor-panel[open]){
  }
  & .cwn-floor-number{font-size:var(--cwn-fs-xs);font-variant-numeric:tabular-nums;font-weight:500}
  & .cwn-floor-preview{font-size:var(--cwn-fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
- & .c91-floor-arrow{color:var(--cwn-muted)}
+ & .c91-floor-arrow{display:inline-flex;align-items:center;justify-content:center;color:var(--cwn-muted);& svg{width:14px;height:14px;display:block}}
  & .c91-floor-more{background:none;color:var(--cwn-muted);font-size:var(--cwn-fs-xs);min-height:var(--cwn-ctl-sm)}
  & .c91-floor-more:hover{background:var(--cwn-hover);color:var(--cwn-ink)}
  & .c91-floor-empty{padding:var(--cwn-sp-md) 0;color:var(--cwn-muted)}

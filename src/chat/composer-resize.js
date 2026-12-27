@@ -7,8 +7,23 @@ const KEYS={e:{ArrowRight:1,ArrowLeft:-1},n:{ArrowUp:1,ArrowDown:-1}};
 
 /** 拖动输入框边缘调整对话宽度和输入框高度。上下限和生效范围都在样式里，这里只存实际生效的尺寸。 */
 export function mountComposerResize({doc,root,chat,form,textarea,lane,prefs}){
+ const win=doc.defaultView;
  const life=new AbortController(),signal=life.signal;
- let drag=null;
+ let drag=null,pillTimer=0;
+ const pill=doc.createElement('div');
+ pill.className='cwn-resize-pill';pill.setAttribute('aria-hidden','true');pill.hidden=true;
+ form.append(pill);
+ function showPill(text,linger=0){
+   win.clearTimeout?.(pillTimer);pillTimer=0;
+   pill.textContent=text;pill.hidden=false;
+   if(linger&&win.setTimeout)pillTimer=win.setTimeout(()=>{pillTimer=0;pill.hidden=true;},linger);
+ }
+ function hidePill(){win.clearTimeout?.(pillTimer);pillTimer=0;pill.hidden=true;}
+ function formatMeasure(side,tall){
+   const now=measure();
+   if(side&&tall)return `${now.width} × ${now.height} px · 双击还原`;
+   return side?`栏宽 ${now.width} px · 双击还原`:`高度 ${now.height} px · 双击还原`;
+ }
  const handles=EDGES.map(([name,side,tall])=>{
    const handle=doc.createElement('div');
    handle.className='cwn-resize';handle.dataset.edge=name;
@@ -29,7 +44,7 @@ export function mountComposerResize({doc,root,chat,form,textarea,lane,prefs}){
    on('pointerup',finish);
    // 指针捕获可能被别处收走而没有 pointerup，按松手算。
    on('lostpointercapture',finish);
-   on('pointercancel',()=>{if(drag){release();showSaved();}});
+   on('pointercancel',()=>{if(drag){release();showSaved();hidePill();}});
    on('dblclick',()=>reset(side,tall));
    if(KEYS[name])enableKeys(handle,name,side,tall,on);
    else handle.setAttribute('aria-hidden','true');
@@ -58,7 +73,7 @@ export function mountComposerResize({doc,root,chat,form,textarea,lane,prefs}){
    paint(width,height);from.restore();
    return height;
  }
- function follow(){if(drag)apply(drag,drag.dx,drag.dy);}
+ function follow(){if(drag){apply(drag,drag.dx,drag.dy);showPill(formatMeasure(drag.side,drag.tall));}}
  function save(from,height){
    const now=measure();
    if(from.side)prefs.set('chatWidth',now.width);
@@ -69,13 +84,15 @@ export function mountComposerResize({doc,root,chat,form,textarea,lane,prefs}){
  function finish(e){
    if(!drag||e.pointerId!==drag.id)return;
    const last=drag;release();
-   if(!last.dx&&!last.dy)return;
+   if(!last.dx&&!last.dy){hidePill();return;}
    save(last,apply(last,last.dx,last.dy));showSaved();
+   showPill(formatMeasure(last.side,last.tall),850);
  }
  function reset(side,tall){
    if(side)prefs.set('chatWidth','');
    if(tall)prefs.set('composerHeight','');
    showSaved();
+   showPill(side&&tall?'已还原默认尺寸':side?'已还原默认栏宽':'已还原默认高度',900);
  }
  function enableKeys(handle,name,side,tall,on){
    const announce=()=>handle.setAttribute('aria-valuenow',measure()[tall?'height':'width']);
@@ -91,14 +108,17 @@ export function mountComposerResize({doc,root,chat,form,textarea,lane,prefs}){
      if(step){
        const from={side,tall,...measure(),restore:holdView(chat)};
        save(from,apply(from,tall?0:step*KEY_STEP/2,tall?-step*KEY_STEP:0));showSaved();
+       showPill(formatMeasure(side,tall),850);
      }else reset(side,tall);
      announce();
    });
  }
 
+ const offPrefs=prefs.subscribe(['chatWidth','composerHeight'],()=>{if(!drag)showSaved();});
  showSaved();
  return ()=>{
-   life.abort();release();paint('','');
+   offPrefs();life.abort();release();hidePill();paint('','');
+   pill.remove();
    for(const handle of handles)handle.remove();
  };
 }

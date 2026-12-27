@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createFakeDom } from './fake-dom.mjs';
-import { collectGroups } from '../../src/chat/qr-drawer.js';
+import { collectGroups, createQrDrawer } from '../../src/chat/qr-drawer.js';
 import { createQrPopout } from '../../src/chat/qr-popout.js';
 
 test('合并显示的 QR 仍按集合分组，重名按钮独立，重绘后常用标识稳定', () => {
@@ -141,4 +141,56 @@ test('qr-popout: 拖标题栏移动、限幅记忆、关闭键可点击且不触
   life.abort();
   assert.equal(popout.style.getPropertyValue('--cwn-qr-x'), '');
   assert.equal((listeners.get('resize') ?? []).length, 0);
+});
+
+test('qr-drawer: uses SVG close icon, exposes popout trigger in header, and guards Escape against open dialogs', () => {
+  const { doc, win } = createFakeDom();
+  const form = doc.createElement('form');
+  const left = doc.createElement('div');
+  left.id = 'leftSendForm';
+  const bar = doc.createElement('div');
+  bar.id = 'qr--bar';
+  const popTrigger = doc.createElement('button');
+  popTrigger.id = 'qr--popoutTrigger';
+  let popClicked = 0;
+  popTrigger.addEventListener('click', () => { popClicked++; });
+  const group = doc.createElement('div');
+  group.className = 'qr--buttons';
+  const btn = doc.createElement('div');
+  btn.className = 'qr--button';
+  btn.textContent = '继续';
+  group.append(btn);
+  bar.append(popTrigger, group);
+  form.append(left, bar);
+  doc.body.append(form);
+
+  const life = new AbortController();
+  const drawer = createQrDrawer({ doc, win, form, signal: life.signal });
+  drawer.sync(bar);
+  const close = drawer.head.querySelector('.cwn-qr-close');
+  assert.ok(close.innerHTML.includes('<svg'), 'close button renders SVG icon instead of text ×');
+  const popoutBtn = drawer.head.querySelector('.cwn-qr-popout');
+  assert.equal(popoutBtn.hidden, false, 'popout button visible whenever #qr--popoutTrigger exists');
+
+  form.querySelector('.cwn-qr-trigger').click();
+  assert.equal(form.dataset.cwnDrawer, 'open');
+
+  // Open dialog blocks QR Escape handler
+  const dlg = doc.createElement('dialog');
+  dlg.setAttribute('open', '');
+  doc.body.append(dlg);
+  doc.documentElement.dispatchEvent({ type: 'keydown', key: 'Escape' });
+  assert.equal(form.dataset.cwnDrawer, 'open', 'Escape does not close QR while a modal dialog is open');
+  dlg.remove();
+
+  // Without dialog, Escape closes QR drawer
+  doc.documentElement.dispatchEvent({ type: 'keydown', key: 'Escape' });
+  assert.equal(form.dataset.cwnDrawer, 'closed');
+
+  // Popout header button forwards click to native #qr--popoutTrigger
+  form.querySelector('.cwn-qr-trigger').click();
+  popoutBtn.click();
+  assert.equal(popClicked, 1);
+  assert.equal(form.dataset.cwnDrawer, 'closed');
+  life.abort();
 });

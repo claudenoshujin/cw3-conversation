@@ -22,17 +22,34 @@ export function mountRailSearch({doc,win,port,rail,brand,lane,onChoose}){
    dismiss.innerHTML=icons.close;
    input.type='search';input.placeholder='搜索对话';input.setAttribute('aria-label','搜索对话内容');dismiss.type='button';dismiss.setAttribute('aria-label','退出搜索');
    const note=mk('div','cwn-rail-search-note','输入要找的文字'), list=mk('div','cwn-rail-search-results');
+   list.setAttribute('role','listbox');list.id='cwn-rail-search-results';
+   input.setAttribute('role','combobox');input.setAttribute('aria-expanded','true');input.setAttribute('aria-controls',list.id);
    box.append(button.querySelector('svg').cloneNode(true),input,dismiss);button.after(box);button.hidden=true;
    panel.append(note,list);brand.after(panel);input.focus();
-   let items=new Map(), query='';
+   let items=new Map(), query='', active=-1;
+   function mark(index){
+     const rows=[...list.children];
+     if(!rows.length){active=-1;input.removeAttribute('aria-activedescendant');return;}
+     rows[active]?.setAttribute('aria-selected','false');
+     active=((index%rows.length)+rows.length)%rows.length;
+     rows[active].setAttribute('aria-selected','true');
+     rows[active].scrollIntoView?.({block:'nearest'});
+     input.setAttribute('aria-activedescendant',rows[active].id);
+   }
    function draw(){
      const fragment=doc.createDocumentFragment();
-     for(const item of [...items.values()].sort((a,b)=>b.last-a.last).slice(0,50)){
-       const row=mk('button','cwn-rail-search-row');row.type='button';row.dataset.cwnResult=item.key;
+     const sorted=[...items.values()].sort((a,b)=>b.last-a.last).slice(0,50);
+     for(const [i,item] of sorted.entries()){
+       const row=mk('button','cwn-rail-search-row');row.type='button';row.id='cwn-rail-result-'+i;
+       row.setAttribute('role','option');row.setAttribute('aria-selected',String(i===active));
+       row.dataset.cwnResult=item.key;
        row.append(mk('strong','',item.name),mk('small','',item.preview||item.file));
        fragment.append(row);
      }
      list.replaceChildren(fragment);
+     if(active>=sorted.length)active=sorted.length?0:-1;
+     if(active>=0)input.setAttribute('aria-activedescendant','cwn-rail-result-'+active);
+     else input.removeAttribute('aria-activedescendant');
    }
    async function run(){
      const {signal}=queryController=new AbortController();
@@ -52,7 +69,7 @@ export function mountRailSearch({doc,win,port,rail,brand,lane,onChoose}){
      if(!signal.aborted)queryController=null;
    }
    function update(){
-     cancelWork();query=input.value.trim();items=new Map();list.replaceChildren();
+     cancelWork();query=input.value.trim();items=new Map();active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();
      // 单个字会命中大量聊天，等用户按回车再搜。
      const short=[...query].length<2;
      note.textContent=!query?'输入要找的文字':short?'继续输入，或按回车搜索':'正在准备搜索…';if(short)return;
@@ -63,7 +80,19 @@ export function mountRailSearch({doc,win,port,rail,brand,lane,onChoose}){
    input.addEventListener('compositionstart',()=>{composing=true;cancelWork();});
    input.addEventListener('compositionend',()=>{composing=false;update();});
    input.addEventListener('input',e=>{if(!composing&&!e.isComposing)update();});
-   input.addEventListener('keydown',e=>{if(!composing&&!e.isComposing&&e.keyCode!==229&&e.key==='Enter'&&query&&!queryController&&!items.size){e.preventDefault();win.clearTimeout(timer);void run();}});
+   input.addEventListener('keydown',e=>{
+     if(composing||e.isComposing||e.keyCode===229)return;
+     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+       if(!list.children.length)return;
+       e.preventDefault();
+       mark(active<0?(e.key==='ArrowDown'?0:-1):active+(e.key==='ArrowDown'?1:-1));
+       return;
+     }
+     if(e.key==='Enter'){
+       if(list.children.length){e.preventDefault();(list.children[active>=0?active:0])?.click();}
+       else if(query&&!queryController){e.preventDefault();win.clearTimeout(timer);void run();}
+     }
+   });
    dismiss.addEventListener('click',()=>close(true));
    for(const part of [box,panel])part.addEventListener('keydown',e=>{if(!composing&&!e.isComposing&&e.keyCode!==229&&e.key==='Escape'){e.stopPropagation();close(true);}});
    list.addEventListener('click',e=>{const row=e.target.closest('[data-cwn-result]');

@@ -67,11 +67,12 @@ export function mountRail({
 
   const search = mountRailSearch({ doc, win, port, rail, brand, lane, onChoose: onChooseHistory });
   const railHotkey = e => {
-    if (!rail.hidden && !e.defaultPrevented && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey
+    if (!e.defaultPrevented && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey
       && e.key.toLowerCase() === 'k'
       && ![...doc.querySelectorAll('.openDrawer,.cwn-compact,.c87-account,[role=dialog]')].some(n => !n.inert && n.checkVisibility())
-      && !e.target.closest('input,textarea,[contenteditable=true]')) {
+      && (!e.target.closest('input,textarea,[contenteditable=true]') || e.target.id === 'send_textarea')) {
       e.preventDefault();
+      if (rail.hidden) setRail(true);
       brand.querySelector('.cwn-search').click();
     }
   };

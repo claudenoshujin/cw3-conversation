@@ -219,7 +219,8 @@ test('account menu: personas open beside the menu, and replace it only when ther
       rows(side())[0].click();
     } else {
       assert.equal(side(), null);
-      assert.deepEqual(names(menu()), ['‹  切换用户角色', '甲', '乙', '管理用户角色']);
+      assert.deepEqual(names(menu()), ['切换用户角色', '甲', '乙', '管理用户角色']);
+      assert.ok(rows(menu())[0].querySelector('.cwn-svg')?.innerHTML.includes('<svg'), 'back row uses SVG arrow instead of text glyph');
       rows(menu())[1].click();
     }
     assert.deepEqual(picked, ['a.png']);
@@ -528,4 +529,26 @@ test('background prefs & composer menus: reading veil defaults on, previous-mess
 
   menus.dispose();
   unmountFloor();
+});
+
+test('mobile sideSwipe: swiping left on open rail closes the sidebar symmetrically', () => {
+  const { doc, win, storage } = createFakeDom({ mode: 'mobile' });
+  const rail = doc.createElement('aside');
+  rail.id = 'cwn-rail';
+  rail.hidden = false;
+  const persona = doc.createElement('button');
+  rail.append(persona);
+  doc.body.append(rail);
+  const calls = [], life = new AbortController();
+  const account = attachCapabilities({
+    doc, win, root: doc.documentElement, rail, chat: null, persona, editRail() {},
+    prefs: createPrefs({ localStorage: storage }),
+    port: { info: () => ({ persona: '我' }), context: () => ({ powerUserSettings: { personas: {} } }) },
+    go() {}, setRail: open => calls.push(open), appearance() {}, refreshClawd() {}, signal: life.signal,
+  });
+  rail.dispatchEvent({ type: 'touchstart', touches: [{ clientX: 220, clientY: 200 }] });
+  rail.dispatchEvent({ type: 'touchend', changedTouches: [{ clientX: 110, clientY: 205 }] });
+  assert.deepEqual(calls, [false], 'left swipe on open rail closes sidebar');
+  account.dispose();
+  life.abort();
 });

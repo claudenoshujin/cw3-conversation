@@ -595,8 +595,8 @@ html[data-cwn] #sheld #chat>.mes.reasoning[is_user=false] .mes_reasoning_details
 html[data-cwn] #sheld #chat>.mes.reasoning[is_user=false] .mes_reasoning_details:not([open]) .mes_reasoning_header{padding-inline:8px!important;border-left:1px solid var(--cwn-line)!important;border-radius:0!important}
 html[data-cwn] #sheld #chat>.mes .mes_buttons :is(.mes_copy,.mes_narrate,.mes_edit,.extraMesButtonsHint){opacity:.93}
 html[data-cwn] #cwn-rail .cwn-history{font-size:var(--cwn-fs-sm)}
-/* 与上面的“最近对话”同高，整行上移正好叠到同一行。 */
-html[data-cwn] #cwn-rail .cwn-recents .cwn-recent-filter{margin-left:auto;display:flex;height:var(--cwn-ctl);padding:0 var(--cwn-rail-pad);margin-top:calc(-1*var(--cwn-ctl));position:relative}
+/* 与上面的“最近对话”同一行右对齐，竖向居中。 */
+html[data-cwn] #cwn-rail .cwn-recents .cwn-recent-filter{margin-left:auto;width:fit-content;display:grid;grid-template-columns:1fr 1fr;height:auto;padding:2px;margin-top:calc(-1*var(--cwn-ctl) + (var(--cwn-ctl) - 28px)/2);margin-bottom:calc((var(--cwn-ctl) - 28px)/2);position:relative}
 html[data-cwn] #cwn-rail .cwn-recent-empty-note{margin:0;padding:6px var(--cwn-rail-pad);color:var(--cwn-muted);font:400 var(--cwn-fs-sm)/1.5 var(--cwn-sans)}
 html[data-cwn] #cwn-rail .cwn-recent-error{display:flex;align-items:center;gap:8px;padding:10px;margin:0;border:1px solid var(--cwn-line);border-radius:var(--cwn-r-md);background:var(--cwn-card);color:var(--cwn-muted);font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)}
 html[data-cwn] #cwn-rail .cwn-recent-error[data-compact]{padding-block:6px}

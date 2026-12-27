@@ -5,7 +5,7 @@ import {slideMark} from '../core/motion.js';
 /** Short-lived presentation lease: the native preset list stays in place. */
 // 柏宝箱会重画列表并换掉按钮类名，只有铅笔图标两边都有。
 const EDIT='#completion_prompt_manager_list .fa-pencil';
-export function mountPresetPane({doc,panel,from,onClose,onRoute}){
+export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
  const target=doc.getElementById('completion_prompt_manager'),select=doc.getElementById('settings_preset_openai');
  let advanced=panel.querySelector(':scope > ap-panel');
  const controller=new AbortController(),active=controller.signal;
@@ -136,17 +136,28 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
  // 酒馆移除任意一条都会关闭编辑窗，先保护尚未保存的内容。
  let edited=false;
  editor.addEventListener('input',()=>{edited=true},{signal:active});
+ savePrompt?.addEventListener('click',()=>{edited=false},{signal:active});
  function removeItems(row,label){
    const action=row?.querySelector('.prompt-manager-detach-action');
    if(!action)return [];
    const title=row.querySelector('[data-pm-name]').dataset.pmName;
    return [null,{heading:title},{label,warn:true,run:()=>{
      if(shell.dataset.cwnMode==='mobile')showSheet(row);
-     else detach(action,title);
+     else void detach(action,title);
    }}];
  }
- function detach(action,title){
-   if(edited&&editor.classList.contains('openDrawer')&&!win.confirm('移除会关闭编辑窗，未保存的修改会丢失。继续移除「'+title+'」？'))return;
+ async function detach(action,title){
+   if(edited&&editor.classList.contains('openDrawer')){
+     const message='移除「'+title+'」会关闭编辑窗，未保存的修改将会丢失。移除后仍可在列表中重新插入。';
+     let ok=false;
+     if(port?.importHostModule){
+       try{
+         const {Popup,POPUP_RESULT}=await port.importHostModule('scripts/popup.js');
+         ok=await Popup.show.confirm('删除未保存的修改并移除？',message,{okButton:'继续移除',cancelButton:'取消'})===POPUP_RESULT.AFFIRMATIVE;
+       }catch{ok=win.confirm(message)}
+     }else ok=win.confirm(message);
+     if(!ok)return;
+   }
    if(action.isConnected)action.click();
  }
  const sheet=make('dialog','cwn-prompt-sheet');
@@ -172,7 +183,7 @@ export function mountPresetPane({doc,panel,from,onClose,onRoute}){
    sheet.returnValue='';
    sheet.onclose=()=>{
      sheet.remove();
-     if(!active.aborted&&sheet.returnValue==='remove')detach(action,title);
+     if(!active.aborted&&sheet.returnValue==='remove')void detach(action,title);
    };
    doc.body.append(sheet);sheet.showModal();
  }

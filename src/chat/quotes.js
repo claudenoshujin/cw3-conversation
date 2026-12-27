@@ -1,12 +1,13 @@
 import {leave} from '../core/motion.js';
 import {icons} from '../core/ui-icons.js';
+import {copyPlainText} from '../core/clipboard.js';
 /** Local phrase collection. Native identity and pagination remain in the port. */
 export function mountQuotes({doc,win,chat,header,port,lane,landOn}){
  const life=new AbortController(),signal=life.signal;
  const mk=(tag,cls,text)=>{const el=doc.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el;};
  const button=(text,cls,action,scope=signal)=>{const b=mk('button',cls,text);b.type='button';b.addEventListener('click',action,{signal:scope});return b;};
  const clean=v=>String(v??'').replace(/\s+/g,' ').trim();
- let active=null, lease=null, panel=null, list=null, count=null, draft=null, draftText=null, epoch=0;
+ let active=null, lease=null, panel=null, list=null, count=null, draft=null, draftText=null, searchInput=null, undoBar=null, undoItem=null, undoTimer=0, epoch=0;
  let account=null, highlight=null, highlightTimer=0;
  const paper=button('','cwn-quotes-trigger',()=>panel?close():void open());
  paper.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v5h4"/></svg>';
@@ -40,8 +41,16 @@ export function mountQuotes({doc,win,chat,header,port,lane,landOn}){
    active=selection();
    bubble.hidden=!active||!!panel;
    if(!bubble.hidden){
-     bubble.style.left=Math.round(Math.max(10,Math.min(win.innerWidth-65,(active.rect.left+active.rect.right)/2-25)))+'px';
-     bubble.style.top=Math.round(Math.max(58,active.rect.top-40))+'px';
+     const vv=win.visualViewport??{offsetLeft:0,offsetTop:0,width:win.innerWidth,height:win.innerHeight};
+     const bw=bubble.offsetWidth||56, bh=bubble.offsetHeight||34;
+     const left=Math.max(vv.offsetLeft+10,Math.min(vv.offsetLeft+vv.width-bw-10,(active.rect.left+active.rect.right-bw)/2));
+     const mobile=doc.documentElement.dataset.cwnMode==='mobile';
+     const below=active.rect.bottom+8, above=active.rect.top-bh-8;
+     const top=mobile
+       ?(below+bh+8<=vv.offsetTop+vv.height?below:Math.max(vv.offsetTop+58,above))
+       :(above>=vv.offsetTop+58?above:Math.min(vv.offsetTop+vv.height-bh-8,below));
+     bubble.style.left=Math.round(left)+'px';
+     bubble.style.top=Math.round(top)+'px';
    }
    syncDraft();
  }
@@ -49,6 +58,7 @@ export function mountQuotes({doc,win,chat,header,port,lane,landOn}){
    if(active||chat.contains(win.getSelection().anchorNode))lane.request('selection-in-chat',paintSelection);
  }
  doc.addEventListener('selectionchange',shouldRead,{signal});
+ chat.addEventListener('scroll',()=>{if(!bubble.hidden)bubble.hidden=true;},{signal,passive:true});
  function exportAll(){
    const all=read();if(!all.length)return;
    const body=all.map(q=>q.text+'\n来源：'+(q.owner.name||'')+' · '+q.owner.file_name+'\n收藏时间：'+new Date(q.at).toLocaleString()).join('\n\n---\n\n');
@@ -91,21 +101,52 @@ export function mountQuotes({doc,win,chat,header,port,lane,landOn}){
    highlight=row;row.classList.add('cwn-quote-highlight');win.clearTimeout(highlightTimer);
    highlightTimer=win.setTimeout(()=>row.classList.remove('cwn-quote-highlight'),1800);
  }
+ function clearUndo(){
+   win.clearTimeout(undoTimer);undoTimer=0;undoItem=null;
+   if(undoBar){undoBar.hidden=true;undoBar.replaceChildren();}
+ }
+ function offerUndo(item,index){
+   clearUndo();if(!undoBar)return;
+   undoItem={item,index};
+   undoBar.append(mk('span','','已移除一条收藏'),button('撤销','cwn-quotes-undo-btn',()=>{
+     if(!undoItem)return;
+     const {item:restored,index:at}=undoItem;clearUndo();
+     const all=read();all.splice(Math.min(at,all.length),0,restored);
+     if(persist(all))refresh();
+   },lease.signal));
+   undoBar.hidden=false;
+   undoTimer=win.setTimeout(clearUndo,5000);
+ }
  function refresh(){
    if(!panel)return;
-   syncDraft();const data=read();count.textContent=data.length+' 条';list.replaceChildren();
-   if(!data.length)list.append(mk('p','cwn-quotes-empty','还没有收藏句子。选中正文，再点收藏。'));
+   syncDraft();const all=read(),needle=(searchInput?.value||'').trim().toLocaleLowerCase();
+   const data=needle?all.filter(q=>((q.text||'')+' '+(q.owner.name||'')+' '+(q.owner.file_name||'')).toLocaleLowerCase().includes(needle)):all;
+   count.textContent=needle?data.length+' / '+all.length+' 条':all.length+' 条';list.replaceChildren();
+   if(!data.length)list.append(mk('p','cwn-quotes-empty',needle?'没有匹配的收藏句子。':'还没有收藏句子。选中正文，再点收藏。'));
    for(const q of data){
      const card=mk('article','cwn-quote-card');
      const view=button(q.text,'cwn-quote-text',()=>void visit(q),lease.signal);
+     const foot=mk('div','cwn-quote-foot');
      const source=mk('small','cwn-quote-origin',(q.owner.name||'')+' · '+q.owner.file_name);
-     const remove=button('','cwn-quote-delete',()=>{if(persist(read().filter(x=>x.id!==q.id)))refresh();},lease.signal);
-     remove.innerHTML=icons.close;remove.setAttribute('aria-label','移除这条收藏');card.append(view,source,remove);list.append(card);
+     const ops=mk('div','cwn-quote-ops');
+     const copy=button('','cwn-quote-copy',async()=>{
+       const ok=await copyPlainText(doc,win,q.text);
+       notify(ok?'success':'warning',ok?'已复制这条收藏。':'复制失败。');
+     },lease.signal);
+     copy.innerHTML=icons.copy;copy.title='复制收藏';copy.setAttribute('aria-label','复制这条收藏');
+     const remove=button('','cwn-quote-delete',()=>{
+       const current=read(),at=current.findIndex(x=>x.id===q.id);
+       if(at<0)return;
+       const removed=current[at];
+       if(persist(current.filter(x=>x.id!==q.id))){refresh();offerUndo(removed,at);}
+     },lease.signal);
+     remove.innerHTML=icons.close;remove.title='移除收藏';remove.setAttribute('aria-label','移除这条收藏');
+     ops.append(copy,remove);foot.append(source,ops);card.append(view,foot);list.append(card);
    }
  }
  function close(refocus=true){
-   ++epoch;
-   if(!panel)return;lease.abort();leave(panel);panel=list=count=draft=draftText=null;
+   ++epoch;clearUndo();
+   if(!panel)return;lease.abort();leave(panel);panel=list=count=draft=draftText=searchInput=undoBar=null;
    paper.setAttribute('aria-expanded','false');paper.removeAttribute('aria-controls');
    if(refocus)paper.focus();
  }
@@ -115,9 +156,12 @@ export function mountQuotes({doc,win,chat,header,port,lane,landOn}){
    panel=mk('aside','cwn-quotes-pane');panel.id='cwn-quotes-pane';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','收藏句子');
    paper.setAttribute('aria-controls',panel.id);paper.setAttribute('aria-expanded','true');bubble.hidden=true;
    const title=mk('header','cwn-quotes-head','收藏句子'), dismiss=button('','cwn-quotes-close',()=>close(),scope);dismiss.innerHTML=icons.close;dismiss.setAttribute('aria-label','关闭收藏');title.append(dismiss);
+   searchInput=mk('input','cwn-quotes-search');searchInput.type='search';searchInput.placeholder='搜索收藏句子或角色';searchInput.setAttribute('aria-label','搜索收藏句子');
+   searchInput.addEventListener('input',refresh,{signal:scope});
    const meta=mk('div','cwn-quotes-head');count=mk('span','');meta.append(count,button('导出文本','',exportAll,scope));
    draft=mk('div','cwn-quotes-draft');draftText=mk('p','');draft.append(draftText,button('收藏选中文字','',()=>void save(active),scope));
-   list=mk('div','');panel.append(title,draft,meta,list);doc.body.append(panel);refresh();dismiss.focus();
+   undoBar=mk('div','cwn-quotes-undo');undoBar.setAttribute('role','status');undoBar.hidden=true;
+   list=mk('div','');panel.append(title,draft,searchInput,meta,undoBar,list);doc.body.append(panel);refresh();dismiss.focus();
    doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!doc.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();close();}},{signal:scope,capture:true});
    doc.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!paper.contains(e.target))close(false);},{signal:scope,capture:true});
  }

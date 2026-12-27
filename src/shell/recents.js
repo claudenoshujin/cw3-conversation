@@ -1,13 +1,16 @@
-import {icons} from '../core/ui-icons.js';
 import { parseRecentTime } from '../core/recent-time.js';
-import { leave } from '../core/motion.js';
+import { makeMenu } from '../core/compact.js';
+import { slideMark } from '../core/motion.js';
 /** Rail data and pin/filter render are inactive when closed. Host owns shared pin writes. */
 export function mountRecents({doc,win,container,port,prefs,onNativeChoice}){
  const make=(tag,cls,text)=>{const n=doc.createElement(tag);n.className=cls;if(text!=null)n.textContent=text;return n;};
- const filter=make('button','cwn-recent-filter','全部 ▾');filter.type='button';filter.setAttribute('aria-pressed','false');
+ const filter=make('div','cwn-recent-filter');filter.setAttribute('role','group');filter.setAttribute('aria-label','筛选最近对话');
+ const filterAll=make('button','','全部');filterAll.type='button';filterAll.setAttribute('aria-pressed','true');
+ const filterStar=make('button','','收藏');filterStar.type='button';filterStar.setAttribute('aria-pressed','false');
+ filter.append(filterAll,filterStar);
  const list=make('div','cwn-recent-items');container.append(filter,list);
- const rows=new Map();
- let visible=false,dirty=true,reading=null,items=[],account=null,stars=new Map(),starOnly=false,menu=null,menuLife=null,terminalPending=false,loadError=false;
+ const rows=new Map(), menu=makeMenu(doc);
+ let visible=false,dirty=true,reading=null,items=[],account=null,stars=new Map(),starOnly=false,terminalPending=false,loadError=false;
  // 侧栏里的记录用 file，收藏存的是酒馆接口要的 file_name。
  const recordKey=({group,avatar,file,file_name})=>JSON.stringify([group?'group':'character',group||avatar,(file??file_name).replace(/\.jsonl$/i,'')]);
  const ref=({group,avatar,file})=>({group,avatar,file_name:file+'.jsonl'});
@@ -43,32 +46,18 @@ export function mountRecents({doc,win,container,port,prefs,onNativeChoice}){
  }
  /** 置顶的对话不在日期分组里，自动命名的补上日期才分得清。 */
  const rowName=(item,pinned)=>pinned&&item.dated?item.label+' · '+prettyDate(item.date):item.label;
- function closeMenu(){if(!menu)return;menuLife.abort();leave(menu);menu=null;}
+ function closeMenu(){menu.close();}
  function openMenu(item,anchor){
-   closeMenu();menuLife=new AbortController();const scope=menuLife.signal;
-   menu=make('div','cwn-recent-ops');menu.setAttribute('role','group');menu.setAttribute('aria-label','最近聊天操作');
-   anchor.setAttribute('aria-expanded','true');scope.addEventListener('abort',()=>anchor.setAttribute('aria-expanded','false'),{once:true});
    const hasStar=stars.has(recordKey(item)),hasPin=port.isPinned(item);
-   const action=(glyph,label,fn)=>{
-     const b=make('button','');b.innerHTML=icons[glyph];b.append(make('span','',label));b.type='button';b.setAttribute('aria-label',label);b.title=label;
-     b.addEventListener('click',()=>{closeMenu();fn();},{signal:scope});menu.append(b);return b;
-   };
-   action('bookmark',hasStar?'取消收藏':'收藏',()=>setStar(item));
-   action('pin',hasPin?'取消置顶':'置顶',()=>{port.togglePinned(item);paint();dirty=true;void load();});
-   action('edit','重命名',()=>void port.renameRecent(item));
-   action('download','导出对话',()=>void port.exportRecent(item));
-   action('list','管理对话',()=>onNativeChoice(item,true));
-   action('erase','删除对话',()=>void port.deleteRecent(item)).className='cwn-warn';
-   doc.body.append(menu);
-   const a=anchor.getBoundingClientRect(), b=menu.getBoundingClientRect();
-   menu.style.left=Math.min(win.innerWidth-b.width-8,Math.max(8,a.right-b.width))+'px';
-   menu.style.top=(a.bottom+b.height+8>win.innerHeight?Math.max(8,a.top-b.height-4):a.bottom+4)+'px';
-   const onRow=e=>e.target.closest('.cwn-recent-row');
-   doc.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!anchor.contains(e.target)&&!onRow(e))closeMenu();},{capture:true,signal:scope});
-   // 菜单开着时点到对话，只收起菜单，不打开它。
-   doc.addEventListener('click',e=>{if(onRow(e)){e.stopPropagation();closeMenu();}},{capture:true,signal:scope});
-   doc.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeMenu();anchor.focus();}},{capture:true,signal:scope});
-   container.addEventListener('scroll',closeMenu,{signal:scope,passive:true});menu.firstElementChild.focus();
+   menu.open(anchor,'最近聊天操作',()=>[
+     {icon:'bookmark',label:hasStar?'取消收藏':'收藏',run:()=>setStar(item)},
+     {icon:'pin',label:hasPin?'取消置顶':'置顶',run:()=>{port.togglePinned(item);paint();dirty=true;void load();}},
+     {icon:'edit',label:'重命名',run:()=>void port.renameRecent(item)},
+     {icon:'download',label:'导出对话',run:()=>void port.exportRecent(item)},
+     {icon:'list',label:'管理对话',run:()=>onNativeChoice(item,true)},
+     null,
+     {icon:'erase',label:'删除对话',warn:true,run:()=>void port.deleteRecent(item)},
+   ]);
  }
  function create(item){
    const wrap=make('div','cwn-recent-wrap'), row=make('button','cwn-recent-row');row.type='button';
@@ -161,7 +150,17 @@ export function mountRecents({doc,win,container,port,prefs,onNativeChoice}){
    if(!on){closeMenu();if(reading){reading.abort();dirty=true;reading=null;}return;}
    if(dirty)void load();else refreshCurrent();
  }
- filter.addEventListener('click',()=>{starOnly=!starOnly;filter.setAttribute('aria-pressed',String(starOnly));filter.textContent=starOnly?'收藏 ▾':'全部 ▾';paint();});
+ function setFilter(next){
+   if(starOnly===next)return;
+   const from=starOnly?filterStar:filterAll,to=next?filterStar:filterAll;
+   starOnly=next;
+   filterAll.setAttribute('aria-pressed',String(!starOnly));
+   filterStar.setAttribute('aria-pressed',String(starOnly));
+   slideMark(from,to);
+   paint();
+ }
+ filterAll.addEventListener('click',()=>setFilter(false));
+ filterStar.addEventListener('click',()=>setFilter(true));
  const reload=()=>{terminalPending=false;dirty=true;if(visible)void load();};
  const follow=chat=>void followStar(chat).then(reload);
  const off=[

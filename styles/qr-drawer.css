@@ -27,10 +27,15 @@ html[data-cwn] #sheld #form_sheld #send_form[data-cwn-drawer] {
     max-height:min(55dvh,420px);overflow:hidden auto!important;overscroll-behavior:contain;padding:12px 14px 15px!important;
     background:var(--cwn-card)!important;color:var(--cwn-ink);border:1px solid var(--cwn-line);
     border-radius:18px;box-shadow:0 10px 32px #0002,0 2px 6px #0001!important;
+    animation:cwn-appear var(--cwn-dur) var(--cwn-ease);
     & .cwn-qr-head {
-      display:flex;align-items:center;flex-wrap:wrap;flex:none;
+      display:flex;align-items:center;flex-wrap:wrap;gap:2px;flex:none;
       & strong {margin-inline:4px auto;font:600 var(--cwn-fs-md)/1.4 var(--cwn-sans)}
-      & > button:last-of-type {font-size:var(--cwn-fs-lg)}
+      & :is(.cwn-qr-popout,.cwn-qr-close) {
+        width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);min-height:var(--cwn-ctl-sm);padding:0;
+        & svg {width:17px;height:17px;display:block;flex:none}
+      }
+      & .cwn-qr-popout[hidden] {display:none}
     }
     & .qr--buttons:has(> .qr--buttons) {display:contents}
     & .qr--buttons:has(> .qr--button) {
@@ -55,9 +60,9 @@ html[data-cwn] #sheld #form_sheld #send_form[data-cwn-drawer] {
       &:hover {background:var(--cwn-hover)!important;color:var(--cwn-ink)!important}
       & .qr--button-label {white-space:normal;min-width:0}
       & .qr--button-expander {margin-left:4px;flex:none;width:1.5em}
-      &[data-cwn-pinned]::after {content:'◆';font-size:9px;color:#cd704d;margin-left:4px}
+      &[data-cwn-pinned]::after {content:'◆';font-size:9px;color:var(--cwn-accent);margin-left:4px}
     }
-    &[data-cwn-editing] .qr--button[data-cwn-pinned] {box-shadow:inset 0 0 0 1px #cd704d!important}
+    &[data-cwn-editing] .qr--button[data-cwn-pinned] {box-shadow:inset 0 0 0 1px var(--cwn-accent)!important}
   }
 }
 /* 快捷回复浮窗：独立固定定位并支持拖标题栏移动，关闭键用 X 图标点击即收回输入栏。 */
@@ -129,14 +134,8 @@ html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #nonQRFormIte
   grid-template-columns:auto minmax(0,1fr) auto;
 }
 html[data-cwn] #sheld[data-cwn-welcome] .cwn-qr-restore {display:none}
-html[data-cwn] #send_form[data-cwn-drawer] #qr--bar:not([data-cwn-editing]) > #qr--popoutTrigger {
-  display:none;
-}
-html[data-cwn] #send_form[data-cwn-drawer] #qr--bar[data-cwn-editing] > #qr--popoutTrigger {
-  position:static;order:1;align-self:flex-start;flex:none;gap:7px;
-  width:auto;min-height:32px;margin:0;padding:0 8px;
-  color:var(--cwn-muted);background:transparent;border:0;box-shadow:none;
-  &::after {content:"移到浮窗";font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)}
+html[data-cwn] #send_form[data-cwn-drawer] #qr--bar > #qr--popoutTrigger {
+  display:none!important;
 }
 html[data-cwn][data-cwn-mode=desktop] #sheld #form_sheld #send_form[data-cwn-drawer] .cwn-qr-dock {
   position:absolute;inset-inline-end:0;width:max-content;max-width:calc(100% - 150px);

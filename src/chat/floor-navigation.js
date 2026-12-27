@@ -4,14 +4,23 @@ import {icons} from '../core/ui-icons.js';
 export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,landOn}){
  const active=new AbortController(), signal=active.signal, view=win.visualViewport;
  const mk=(tag,cls,text)=>{const el=doc.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el;};
+ const back=mk('button','cwn-floor-back');back.type='button';
+ back.innerHTML=icons.reset;back.hidden=true;
+ back.title='返回跳转前位置';back.setAttribute('aria-label',back.title);
  const previous=mk('button','cwn-floor-previous');previous.type='button';
  previous.innerHTML=icons.up;
  previous.setAttribute('aria-label','上一条我说的 · 长按选择楼层');previous.setAttribute('aria-expanded','false');previous.title=previous.getAttribute('aria-label');
  const picker=mk('button','c90-floor','楼层');picker.type='button';picker.title='选择楼层';picker.setAttribute('aria-label',picker.title);
  picker.setAttribute('aria-haspopup','dialog');picker.setAttribute('aria-expanded','false');
  picker.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 5h8M8 10h8M8 15h8M4 5h.1M4 10h.1M4 15h.1"/></svg>');
- const group=mk('div','cwn-floor-nav');group.append(previous,picker);anchor.before(group);group.append(jump);
- let pane=null, pop=null, press=null, timer=0, operation=0, focusReturn=null;
+ const group=mk('div','cwn-floor-nav');group.append(back,previous,picker);anchor.before(group);group.append(jump);
+ let pane=null, pop=null, press=null, timer=0, operation=0, focusReturn=null, returnTop=null, flashRow=null, flashTimer=0;
+ function clearFlash(){win.clearTimeout(flashTimer);flashTimer=0;flashRow?.classList.remove('cwn-floor-highlight');flashRow=null;}
+ function flash(row){
+   clearFlash();flashRow=row;row.classList.add('cwn-floor-highlight');
+   flashTimer=win.setTimeout(clearFlash,1600);
+ }
+ function clearReturn(){returnTop=null;back.hidden=true;}
  function stopPress(){win.clearTimeout(timer);press=null;}
  function close(focus=false){
     ++operation;
@@ -23,11 +32,13 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
  async function moveTo(id){
    const ticket=++operation;
    const source=port.messageIdentity(id);if(!source)return;
+   if(returnTop===null)returnTop=chat.scrollTop;
    onIntent();
    const row=await port.revealMessage(source);
    if(ticket!==operation)return;
    if(!row){close(true);win.toastr.warning('这一楼没有加载出来，请稍后再试。');return;}
-   landOn(row);close(true);
+   back.hidden=false;
+   landOn(row);flash(row);close(true);
  }
  function beforeViewport(){
    const line=chat.getBoundingClientRect().top+8;
@@ -70,7 +81,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
      const items=doc.createDocumentFragment();
      for(const {id,text} of next.items){
        const item=mk('button','cwn-floor-item');item.type='button';item.dataset.cwnFloor=id;
-       const arrow=mk('span','c91-floor-arrow','›');arrow.setAttribute('aria-hidden','true');
+       const arrow=mk('span','c91-floor-arrow');arrow.innerHTML=icons.r;arrow.setAttribute('aria-hidden','true');
        item.append(mk('span','cwn-floor-number','#'+id),mk('span','cwn-floor-preview',text||'（无正文）'),arrow);items.append(item);
      }
      list.append(items);further.hidden=cursor<=0;
@@ -112,6 +123,12 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
    view.addEventListener('resize',place,{passive:true,signal:scope});
    view.addEventListener('scroll',place,{passive:true,signal:scope});
  }
+ back.addEventListener('click',()=>{
+   if(returnTop===null)return;
+   const top=returnTop;clearReturn();onIntent();
+   chat.scrollTo({top,behavior:'instant'});
+ },{signal});
+ jump.addEventListener('click',clearReturn,{signal});
  picker.addEventListener('click',()=>open(picker),{signal});
  previous.addEventListener('pointerdown',e=>{
    if(e.button>0)return;stopPress();press={id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -128,6 +145,6 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
    if(pane)return;
    const floor=beforeViewport();if(floor!==null)void moveTo(floor);
  },{signal});
- const off=port.subscribe(['CHAT_CHANGED'],()=>{stopPress();close(false);});
- return ()=>{close(false);off();stopPress();active.abort();group.remove();};
+ const off=port.subscribe(['CHAT_CHANGED'],()=>{stopPress();clearFlash();clearReturn();close(false);});
+ return ()=>{close(false);clearFlash();clearReturn();off();stopPress();active.abort();group.remove();};
 }

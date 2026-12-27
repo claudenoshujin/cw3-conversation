@@ -1,3 +1,5 @@
+import { icons } from '../core/ui-icons.js';
+
 // Keep native buttons in place so scripts, context menus and Ctrl+click still work.
 const SCRIPT_PREFIX = 'script_container_';
 
@@ -44,7 +46,7 @@ export function createQrDrawer({ doc, win, form, signal }) {
     const node = doc.createElement('button');
     node.type = 'button';
     node.textContent = label;
-    node.onclick = action;
+    node.addEventListener('click', action, { signal });
     return node;
   }
   const trigger = button('', () => show(!open));
@@ -64,9 +66,21 @@ export function createQrDrawer({ doc, win, form, signal }) {
     editing = !editing;
     paint();
   });
-  const close = button('×', dismiss);
+  const popout = button('', () => {
+    const triggerNode = bar?.querySelector('#qr--popoutTrigger');
+    if (!triggerNode) return;
+    show(false);
+    triggerNode.click();
+  });
+  popout.className = 'cwn-qr-popout';
+  popout.innerHTML = icons.popout;
+  popout.title = '移到浮窗';
+  popout.setAttribute('aria-label', '移到浮窗');
+  const close = button('', dismiss);
+  close.className = 'cwn-qr-close';
+  close.innerHTML = icons.close;
   close.setAttribute('aria-label', '关闭快捷回复');
-  head.append(title, edit, close);
+  head.append(title, edit, popout, close);
 
   let bar, groups = [], open = false, editing = false;
   let saved = new Set();
@@ -76,6 +90,7 @@ export function createQrDrawer({ doc, win, form, signal }) {
     trigger.setAttribute('aria-expanded', String(open));
     edit.textContent = editing ? '完成' : '管理常用';
     title.textContent = editing ? '点击固定或取消常用' : trigger.title;
+    popout.hidden = !bar.querySelector('#qr--popoutTrigger');
     for (const [node, entry] of entries) {
       node.toggleAttribute('data-cwn-pinned', saved.has(entry.key));
     }
@@ -142,8 +157,12 @@ export function createQrDrawer({ doc, win, form, signal }) {
     if (open && !bar.contains(event.target) && !trigger.contains(event.target)) show(false);
   }, { capture: true, signal });
   doc.addEventListener('keydown', event => {
-    if (open && event.key === 'Escape') dismiss();
-  }, { signal });
+    if (open && event.key === 'Escape' && !doc.querySelector('dialog[open]')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dismiss();
+    }
+  }, { capture: true, signal });
 
   function clearGroups() {
     for (const group of groups) group.container.removeAttribute('data-cwn-group');
