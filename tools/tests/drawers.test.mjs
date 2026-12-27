@@ -7,6 +7,7 @@ import { createPrefs } from '../../src/core/prefs.js';
 import { createPageKit } from '../../src/drawers/pages/page-kit.js';
 import { mountCharacter } from '../../src/drawers/pages/character.js';
 import { mountPreferences } from '../../src/drawers/pages/preferences.js';
+import { mountWorld } from '../../src/drawers/pages/world.js';
 import { updateAll, updatingAll } from '../../src/drawers/extension-updates.js';
 import * as routes from '../../src/drawers/routes.js';
 
@@ -557,4 +558,48 @@ test('preferences Clawd page: deps hide children when Clawd off, reset position 
   assert.equal(pileRow.hidden, false);
   assert.equal(holidayCard.hidden, false);
   assert.equal(offMask.hidden, true);
+});
+
+test('世界书：全局启用的排在两个列表前面，切换开关后立即重排', () => {
+  const { doc, win } = createFakeDom();
+  const panel = doc.createElement('div');
+  const root = doc.createElement('div');
+  const names = ['甲', '乙', '丙', '丁'];
+  const select = (id, enabled = []) => {
+    const node = doc.createElement('select');
+    node.id = id;
+    node.options = [{ value: '', textContent: '请选择' }, ...names.map((name, i) => ({ value: String(i), textContent: name, selected: enabled.includes(name) }))];
+    Object.defineProperty(node, 'selectedOptions', { get: () => node.options.filter(o => o.selected) });
+    return node;
+  };
+  const primary = select('world_info', ['丙']);
+  const activation = doc.createElement('div');
+  activation.id = 'wiActivationSettings';
+  panel.append(primary, select('world_editor_select'), activation, root);
+  doc.body.append(panel);
+  const kit = createPageKit({
+    doc, win, panel, phone: false, root, bridge: {}, menu: { close() {} },
+    port: { context: () => ({ characters: [], chatMetadata: {} }) },
+  });
+  mountWorld(kit);
+
+  const listbox = root.querySelector('details');
+  listbox.open = true;
+  listbox.dispatchEvent(new win.Event('toggle'));
+  const switches = () => root.querySelectorAll('.c113-world-options label');
+  const nameOf = label => label.querySelector('span').textContent;
+  const switchNames = () => switches().map(nameOf).join('');
+  const bookNames = () => root.querySelectorAll('.r6book').map(book => book.dataset.name).join('');
+  const toggle = (name, checked) => {
+    const tick = switches().find(label => nameOf(label) === name).querySelector('input');
+    tick.checked = checked;
+    tick.dispatchEvent(new win.Event('change'));
+  };
+  assert.deepEqual([switchNames(), bookNames()], ['丙甲乙丁', '丙甲乙丁']);
+  toggle('丁', true);
+  assert.deepEqual([switchNames(), bookNames()], ['丙丁甲乙', '丙丁甲乙']);
+  toggle('丙', false);
+  assert.deepEqual([switchNames(), bookNames()], ['丁甲乙丙', '丁甲乙丙'], '停用后回到原来的位置');
+  assert.deepEqual(primary.selectedOptions.map(o => o.textContent), ['丁']);
+  kit.reset();
 });
