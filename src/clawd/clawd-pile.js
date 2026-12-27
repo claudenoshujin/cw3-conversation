@@ -308,7 +308,8 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  }
  function queueGeometry(){if(!suspended)lane.request('pile-geometry',geometry);}
  function animate(id,keyframes,options){
-   const old=effects.get(id);old?.cancel();
+   const old=effects.get(id);
+   if(old){effects.delete(id);old.cancel();}
    if(reduced()||signal.aborted)return;
    // 动的是外壳，点按区域跟着一起走；叠加在原位置上，不影响布局里记的落点。
    // 关键帧仅保留纯 translate（不写 zIndex），让抛物线飞行走 GPU 合成器避免掉帧。
@@ -319,7 +320,8 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    effect.onfinish=effect.oncancel=()=>{
      if(effects.get(id)===effect){
        effects.delete(id);
-       if(!(largeStart&&rides(id)))shell.removeAttribute('data-airborne');
+       if(!signal.aborted&&!suspended&&state)paint(id);
+       else if(!(largeStart&&rides(id)))shell.removeAttribute('data-airborne');
      }
    };
  }
@@ -904,7 +906,8 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  function refreshIdle(){
    root.toggleAttribute('data-resting',!reduced()&&!drag&&!signal.aborted&&!reading);
    if(reduced()||signal.aborted||drag){
-     wild.stop();for(const effect of effects.values())effect.cancel();effects.clear();
+     wild.stop();
+     if(effects.size){for(const effect of effects.values())effect.cancel();effects.clear();if(!signal.aborted&&!suspended&&state)all();}
      clearAllArt();clearAllFlee();clearPet();
      if(reduced()||signal.aborted){stopKick();stopTilt();clearAllStars();clearTiltStyles();}
    }else if(reading)wild.stop();

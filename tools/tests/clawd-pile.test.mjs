@@ -601,8 +601,14 @@ test('clawd-pile: single-actor hold preserves siblings, GPU-safe frames omit zIn
     assert.ok(fx.frames.every(frame => !('zIndex' in frame)), 'WAAPI 飞行关键帧不含 zIndex，确保走 GPU 合成器');
   }
   assert.equal(piece('wizard').hasAttribute('data-airborne'), true, '飞行期间通过 data-airborne 控层级');
-  shellFx.at(-1).finish();
+  const wizardFx = shellFx.at(-1);
+  advance(wizardFx.options.duration + 10);
+  assert.equal(piece('wizard').style.getPropertyValue('z-index'), '8', '落地计时器先于动画结束时仍保持飞行层级');
+  wizardFx.finish();
   assert.equal(piece('wizard').hasAttribute('data-airborne'), false, '落地完成后清理 data-airborne');
+  const restedZ = String(Math.round(Math.abs(parseFloat(piece('wizard').style.getPropertyValue('--cwn-pile-y'))) / 14) + 1);
+  assert.notEqual(restedZ, '8');
+  assert.equal(piece('wizard').style.getPropertyValue('z-index'), restedZ, '动画 onfinish 重画后 z-index 恢复落地层级');
 
   // 6. resetPosition 清除自定义位置并恢复默认叠放
   assert.equal(pile.isCustomized(), true);
