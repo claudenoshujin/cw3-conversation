@@ -57,7 +57,7 @@ export function mountRecents({doc,win,container,port,prefs,onNativeChoice}){
      {icon:'list',label:'管理对话',run:()=>onNativeChoice(item,true)},
      null,
      {icon:'erase',label:'删除对话',warn:true,run:()=>void port.deleteRecent(item)},
-   ]);
+   ],{deferCloseOn:'.cwn-recent-row'});
  }
  function create(item){
    const wrap=make('div','cwn-recent-wrap'), row=make('button','cwn-recent-row');row.type='button';
@@ -71,7 +71,7 @@ export function mountRecents({doc,win,container,port,prefs,onNativeChoice}){
    const more=make('button','cwn-recent-more','⋯');more.type='button';more.setAttribute('aria-label','聊天操作');
    wrap.append(row,more);
    const record={wrap,row,name,preview,item};
-   row.addEventListener('click',()=>onNativeChoice(record.item));
+   row.addEventListener('click',()=>menu.visible?closeMenu():onNativeChoice(record.item));
    more.addEventListener('click',()=>more.getAttribute('aria-expanded')==='true'?closeMenu():openMenu(record.item,more));return record;
  }
  function buildErrorNotice(compact){

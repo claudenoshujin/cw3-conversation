@@ -65,7 +65,7 @@ export function makeMenu(doc){
   panel.scrollTop=start?start.offsetTop-(panel.clientHeight-start.offsetHeight)/2:0;
  }
  function back(){if(history.length>1){history.pop();draw()}else close(true)}
- function open(anchor,title,items,{center=false}={}){
+ function open(anchor,title,items,{center=false,deferCloseOn}={}){
   if(panel&&anchor===trigger){close(true);return}
   close();scope=new AbortController();const signal=scope.signal;
   trigger=anchor;centered=center;anchor.setAttribute('aria-expanded','true');
@@ -77,7 +77,10 @@ export function makeMenu(doc){
   const reflow=()=>{if(!raf)raf=win.requestAnimationFrame(()=>{raf=0;place()})};
   doc.addEventListener('scroll',e=>{if(!panel.contains(e.target))reflow()},{capture:true,passive:true,signal});
   win.addEventListener('resize',reflow,{signal});win.visualViewport.addEventListener('resize',reflow,{signal});
-  doc.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!trigger.contains(e.target))close()},{capture:true,signal});
+  doc.addEventListener('pointerdown',e=>{
+   if(panel.contains(e.target)||trigger.contains(e.target)||(deferCloseOn&&e.target.closest(deferCloseOn)))return;
+   close();
+  },{capture:true,signal});
   doc.addEventListener('keydown',e=>{
    if(e.key==='Escape'||e.key==='ArrowLeft'){e.preventDefault();e.stopImmediatePropagation();back();return}
    if(e.key==='Tab'){close(true);return}

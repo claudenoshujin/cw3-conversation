@@ -38,7 +38,13 @@ export function mountRailSearch({doc,win,port,rail,brand,lane,onChoose}){
    }
    function draw(){
      const fragment=doc.createDocumentFragment();
+     const selected=list.children[active]?.dataset.cwnResult;
      const sorted=[...items.values()].sort((a,b)=>b.last-a.last).slice(0,50);
+     // 后续批次可能把键盘选中的对话挤出前 50 条。
+     if(selected!=null){
+       active=sorted.findIndex(item=>item.key===selected);
+       if(active<0){active=sorted.length-1;sorted[active]=items.get(selected);}
+     }
      for(const [i,item] of sorted.entries()){
        const row=mk('button','cwn-rail-search-row');row.type='button';row.id='cwn-rail-result-'+i;
        row.setAttribute('role','option');row.setAttribute('aria-selected',String(i===active));
@@ -47,8 +53,10 @@ export function mountRailSearch({doc,win,port,rail,brand,lane,onChoose}){
        fragment.append(row);
      }
      list.replaceChildren(fragment);
-     if(active>=sorted.length)active=sorted.length?0:-1;
-     if(active>=0)input.setAttribute('aria-activedescendant','cwn-rail-result-'+active);
+     if(active>=0){
+       input.setAttribute('aria-activedescendant','cwn-rail-result-'+active);
+       list.children[active].scrollIntoView?.({block:'nearest'});
+     }
      else input.removeAttribute('aria-activedescendant');
    }
    async function run(){

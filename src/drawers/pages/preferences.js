@@ -437,7 +437,7 @@ export function mountPreferences(kit){
    btn(colorTools,'清除自定义',()=>prefs.resetColors(),'r6flat c192-color-reset');
    let pickerRaf=0;
    const schedulePickers=()=>{pickerRaf||=win.requestAnimationFrame(()=>{pickerRaf=0;syncPickers()})};
-   watch(host,schedulePickers,{attributes:true});
+   watch(host,schedulePickers,{attributes:true,attributeFilter:['data-cwn-theme','data-cw-noel']});
    syncHooks.push(key=>{if(key.startsWith('tint-'))schedulePickers()});
    registerCleanup(()=>win.cancelAnimationFrame(pickerRaf));
 

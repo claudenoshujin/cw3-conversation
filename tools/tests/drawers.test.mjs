@@ -176,6 +176,15 @@ test('preferences page: every registered field gets a control, including ones ad
   for (const phone of [false, true]) {
     const { doc, win } = createFakeDom({ mode: phone ? 'mobile' : 'desktop' });
     win.getComputedStyle = () => ({ getPropertyValue: () => '#112233' });
+    let styleChanged, frame;
+    win.MutationObserver = class {
+      constructor(fn) { this.fn = fn; }
+      observe(node, opts) {
+        if (node === doc.documentElement && opts.attributes && (!opts.attributeFilter || opts.attributeFilter.includes('style'))) styleChanged = this.fn;
+      }
+      disconnect() {}
+    };
+    win.requestAnimationFrame = fn => { frame = fn; return 1; };
     const prefs = createPrefs(win);
     const coreGroups = prefs.groups();
 
@@ -365,8 +374,14 @@ test('preferences page: every registered field gets a control, including ones ad
     openPage('外观');
     const bgPicker = control('页面');
     const bgCell = bgPicker.closest('.c192-color-item');
+    prefs.set('tint-bg', '#abcdef');
+    frame();
+    frame = null;
     bgPicker.value = '#123456';
     bgPicker.dispatchEvent({ type: 'input' });
+    styleChanged?.();
+    frame?.();
+    assert.equal(bgPicker.value, '#123456', '下一帧不能用已保存的旧色覆盖预览');
     assert.equal(doc.documentElement.style.getPropertyValue('--user-bg'), '#123456', `${modeTag} live color preview on input`);
     assert.equal(bgCell.hasAttribute('data-cwn-dirty'), true, `${modeTag} dirty marker shown`);
     writes.length = 0;

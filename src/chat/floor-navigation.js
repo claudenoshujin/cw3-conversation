@@ -14,13 +14,21 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
  picker.setAttribute('aria-haspopup','dialog');picker.setAttribute('aria-expanded','false');
  picker.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 5h8M8 10h8M8 15h8M4 5h.1M4 10h.1M4 15h.1"/></svg>');
  const group=mk('div','cwn-floor-nav');group.append(back,previous,picker);anchor.before(group);group.append(jump);
- let pane=null, pop=null, press=null, timer=0, operation=0, focusReturn=null, returnTop=null, flashRow=null, flashTimer=0;
+ let pane=null, pop=null, press=null, timer=0, operation=0, focusReturn=null, origin=null, flashRow=null, flashTimer=0;
  function clearFlash(){win.clearTimeout(flashTimer);flashTimer=0;flashRow?.classList.remove('cwn-floor-highlight');flashRow=null;}
  function flash(row){
    clearFlash();flashRow=row;row.classList.add('cwn-floor-highlight');
    flashTimer=win.setTimeout(clearFlash,1600);
  }
- function clearReturn(){returnTop=null;back.hidden=true;}
+ function clearReturn(){origin=null;back.hidden=true;}
+ function readingPosition(){
+   const top=chat.getBoundingClientRect().top;
+   for(const row of chat.querySelectorAll(':scope > .mes')){
+     const rect=row.getBoundingClientRect();
+     if(rect.bottom>top)return {row,offset:rect.top-top};
+   }
+   return {top:chat.scrollTop};
+ }
  function stopPress(){win.clearTimeout(timer);press=null;}
  function close(focus=false){
     ++operation;
@@ -32,12 +40,12 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
  async function moveTo(id){
    const ticket=++operation;
    const source=port.messageIdentity(id);if(!source)return;
-   if(returnTop===null)returnTop=chat.scrollTop;
+   const start=origin??readingPosition();
    onIntent();
    const row=await port.revealMessage(source);
    if(ticket!==operation)return;
    if(!row){close(true);win.toastr.warning('这一楼没有加载出来，请稍后再试。');return;}
-   back.hidden=false;
+   origin=start;back.hidden=false;
    landOn(row);flash(row);close(true);
  }
  function beforeViewport(){
@@ -124,9 +132,12 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
    view.addEventListener('scroll',place,{passive:true,signal:scope});
  }
  back.addEventListener('click',()=>{
-   if(returnTop===null)return;
-   const top=returnTop;clearReturn();onIntent();
-   chat.scrollTo({top,behavior:'instant'});
+   if(!origin)return;
+   const {row,offset,top}=origin;
+   ++operation;clearReturn();clearFlash();
+   if(row?.isConnected)landOn(row,offset);
+   else if(top!=null){onIntent();chat.scrollTo({top,behavior:'instant'});}
+   else win.toastr.warning('原来的消息已不在页面中。');
  },{signal});
  jump.addEventListener('click',clearReturn,{signal});
  picker.addEventListener('click',()=>open(picker),{signal});
