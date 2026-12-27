@@ -9,6 +9,7 @@ import { mountComposerResize } from '../../src/chat/composer-resize.js';
 import { createCodeBlocks } from '../../src/chat/code-blocks.js';
 import { createPrefs } from '../../src/core/prefs.js';
 import { mountMessageActions } from '../../src/chat/message-actions.js';
+import { createNativePort } from '../../src/host/native-port.js';
 import { createFakeDom, createImmediateLane } from './fake-dom.mjs';
 
 test('scroll: mountChatScroll encapsulates inputScrollGeneration via epoch/userMoved/toBottom', () => {
@@ -188,7 +189,7 @@ test('拖动输入框边缘：双击、取消、键盘和卸载', () => {
   assert.ok(!root.style.getPropertyValue('--cwn-input-set'));
 });
 
-test('message-actions security guard: blocks forged roll buttons and allows only mounted controls', () => {
+test('message-actions: only genuine buttons switch or append replies without deleting the floor', async () => {
   const { doc } = createFakeDom();
   const chat = doc.createElement('div');
   chat.id = 'chat';
@@ -232,33 +233,47 @@ test('message-actions security guard: blocks forged roll buttons and allows only
   row.append(mesBlock);
   chat.append(row);
 
-  let regenCalls = 0, swipeCalls = 0;
-  const port = {
-    atLast: () => row,
-    swipeProjection: () => ({ count: 2, current: 0 }),
-    swipeAvailable: () => true,
-    isBusy: () => false,
-    regenerate: target => { if (target === row) regenCalls++; return true; },
-    swipe: async () => { swipeCalls++; return true; },
-    subscribe: () => () => {},
+  const message = { swipes: ['first'], swipe_id: 0 }, calls = [];
+  const context = {
+    chat: [{ is_user: true }, message],
+    swipe: { state: () => 'none', to: async (_, direction, { forceSwipeId }) => {
+      calls.push([direction, forceSwipeId]);
+      if (forceSwipeId === message.swipes.length) message.swipes.push('reply ' + forceSwipeId);
+      message.swipe_id = forceSwipeId;
+    } },
   };
+  const port = { ...createNativePort(doc, () => context), subscribe: () => () => {} };
 
   const dispose = mountMessageActions({ doc, chat, lane: createImmediateLane(), port });
 
   // Forged button inside .mes_text must be rejected
   forgedInText.click();
-  assert.equal(regenCalls, 0);
-  assert.equal(swipeCalls, 0);
+  assert.equal(calls.length, 0);
 
   // Forged button even inside .mes_buttons (not the button CW created) must be rejected
   forgedInButtons.click();
-  assert.equal(regenCalls, 0);
+  assert.equal(calls.length, 0);
 
   // Genuine CW-mounted roll button MUST trigger regenerate
   const realRoll = mesButtons.querySelectorAll('button.cwn-row-roll').find(node => node !== forgedInButtons);
   assert.ok(realRoll, 'CW roll button should be mounted');
-  realRoll.click();
-  assert.equal(regenCalls, 1);
+  const left = mesButtons.querySelector('.cwn-row-left'), right = mesButtons.querySelector('.cwn-row-right');
+  const count = mesButtons.querySelector('.cwn-row-count');
+  const click = async (button, expected) => {
+    assert.equal(button.disabled, false);
+    button.click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(count.textContent, expected);
+  };
+  assert.equal(count.textContent, '1/1');
+  await click(realRoll, '2/2');
+  await click(left, '1/2');
+  await click(right, '2/2');
+  await click(right, '3/3');
+  await click(left, '2/3');
+  await click(realRoll, '4/4');
+  assert.deepEqual(message.swipes, ['first', 'reply 1', 'reply 2', 'reply 3']);
+  assert.deepEqual(calls.map(c => c[1]), [1, 0, 1, 2, 1, 3]);
 
   dispose();
   assert.equal(realRoll.isConnected, false);

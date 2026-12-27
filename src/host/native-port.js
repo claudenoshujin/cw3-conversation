@@ -338,8 +338,8 @@ export function createNativePort(doc, context) {
 
   const recentRow=()=>by('chat').querySelector(':scope > .mes.last_mes');
   function projection(row){
-    const {swipes=[],swipe_id=0}=context().chat[Number(row.getAttribute('mesid'))];
-    return {count:swipes.length,current:swipe_id};
+    const message=context().chat[Number(row.getAttribute('mesid'))];
+    return {count:message?.swipes?.length??0,current:Number(message?.swipe_id??0)};
   }
   const busy=()=>doc.body.dataset.generating==='true';
   // 执行斜杠命令或没连接 API 时，酒馆也会发 GENERATION_STARTED，却不发结束事件；等它标记“生成中”才算真的开始。
@@ -356,11 +356,15 @@ export function createNativePort(doc, context) {
   }
   let swipePending=false;
   const swipeAvailable=()=>!swipePending&&context().swipe.state()==='none';
-  async function swipe(row,direction,event){
-    if(busy()||!swipeAvailable())return;
+  async function swipe(row,action,event){
+    if(busy()||!swipeAvailable()||row!==recentRow()||Number(row.getAttribute('mesid'))!==context().chat.length-1)return;
+    if(by('curEditTextarea')){doc.defaultView.toastr.warning('请先完成消息编辑。');return;}
     const {count,current}=projection(row);
-    const options={source:'swipe_picker',forceDuration:0};
-    if(direction==='left'||current<count-1)options.forceSwipeId=(current+count+(direction==='left'?-1:1))%count;
+    if(!count)return;
+    // 酒馆的 regenerate 会删掉整楼。跳到末尾之后的空位才会保留已有回复。
+    const direction=action==='left'?'left':'right';
+    const forceSwipeId=action==='roll'?count:action==='left'?(current+count-1)%count:current+1;
+    const options={source:'swipe_picker',forceDuration:0,forceSwipeId};
     swipePending=true;
     try{await context().swipe.to(event,direction,options);}finally{swipePending=false;}
   }
@@ -489,7 +493,6 @@ export function createNativePort(doc, context) {
       return {before:i,items};
     },
     swipe,swipeProjection:projection,swipeAvailable,
-    regenerate:()=>invoke(by('option_regenerate'),'#option_regenerate'),
     fontState:()=>{
       const {value,min,max}=by('font_scale');return {ok:true,value:Number(value),min:Number(min),max:Number(max)};
     },
