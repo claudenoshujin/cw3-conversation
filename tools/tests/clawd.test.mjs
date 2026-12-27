@@ -361,3 +361,141 @@ test('clawd-scroll: only real movement after user input ducks Clawd, wheeling on
   assert.deepEqual(seen, [true, false], '回复跟随滚动不算用户滚动');
   pet.dispose();
 });
+
+test('clawd & clawd-pointer: long-press pet soothes anger, touch threshold resists jitter, fling ejects riders, formWatch ignores resize pill, and resetPosition works', () => {
+  const { doc, win } = createFakeDom();
+  let clock = 1000, nextTimer = 1, nextRaf = 1;
+  const timers = new Map(), rafs = new Map(), observers = [], rigFx = [], starFx = [];
+  win.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  win.visualViewport = { offsetLeft: 0, offsetTop: 0, width: 800, height: 600, addEventListener() {} };
+  win.getComputedStyle = () => ({ getPropertyValue: () => '', boxShadow: 'none', opacity: '0', transform: 'none', transformOrigin: '0 0' });
+  win.performance = { now: () => clock };
+  win.setTimeout = (fn, ms = 0) => { const id = nextTimer++; timers.set(id, { fn, at: clock + ms }); return id; };
+  win.clearTimeout = id => { timers.delete(id); };
+  win.requestAnimationFrame = fn => { const id = nextRaf++; rafs.set(id, fn); return id; };
+  win.cancelAnimationFrame = id => { rafs.delete(id); };
+  win.MutationObserver = class {
+    constructor(cb) { this.cb = cb; this.target = null; observers.push(this); }
+    observe(target) { this.target = target; }
+    disconnect() { this.target = null; }
+  };
+  const advance = ms => {
+    const target = clock + ms;
+    while (true) {
+      let pick = null;
+      for (const [id, item] of timers) {
+        if (item.at <= target && (!pick || item.at < pick.item.at)) pick = { id, item };
+      }
+      if (!pick) break;
+      timers.delete(pick.id);
+      clock = pick.item.at;
+      pick.item.fn();
+    }
+    clock = target;
+  };
+
+  const create = doc.createElement.bind(doc);
+  doc.createElement = tag => {
+    const node = create(tag);
+    node.setPointerCapture = id => { node._captured = id; };
+    node.hasPointerCapture = id => node._captured === id;
+    node.releasePointerCapture = () => { node._captured = null; };
+    node.getAnimations = () => [];
+    node.getBoundingClientRect = () => {
+      const ox = parseFloat(node.style.getPropertyValue('--cwn-clawd-x')) || 0;
+      const oy = parseFloat(node.style.getPropertyValue('--cwn-clawd-y')) || 0;
+      return { left: 300 + ox, top: 552 + oy, right: 348 + ox, bottom: 600 + oy, width: 48, height: 48 };
+    };
+    node.animate = (frames, options) => {
+      const fx = { cls: node.className, frames, options, playState: 'running', cancel() { this.playState = 'idle'; this.oncancel?.(); } };
+      if (node.className.includes('clawd-rig')) rigFx.push(fx);
+      if (node.className.includes('cwn-clawd-star')) starFx.push(fx);
+      return fx;
+    };
+    return node;
+  };
+
+  const shell = doc.createElement('div');
+  const header = doc.createElement('header'); header.getBoundingClientRect = () => ({ left: 0, top: 0, right: 800, bottom: 48, width: 800, height: 48 });
+  const rail = doc.createElement('aside'); rail.hidden = true;
+  const chat = doc.createElement('div'); chat.getBoundingClientRect = () => ({ left: 0, top: 48, right: 800, bottom: 600, width: 800, height: 552 });
+  const form = doc.createElement('form'); form.getBoundingClientRect = () => ({ left: 40, top: 552, right: 760, bottom: 600, width: 720, height: 48 });
+  const textarea = doc.createElement('textarea');
+  const pill = doc.createElement('div'); pill.className = 'cwn-resize-pill';
+  form.append(textarea, pill);
+  shell.append(header, rail, chat, form);
+  doc.body.append(shell);
+
+  const port = { isBusy: () => false, context: () => ({ chat: [] }), subscribe: () => () => {}, onGenerating: () => () => {} };
+  const owned = new Set();
+  const listen = (target, type, fn, opts) => target?.addEventListener?.(type, fn, opts);
+  const clawd = mountClawd({ doc, win, form, textarea, port, listen, owned, root: doc.documentElement, chat, header, rail });
+
+  const ejectCalls = [];
+  let riderCount = 1;
+  clawd.setPile({
+    riders: () => riderCount,
+    capture() {}, start() {}, move() {}, aim: () => null, contact: () => null, finish() {}, dismount() {}, groundBlocks: () => [],
+    collide: () => false,
+    eject: (...args) => { ejectCalls.push(args); riderCount = 0; return true; },
+  });
+
+  const sendBig = (type, x, y, ts, pointerType = 'mouse') =>
+    clawd.button.dispatchEvent({ type, isPrimary: true, button: 0, pointerId: 1, pointerType, clientX: x, clientY: y, timeStamp: ts });
+
+  // 1. 触屏 8px 轻抖不误判成拖拽，仍算轻点 poke
+  sendBig('pointerdown', 300, 560, clock, 'touch');
+  sendBig('pointermove', 305, 557, clock + 16, 'touch'); // |dx|+|dy|=8 <= 11
+  sendBig('pointerup', 305, 557, clock + 32, 'touch');
+  assert.ok(['poke1', 'poke1Shy'].includes(clawd.button.dataset.clawdClip), '触屏 8px 抖动仍识别为轻点戳戳');
+  assert.equal(clawd.isMoved(), false);
+
+  // 2. 连戳 4 下后再长按 480ms 摸头：清零怒气并冒出 4 颗温暖星，下次单点回到 poke1 而非暴走
+  for (let i = 0; i < 3; i++) {
+    clock += 100;
+    sendBig('pointerdown', 300, 560, clock);
+    sendBig('pointerup', 300, 560, clock + 20);
+  }
+  const starsBeforePet = starFx.length;
+  clock += 100;
+  sendBig('pointerdown', 300, 560, clock);
+  advance(500);
+  assert.equal(clawd.button.dataset.clawdClip, 'pet', '长按 480ms 触发摸头');
+  assert.ok(starFx.length - starsBeforePet >= 4, '哄好生气大 Clawd 冒出 4 颗星');
+  sendBig('pointerup', 300, 560, clock + 10);
+  clock += 100;
+  sendBig('pointerdown', 300, 560, clock);
+  sendBig('pointerup', 300, 560, clock + 20);
+  assert.ok(['poke1', 'poke1Shy'].includes(clawd.button.dataset.clawdClip), '摸头后连戳计数已清零，不会直接暴走');
+
+  // 3. 慢放大 Clawd 不甩落头顶骑乘者；大力甩出（speed >= 0.35）触发 ride.eject
+  clock += 200;
+  sendBig('pointerdown', 300, 560, clock);
+  sendBig('pointermove', 320, 520, clock + 20);
+  sendBig('pointerup', 320, 520, clock + 250); // 停顿 > 85ms → 慢放
+  assert.equal(ejectCalls.length, 0, '慢放不甩落骑乘小分身');
+  assert.equal(clawd.isMoved(), true, '移位后 isMoved 为 true');
+
+  clock += 400;
+  sendBig('pointerdown', 320, 560, clock);
+  sendBig('pointermove', 360, 510, clock + 16);
+  sendBig('pointermove', 410, 470, clock + 32);
+  sendBig('pointerup', 410, 470, clock + 40);
+  assert.equal(ejectCalls.length, 1, '高速甩出大 Clawd 必触发 ride.eject 甩落头顶小分身');
+
+  // 4. formWatch 忽略 .cwn-resize-pill 文本更新
+  const formWatch = observers.find(o => o.target === form);
+  const rafsBeforePill = rafs.size;
+  formWatch.cb([{ target: pill, addedNodes: [], removedNodes: [] }]);
+  assert.equal(rafs.size, rafsBeforePill, 'resize-pill 变更不触发 reframe');
+
+  // 5. cushion 承重微压 & resetPosition 一键归位
+  clawd.resetPosition();
+  assert.equal(clawd.isMoved(), false, 'resetPosition 后回到原点');
+  assert.equal(clawd.button.style.getPropertyValue('--cwn-clawd-x'), '');
+  const rigBeforeCushion = rigFx.length;
+  clawd.cushion();
+  assert.ok(rigFx.length > rigBeforeCushion && rigFx.at(-1).options.duration === 145, 'cushion 触发 145ms 承重微压');
+
+  clawd.dispose();
+});

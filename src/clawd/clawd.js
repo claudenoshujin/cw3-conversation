@@ -247,19 +247,24 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
      riders:()=>pile?.riders(),
      capture:(...args)=>pile?.capture(...args),start:(...args)=>pile?.start(...args),
      move:(...args)=>pile?.move(...args),aim:(...args)=>pile?.aim(...args),contact:(...args)=>pile?.contact(...args),finish:(...args)=>pile?.finish(...args),
-     collide:(...args)=>pile?.collide?.(...args)}});
+     collide:(...args)=>pile?.collide?.(...args),eject:(...args)=>pile?.eject?.(...args)}});
 
  // 快捷回复按钮出现或增减时表单大小不变，要单独看着，免得大只挡住它们。
- // 忽略大只自身（含撞击星）与小堆叠内部 DOM 变化，免得迸星或撞飞小只时触发 reframe 打断飞行。
- const isPetNode=node=>Boolean(node&&node.nodeType===1&&(node===button||button.contains?.(node)||node.closest?.('.cwn-clawd,.cwn-pile')));
+ // 忽略大只自身（含撞击星）、小堆叠与输入框调尺寸控件，免得迸星或拖尺寸时触发 reframe。
+ const isIgnoredNode=node=>Boolean(node&&node.nodeType===1&&(node===button||button.contains?.(node)||node.closest?.('.cwn-clawd,.cwn-pile,.cwn-resize,.cwn-resize-pill')));
+ const isQrNode=node=>Boolean(node&&node.nodeType===1&&(node.id==='qr--bar'||node.matches?.('.qr--button,#qr--popoutTrigger,#quick-reply-rocket-button,.cwn-floor-nav,.cwn-floor-nav button')||node.closest?.('#qr--bar,.cwn-floor-nav')));
  const formWatch=new win.MutationObserver(records=>{
    if(!Array.isArray(records)){pointer.reframe();return;}
-   const external=records.some(r=>{
-     if(isPetNode(r.target))return false;
+   let external=false,qrTouched=false;
+   for(const r of records){
+     if(isIgnoredNode(r.target))continue;
      const changed=[...(r.addedNodes??[]),...(r.removedNodes??[])];
-     return !changed.length||changed.some(n=>!isPetNode(n));
-   });
-   if(external)pointer.reframe();
+     if(!changed.length||changed.some(n=>!isIgnoredNode(n))){
+       external=true;
+       if(isQrNode(r.target)||changed.some(isQrNode))qrTouched=true;
+     }
+   }
+   if(external)pointer.reframe(qrTouched);
  });
  formWatch.observe(form,{childList:true,subtree:true});
  cleanup.push(()=>formWatch.disconnect());
@@ -284,6 +289,9 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
  }
  return {
    button,bonk,setScrollState,supportLost:()=>pointer.supportLost(),
+   cushion:()=>{if(active())pointer.cushion();},
+   isMoved:()=>pointer.isMoved(),
+   resetPosition:()=>pointer.resetPosition(),
    setCostume(on){setCostume(on);reconcile();},setMotion:reconcile,
    setPile(next){if(!next&&pile)pointer.supportLost();pile=next;},
    dispose(){

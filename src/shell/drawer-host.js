@@ -6,7 +6,7 @@ import { icons } from '../core/ui-icons.js';
 
 // Coordinates opening/closing native ST drawers, CW drawer surfaces, preset overlay,
 // local extension settings lease, and third-party topbar extension drawers.
-export function createDrawerHost({ doc, win, root, holder, header, getRail, port, prefs, closeRail, onPanelChange }) {
+export function createDrawerHost({ doc, win, root, holder, header, getRail, port, prefs, clawdActions, closeRail, onPanelChange }) {
   let panelKey = null, panelWatch = null, releasePanel = null;
   let extraWatch = null, extraClose = null;
   let finishClosing = null, closingKey = null, activeFades = [];
@@ -64,7 +64,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
     }
     const releaseExtensions = key === 'extensions' ? leaseExtensions(panel) : null;
     const close = addClose(panel, '关闭当前设置面板', () => go(key));
-    const releaseSurface = mountDrawerSurface({ doc, win, port, panel, key, go, prefs, changePref: prefs.set, initialPlugin, from });
+    const releaseSurface = mountDrawerSurface({ doc, win, port, panel, key, go, prefs, changePref: prefs.set, clawdActions, initialPlugin, from });
     return () => { releaseSurface(); close.remove(); releaseExtensions?.(); };
   }
 

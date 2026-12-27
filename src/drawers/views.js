@@ -15,7 +15,7 @@ const pages={api:mountApi,formatting:mountFormatting,world:mountWorld,characters
 
 // A drawer owns its view only while it is open. A lease moves a live ST node
 // with its listeners and value, then returns it to its exact marker on exit.
-export function dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,changePref,initialPlugin}){
+export function dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,changePref,clawdActions,initialPlugin}){
  const phone=doc.documentElement.dataset.cwnMode==='mobile';
  const life=new AbortController(),menu=makeMenu(doc),root=doc.createElement('div');
  let activePage=null;
@@ -25,7 +25,7 @@ export function dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,ch
  nativeBack.addEventListener('click',back,{signal:life.signal});
  head.prepend(nativeBack);
  const bridge=hostActions({doc,win,port,panel,go,showNative:openNative});
- const kit=createPageKit({doc,win,panel,head,nav,port,go,prefs,changePref,phone,menu,root,bridge,openNative,nativeBack,back,remount});
+ const kit=createPageKit({doc,win,panel,head,nav,port,go,prefs,changePref,clawdActions,phone,menu,root,bridge,openNative,nativeBack,back,remount});
 
  function openNative(){
   release();

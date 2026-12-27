@@ -79,10 +79,15 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
 
   const closeMobileRail = () => { if (root.dataset.cwnMode === 'mobile') rail.setRail(false); };
 
+  let clawdReset = null;
+  const clawdActions = {
+    isMoved: () => Boolean(clawdReset?.isMoved()),
+    resetPosition: () => Boolean(clawdReset?.resetPosition()),
+  };
   const drawerHost = createDrawerHost({
     doc, win, root, holder, header,
     getRail: () => rail.rail,
-    port, prefs,
+    port, prefs, clawdActions,
     closeRail: closeMobileRail,
     onPanelChange: key => nameMore(key ? '关闭面板' : '角色卡'),
   });
@@ -304,10 +309,19 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
             suspended: petScroll.state().hidden,
             onSupportLost: clawd.supportLost,
             onBonk: clawd.bonk,
+            onCushion: clawd.cushion,
           });
           clawd.setPile(pile.ride);
           pile.setReading(petScroll.state().paused && !petScroll.state().hidden);
         }).catch(() => win.toastr.warning('Clawd companions could not load.'));
+      };
+      clawdReset = {
+        isMoved: () => clawd.isMoved() || Boolean(pile?.isCustomized?.()),
+        resetPosition: () => {
+          clawd.resetPosition();
+          pile?.resetPosition?.();
+          return true;
+        },
       };
       renderClawdScroll = (paused, hidden) => { clawd.setScrollState(paused, hidden); pile?.setSuspended(hidden); pile?.setReading(paused && !hidden); };
       const { paused, hidden } = petScroll.state();
@@ -315,6 +329,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
       appearance.setClawdHooks({ setCostume: clawd.setCostume, setMotion: clawd.setMotion, updatePile });
       updatePile();
       return () => {
+        clawdReset = null;
         appearance.setClawdHooks();
         renderClawdScroll = null;
         ++pileGeneration;

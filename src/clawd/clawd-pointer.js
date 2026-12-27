@@ -18,6 +18,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    tilt=v;
    if(v)button.style.setProperty('--cwn-clawd-tilt',v+'deg');
    else button.style.removeProperty('--cwn-clawd-tilt');
+   if(session?.drag||flight)ride.move(pose.x,pose.y,tilt);
  }
  function stopTilt(){if(tiltFrame)win.cancelAnimationFrame(tiltFrame);tiltFrame=0;}
  function clearTilt(){stopTilt();tilt=0;button.style.removeProperty('--cwn-clawd-tilt');}
@@ -114,7 +115,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    if(x===pose.x&&y===pose.y)return;
    if(x!==pose.x){if(x)button.style.setProperty('--cwn-clawd-x',x+'px');else button.style.removeProperty('--cwn-clawd-x');}
    if(y!==pose.y){if(y)button.style.setProperty('--cwn-clawd-y',y+'px');else button.style.removeProperty('--cwn-clawd-y');}
-   pose={x,y};ride.move(x,y);
+   pose={x,y};ride.move(x,y,tilt);
  }
  function finish(x,y=0,id=null,animate=true,quiet=false,impactSpeed=0,hadSkid=false){
    clearFlight();parkedOn=id;button.toggleAttribute('data-c155-seated',Boolean(id));
@@ -151,6 +152,9 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    if(!bounds){finish(0,0,null,false);return;}
    const start={...pose};
    if(!physics()||hidden){finish(groundX(bounds,start.x),0,null,false);return;}
+   if(!cancelled&&ride.riders?.()>0&&Math.hypot(velocity.x,velocity.y)>=.35){
+     ride.eject?.(start.x,start.y,velocity);
+   }
    const aim=!cancelled&&Math.abs(velocity.x)<.27?ride.aim(start.x,start.y):null;
    const path=flightPath(start,velocity,bounds,now(),cancelled,aim?.x??null,{bounce:!cancelled&&!aim});
    if(path.duration<=0||(!start.y&&Math.abs(path.end-start.x)<1&&(cancelled||(Math.abs(velocity.x)<.16&&velocity.y>-.16)))){finish(path.end,0,null,!cancelled);return;}
@@ -160,7 +164,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    function step(t){
      frame=0;const current=flight;
      if(!current||disposed||hidden)return;
-     const clockNow=Number.isFinite(t)?t:now();
+     const clockNow=Number.isFinite(t)&&t>=current.path.clock?t:now();
      const p=current.path.at(clockNow);
      const vx=p.vx??0,vy=p.vy??0;
      const elapsed=Math.max(0,clockNow-current.path.clock);
@@ -224,8 +228,8 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    }
    frame=win.requestAnimationFrame(step);trackSize();
  }
- function reframe(){
-   if(disposed||hidden||resizeFrame||(!session&&!flight&&!pose.x&&!pose.y))return;
+ function reframe(force=false){
+   if(disposed||hidden||resizeFrame||(!force&&!session&&!flight&&!pose.x&&!pose.y))return;
    resizeFrame=win.requestAnimationFrame(()=>{
      resizeFrame=0;if(disposed||hidden)return;
      const next=measureNow();if(!next)return;
@@ -271,7 +275,8 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    const wasAir=!!flight;const b=measureNow();if(!b)return;
    bounds=b;clearFlight();
    const ts=Number.isFinite(e.timeStamp)?e.timeStamp:now();
-   session={id:e.pointerId,x:e.clientX,y:e.clientY,from:{...pose},bounds,air:wasAir,drag:false,held:false,lastMoveAt:ts,lastWallAt:now(),samples:[{at:ts,x:pose.x,y:pose.y}]};
+   const thresh=e.pointerType==='touch'?11:5;
+   session={id:e.pointerId,x:e.clientX,y:e.clientY,from:{...pose},bounds,air:wasAir,drag:false,held:false,thresh,lastMoveAt:ts,lastWallAt:now(),samples:[{at:ts,x:pose.x,y:pose.y}]};
    if(wasAir){
      ride.start(pose.x,pose.y);parkedOn=null;button.removeAttribute('data-c155-seated');
      if(physics()){
@@ -284,19 +289,27 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    button.setPointerCapture(e.pointerId);
    if(!wasAir)hold=win.setTimeout(()=>{
      hold=0;if(!session||session.drag)return;
-     session.held=true;play('pet',clipMs.pet,resume);
-   },600);
+     session.held=true;
+     const soothed=throws>0||taps>=3;
+     throws=0;taps=0;
+     play('pet',clipMs.pet,resume);
+     if(physics()){
+       squash([{transform:'scale(1.1,0.9)'},{offset:.5,transform:'scale(0.97,1.04)'},{transform:'scale(1,1)'}],240);
+       if(soothed)emitStars(20,4,{count:4});
+     }
+   },480);
    trackSize();
  });
  listen(button,'pointermove',e=>{
    const s=session;if(!s||s.id!==e.pointerId)return;
    const dx=e.clientX-s.x,dy=e.clientY-s.y;
-   if(!s.drag&&Math.abs(dx)+Math.abs(dy)<=5)return;
+   if(!s.drag&&Math.abs(dx)+Math.abs(dy)<=s.thresh)return;
    const prevX=pose.x;
    if(!s.drag){s.drag=true;clearHold();ride.start(pose.x,pose.y);parkedOn=null;button.removeAttribute('data-c155-seated');play('grab',400,()=>play(Math.random()<.5?'drag':'dragSwing'));}
    const ts=Number.isFinite(e.timeStamp)?e.timeStamp:now();
    setPoint(clamp(s.from.x+dx,s.bounds.minX,s.bounds.maxX),clamp(s.from.y+dy,s.bounds.minY,0));
-   trackPoint(s.samples,{at:ts,x:pose.x,y:pose.y});
+   // 记手的位置而不是被限住的位置，贴边或举到顶再往外甩才有速度。
+   trackPoint(s.samples,{at:ts,x:s.from.x+dx,y:s.from.y+dy});
    if(physics()){
      const dt=clamp(ts-s.lastMoveAt||16,4,64);
      setTilt(dragTilt((pose.x-prevX)/dt,tilt,dt));
@@ -323,7 +336,18 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
  // 快甩时常常等不到 pointerup，只有这个事件；手上的速度是真的，按松手算。
  listen(button,'lostpointercapture',e=>release(e,false));
  listen(button,'click',e=>{if(!hidden&&(e.detail===0||now()>suppress)){prepare();tap();}});
- return {interrupt,reframe,busy,walk,stopWalk,suspend(next){if(hidden===next)return;hidden=next;if(next)interrupt(true);else reframe();},
+ return {interrupt,reframe,busy,walk,stopWalk,
+   isMoved:()=>Boolean(pose.x||pose.y||parkedOn),
+   resetPosition(){
+     stopWalk();resetSession();clearFlight();cancelSquash();
+     throws=0;taps=0;
+     finish(0,0,null,false);
+   },
+   cushion(){
+     if(!physics()||disposed||hidden||busy())return;
+     squash([{transform:'scale(1.13,0.87)'},{offset:.55,transform:'scale(0.97,1.03)'},{transform:'scale(1,1)'}],145);
+   },
+   suspend(next){if(hidden===next)return;hidden=next;if(next)interrupt(true);else reframe();},
    reduce(){if(!physics()){clearTilt();cancelSquash();if(flight&&bounds)finish(groundX(bounds,pose.x),0,null,false);}},
    supportLost(){if(parkedOn){parkedOn=null;button.removeAttribute('data-c155-seated');ride.start(pose.x,pose.y);startFall(zero,true);}},
    dispose(){disposed=true;stopWalk();interrupt();sizeObserver.disconnect();button.style.removeProperty('--cwn-clawd-x');button.style.removeProperty('--cwn-clawd-y');button.style.removeProperty('--cwn-clawd-tilt');button.removeAttribute('data-fly-flip');}};

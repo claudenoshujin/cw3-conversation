@@ -458,3 +458,84 @@ test('更新全部扩展：单个失败不影响其他，结果合并提示，�
   await updateAll(host, items(['b']));
   assert.deepEqual(toasts.at(-1), ['success', '全部扩展已是最新版本。']);
 });
+
+test('preferences Clawd page: deps hide children when Clawd off, reset position syncs with clawdActions, conflict notice & preview update live', () => {
+  const { doc, win } = createFakeDom({ mode: 'desktop' });
+  const toasts = [];
+  win.toastr = { info: msg => toasts.push(msg) };
+  win.getComputedStyle = () => ({ getPropertyValue: () => '#112233' });
+  win.MutationObserver = class { observe() {} disconnect() {} };
+  const prefs = createPrefs(win);
+  prefs.registerGroup('noel', {
+    label: '圣诞主题', order: 15, theme: { key: 'noel', label: '圣诞' },
+    fields: [
+      ['noel', '启用平安夜来信', false],
+      ['noelClawd', '圣诞 Clawd', 'santa', [['santa', '圣诞老人'], ['reindeer', '麋鹿'], ['tree', '小松树'], ['off', '不换装']], { costume: true }],
+    ],
+    deps: { noelClawd: s => s.noel },
+  });
+
+  const panel = doc.createElement('div');
+  const nav = doc.createElement('nav');
+  const navItem = doc.createElement('button'); navItem.dataset.path = 'preferences';
+  nav.append(navItem);
+  const root = doc.createElement('div');
+  const stockIds = ['themes', 'color-picker-block', 'ui_preset_import_button', 'ui_preset_export_button', 'ui-preset-update-button', 'ui-preset-save-button', 'ui-preset-delete-button'];
+  panel.append(nav, root, ...stockIds.map(id => { const n = doc.createElement('div'); n.id = id; return n; }));
+  doc.body.append(panel);
+
+  let moved = true, resetCount = 0;
+  const clawdActions = {
+    isMoved: () => moved,
+    resetPosition: () => { moved = false; resetCount++; return true; },
+  };
+  const kit = createPageKit({ doc, win, panel, nav, root, phone: false, prefs, changePref: prefs.set, clawdActions, menu: { close() {} } });
+  mountPreferences(kit);
+
+  nav.querySelectorAll('.r6subnav button').find(b => b.textContent === 'Clawd').click();
+  assert.equal(root.querySelector('.c113-pref-title')?.textContent, 'Clawd');
+
+  // 1. 还原默认按钮反映 isMoved 并在点击后复位
+  const resetBtn = root.querySelectorAll('button').find(b => b.textContent === '还原默认');
+  assert.ok(resetBtn, '存在 Clawd 位置还原默认按钮');
+  assert.equal(resetBtn.disabled, false);
+  resetBtn.click();
+  assert.equal(resetCount, 1);
+  assert.equal(resetBtn.disabled, true);
+  assert.equal(toasts.at(-1), 'Clawd 已还原默认位置');
+
+  // 2. 万圣节 + 圣诞同时开启时显示互斥提示，迷你预览切换装扮标签
+  const [conflictNotice, noelHint] = root.querySelectorAll('.cwn-clawd-notice');
+  const badge = root.querySelector('.cwn-clawd-preview-badge');
+  assert.equal(conflictNotice.hidden, true);
+  assert.equal(noelHint.hidden, false, '未开圣诞主题时展示圣诞入口轻提示');
+  prefs.set('noel', true);
+  assert.equal(noelHint.hidden, true);
+  assert.ok(badge.textContent.includes('圣诞老人'), '开圣诞后预览切到圣诞老人');
+  prefs.set('halloween', true);
+  assert.equal(conflictNotice.hidden, false, '万圣节与圣诞同开时显示覆盖优先级提示');
+  assert.ok(badge.textContent.includes('万圣节'), '预览实时反映万圣节优先');
+  const pilePreview = root.querySelector('.cwn-clawd-preview-pile');
+  const halloweenPile = pilePreview.innerHTML;
+  prefs.set('decorations', false);
+  assert.ok(badge.textContent.includes('万圣节'), '关闭装饰仍保留独立的万圣节换装');
+  assert.equal(pilePreview.innerHTML, halloweenPile);
+  prefs.set('halloween', false);
+  assert.ok(badge.textContent.includes('普通装扮'));
+  assert.notEqual(pilePreview.innerHTML, halloweenPile);
+  prefs.set('decorations', true);
+  assert.ok(badge.textContent.includes('圣诞老人'));
+
+  // 3. 关闭显示 Clawd 后，子项、节日换装卡自动隐藏且预览显示关闭蒙层
+  const holidayCard = root.querySelectorAll('.r6label').find(n => n.textContent === '节日换装').parentElement;
+  const pileRow = root.querySelectorAll('input').find(n => n.getAttribute('aria-label') === '小 Clawd 堆叠').closest('.r6row');
+  const offMask = root.querySelector('.cwn-clawd-preview-off');
+  prefs.set('clawd', false);
+  assert.equal(pileRow.hidden, true, '关闭显示 Clawd 时隐藏子开关');
+  assert.equal(holidayCard.hidden, true, '关闭显示 Clawd 时隐藏节日换装卡片');
+  assert.equal(offMask.hidden, false, '预览舞台显示已关闭提示');
+  prefs.set('clawd', true);
+  assert.equal(pileRow.hidden, false);
+  assert.equal(holidayCard.hidden, false);
+  assert.equal(offMask.hidden, true);
+});
