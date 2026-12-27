@@ -70,7 +70,12 @@ const CORE_GROUPS = [
    ['halloweenMotion', '节日动画', true, null, { costume: true }],
   ],
   deps: {
-   halloweenMotion: s => s.halloween === true,
+   pile: s => s.clawd === true,
+   scrollHide: s => s.clawd === true,
+   motion: s => s.clawd === true,
+   decorations: s => s.clawd === true,
+   halloween: s => s.clawd === true,
+   halloweenMotion: s => s.clawd === true && s.halloween === true,
   },
  },
  {

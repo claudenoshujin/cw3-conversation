@@ -5,28 +5,28 @@ import {flightPath,trackPoint,throwSpeed,ballistics,holdPointer,dragTilt} from '
 
 // 亲手叠好的至少保持这么久，才会自己跳下来。
 const STACK_REST=120000;
-// 飞落和跳跃途中叠加的层级，免得从同伴背后穿过去。
-const AIRBORNE=5;
 // 同一只小 Clawd 在此时间窗内被连甩 3 次后会扭头躲开。
 const FLING_WINDOW=12000;
 const clampNum=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const round=n=>Math.round(n*10)/10;
 
 /** Local companion stack. Only an enabled stack observes its own width/QR edge. */
-export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,night=false,suspended=false,onSupportLost,onBonk}){
+export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,night=false,suspended=false,onSupportLost,onBonk,onCushion}){
  const life=new AbortController(),signal=life.signal,root=doc.createElement('div');
  root.className='cwn-pile';root.setAttribute('aria-label','Clawd companions');form.append(root);
  root.toggleAttribute('data-cwn-scroll-hidden',suspended);
  const cache=new Map(), key='cw3:clawd-pile-positions',base='claude-web-clawd-pile-v3', media=win.matchMedia('(prefers-reduced-motion: reduce)');
  const readState=()=>{try{return JSON.parse(win.localStorage.getItem(key)??win.localStorage.getItem(base)??'null');}catch{return null;}};
- let size=0,state=null,customized=false,drag=null,qr=null,qrRects=[],bigRect=null,largeX=0,largeY=0,seat=null,largeStart=null;
- const temporary=new Map(),poses=new Map(),effects=new Map(),artEffects=new Map(),starEffects=new Map(),fleeTimers=new Map(),flingStats=new Map();
- let costume=null,wearing=null,stacked=-Infinity,reading=false,kickFrame=false,kickTimer=0,tiltFrame=0,lastFlightId=null;
+ let size=0,state=null,customized=false,drag=null,qr=null,qrRects=[],bigRect=null,largeX=0,largeY=0,largeTilt=0,seat=null,largeStart=null;
+ const temporary=new Map(),poses=new Map(),effects=new Map(),artEffects=new Map(),starEffects=new Map(),fleeTimers=new Map(),flingStats=new Map(),tapStats=new Map();
+ let costume=null,wearing=null,stacked=-Infinity,reading=false,kickFrame=false,kickTimer=0,tiltFrame=0,petTimer=0,lastFlightId=null;
  const collided=new Set();
  const on=(node,events,handler,options={})=>events.forEach(t=>node?.addEventListener(t,handler,{...options,signal}));
  const reduced=()=>suspended||!motion||media.matches||doc.hidden;
  const set=(el,key,value)=>{if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value);};
  const nowMs=()=>win.performance?.now?.()??0;
+
+ function clearPet(){if(petTimer){win.clearTimeout(petTimer);petTimer=0;}}
 
  function clearArt(id){
    const fx=artEffects.get(id);
@@ -53,7 +53,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  function clearTiltStyles(){
    for(const {shell} of cache.values())if(shell.style.getPropertyValue('--cwn-pile-tilt'))shell.style.removeProperty('--cwn-pile-tilt');
  }
- const needsKick=()=>!reduced()&&!signal.aborted&&(Boolean(drag?.live)||temporary.size>0);
+ const needsKick=()=>!reduced()&&!signal.aborted&&(Boolean(drag?.live)||temporary.size>0||Boolean(largeStart&&state&&ids.some(id=>rides(id))));
  function stopKick(){
    if(kickTimer){win.clearTimeout(kickTimer);kickTimer=0;}
    kickFrame=false;
@@ -65,7 +65,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      kickTimer=0;
      if(!needsKick()){kickFrame=false;return;}
      kickFrame=!kickFrame;
-     for(const id of ids)if((drag?.id===id&&drag.live)||temporary.has(id))paint(id);
+     for(const id of ids)if((drag?.id===id&&drag.live)||temporary.has(id)||(largeStart&&rides(id)))paint(id);
      kickTimer=win.setTimeout(tick,130);
    };
    kickTimer=win.setTimeout(tick,130);
@@ -119,11 +119,56 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    start(x,y){
      if(!large||!state)return;
      if(!largeStart)largeStart={x};
-     seat=null;largeX=x;largeY=y;
+     seat=null;largeX=x;largeY=y;largeTilt=0;
+     if(ids.some(id=>rides(id))){
+       for(const id of ids)if(rides(id)){wild.hold(id);paint(id);}
+       syncKick();
+     }
    },
-   move(x,y){
-     largeX=x;largeY=y;
-     if(largeStart&&state&&ids.some(id=>rides(id)))queuePaint();
+   move(x,y,tilt=0){
+     largeX=x;largeY=y;largeTilt=tilt;
+     if(!largeStart||!state)return;
+     // 当帧同步更新骑乘者坐标与倾角，避免经 lane.request 晚一帧造成拖影抖动。
+     const lean=!reduced()&&Math.abs(tilt)>=.15?round(tilt*.72)+'deg':'';
+     for(const id of ids){
+       if(!rides(id))continue;
+       const node=cache.get(id),{x:px,y:py}=place(id);
+       set(node.shell,'--cwn-pile-x',px+'px');
+       set(node.shell,'--cwn-pile-y',(-py)+'px');
+       if(lean)set(node.shell,'--cwn-pile-tilt',lean);
+       else if(node.shell.style.getPropertyValue('--cwn-pile-tilt'))node.shell.style.removeProperty('--cwn-pile-tilt');
+     }
+   },
+   eject(bigXOffset,bigY,velocity={x:0,y:0}){
+     if(!state||!largeStart||suspended||signal.aborted)return false;
+     const riders=ids.filter(id=>drag?.id!==id&&rides(id)).sort((a,b)=>depth(state,a)-depth(state,b));
+     if(!riders.length)return false;
+     largeX=bigXOffset;largeY=bigY;largeTilt=0;
+     const minW=clamp(0,size),maxW=clamp(size,size),ceilH=ceiling();
+     const vx0=Number(velocity?.x)||0,vy0=Number(velocity?.y)||0;
+     const origins=new Map(riders.map(id=>[id,place(id)]));
+     const plans=new Map();
+     fall(()=>{
+       for(const id of riders)state[id].on=[];
+       riders.forEach((id,idx)=>{
+         clearFlee(id);wild.hold(id);
+         const orig=origins.get(id);
+         const sx=clamp(orig.x,size),sy=Math.max(0,orig.y);
+         const spread=riders.length===1?0:(idx/(riders.length-1)-.5)*.38;
+         const rVel={
+           x:clampNum(vx0*(.92+idx*.12)+spread,-2.1,2.1),
+           y:clampNum(Math.min(-.34,vy0-.18-idx*.08),-1.45,-.24),
+         };
+         const worldBounds={minX:minW,maxX:maxW,minY:-Math.max(sy,ceilH),ground:[[minW,maxW]]};
+         const sim=flightPath({x:sx,y:-sy},rVel,worldBounds,0,false,null,{bounce:true});
+         dropPile(state,id,clamp(sim.end,size),0,size,{big:null});
+         plans.set(id,{speed:rVel,bounce:true,sim});
+       });
+       customized=true;save();
+     },plans);
+     for(const id of riders){spark(id);wild.release(id,{asleep:true});}
+     syncKick();
+     return true;
    },
    groundBlocks(deck){
      if(!state||suspended)return [];
@@ -179,12 +224,22 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    finish(x,y,id){
      if(!state)return;
      const previous=largeStart?.x??largeX;
-     largeX=x;largeY=y;seat=id;largeStart=null;
+     const hadRiders=Boolean(largeStart&&ids.some(name=>rides(name)));
+     largeX=x;largeY=y;largeTilt=0;seat=id;largeStart=null;
      if(previous!==x&&ids.some(name=>rides(name))){
        for(const name of ids)if(rides(name))state[name].x=clamp(state[name].x+x-previous,size);
        customized=true;save();
      }
-     if(ids.some(name=>rides(name)))queuePaint();
+     if(ids.some(name=>rides(name))){
+       for(const name of ids)if(rides(name)){
+         paint(name);
+         if(hadRiders){
+           wild.release(name,{asleep:true});
+           animateArt(name,[{scale:'1.14 .86'},{offset:.55,scale:'.96 1.04'},{scale:'1 1'}],{duration:155,easing:'ease-out'});
+         }
+       }
+       syncKick();
+     }
    },
    dismount(){
      if(!state)return;
@@ -207,20 +262,24 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  function paint(id){
    if(suspended||!state)return;
    const node=cache.get(id),{held,x,y}=place(id);
+   const onBig=rides(id),bigAir=onBig&&Boolean(largeStart);
    set(node.shell,'--cwn-pile-x',x+'px');set(node.shell,'--cwn-pile-y',(-y)+'px');
-   const tilt=held&&!reduced()&&Math.abs(drag.tilt)>=.1?round(drag.tilt)+'deg':'';
+   const tilt=held&&!reduced()&&Math.abs(drag.tilt)>=.1?round(drag.tilt)+'deg'
+     :bigAir&&!reduced()&&Math.abs(largeTilt)>=.15?round(largeTilt*.72)+'deg':'';
    if(tilt)set(node.shell,'--cwn-pile-tilt',tilt);
    else if(node.shell.style.getPropertyValue('--cwn-pile-tilt'))node.shell.style.removeProperty('--cwn-pile-tilt');
+   const flying=effects.get(id)?.playState==='running';
+   node.shell.toggleAttribute('data-airborne',flying||bigAir);
    // 大只平时在第 4 层，拎起或飞行时在第 10 层：驮着它的画在它后面，骑着它的画在它前面。
-   set(node.shell,'z-index',String(held?9:rides(id)?Math.round(depth(state,id)/14)+(largeStart?9:3):Math.round(y/14)+1));
+   set(node.shell,'z-index',String(held?9:flying||temporary.has(id)?8:onBig?Math.round(depth(state,id)/14)+(largeStart?9:3):Math.round(y/14)+1));
    if(node.shell.hasAttribute('data-held')!==held)node.shell.toggleAttribute('data-held',held);
-   node.shell.toggleAttribute('data-riding',rides(id));
+   node.shell.toggleAttribute('data-riding',onBig);
    node.shell.toggleAttribute('data-ground',!held&&!y);
-   const local=poses.get(id), supported=!held&&state[id].on.length>0, dangling=held||temporary.has(id);
+   const local=poses.get(id), supported=!held&&state[id].on.length>0, dangling=held||temporary.has(id)||bigAir;
    const danglePose=dangling&&kickFrame&&!reduced()?'dangleB':'dangleA';
    const art=pileArt(id,dangling?{eyes:'open',pose:danglePose}:supported&&local?.pose==='stand'?{...local,pose:'dangleA'}:local,costume,night);
    if(node.shell.hasAttribute('data-costume')!==Boolean(costume))node.shell.toggleAttribute('data-costume',Boolean(costume));
-   const pose=held?'held':temporary.has(id)?'fly':local?.mode??'sleep';
+   const pose=held?'held':(temporary.has(id)||bigAir)?'fly':local?.mode??'sleep';
    if(pose!=='sleep')node.shell.removeAttribute('data-puff');
    if(node.shell.dataset.pose!==pose)node.shell.dataset.pose=pose;
    if(node.art.getAttribute('src')!==art)node.art.src=art;
@@ -252,8 +311,17 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    const old=effects.get(id);old?.cancel();
    if(reduced()||signal.aborted)return;
    // 动的是外壳，点按区域跟着一起走；叠加在原位置上，不影响布局里记的落点。
-   const effect=cache.get(id)?.shell.animate?.(keyframes,{...options,composite:'add'});if(!effect)return;
-   effects.set(id,effect);effect.onfinish=effect.oncancel=()=>{if(effects.get(id)===effect)effects.delete(id);};
+   // 关键帧仅保留纯 translate（不写 zIndex），让抛物线飞行走 GPU 合成器避免掉帧。
+   const shell=cache.get(id)?.shell;
+   const effect=shell?.animate?.(keyframes,{...options,composite:'add'});if(!effect)return;
+   shell.setAttribute('data-airborne','');
+   effects.set(id,effect);
+   effect.onfinish=effect.oncancel=()=>{
+     if(effects.get(id)===effect){
+       effects.delete(id);
+       if(!(largeStart&&rides(id)))shell.removeAttribute('data-airborne');
+     }
+   };
  }
  function animateArt(id,keyframes,options){
    clearArt(id);
@@ -289,7 +357,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  }
  function sampleTimes(duration,events=[]){
    if(duration<=0)return [0];
-   const count=Math.max(2,Math.ceil(duration/24));
+   const count=Math.max(2,Math.ceil(duration/16));
    const raw=[];
    for(let i=0;i<=count;i++)raw.push(duration*i/count);
    for(const ev of events)if(ev&&ev.t>0&&ev.t<duration)raw.push(ev.t);
@@ -393,12 +461,12 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
        const appTimes=sampleTimes(approachDur);
        const frames=appTimes.map(t=>{
          const p=sim.at(Math.min(bonkHit.t,t));
-         return {offset:t/totalDur,translate:round(p.x-b.x)+'px '+round(p.y+b.y)+'px',zIndex:AIRBORNE};
+         return {offset:t/totalDur,translate:round(p.x-b.x)+'px '+round(p.y+b.y)+'px'};
        });
        const arcH=clampNum(22+bonkHit.speed*18,22,48);
        for(let i=1;i<=8;i++){
          const u=i/8,x=hx*(1-u),y=i===8?0:clampNum(hy*(1-u)-4*arcH*u*(1-u),minY,0);
-         frames.push({offset:(approachDur+reboundDur*u)/totalDur,translate:round(x)+'px '+round(y)+'px',zIndex:AIRBORNE});
+         frames.push({offset:(approachDur+reboundDur*u)/totalDur,translate:round(x)+'px '+round(y)+'px'});
        }
        dangle(id,totalDur);durations.set(id,totalDur);
        animate(id,frames,{duration:totalDur});
@@ -421,11 +489,11 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
        const delay=Math.max(0,Math.round(spec.delay??0));
        const hopDur=Math.round(clampNum(280+Math.abs(dx)*1.1,300,400));
        const totalDur=delay+hopDur,hopH=clampNum(spec.hopHeight??30,22,46),dir=spec.dir||Math.sign(-dx)||1;
-       const frames=[{offset:0,translate:round(dx)+'px '+round(-drop)+'px',zIndex:AIRBORNE}];
-       if(delay>0)frames.push({offset:delay/totalDur,translate:round(dx)+'px '+round(-drop)+'px',zIndex:AIRBORNE});
+       const frames=[{offset:0,translate:round(dx)+'px '+round(-drop)+'px'}];
+       if(delay>0)frames.push({offset:delay/totalDur,translate:round(dx)+'px '+round(-drop)+'px'});
        for(let i=1;i<=8;i++){
          const u=i/8,x=dx*(1-u),y=i===8?0:clampNum((-drop)*(1-u)-4*hopH*u*(1-u),minY,0);
-         frames.push({offset:(delay+hopDur*u)/totalDur,translate:round(x)+'px '+round(y)+'px',zIndex:AIRBORNE});
+         frames.push({offset:(delay+hopDur*u)/totalDur,translate:round(x)+'px '+round(y)+'px'});
        }
        dangle(id,totalDur);durations.set(id,totalDur);
        animate(id,frames,{duration:totalDur});
@@ -454,16 +522,16 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
          const u=path.duration>0?t/path.duration:1;
          const rx=idx===times.length-1?0:(useSim?p.x-b.x+corr*u:p.x);
          const ry=idx===times.length-1?0:p.y;
-         return {offset:u,translate:round(rx)+'px '+round(ry)+'px',zIndex:AIRBORNE};
+         return {offset:u,translate:round(rx)+'px '+round(ry)+'px'};
        }),{duration:path.duration});
        buildBounceArt(id,path,spec.speed);
      }else{
        const path=flightPath({x:dx,y:-drop},spec?.speed??{x:0,y:0},bounds,0,false,0,{bounce:false});
        dangle(id,path.duration);durations.set(id,path.duration);
-       const frames=Math.ceil(path.duration/30);
+       const frames=Math.ceil(path.duration/16);
        animate(id,Array.from({length:frames+1},(_,i)=>{
          const p=path.at(path.duration*i/frames);
-         return {translate:round(p.x)+'px '+round(p.y)+'px',zIndex:AIRBORNE};
+         return {translate:round(p.x)+'px '+round(p.y)+'px'};
        }),{duration:path.duration});
        if(drop>=24){
          const artDur=path.duration+120,endOff=path.duration/artDur;
@@ -531,11 +599,12 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      const newX=state[id].x,dx=oldX-newX;
      if(Math.abs(dx)<24)return;
      customized=true;save();
+     wild.hold(id);
      poses.set(id,{pose:'walkA',eyes:'open',face:dir,mode:'walk'});paint(id);
      const dur=380,hops=3,frames=[];
      for(let i=0;i<=hops*2;i++){
        const u=i/(hops*2),hop=i%2?-8:0;
-       frames.push({offset:u,translate:round(dx*(1-u))+'px '+hop+'px',zIndex:AIRBORNE});
+       frames.push({offset:u,translate:round(dx*(1-u))+'px '+hop+'px'});
      }
      animate(id,frames,{duration:dur,easing:'linear'});
      animateArt(id,[
@@ -544,22 +613,42 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
        {offset:1,rotate:'0deg',scale:'1 1'},
      ],{duration:dur});
      addTimer(()=>{
-       if(signal.aborted||reduced()||drag)return;
+       if(signal.aborted||reduced()||drag?.id===id)return;
        poses.set(id,{pose:'walkB',eyes:'open',face:dir,mode:'walk'});paint(id);
      },130);
      addTimer(()=>{
-       if(signal.aborted||reduced()||drag)return;
+       if(signal.aborted||reduced()||drag?.id===id)return;
        poses.set(id,{pose:'walkA',eyes:'open',face:dir,mode:'walk'});paint(id);
      },260);
      addTimer(()=>{
-       if(signal.aborted||drag)return;
-       poses.set(id,{pose:'crouch',eyes:'shut',face:0,mode:'sleep'});paint(id);
+       if(signal.aborted||drag?.id===id)return;
+       wild.release(id,{asleep:true});
      },dur+20);
    },Math.max(120,Math.round(waitMs)));
  }
  function tap(id){
+   const now=nowMs(),prev=tapStats.get(id);
+   const count=prev&&now-prev.at<680?prev.count+1:1;
+   tapStats.set(id,{count,at:now});
    if(id==='wizard'&&!reduced())spark(id);
-   if(wild.poke(id))animate(id,[{translate:'0 0'},{offset:.25,translate:'0 -6px'},{translate:'0 0'}],{duration:460});
+   if(count>=4){
+     tapStats.delete(id);
+     wild.poke(id);
+     if(!reduced()){
+       animateArt(id,[
+         {rotate:'0deg',scale:'1 1'},
+         {offset:.25,rotate:'-14deg',scale:'1.1 .9'},
+         {offset:.55,rotate:'14deg',scale:'.94 1.08'},
+         {offset:.8,rotate:'-8deg',scale:'1.04 .96'},
+         {rotate:'0deg',scale:'1 1'},
+       ],{duration:360,easing:'ease-out'});
+       spark(id,[[12,4,0],[24,0,60],[34,6,120]]);
+     }
+     for(const o of ids)if(o!==id&&Math.abs(state[o].x-state[id].x)<60)wild.glance(o);
+     return;
+   }
+   const jump=6+(count-1)*2;
+   if(wild.poke(id))animate(id,[{translate:'0 0'},{offset:.25,translate:`0 ${-jump}px`},{translate:'0 0'}],{duration:460});
    else dangle(id,460);
  }
  function begin(e,id){
@@ -568,8 +657,12 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    // 点一下的小跳只有 6 像素，离落点更远才算在空中。
    const rest=place(id),seen=shown(id),air=Math.abs(seen.x-rest.x)+Math.abs(seen.y-rest.y)>8,{x,y}=air?seen:rest;
    const ts=Number.isFinite(e.timeStamp)?e.timeStamp:0;
-   drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:x,lift:y,x,y,live:false,samples:[],tilt:0,lastX:e.clientX,lastAt:ts,lastPerf:nowMs()};
-   wild.stop();effects.get(id)?.cancel();clearArt(id);clearStars(id);clearFlee(id);
+   const thresh=e.pointerType==='touch'?11:5;
+   const maxLift=Math.max(130,ceiling(),y);
+   drag={id,pointer:e.pointerId,cx:e.clientX,cy:e.clientY,snapshot,base:x,lift:y,x,y,live:false,petted:false,thresh,maxLift,samples:[],tilt:0,lastX:e.clientX,lastAt:ts,lastPerf:nowMs()};
+   // 只接管被碰到的这一只，不打断另外两只正在散步或眨眼的同伴。
+   wild.hold(id);
+   effects.get(id)?.cancel();clearArt(id);clearStars(id);clearFlee(id);clearPet();
    cache.get(id).grip.setPointerCapture?.(e.pointerId);holdPointer(doc,true);cache.get(id).grip.blur?.();
    if(air){
      hold(id);
@@ -577,19 +670,32 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
        animateArt(id,[{scale:'.88 1.14'},{offset:.45,scale:'1.05 .96'},{scale:'1 1'}],{duration:160,easing:'ease-out'});
        spark(id,[[10,4,0],[34,8,70]]);
      }
+   }else if(!reduced()){
+     petTimer=win.setTimeout(()=>{
+       petTimer=0;if(!drag||drag.id!==id||drag.live||reduced()||signal.aborted)return;
+       drag.petted=true;
+       const hadGrudge=flingStats.has(id);
+       flingStats.delete(id);tapStats.delete(id);
+       wild.pet(id);
+       animateArt(id,[{scale:'1.16 .84'},{offset:.5,scale:'.95 1.06'},{scale:'1 1'}],{duration:260,easing:'ease-out'});
+       spark(id,hadGrudge?[[12,4,0],[24,2,60],[34,6,120],[18,0,180]]:[[14,4,0],[30,6,90]]);
+     },450);
    }
  }
  function hold(id){
+   clearPet();
+   const riders=ids.filter(o=>o!==id&&above(state,o,id));
+   for(const o of riders)wild.hold(o);
    fall(()=>{drag.live=true;if(seat&&above(state,seat,id)){seat=null;onSupportLost?.();}unseat(state,id,size,bigX());});
+   for(const o of riders)wild.release(o,{asleep:true});
    syncKick();
  }
  function move(e,id){
    if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
    const dx=e.clientX-drag.cx,dy=e.clientY-drag.cy;
-   if(!drag.live&&Math.abs(dx)+Math.abs(dy)<5)return;
+   if(!drag.live&&Math.abs(dx)+Math.abs(dy)<drag.thresh)return;
    if(!drag.live)hold(id);
-   const maxLift=Math.max(130,ceiling(),drag.lift);
-   drag.x=clamp(drag.base+dx,size);drag.y=Math.max(0,Math.min(maxLift,drag.lift-dy));
+   drag.x=clamp(drag.base+dx,size);drag.y=Math.max(0,Math.min(drag.maxLift,drag.lift-dy));
    // 记手的位置而不是被限住的位置，举到最高处再往上甩才有速度。
    trackPoint(drag.samples,{at:e.timeStamp,x:drag.base+dx,y:dy-drag.lift});
    const ts=Number.isFinite(e.timeStamp)?e.timeStamp:0;
@@ -599,16 +705,16 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    const nextTilt=reduced()?0:dragTilt(vx,drag.tilt,dt);
    drag.tilt=Number.isFinite(nextTilt)?nextTilt:0;
    if(Math.abs(drag.tilt)>=.25)queueTiltSettle();
-   queuePaint();
+   paint(id);
  }
  function end(e,id,aborted=false){
    if(!drag||drag.id!==id||drag.pointer!==e.pointerId)return;
-   holdPointer(doc,false);stopTilt();
+   clearPet();holdPointer(doc,false);stopTilt();
    const hand=drag,speed=aborted?{x:0,y:0}:throwSpeed(hand.samples,e.timeStamp);
    const throwMag=Math.hypot(speed.x,speed.y);
    const plans=new Map();
-   const glanced=[],victimSparks=[];
-   let bonkPayload=null,shouldFlee=false;
+   const glanced=[],victimSparks=[],cushions=[];
+   let bonkPayload=null,shouldFlee=false,cushionBig=false;
    const durations=fall(()=>{
      drag=null;
      if(!hand.live)return;
@@ -619,6 +725,10 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      if(caught){
        dropPile(state,id,hand.x,hand.y,size,{big});
        plans.set(id,{speed:{x:0,y:0},bounce:false});
+       for(const sup of state[id].on){
+         if(sup==='big')cushionBig=true;
+         else cushions.push(sup);
+       }
      }else{
        const minW=clamp(0,size),maxW=clamp(size,size);
        const worldBounds={minX:minW,maxX:maxW,minY:-Math.max(hand.y,ceiling()),ground:[[minW,maxW]]};
@@ -689,11 +799,18 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    },plans);
    syncKick();
    for(const [v,delay] of victimSparks)spark(v,undefined,delay);
+   if(cushionBig)onCushion?.();
+   for(const sup of cushions)animateArt(sup,[{scale:'1.13 .87'},{offset:.55,scale:'.97 1.03'},{scale:'1 1'}],{duration:145,easing:'ease-out'});
    if(bonkPayload)onBonk?.(bonkPayload);
-   refreshIdle();
-   for(const v of glanced)wild.glance(v);
+   if(hand.live){
+     wild.release(id,{asleep:true});
+     for(const v of glanced){wild.release(v,{asleep:true});wild.glance(v);}
+   }else if(aborted){
+     wild.release(id);
+   }else if(!hand.petted){
+     tap(id);
+   }
    if(shouldFlee&&!reduced())scheduleFlee(id,hand.x,(durations.get(id)??240)+140);
-   if(!hand.live&&!aborted)tap(id);
  }
  for(const id of ids){
    const shell=doc.createElement('span'),art=doc.createElement('img'),grip=doc.createElement('button');
@@ -758,7 +875,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      }
      if(target===null)return 'none';
      dropPile(state,id,target,0,size,{big:bigX()});
-     animate(id,[{translate:(old-target)+'px '+(-y)+'px',zIndex:AIRBORNE},{offset:.35,translate:Math.round((old-target)*.55)+'px '+(-y-14)+'px'},{translate:'0 0',zIndex:AIRBORNE}],{duration:520});
+     animate(id,[{translate:(old-target)+'px '+(-y)+'px'},{offset:.35,translate:Math.round((old-target)*.55)+'px '+(-y-14)+'px'},{translate:'0 0'}],{duration:520});
      return 'hop';
    },
    climb(id){
@@ -767,7 +884,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      if(!near||carries(id)||Math.random()<.5)return;
      dropPile(state,id,state[near].x,Infinity,size,{big:bigX()});
      const dx=x-state[id].x,y=depth(state,id);
-     animate(id,[{translate:dx+'px '+y+'px',zIndex:AIRBORNE},{offset:.65,translate:Math.round(dx*.35)+'px -14px'},{translate:'0 0',zIndex:AIRBORNE}],{duration:520});
+     animate(id,[{translate:dx+'px '+y+'px'},{offset:.65,translate:Math.round(dx*.35)+'px -14px'},{translate:'0 0'}],{duration:520});
    },
    choose:(id,propose)=>carries(id)?null:choose(id,propose),
    step(id,target){
@@ -785,10 +902,18 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    root.toggleAttribute('data-resting',!reduced()&&!drag&&!signal.aborted&&!reading);
    if(reduced()||signal.aborted||drag){
      wild.stop();for(const effect of effects.values())effect.cancel();effects.clear();
-     clearAllArt();clearAllFlee();
+     clearAllArt();clearAllFlee();clearPet();
      if(reduced()||signal.aborted){stopKick();stopTilt();clearAllStars();clearTiltStyles();}
    }else if(reading)wild.stop();
    else wild.start();
+ }
+ function resetPosition(){
+   clearPet();clearAllFlee();flingStats.clear();tapStats.clear();
+   try{win.localStorage.removeItem(key);win.localStorage.removeItem(base);}catch{}
+   customized=false;
+   if(!state||!size)return;
+   fall(()=>{state=home(size);align(state,size,bigX());});
+   for(const id of ids)wild.release(id,{asleep:true});
  }
  /** load 返回换装画法，没有装扮时为 null。 */
  function setAppearance(load,isNight){
@@ -803,15 +928,17 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
   on(media,['change'],refreshIdle);on(doc,['visibilitychange'],refreshIdle);refreshIdle();queueGeometry();setAppearance(dress,night);
  return {
    ride,
+   isCustomized:()=>customized,
+   resetPosition,
    setReading(next){if(reading===next)return;reading=next;refreshIdle();},
    peek(on){root.toggleAttribute('data-peek',on&&!seat&&!drag&&!reduced());},
    setAppearance,setSuspended(next){
      if(next===suspended)return;
      suspended=next;root.toggleAttribute('data-cwn-scroll-hidden',suspended);
-     if(suspended){for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();stopKick();stopTilt();clearAllFlee();clearAllStars();clearAllArt();clearTiltStyles();}
+     if(suspended){clearPet();for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();stopKick();stopTilt();clearAllFlee();clearAllStars();clearAllArt();clearTiltStyles();}
      refreshIdle();
      if(!suspended)queueGeometry();
    },setMotion(enabled){if(motion===enabled)return;motion=enabled;refreshIdle();},
-   dispose(){if(drag){holdPointer(doc,false);drag=null;}life.abort();ro.disconnect();qrWatch.disconnect();outer.disconnect();stopKick();stopTilt();clearAllFlee();clearAllStars();clearAllArt();clearTiltStyles();refreshIdle();for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();root.remove();}
+   dispose(){if(drag){holdPointer(doc,false);drag=null;}clearPet();life.abort();ro.disconnect();qrWatch.disconnect();outer.disconnect();stopKick();stopTilt();clearAllFlee();clearAllStars();clearAllArt();clearTiltStyles();refreshIdle();for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();root.remove();}
  };
 }

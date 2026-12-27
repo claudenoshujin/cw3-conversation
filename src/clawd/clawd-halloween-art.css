@@ -1,5 +1,5 @@
 /* Static Halloween artwork; no older runtime. */
-html[data-cwn-halloween="on"] button.cwn-clawd{--clr-ink:color-mix(in srgb, var(--cl-ink, #121212) 60%, #7a6a5c);--cw-hw-hat-base:#1a1820}
+html[data-cwn-halloween="on"] button.cwn-clawd{--clr-ink:color-mix(in srgb, var(--cwn-ink, #121212) 60%, #7a6a5c);--cw-hw-hat-base:#1a1820}
 html[data-cwn-theme="night"][data-cwn-halloween="on"] button.cwn-clawd{--cw-hw-hat-base:#36303f}
 html[data-cwn-halloween="on"] button.cwn-clawd .clr-p-shadow{z-index:1;box-shadow:6px 48px 0 .3px rgba(20,20,19,.16),9px 48px 0 .3px rgba(20,20,19,.16),12px 48px 0 .3px rgba(20,20,19,.16),15px 48px 0 .3px rgba(20,20,19,.16),18px 48px 0 .3px rgba(20,20,19,.16),21px 48px 0 .3px rgba(20,20,19,.16),24px 48px 0 .3px rgba(20,20,19,.16),27px 48px 0 .3px rgba(20,20,19,.16),30px 48px 0 .3px rgba(20,20,19,.16),33px 48px 0 .3px rgba(20,20,19,.16),36px 48px 0 .3px rgba(20,20,19,.16),39px 48px 0 .3px rgba(20,20,19,.16);--clr-bmp:none}
 html[data-cwn-halloween="on"] button.cwn-clawd .clr-p-legs{z-index:2;box-shadow:9px 42px 0 .3px #d97757,15px 42px 0 .3px #d97757,30px 42px 0 .3px #d97757,36px 42px 0 .3px #d97757,9px 45px 0 .3px #d97757,15px 45px 0 .3px #d97757,30px 45px 0 .3px #d97757,36px 45px 0 .3px #d97757;--clr-bmp:none}

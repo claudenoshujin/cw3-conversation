@@ -52,7 +52,7 @@ export function drawerNavigation(doc,active,go,signal){
  for(const event of ['mousedown','touchstart'])nav.addEventListener(event,e=>e.stopPropagation(),{signal,passive:true});
  return nav;
 }
-export function mountDrawerSurface({doc,win,port,panel,key,go,prefs,changePref,initialPlugin,from}){
+export function mountDrawerSurface({doc,win,port,panel,key,go,prefs,changePref,clawdActions,initialPlugin,from}){
  const scope=new AbortController(),signal=scope.signal,menu=makeMenu(doc);
  const nav=drawerNavigation(doc,key,go,signal);doc.body.append(nav);
  const back=doc.createElement('button');back.className='cwn-preset-backdrop';back.type='button';back.setAttribute('aria-label','关闭设置');
@@ -66,7 +66,7 @@ export function mountDrawerSurface({doc,win,port,panel,key,go,prefs,changePref,i
  const duplicate=[...panel.querySelectorAll('h2,h3,strong')].find(n=>n.textContent.trim()===label&&!n.querySelector('input,button,select,[role=button]'));
  if(duplicate&&!duplicate.hidden)duplicate.setAttribute('data-cwn-heading-duplicate','');
  panel.prepend(head);
- const undress=dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,changePref,initialPlugin});
+ const undress=dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,changePref,clawdActions,initialPlugin});
  slideNavigation(nav,from,key);
  doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!doc.querySelector('dialog[open],.select2-container--open')){e.preventDefault();go(key)}},{signal});
  return ()=>{undress();scope.abort();menu.close();head.remove();duplicate?.removeAttribute('data-cwn-heading-duplicate');back.remove();nav.remove();delete panel.dataset.cwnDrawer};

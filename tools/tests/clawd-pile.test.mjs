@@ -478,3 +478,130 @@ test('clawd-pile: pieces pushed to the same edge by a narrow window never share 
     assert.equal(state.wizard.x, state.cowboy.x, 'the rider stays on its base');
   }
 });
+
+test('clawd-pile: single-actor hold preserves siblings, GPU-safe frames omit zIndex, touch threshold, pet soothes grudge, 4-tap protest, cushion, ride.eject, and resetPosition', () => {
+  const storage = createStorage({ 'cw3:clawd-pile-positions': JSON.stringify({ cowboy: { dx: -160, on: [] }, shades: { dx: 0, on: [] }, wizard: { dx: 160, on: [] } }) });
+  const { doc, win } = createFakeDom({ storage });
+  let clock = 1000, nextTimer = 1, nextRaf = 1;
+  const timers = new Map(), rafs = new Map(), shellFx = [], artFx = [], starFx = [];
+  win.matchMedia = () => ({ matches: false, addEventListener() {} });
+  win.addEventListener = () => {};
+  win.getComputedStyle = el => ({ translate: `${el?.style?.getPropertyValue('--cwn-pile-x') || '0px'} ${el?.style?.getPropertyValue('--cwn-pile-y') || '0px'}` });
+  win.performance = { now: () => clock };
+  win.setTimeout = (fn, ms = 0) => { const id = nextTimer++; timers.set(id, { fn, at: clock + ms }); return id; };
+  win.clearTimeout = id => { timers.delete(id); };
+  win.requestAnimationFrame = fn => { const id = nextRaf++; rafs.set(id, fn); return id; };
+  win.cancelAnimationFrame = id => { rafs.delete(id); };
+  const advance = ms => {
+    const target = clock + ms;
+    while (true) {
+      let pick = null;
+      for (const [id, item] of timers) {
+        if (item.at <= target && (!pick || item.at < pick.item.at)) pick = { id, item };
+      }
+      if (!pick) break;
+      timers.delete(pick.id);
+      clock = pick.item.at;
+      pick.item.fn();
+    }
+    clock = target;
+  };
+  const create = doc.createElement.bind(doc);
+  doc.createElement = tag => {
+    const node = create(tag);
+    if (tag === 'div') node.getBoundingClientRect = () => ({ left: 0, top: 600, right: 600, bottom: 600, width: 600, height: 0 });
+    if (tag === 'span') node.animate = (frames, options) => {
+      const fx = { id: node.dataset.clawdId, frames, options, playState: 'running', cancel() { this.playState = 'idle'; this.oncancel?.(); }, finish() { this.playState = 'finished'; this.onfinish?.(); } };
+      shellFx.push(fx);
+      return fx;
+    };
+    if (tag === 'img') node.animate = (frames, options) => {
+      const fx = { id: node.parentElement?.dataset?.clawdId, frames, options, playState: 'running', cancel() { this.playState = 'idle'; this.oncancel?.(); } };
+      artFx.push(fx);
+      return fx;
+    };
+    if (tag === 'i') node.animate = (frames, options) => {
+      const fx = { cls: node.className, frames, options, playState: 'running', cancel() { this.playState = 'idle'; this.oncancel?.(); } };
+      starFx.push(fx);
+      return fx;
+    };
+    return node;
+  };
+  const form = doc.createElement('form');
+  const large = doc.createElement('button');
+  large.getBoundingClientRect = () => ({ left: 260, top: 552, right: 308, bottom: 600, width: 48, height: 48 });
+  form.append(large);
+  doc.body.append(form);
+
+  let bigCushions = 0;
+  const pile = mountClawdPile({ doc, win, form, lane: createImmediateLane(), large, motion: true, onCushion: () => { bigCushions++; } });
+  const piece = id => [...form.querySelectorAll('.cwn-pile-piece')].find(n => n.dataset.clawdId === id);
+  const xOf = id => parseFloat(piece(id).style.getPropertyValue('--cwn-pile-x'));
+  const send = (id, type, x, y, ts = clock, pointerType = 'mouse') =>
+    piece(id).querySelector('button').dispatchEvent({ type, bubbles: false, button: 0, pointerId: 1, pointerType, clientX: x, clientY: y, timeStamp: ts });
+
+  // 1. 单只接管：先戳醒 shades，再按 cowboy，shades 不能被强行打回 sleep
+  send('shades', 'pointerdown', 300, 0, clock);
+  send('shades', 'pointerup', 300, 0, clock + 20);
+  assert.equal(piece('shades').dataset.pose, 'sit', 'shades 处于清醒坐姿');
+  clock += 100;
+  send('cowboy', 'pointerdown', 140, 0, clock);
+  assert.equal(piece('shades').dataset.pose, 'sit', '碰 cowboy 时，清醒的 shades 不会被强行扑倒装睡');
+  send('cowboy', 'pointerup', 140, 0, clock + 20);
+
+  // 2. 触屏 8px 抖动不误判成拖拽
+  const cowboyX0 = xOf('cowboy');
+  clock += 200;
+  send('cowboy', 'pointerdown', 140, 0, clock, 'touch');
+  send('cowboy', 'pointermove', 146, -2, clock + 16, 'touch'); // 8px < 11px
+  send('cowboy', 'pointerup', 146, -2, clock + 32, 'touch');
+  assert.equal(xOf('cowboy'), cowboyX0, '触屏 8px 抖动不触发拖拽位移');
+
+  // 3. 长按 450ms 摸头哄好小 Clawd：冒星 + 弹性微压 + 清零连甩记仇
+  const starsBefore = starFx.length, artBefore = artFx.length;
+  clock += 200;
+  send('cowboy', 'pointerdown', 140, 0, clock);
+  advance(480);
+  assert.ok(starFx.length > starsBefore, '长按摸头冒出像素星');
+  assert.ok(artFx.slice(artBefore).some(f => f.id === 'cowboy' && f.options.duration === 260), '长按摸头触发 260ms 弹性轻压');
+  send('cowboy', 'pointerup', 140, 0, clock + 10);
+
+  // 4. 快速连戳 4 下触发 360ms 左右摇晃抗议 + 冒星
+  const artTapBefore = artFx.length;
+  for (let i = 0; i < 4; i++) {
+    clock += 120;
+    send('wizard', 'pointerdown', 460, 0, clock);
+    send('wizard', 'pointerup', 460, 0, clock + 20);
+  }
+  assert.ok(artFx.slice(artTapBefore).some(f => f.id === 'wizard' && f.options.duration === 360), '连戳 4 下触发 360ms 晃身抗议');
+
+  // 5. 叠到大 Clawd 头上触发 onCushion，随后大 Clawd 高速甩出调用 ride.eject 甩飞骑乘者，且关键帧零 zIndex
+  clock += 300;
+  send('wizard', 'pointerdown', 460, 0, clock);
+  send('wizard', 'pointermove', 263, -40, clock + 30);
+  send('wizard', 'pointerup', 263, -40, clock + 300); // 慢放吸附到大 Clawd 头顶
+  assert.equal(bigCushions, 1, '小分身落到大 Clawd 头顶触发承重微压 onCushion');
+  assert.equal(pile.ride.riders(), 1, 'wizard 正在骑大 Clawd');
+
+  pile.ride.start(0, -40);
+  shellFx.length = 0;
+  const ejected = pile.ride.eject(0, -40, { x: 1.2, y: -0.5 });
+  assert.equal(ejected, true, '大 Clawd 甩出时 ride.eject 成功甩落骑乘小分身');
+  assert.equal(pile.ride.riders(), 0, '甩落后不再骑乘大 Clawd');
+  assert.ok(shellFx.some(f => f.id === 'wizard'), '被甩落的 wizard 启动抛物线飞行动画');
+  for (const fx of shellFx) {
+    assert.ok(fx.frames.every(frame => !('zIndex' in frame)), 'WAAPI 飞行关键帧不含 zIndex，确保走 GPU 合成器');
+  }
+  assert.equal(piece('wizard').hasAttribute('data-airborne'), true, '飞行期间通过 data-airborne 控层级');
+  shellFx.at(-1).finish();
+  assert.equal(piece('wizard').hasAttribute('data-airborne'), false, '落地完成后清理 data-airborne');
+
+  // 6. resetPosition 清除自定义位置并恢复默认叠放
+  assert.equal(pile.isCustomized(), true);
+  pile.resetPosition();
+  assert.equal(pile.isCustomized(), false, 'resetPosition 后 isCustomized 归 false');
+  assert.equal(storage.getItem('cw3:clawd-pile-positions'), null, 'resetPosition 清除持久化位置');
+
+  pile.dispose();
+  assert.equal(timers.size, 0, 'dispose 后零残留计时器');
+});
