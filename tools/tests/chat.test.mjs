@@ -9,6 +9,7 @@ import { mountComposerResize } from '../../src/chat/composer-resize.js';
 import { createCodeBlocks } from '../../src/chat/code-blocks.js';
 import { createPrefs } from '../../src/core/prefs.js';
 import { mountMessageActions } from '../../src/chat/message-actions.js';
+import { createNativePort } from '../../src/host/native-port.js';
 import { createFakeDom, createImmediateLane } from './fake-dom.mjs';
 
 test('scroll: mountChatScroll encapsulates inputScrollGeneration via epoch/userMoved/toBottom', () => {
@@ -188,7 +189,7 @@ test('拖动输入框边缘：双击、取消、键盘和卸载', () => {
   assert.ok(!root.style.getPropertyValue('--cwn-input-set'));
 });
 
-test('message-actions security guard: blocks forged roll buttons and allows only mounted controls', () => {
+test('message-actions: only genuine buttons switch or append replies without deleting the floor', async () => {
   const { doc } = createFakeDom();
   const chat = doc.createElement('div');
   chat.id = 'chat';
@@ -232,37 +233,162 @@ test('message-actions security guard: blocks forged roll buttons and allows only
   row.append(mesBlock);
   chat.append(row);
 
-  let regenCalls = 0, swipeCalls = 0;
-  const port = {
-    atLast: () => row,
-    swipeProjection: () => ({ count: 2, current: 0 }),
-    swipeAvailable: () => true,
-    isBusy: () => false,
-    regenerate: target => { if (target === row) regenCalls++; return true; },
-    swipe: async () => { swipeCalls++; return true; },
-    subscribe: () => () => {},
+  const message = { swipes: ['first'], swipe_id: 0 }, calls = [];
+  const context = {
+    chat: [{ is_user: true }, message],
+    swipe: { state: () => 'none', to: async (_, direction, { forceSwipeId }) => {
+      calls.push([direction, forceSwipeId]);
+      if (forceSwipeId === message.swipes.length) message.swipes.push('reply ' + forceSwipeId);
+      message.swipe_id = forceSwipeId;
+    } },
   };
+  const port = { ...createNativePort(doc, () => context), subscribe: () => () => {} };
 
   const dispose = mountMessageActions({ doc, chat, lane: createImmediateLane(), port });
 
   // Forged button inside .mes_text must be rejected
   forgedInText.click();
-  assert.equal(regenCalls, 0);
-  assert.equal(swipeCalls, 0);
+  assert.equal(calls.length, 0);
 
   // Forged button even inside .mes_buttons (not the button CW created) must be rejected
   forgedInButtons.click();
-  assert.equal(regenCalls, 0);
+  assert.equal(calls.length, 0);
 
   // Genuine CW-mounted roll button MUST trigger regenerate
   const realRoll = mesButtons.querySelectorAll('button.cwn-row-roll').find(node => node !== forgedInButtons);
   assert.ok(realRoll, 'CW roll button should be mounted');
-  realRoll.click();
-  assert.equal(regenCalls, 1);
+  const left = mesButtons.querySelector('.cwn-row-left'), right = mesButtons.querySelector('.cwn-row-right');
+  const count = mesButtons.querySelector('.cwn-row-count');
+  const click = async (button, expected) => {
+    assert.equal(button.disabled, false);
+    button.click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(count.textContent, expected);
+  };
+  assert.equal(count.textContent, '1/1');
+  await click(realRoll, '2/2');
+  await click(left, '1/2');
+  await click(right, '2/2');
+  await click(right, '3/3');
+  await click(left, '2/3');
+  await click(realRoll, '4/4');
+  assert.deepEqual(message.swipes, ['first', 'reply 1', 'reply 2', 'reply 3']);
+  assert.deepEqual(calls.map(c => c[1]), [1, 0, 1, 2, 1, 3]);
 
   dispose();
   assert.equal(realRoll.isConnected, false);
   assert.deepEqual(extras.children.map(node => node.className), ['mes_copy', 'mes_narrate'], 'native buttons go home in order');
+});
+
+test('message-actions: pristine greeting disables regenerate, keeps right arrow label, and still cycles alternate greetings', async () => {
+  const { doc } = createFakeDom();
+  const chat = doc.createElement('div');
+  chat.id = 'chat';
+  doc.body.append(chat);
+
+  const row = doc.createElement('div');
+  row.className = 'mes last_mes';
+  row.setAttribute('is_user', 'false');
+  row.setAttribute('is_system', 'false');
+  row.setAttribute('mesid', '0');
+
+  const mesBlock = doc.createElement('div');
+  mesBlock.className = 'mes_block';
+  const chName = doc.createElement('div');
+  chName.className = 'ch_name';
+  const mesButtons = doc.createElement('div');
+  mesButtons.className = 'mes_buttons';
+  const extraHint = doc.createElement('div');
+  extraHint.className = 'extraMesButtonsHint';
+  const extras = doc.createElement('div');
+  extras.className = 'extraMesButtons';
+  for (const cls of ['mes_copy', 'mes_narrate']) {
+    const native = doc.createElement('div');
+    native.className = cls;
+    extras.append(native);
+  }
+  mesButtons.append(extraHint, extras);
+  chName.append(mesButtons);
+  mesBlock.append(chName);
+  row.append(mesBlock);
+  chat.append(row);
+
+  const listeners = new Map();
+  const emit = event => { for (const fn of listeners.get(event) ?? []) fn(); };
+  const greeting = { swipes: ['greeting 1'], swipe_id: 0 };
+  const calls = [];
+  const context = {
+    chat: [greeting],
+    chatMetadata: {},
+    swipe: {
+      state: () => 'none',
+      to: async (_, direction, { forceSwipeId }) => {
+        calls.push([direction, forceSwipeId]);
+        if (forceSwipeId === greeting.swipes.length) greeting.swipes.push('gen ' + forceSwipeId);
+        greeting.swipe_id = forceSwipeId;
+      },
+    },
+  };
+  const port = {
+    ...createNativePort(doc, () => context),
+    subscribe: (events, fn) => {
+      for (const e of events) {
+        if (!listeners.has(e)) listeners.set(e, new Set());
+        listeners.get(e).add(fn);
+      }
+      return () => { for (const e of events) listeners.get(e)?.delete(fn); };
+    },
+  };
+
+  const dispose = mountMessageActions({ doc, chat, lane: createImmediateLane(), port });
+  const left = mesButtons.querySelector('.cwn-row-left');
+  const right = mesButtons.querySelector('.cwn-row-right');
+  const roll = mesButtons.querySelector('.cwn-row-roll');
+  const count = mesButtons.querySelector('.cwn-row-count');
+
+  // Single pristine greeting: roll/left/right disabled, right keeps original tooltip
+  assert.equal(count.textContent, '1/1');
+  assert.equal(roll.disabled, true);
+  assert.equal(left.disabled, true);
+  assert.equal(right.disabled, true);
+  assert.equal(right.title, '下一条回复');
+  assert.equal(right.getAttribute('aria-label'), '下一条回复');
+  await port.swipe(row, 'roll', {});
+  await port.swipe(row, 'right', {});
+  assert.equal(calls.length, 0);
+
+  // Alternate greetings on pristine chat: roll stays disabled, right keeps original tooltip and loops
+  greeting.swipes = ['g1', 'g2', 'g3'];
+  greeting.swipe_id = 2;
+  emit('MESSAGE_SWIPED');
+  assert.equal(count.textContent, '3/3');
+  assert.equal(roll.disabled, true);
+  assert.equal(left.disabled, false);
+  assert.equal(right.disabled, false);
+  assert.equal(right.title, '下一条回复');
+  await port.swipe(row, 'roll', {});
+  assert.equal(calls.length, 0);
+  right.click();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(count.textContent, '1/3');
+  assert.deepEqual(calls.at(-1), ['right', 0]);
+  left.click();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(count.textContent, '3/3');
+  assert.deepEqual(calls.at(-1), ['left', 2]);
+
+  // Once chat is tainted (e.g. greeting edited), regenerate & right-append become available
+  context.chatMetadata.tainted = true;
+  emit('MESSAGE_EDITED');
+  assert.equal(roll.disabled, false);
+  assert.equal(right.disabled, false);
+  assert.equal(right.title, '生成下一条回复');
+  roll.click();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(count.textContent, '4/4');
+  assert.deepEqual(calls.at(-1), ['right', 3]);
+
+  dispose();
 });
 
 // 类名是拼出来的，清理样式时直接搜搜不到，曾经被当成死规则删掉。

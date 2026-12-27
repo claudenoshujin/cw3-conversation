@@ -337,9 +337,20 @@ export function createNativePort(doc, context) {
   });
 
   const recentRow=()=>by('chat').querySelector(':scope > .mes.last_mes');
+  function overswipe(index,message){
+    if(!message)return 'none';
+    if(typeof message.extra?.overswipe_behavior==='string')return message.extra.overswipe_behavior;
+    if(message.extra?.swipeable===false||message.extra?.isSmallSys)return 'none';
+    if(index===0&&!context().chatMetadata?.tainted)return 'pristine_greeting';
+    if(!message.is_user&&!message.is_system)return 'regenerate';
+    return 'loop';
+  }
   function projection(row){
-    const {swipes=[],swipe_id=0}=context().chat[Number(row.getAttribute('mesid'))];
-    return {count:swipes.length,current:swipe_id};
+    const index=Number(row.getAttribute('mesid')), message=context().chat[index];
+    const count=message?.swipes?.length??0, current=Number(message?.swipe_id??0);
+    const mode=overswipe(index,message);
+    const swipeable=Boolean(message)&&message.extra?.swipeable!==false&&!message.extra?.isSmallSys&&!message.is_user;
+    return {count,current,swipeable,canGenerate:swipeable&&mode==='regenerate',canLoop:swipeable&&(mode==='loop'||mode==='pristine_greeting')};
   }
   const busy=()=>doc.body.dataset.generating==='true';
   // 执行斜杠命令或没连接 API 时，酒馆也会发 GENERATION_STARTED，却不发结束事件；等它标记“生成中”才算真的开始。
@@ -356,11 +367,30 @@ export function createNativePort(doc, context) {
   }
   let swipePending=false;
   const swipeAvailable=()=>!swipePending&&context().swipe.state()==='none';
-  async function swipe(row,direction,event){
-    if(busy()||!swipeAvailable())return;
-    const {count,current}=projection(row);
-    const options={source:'swipe_picker',forceDuration:0};
-    if(direction==='left'||current<count-1)options.forceSwipeId=(current+count+(direction==='left'?-1:1))%count;
+  async function swipe(row,action,event){
+    if(busy()||!swipeAvailable()||row!==recentRow()||Number(row.getAttribute('mesid'))!==context().chat.length-1)return;
+    if(by('curEditTextarea')){doc.defaultView.toastr.warning('请先完成消息编辑。');return;}
+    const {count,current,swipeable,canGenerate,canLoop}=projection(row);
+    if(!count||!swipeable)return;
+    // 酒馆的 regenerate 会删掉整楼。跳到末尾之后的空位才会保留已有回复；未改动的开场白越界只会回绕，不触发生成。
+    let forceSwipeId;
+    if(action==='roll'){
+      if(!canGenerate)return;
+      forceSwipeId=count;
+    }else if(action==='left'){
+      if(count<2)return;
+      forceSwipeId=(current+count-1)%count;
+    }else if(current+1<count){
+      forceSwipeId=current+1;
+    }else if(canGenerate){
+      forceSwipeId=count;
+    }else if(canLoop&&count>=2){
+      forceSwipeId=0;
+    }else{
+      return;
+    }
+    const direction=action==='left'?'left':'right';
+    const options={source:'swipe_picker',forceDuration:0,forceSwipeId};
     swipePending=true;
     try{await context().swipe.to(event,direction,options);}finally{swipePending=false;}
   }
@@ -489,7 +519,6 @@ export function createNativePort(doc, context) {
       return {before:i,items};
     },
     swipe,swipeProjection:projection,swipeAvailable,
-    regenerate:()=>invoke(by('option_regenerate'),'#option_regenerate'),
     fontState:()=>{
       const {value,min,max}=by('font_scale');return {ok:true,value:Number(value),min:Number(min),max:Number(max)};
     },

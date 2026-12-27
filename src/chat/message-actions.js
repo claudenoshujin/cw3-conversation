@@ -16,7 +16,7 @@ export function mountMessageActions({doc, chat, lane, port}) {
    return n;
  }
  const picker=create('span','cwn-row-variants'),count=create('output','cwn-row-count');
- const left=icon('上一条回复','left'),right=icon('下一条回复','right'),roll=icon('重新生成','roll');
+ const left=icon('上一条回复','left'),right=icon('下一条回复','right'),roll=icon('重新生成（保留已有回复）','roll');
  picker.append(left,count,right);
  function forget(row){
    const {favorite,moves}=mounted.get(row);mounted.delete(row);
@@ -49,22 +49,29 @@ export function mountMessageActions({doc, chat, lane, port}) {
      last=row;
    }
    const data=port.swipeProjection(row);
-   count.textContent=data.count?(data.current+1)+'/'+data.count:'';
+   count.textContent=data.count?(data.current+1)+'/'+Math.max(data.count,data.current+1):'';
    picker.hidden=!data.count;
    const available=port.swipeAvailable(), generating=port.isBusy(), busy=generating||!available;
-   left.disabled=busy||data.count<2;
-   right.disabled=roll.disabled=busy||data.count<1;
+   const swipeable=data.swipeable??true, canGenerate=data.canGenerate??true, canLoop=data.canLoop??false;
+   const atEnd=data.current+1>=data.count;
+   left.disabled=busy||!swipeable||data.count<2;
+   right.title=canGenerate&&atEnd?'生成下一条回复':'下一条回复';
+   right.setAttribute('aria-label',right.title);
+   right.disabled=busy||!swipeable||data.count<1||(atEnd&&!canGenerate&&!(canLoop&&data.count>=2));
+   roll.disabled=busy||!canGenerate||data.count<1;
    // 酒馆翻页动画结束时不发事件，只能隔一会儿再看一眼。
    if(available)clearSettle();
    else if(!generating&&!settleTimer&&settleTries<25)settleTimer=win.setTimeout(()=>{settleTimer=0;settleTries++;queue();},120);
  }
  const queue=()=>lane.request('mes-actions',refresh);
+ const status=new win.MutationObserver(queue);
+ status.observe(doc.body,{attributes:true,attributeFilter:['data-generating','data-swiping']});
  const off=[
    port.subscribe(['CHAT_CHANGED','MORE_MESSAGES_LOADED','MESSAGE_DELETED'],()=>releaseMenu?.()),
    port.subscribe(['CHAT_CHANGED','MESSAGE_SWIPED'],clearSettle),
    // 工具栏会撑高楼层，赶在酒馆滚动和跳楼层定位之前加好，不等下一帧。
    port.subscribe(['CHAT_CHANGED','MORE_MESSAGES_LOADED'],refresh),
-   port.subscribe(['CHARACTER_MESSAGE_RENDERED','USER_MESSAGE_RENDERED','MESSAGE_EDITED','MESSAGE_UPDATED','MESSAGE_SWIPED','MESSAGE_DELETED','GENERATION_STARTED','GENERATION_ENDED','GENERATION_STOPPED'],queue),
+   port.subscribe(['CHARACTER_MESSAGE_RENDERED','USER_MESSAGE_RENDERED','MESSAGE_EDITED','MESSAGE_UPDATED','MESSAGE_SWIPED','MESSAGE_SWIPE_DELETED','MESSAGE_DELETED','GENERATION_STARTED','GENERATION_ENDED','GENERATION_STOPPED'],queue),
  ];
  function menuPlacement(anchor){
    if(current===anchor){releaseMenu(true);return}
@@ -131,12 +138,9 @@ export function mountMessageActions({doc, chat, lane, port}) {
    const button=e.target.closest('button');
    if(![left,right,roll].includes(button))return;
    const row=button.closest('.mes');if(row!==port.atLast())return;
-   if(button===roll)port.regenerate(row);
-   else{
-     void port.swipe(row,button===left?'left':'right',e).finally(queue);
-     queue();
-   }
+   void port.swipe(row,button===roll?'roll':button===left?'left':'right',e).finally(queue);
+   queue();
  },{signal:life.signal});
  refresh();
- return ()=>{life.abort();clearSettle();releaseMenu?.();off.forEach(fn=>fn());for(const row of mounted.keys())forget(row);};
+ return ()=>{life.abort();status.disconnect();clearSettle();releaseMenu?.();off.forEach(fn=>fn());for(const row of mounted.keys())forget(row);};
 }
