@@ -130,7 +130,7 @@ html[data-cwn] #nonQRFormItems #extensionsMenuButton::before{content:'';display:
 @property --cwn-pile-y{syntax:"<length>";inherits:false;initial-value:0px}
 @property --cwn-pile-tilt{syntax:"<angle>";inherits:false;initial-value:0deg}
 .cwn-clawd{position:absolute!important;bottom:calc(100% - 1px);left:max(18px,calc(env(safe-area-inset-left,0px) + 12px));z-index:4;width:42px;height:34px;border:0;background:none;color:inherit;box-shadow:none;padding:0;margin:0;opacity:1;cursor:grab;}
-.cwn-clawd > .clawd-rig{position:absolute;left:-4px;top:-14px;width:3px;height:3px;transform-origin:24px 48px;rotate:var(--cwn-clawd-tilt,0deg);scale:calc(var(--cwn-clawd-flip,1) * var(--cwn-clawd-sx,1)) var(--cwn-clawd-sy,1);pointer-events:none;}
+.cwn-clawd > .clawd-rig{--cwn-clawd-tilt:inherit;position:absolute;left:-4px;top:-14px;width:3px;height:3px;transform-origin:24px 48px;rotate:var(--cwn-clawd-tilt,0deg);scale:calc(var(--cwn-clawd-flip,1) * var(--cwn-clawd-sx,1)) var(--cwn-clawd-sy,1);pointer-events:none;}
 .cwn-clawd .clr-root,.cwn-clawd .clr-p{position:absolute;left:0;top:0;}
 .cwn-clawd .clr-p{width:3px;height:3px;}
 .cwn-clawd-star{--cwn-star:#ffc747;position:absolute;width:3px;height:3px;opacity:0;background:#fff;box-shadow:-3px 0 var(--cwn-star),3px 0 var(--cwn-star),0 -3px var(--cwn-star),0 3px var(--cwn-star);pointer-events:none;z-index:12;}
@@ -605,7 +605,7 @@ html[data-cwn] #chat>.mes[data-cwn-actions] .mes_buttons:has(>.extraMesButtons.v
 .cwn-pile{position:absolute;left:0;right:0;height:0;pointer-events:none;}
 .cwn-pile-piece{position:absolute;left:0;bottom:0;width:44px;height:36px;translate:var(--cwn-pile-x,0px) var(--cwn-pile-y,0px);pointer-events:none;}
 .cwn-pile-piece img,.cwn-pile-piece button{position:absolute;inset:0;display:block;width:44px;height:36px;padding:0;margin:0;border:0;box-shadow:none;background:none;}
-.cwn-pile-piece img{image-rendering:pixelated;pointer-events:none;rotate:var(--cwn-pile-tilt,0deg);transform-origin:16px bottom;}
+.cwn-pile-piece img{--cwn-pile-tilt:inherit;image-rendering:pixelated;pointer-events:none;rotate:var(--cwn-pile-tilt,0deg);transform-origin:16px bottom;}
 .cwn-pile-piece button{pointer-events:auto;touch-action:none;cursor:grab;}
 .cwn-pile-piece[data-held] button{cursor:grabbing;}
 .cwn-pile-piece[data-held] img{transform-origin:16px 10px;}

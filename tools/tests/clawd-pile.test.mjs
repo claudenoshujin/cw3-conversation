@@ -511,7 +511,7 @@ test('clawd-pile: single-actor hold preserves siblings, GPU-safe frames omit zIn
     const node = create(tag);
     if (tag === 'div') node.getBoundingClientRect = () => ({ left: 0, top: 600, right: 600, bottom: 600, width: 600, height: 0 });
     if (tag === 'span') node.animate = (frames, options) => {
-      const fx = { id: node.dataset.clawdId, frames, options, playState: 'running', cancel() { this.playState = 'idle'; this.oncancel?.(); }, finish() { this.playState = 'finished'; this.onfinish?.(); } };
+      const fx = { id: options.id, actor: node.dataset.clawdId, frames, options, playState: 'running', cancel() { this.playState = 'idle'; this.oncancel?.(); }, finish() { this.playState = 'finished'; this.onfinish?.(); } };
       shellFx.push(fx);
       return fx;
     };
@@ -568,9 +568,17 @@ test('clawd-pile: single-actor hold preserves siblings, GPU-safe frames omit zIn
 
   // 4. 快速连戳 4 下触发 360ms 左右摇晃抗议 + 冒星
   const artTapBefore = artFx.length;
+  const computed = win.getComputedStyle;
   for (let i = 0; i < 4; i++) {
     clock += 120;
+    if (i === 3) {
+      const jump = parseFloat(shellFx.at(-1).frames[1].translate.split(' ')[1]);
+      assert.equal(jump, -10);
+      win.getComputedStyle = el => el === piece('wizard') ? { translate: `${xOf('wizard')}px ${jump}px` } : computed(el);
+    }
     send('wizard', 'pointerdown', 460, 0, clock);
+    win.getComputedStyle = computed;
+    assert.equal(piece('wizard').hasAttribute('data-held'), false, '小跳期间继续戳不会触发空中抓取');
     send('wizard', 'pointerup', 460, 0, clock + 20);
   }
   assert.ok(artFx.slice(artTapBefore).some(f => f.id === 'wizard' && f.options.duration === 360), '连戳 4 下触发 360ms 晃身抗议');
@@ -588,7 +596,7 @@ test('clawd-pile: single-actor hold preserves siblings, GPU-safe frames omit zIn
   const ejected = pile.ride.eject(0, -40, { x: 1.2, y: -0.5 });
   assert.equal(ejected, true, '大 Clawd 甩出时 ride.eject 成功甩落骑乘小分身');
   assert.equal(pile.ride.riders(), 0, '甩落后不再骑乘大 Clawd');
-  assert.ok(shellFx.some(f => f.id === 'wizard'), '被甩落的 wizard 启动抛物线飞行动画');
+  assert.ok(shellFx.some(f => f.actor === 'wizard'), '被甩落的 wizard 启动抛物线飞行动画');
   for (const fx of shellFx) {
     assert.ok(fx.frames.every(frame => !('zIndex' in frame)), 'WAAPI 飞行关键帧不含 zIndex，确保走 GPU 合成器');
   }
@@ -601,6 +609,16 @@ test('clawd-pile: single-actor hold preserves siblings, GPU-safe frames omit zIn
   pile.resetPosition();
   assert.equal(pile.isCustomized(), false, 'resetPosition 后 isCustomized 归 false');
   assert.equal(storage.getItem('cw3:clawd-pile-positions'), null, 'resetPosition 清除持久化位置');
+
+  const root = form.querySelector('.cwn-pile');
+  for (const event of ['pointerup', 'pointercancel']) {
+    pile.setReading(true);
+    send('shades', 'pointerdown', 300, 0);
+    pile.setReading(false);
+    assert.equal(root.hasAttribute('data-resting'), false);
+    send('shades', event, 300, 0);
+    assert.equal(root.hasAttribute('data-resting'), true, event + ' 后恢复待机');
+  }
 
   pile.dispose();
   assert.equal(timers.size, 0, 'dispose 后零残留计时器');

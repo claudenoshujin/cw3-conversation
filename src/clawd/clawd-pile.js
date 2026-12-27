@@ -648,14 +648,15 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      return;
    }
    const jump=6+(count-1)*2;
-   if(wild.poke(id))animate(id,[{translate:'0 0'},{offset:.25,translate:`0 ${-jump}px`},{translate:'0 0'}],{duration:460});
+   if(wild.poke(id))animate(id,[{translate:'0 0'},{offset:.25,translate:`0 ${-jump}px`},{translate:'0 0'}],{id:'cwn-poke',duration:460});
    else dangle(id,460);
  }
  function begin(e,id){
    if(e.button!==0||!state||drag)return;
    const snapshot=Object.fromEntries(ids.map(x=>[x,{x:state[x].x,on:[...state[x].on]}]));
-   // 点一下的小跳只有 6 像素，离落点更远才算在空中。
-   const rest=place(id),seen=shown(id),air=Math.abs(seen.x-rest.x)+Math.abs(seen.y-rest.y)>8,{x,y}=air?seen:rest;
+   // 连戳第三跳有 10px，不能当成飞行中的抓取。
+   const rest=place(id),seen=effects.get(id)?.id==='cwn-poke'?rest:shown(id);
+   const air=Math.abs(seen.x-rest.x)+Math.abs(seen.y-rest.y)>8,{x,y}=air?seen:rest;
    const ts=Number.isFinite(e.timeStamp)?e.timeStamp:0;
    const thresh=e.pointerType==='touch'?11:5;
    const maxLift=Math.max(130,ceiling(),y);
@@ -802,6 +803,8 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    if(cushionBig)onCushion?.();
    for(const sup of cushions)animateArt(sup,[{scale:'1.13 .87'},{offset:.55,scale:'.97 1.03'},{scale:'1 1'}],{duration:145,easing:'ease-out'});
    if(bonkPayload)onBonk?.(bonkPayload);
+   // 滚动暂停可能恰好在按住期间结束，松手后补回待机。
+   if(!reading&&!reduced())refreshIdle();
    if(hand.live){
      wild.release(id,{asleep:true});
      for(const v of glanced){wild.release(v,{asleep:true});wild.glance(v);}

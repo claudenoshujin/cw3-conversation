@@ -532,8 +532,9 @@ export function mountPreferences(kit){
 
    function paintPreview(pose='idle'){
     const s=prefs.all(),night=host.dataset.cwnTheme==='night';
-    const activeCostume=!s.decorations?'default':s.halloween?'halloween':(s.noel&&s.noelClawd&&s.noelClawd!=='off'?s.noelClawd:'default');
-    const pileMode=!s.decorations?'default':s.halloween?'halloween':(s.noel&&s.noelClawd&&s.noelClawd!=='off'?'christmas':'default');
+    const christmas=s.decorations&&s.noel&&s.noelClawd&&s.noelClawd!=='off';
+    const activeCostume=s.halloween?'halloween':christmas?s.noelClawd:'default';
+    const pileMode=s.halloween?'halloween':christmas?'christmas':'default';
     badge.textContent=(costumeName[activeCostume]||'普通装扮')+' · 点它试戳';
     previewBig.innerHTML=previewBigSvg(activeCostume,pose,night);
     previewPile.hidden=!s.pile;

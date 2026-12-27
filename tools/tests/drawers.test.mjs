@@ -515,6 +515,16 @@ test('preferences Clawd page: deps hide children when Clawd off, reset position 
   prefs.set('halloween', true);
   assert.equal(conflictNotice.hidden, false, '万圣节与圣诞同开时显示覆盖优先级提示');
   assert.ok(badge.textContent.includes('万圣节'), '预览实时反映万圣节优先');
+  const pilePreview = root.querySelector('.cwn-clawd-preview-pile');
+  const halloweenPile = pilePreview.innerHTML;
+  prefs.set('decorations', false);
+  assert.ok(badge.textContent.includes('万圣节'), '关闭装饰仍保留独立的万圣节换装');
+  assert.equal(pilePreview.innerHTML, halloweenPile);
+  prefs.set('halloween', false);
+  assert.ok(badge.textContent.includes('普通装扮'));
+  assert.notEqual(pilePreview.innerHTML, halloweenPile);
+  prefs.set('decorations', true);
+  assert.ok(badge.textContent.includes('圣诞老人'));
 
   // 3. 关闭显示 Clawd 后，子项、节日换装卡自动隐藏且预览显示关闭蒙层
   const holidayCard = root.querySelectorAll('.r6label').find(n => n.textContent === '节日换装').parentElement;
