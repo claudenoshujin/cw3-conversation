@@ -280,6 +280,117 @@ test('message-actions: only genuine buttons switch or append replies without del
   assert.deepEqual(extras.children.map(node => node.className), ['mes_copy', 'mes_narrate'], 'native buttons go home in order');
 });
 
+test('message-actions: pristine greeting disables regenerate, keeps right arrow label, and still cycles alternate greetings', async () => {
+  const { doc } = createFakeDom();
+  const chat = doc.createElement('div');
+  chat.id = 'chat';
+  doc.body.append(chat);
+
+  const row = doc.createElement('div');
+  row.className = 'mes last_mes';
+  row.setAttribute('is_user', 'false');
+  row.setAttribute('is_system', 'false');
+  row.setAttribute('mesid', '0');
+
+  const mesBlock = doc.createElement('div');
+  mesBlock.className = 'mes_block';
+  const chName = doc.createElement('div');
+  chName.className = 'ch_name';
+  const mesButtons = doc.createElement('div');
+  mesButtons.className = 'mes_buttons';
+  const extraHint = doc.createElement('div');
+  extraHint.className = 'extraMesButtonsHint';
+  const extras = doc.createElement('div');
+  extras.className = 'extraMesButtons';
+  for (const cls of ['mes_copy', 'mes_narrate']) {
+    const native = doc.createElement('div');
+    native.className = cls;
+    extras.append(native);
+  }
+  mesButtons.append(extraHint, extras);
+  chName.append(mesButtons);
+  mesBlock.append(chName);
+  row.append(mesBlock);
+  chat.append(row);
+
+  const listeners = new Map();
+  const emit = event => { for (const fn of listeners.get(event) ?? []) fn(); };
+  const greeting = { swipes: ['greeting 1'], swipe_id: 0 };
+  const calls = [];
+  const context = {
+    chat: [greeting],
+    chatMetadata: {},
+    swipe: {
+      state: () => 'none',
+      to: async (_, direction, { forceSwipeId }) => {
+        calls.push([direction, forceSwipeId]);
+        if (forceSwipeId === greeting.swipes.length) greeting.swipes.push('gen ' + forceSwipeId);
+        greeting.swipe_id = forceSwipeId;
+      },
+    },
+  };
+  const port = {
+    ...createNativePort(doc, () => context),
+    subscribe: (events, fn) => {
+      for (const e of events) {
+        if (!listeners.has(e)) listeners.set(e, new Set());
+        listeners.get(e).add(fn);
+      }
+      return () => { for (const e of events) listeners.get(e)?.delete(fn); };
+    },
+  };
+
+  const dispose = mountMessageActions({ doc, chat, lane: createImmediateLane(), port });
+  const left = mesButtons.querySelector('.cwn-row-left');
+  const right = mesButtons.querySelector('.cwn-row-right');
+  const roll = mesButtons.querySelector('.cwn-row-roll');
+  const count = mesButtons.querySelector('.cwn-row-count');
+
+  // Single pristine greeting: roll/left/right disabled, right keeps original tooltip
+  assert.equal(count.textContent, '1/1');
+  assert.equal(roll.disabled, true);
+  assert.equal(left.disabled, true);
+  assert.equal(right.disabled, true);
+  assert.equal(right.title, '下一条回复');
+  assert.equal(right.getAttribute('aria-label'), '下一条回复');
+  await port.swipe(row, 'roll', {});
+  await port.swipe(row, 'right', {});
+  assert.equal(calls.length, 0);
+
+  // Alternate greetings on pristine chat: roll stays disabled, right keeps original tooltip and loops
+  greeting.swipes = ['g1', 'g2', 'g3'];
+  greeting.swipe_id = 2;
+  emit('MESSAGE_SWIPED');
+  assert.equal(count.textContent, '3/3');
+  assert.equal(roll.disabled, true);
+  assert.equal(left.disabled, false);
+  assert.equal(right.disabled, false);
+  assert.equal(right.title, '下一条回复');
+  await port.swipe(row, 'roll', {});
+  assert.equal(calls.length, 0);
+  right.click();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(count.textContent, '1/3');
+  assert.deepEqual(calls.at(-1), ['right', 0]);
+  left.click();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(count.textContent, '3/3');
+  assert.deepEqual(calls.at(-1), ['left', 2]);
+
+  // Once chat is tainted (e.g. greeting edited), regenerate & right-append become available
+  context.chatMetadata.tainted = true;
+  emit('MESSAGE_EDITED');
+  assert.equal(roll.disabled, false);
+  assert.equal(right.disabled, false);
+  assert.equal(right.title, '生成下一条回复');
+  roll.click();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(count.textContent, '4/4');
+  assert.deepEqual(calls.at(-1), ['right', 3]);
+
+  dispose();
+});
+
 // 类名是拼出来的，清理样式时直接搜搜不到，曾经被当成死规则删掉。
 test('message-actions: every generated button class still has a style rule', () => {
   const source = fs.readFileSync(new URL('../../src/chat/message-actions.js', import.meta.url), 'utf8');

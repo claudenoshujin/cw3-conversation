@@ -52,10 +52,13 @@ export function mountMessageActions({doc, chat, lane, port}) {
    count.textContent=data.count?(data.current+1)+'/'+Math.max(data.count,data.current+1):'';
    picker.hidden=!data.count;
    const available=port.swipeAvailable(), generating=port.isBusy(), busy=generating||!available;
-   left.disabled=busy||data.count<2;
-   right.title=data.current+1>=data.count?'生成下一条回复':'下一条回复';
+   const swipeable=data.swipeable??true, canGenerate=data.canGenerate??true, canLoop=data.canLoop??false;
+   const atEnd=data.current+1>=data.count;
+   left.disabled=busy||!swipeable||data.count<2;
+   right.title=canGenerate&&atEnd?'生成下一条回复':'下一条回复';
    right.setAttribute('aria-label',right.title);
-   right.disabled=roll.disabled=busy||data.count<1;
+   right.disabled=busy||!swipeable||data.count<1||(atEnd&&!canGenerate&&!(canLoop&&data.count>=2));
+   roll.disabled=busy||!canGenerate||data.count<1;
    // 酒馆翻页动画结束时不发事件，只能隔一会儿再看一眼。
    if(available)clearSettle();
    else if(!generating&&!settleTimer&&settleTries<25)settleTimer=win.setTimeout(()=>{settleTimer=0;settleTries++;queue();},120);
