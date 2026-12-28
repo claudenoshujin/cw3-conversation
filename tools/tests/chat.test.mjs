@@ -478,25 +478,6 @@ test('code-blocks: decorates nested pre>code in blockquote/li while skipping cus
   life.abort();
 });
 
-test('composer-resize: shows live dimension pill during drag and syncs with prefs reset', () => {
-  const { root, form, prefs, fire, release } = resizable();
-  const pill = form.querySelector('.cwn-resize-pill');
-  assert.ok(pill);
-  assert.equal(pill.hidden, true);
-  fire('e', 'pointerdown');
-  fire('e', 'pointermove', 40, 0);
-  assert.equal(pill.hidden, false);
-  assert.ok(pill.textContent.includes('920 px'));
-  fire('e', 'pointerup', 40, 0);
-  assert.equal(prefs.get('chatWidth'), '920');
-
-  // External prefs reset (e.g., from Preferences page) updates composer CSS var live
-  prefs.set('chatWidth', '');
-  assert.equal(root.style.getPropertyValue('--cwn-col-set'), '');
-  release();
-  assert.equal(form.querySelector('.cwn-resize-pill'), null);
-});
-
 test('chat-reading: mobile restores full --cwn-gutter for chat and composer while desktop keeps floor-nav gutter', () => {
   const reading = fs.readFileSync(new URL('../../styles/chat-reading.css', import.meta.url), 'utf8');
   const shell = fs.readFileSync(new URL('../../styles/base-shell.css', import.meta.url), 'utf8');
@@ -708,6 +689,30 @@ test('floor-nav mobile: 3s intro, 2s scroll idle, streaming ignored, pointer hol
   dispose();
 });
 
+test('floor-nav stays available for keyboard focus but not touch focus', () => {
+  const { doc, win, chat, sendForm, jump, port, advance } = createFloorFixture();
+  const dispose = mountFloorNavigation({ doc, win, chat, anchor: sendForm, jump, port, lane: createImmediateLane() });
+  const nav = doc.querySelector('.cwn-floor-nav');
+  const picker = nav.querySelector('.c90-floor');
+  doc.activeElement = picker;
+  picker.matches = selector => selector === ':focus-visible';
+  advance(3100);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  doc.activeElement = null;
+  nav.dispatchEvent({ type: 'focusout' });
+  advance(1999);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(1);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), true);
+  doc.activeElement = picker;
+  picker.matches = () => false;
+  chat.scrollTop = 700;
+  chat.dispatchEvent({ type: 'scroll' });
+  advance(2000);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), true);
+  dispose();
+});
+
 test('floor-nav desktop: stays permanently visible without idle hiding', () => {
   const { doc, win, chat, sendForm, jump, port, advance } = createFloorFixture({ mode: 'desktop' });
   const dispose = mountFloorNavigation({
@@ -763,11 +768,43 @@ test('floor-nav overlap guard: drops below header when squeezed and hides when c
   assert.equal(nav.hasAttribute('data-cwn-cramped'), true);
   assert.equal(drop(), 0);
 
+  const back = nav.querySelector('.cwn-floor-back');
+  back.hidden = false;
+  back.getBoundingClientRect = () => ({ height: 28 });
+  triggerResize();
+  assert.equal(nav.hasAttribute('data-cwn-back-only'), true);
+  assert.equal(nav.hasAttribute('data-cwn-cramped'), false);
+  assert.equal(nav.getBoundingClientRect().top, 71);
+  layout.chatBottom = 100;
+  triggerResize();
+  assert.equal(nav.hasAttribute('data-cwn-cramped'), true);
+  assert.equal(nav.hasAttribute('data-cwn-back-only'), false);
+
   // Closing keyboard restores normal room -> un-cramped and drop reset
   layout.chatBottom = 652;
   triggerResize();
+  assert.equal(nav.hasAttribute('data-cwn-back-only'), false);
   assert.equal(nav.hasAttribute('data-cwn-cramped'), false);
   assert.equal(drop(), 0);
 
   dispose();
+});
+
+test('composer-resize: shows live dimension pill during drag and syncs with prefs reset', () => {
+  const { root, form, prefs, fire, release } = resizable();
+  const pill = form.querySelector('.cwn-resize-pill');
+  assert.ok(pill);
+  assert.equal(pill.hidden, true);
+  fire('e', 'pointerdown');
+  fire('e', 'pointermove', 40, 0);
+  assert.equal(pill.hidden, false);
+  assert.ok(pill.textContent.includes('920 px'));
+  fire('e', 'pointerup', 40, 0);
+  assert.equal(prefs.get('chatWidth'), '920');
+
+  // External prefs reset (e.g., from Preferences page) updates composer CSS var live
+  prefs.set('chatWidth', '');
+  assert.equal(root.style.getPropertyValue('--cwn-col-set'), '');
+  release();
+  assert.equal(form.querySelector('.cwn-resize-pill'), null);
 });

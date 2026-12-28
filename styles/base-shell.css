@@ -255,6 +255,10 @@ html[data-cwn] .cwn-floor-nav .cwn-bottom-jump,.cwn-floor-previous,.cwn-floor-ba
 .cwn-floor-back{border-color:color-mix(in oklab,var(--cwn-accent) 45%,var(--cwn-line));color:var(--cwn-accent);}
 :is(.cwn-floor-previous,.cwn-floor-back) svg{width:18px;height:18px;}
 /* 楼层按钮在可用高度不足时下移或暂隐，避免被键盘或长输入框顶到顶栏下面；手机端静止时淡出并撤掉点击区。 */
+/* Keep the full stack measurable when only the return button fits. */
+.cwn-floor-nav[data-cwn-back-only]{pointer-events:none}
+.cwn-floor-nav[data-cwn-back-only]>button:not(.cwn-floor-back){visibility:hidden}
+.cwn-floor-nav[data-cwn-back-only]>.cwn-floor-back{pointer-events:auto}
 html[data-cwn] .cwn-floor-nav{translate:0 var(--cwn-floor-drop,0px);}
 html[data-cwn] #sheld:not([data-cwn-welcome]) .cwn-floor-nav[data-cwn-cramped],
 html[data-cwn][data-cwn-mode=mobile] #sheld:not([data-cwn-welcome]) .cwn-floor-nav[data-cwn-idle]{opacity:0;visibility:hidden;pointer-events:none;}

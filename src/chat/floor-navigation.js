@@ -48,14 +48,18 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
    const visibleHeight=naturalBottom-naturalTop;
    const bottomMargin=Math.min(8,Math.max(4,Math.floor(hostRect.top-naturalBottom)));
    const floor=hostRect.top-bottomMargin;
-   if(floor-ceiling<visibleHeight){
+   const available=floor-ceiling;
+   const backHeight=available<visibleHeight&&isMobile()&&!back.hidden?back.getBoundingClientRect().height:0;
+   const backOnly=backHeight>0&&backHeight<=available;
+   group.toggleAttribute('data-cwn-back-only',backOnly);
+   if(!backOnly&&available<visibleHeight){
      group.setAttribute('data-cwn-cramped','');
      setDrop(0);
      return;
    }
    group.removeAttribute('data-cwn-cramped');
    const overflowTop=Math.max(0,Math.ceil(ceiling-naturalTop));
-   const maxDrop=Math.max(0,Math.floor(floor-naturalBottom));
+   const maxDrop=Math.max(0,Math.floor(floor-(backOnly?naturalTop+backHeight:naturalBottom)));
    setDrop(Math.min(overflowTop,maxDrop));
  }
  const requestPlace=()=>{if(lane)lane.request('floor-nav-place',placeNav);else placeNav();};
@@ -71,7 +75,11 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
    setIdle(false);
    if(wasIdle)requestPlace();
    hideAt=target;
-   hideTimer=win.setTimeout(()=>{hideTimer=0;hideAt=0;if(isMobile()&&!held.size&&!pane)setIdle(true);},ms);
+   hideTimer=win.setTimeout(()=>{
+     hideTimer=0;hideAt=0;
+     if(group.contains(doc.activeElement)&&doc.activeElement.matches(':focus-visible'))return;
+     if(isMobile()&&!held.size&&!pane)setIdle(true);
+   },ms);
  }
  function releaseHold(id){
    if(!held.size)return;
@@ -211,6 +219,9 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
  },{signal});
  jump.addEventListener('click',()=>{clearReturn();scheduleHide(IDLE_MS,true);requestPlace();},{signal});
  picker.addEventListener('click',()=>open(picker),{signal});
+ group.addEventListener('focusout',()=>{
+   if(!hideTimer&&!group.hasAttribute('data-cwn-idle'))scheduleHide(idleDelay());
+ },{signal});
  group.addEventListener('pointerdown',e=>{
    if(!isMobile()||e.button>0)return;
    held.add(e.pointerId??0);
