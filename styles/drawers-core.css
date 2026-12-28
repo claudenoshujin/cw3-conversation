@@ -561,7 +561,8 @@ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDr
 html[data-cwn][data-cwn-theme=night] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{--r6paper:var(--cwn-bg);--r6base:var(--cwn-card);--field:color-mix(in oklab,var(--cwn-card) 94%,var(--cwn-ink));--edge:color-mix(in oklab,var(--cwn-line) 90%,var(--cwn-ink))}
 html[data-cwn][data-cwn-mode=mobile] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{--r6paper:var(--cwn-rail);--r6base:var(--cwn-card);--field:var(--cwn-bg)}
 html[data-cwn][data-cwn-mode=mobile][data-cwn-theme=night] #top-settings-holder .drawer-content.openDrawer[data-cwn-live]{--r6paper:var(--cwn-rail);--r6base:var(--cwn-card);--field:color-mix(in oklab,var(--cwn-card) 94%,var(--cwn-ink))}
-html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-original] .r6back{margin:0 7px;color:var(--cwn-ink)}
+/* 原生设置回退页的“‹ 返回”带文字，不能套页头图标按钮的固定方宽。 */
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-original]:not([data-cwn-group-manager])>.cwn-page-head>.r6back{width:auto;min-width:var(--cwn-ctl);height:var(--cwn-ctl);margin:0 var(--cwn-sp-xs) 0 0;padding:0 var(--cwn-sp-sm);white-space:nowrap;color:var(--cwn-ink)}
 
 html[data-cwn] #cwn-rail{--cwn-recent-face:26px}
 html[data-cwn] #cwn-rail .cwn-recent-wrap .cwn-recent-row{grid-template-columns:var(--cwn-recent-face) minmax(0,1fr);height:auto;min-height:42px;align-items:center;gap:var(--cwn-sp-md);font:400 var(--cwn-fs-md)/1.4 var(--cwn-sans);padding:var(--cwn-sp-xs) var(--cwn-rail-pad)}

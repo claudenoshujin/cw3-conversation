@@ -1,6 +1,30 @@
 import { parseRecentTime } from '../core/recent-time.js';
 const UPDATE_HOOK_TIMEOUT = 5000;
 
+// ST 1.18 的 resize 回调在编辑框移除后仍会调用浮窗定位，此时已没有父节点。
+export function guardDetachedAutocomplete(port) {
+  let stopped = false;
+  const restores = [];
+  port.importHostModule('scripts/autocomplete/AutoComplete.js').then(({ AutoComplete }) => {
+    const proto = AutoComplete?.prototype;
+    if (stopped || !proto) return;
+    // 宿主构造时已绑定 updatePosition，列表和详情则在每次定位时分别调用。
+    for (const key of ['updateFloatingPosition', 'updateFloatingDetailsPosition']) {
+      const original = proto[key];
+      if (typeof original !== 'function') continue;
+      function position(...args) {
+        if (this.textarea?.isConnected === false) return;
+        return original.apply(this, args);
+      }
+      proto[key] = position;
+      restores.push(() => {
+        if (proto[key] === position) proto[key] = original;
+      });
+    }
+  }, () => {}); // 旧版酒馆可能没有此模块。
+  return () => { stopped = true; restores.forEach(restore => restore()); };
+}
+
 /** ST owns its data, native nodes, attachment lifecycle, writes, and generation. */
 export function createNativePort(doc, context) {
   const by = id => doc.getElementById(id);
@@ -366,7 +390,12 @@ export function createNativePort(doc, context) {
     return ()=>{off();watch.disconnect();};
   }
   let swipePending=false;
-  const swipeAvailable=()=>!swipePending&&context().swipe.state()==='none';
+  function swipeAvailable(){
+    const api=context().swipe;
+    if(swipePending||!api)return false;
+    if(api.state)return api.state()==='none';
+    return Boolean(api.left&&api.right&&api.isAllowed?.());
+  }
   async function swipe(row,action,event){
     if(busy()||!swipeAvailable()||row!==recentRow()||Number(row.getAttribute('mesid'))!==context().chat.length-1)return;
     if(by('curEditTextarea')){doc.defaultView.toastr.warning('请先完成消息编辑。');return;}
@@ -390,9 +419,24 @@ export function createNativePort(doc, context) {
       return;
     }
     const direction=action==='left'?'left':'right';
-    const options={source:'swipe_picker',forceDuration:0,forceSwipeId};
+    const api=context().swipe;
     swipePending=true;
-    try{await context().swipe.to(event,direction,options);}finally{swipePending=false;}
+    try{
+      if(api.to){
+        await api.to(event,direction,{source:'swipe_picker',forceDuration:0,forceSwipeId});
+        return;
+      }
+      // Go-Enhanced 只能逐条翻页。让宿主同步每条回复，末条再右翻一次才会追加。
+      const message=context().chat.at(-1);
+      if(action==='roll'){
+        for(let i=current;i<count-1;i++){
+          await api.right(event,{message});
+          if(context().chat.at(-1)!==message||row!==recentRow()||busy()||by('curEditTextarea')||
+             !api.isAllowed()||message.swipe_id!==i+1||message.swipes.length!==count)return;
+        }
+      }
+      await api[direction](event,{message});
+    }finally{swipePending=false;}
   }
   function chatIdentity(){
     const {group,file,name}=info();

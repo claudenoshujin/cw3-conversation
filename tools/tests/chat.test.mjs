@@ -280,6 +280,48 @@ test('message-actions: only genuine buttons switch or append replies without del
   assert.deepEqual(extras.children.map(node => node.className), ['mes_copy', 'mes_narrate'], 'native buttons go home in order');
 });
 
+test('Go-Enhanced: navigate, append at the end, and roll from history without replacing replies', async () => {
+  const { doc } = createFakeDom();
+  const chat = doc.createElement('div'), row = doc.createElement('div');
+  chat.id = 'chat';
+  row.className = 'mes last_mes';
+  row.setAttribute('mesid', '1');
+  chat.append(row);
+  doc.body.append(chat);
+  const message = { swipes: ['original', 'second'], swipe_id: 0 };
+  const context = {
+    chat: [{ is_user: true }, message],
+    swipe: {
+      isAllowed: () => true,
+      left: () => { message.swipe_id--; },
+      right: async (_, options) => {
+        assert.equal(options.message, message);
+        if (++message.swipe_id === message.swipes.length) message.swipes.push('new ' + message.swipe_id);
+      },
+    },
+  };
+  const port = createNativePort(doc, () => context);
+  await port.swipe(row, 'right');
+  assert.equal(message.swipe_id, 1);
+  await port.swipe(row, 'right');
+  await port.swipe(row, 'left');
+  await port.swipe(row, 'left');
+  const pending = port.swipe(row, 'roll');
+  assert.equal(port.swipeAvailable(), false);
+  await port.swipe(row, 'roll');
+  await pending;
+  assert.deepEqual(message.swipes, ['original', 'second', 'new 2', 'new 3']);
+  assert.equal(message.swipe_id, 3);
+  await port.swipe(row, 'left');
+  const interrupted = port.swipe(row, 'roll');
+  context.chat = [{ is_user: true }, { swipes: ['other'], swipe_id: 0 }];
+  await interrupted;
+  assert.equal(message.swipes.length, 4);
+  assert.deepEqual(context.chat[1].swipes, ['other']);
+  context.swipe.isAllowed = () => false;
+  assert.equal(port.swipeAvailable(), false);
+});
+
 test('message-actions: pristine greeting disables regenerate, keeps right arrow label, and still cycles alternate greetings', async () => {
   const { doc } = createFakeDom();
   const chat = doc.createElement('div');

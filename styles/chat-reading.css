@@ -43,10 +43,9 @@ html[data-cwn-mode=mobile][data-cwn-theme=day] #sheld #chat>.mes[is_user=true][i
 
 html[data-cwn-mode=mobile][data-cwn-font=system] #sheld #chat>.mes[is_system=false]>.mes_block>.mes_text>p>strong{font:600 1em/1.5 var(--read-face)}
 html[data-cwn-mode=mobile] .cwn-header[data-portrait]::after{height:20px;background:linear-gradient(var(--cwn-bg) 18%,transparent)}
-/* During a desktop edit the host inserts its own toolbar before details.
-   Never let the compact negative-offset disclosure capture Cancel or Delete. */
-html[data-cwn][data-cwn-mode=desktop] #sheld #chat>.mes.reasoning[is_user=false]>.mes_block:has(#curEditTextarea)>.mes_reasoning_details:not([open]){
- position:static;margin:4px 0 8px!important;max-width:100%;align-self:flex-start
+/* 编辑时宿主把工具栏插在思考栏前面，桌面和手机都要取消负外边距，避免压住取消或删除按钮。 */
+html[data-cwn] #sheld #chat>.mes.reasoning[is_user=false]>.mes_block:has(#curEditTextarea)>.mes_reasoning_details:not([open]){
+ position:static!important;margin:0 0 var(--cwn-sp-md)!important;max-width:100%!important;align-self:flex-start
 }
 
 /* R90 | 雨后的旧栈道. The host retains message, avatar, details and action nodes. */
@@ -118,14 +117,14 @@ html[data-cwn][data-c90][data-cwn-mode] {
       &>p:last-child{margin-bottom:0!important}
       &>p[data-c90-voice]{text-indent:0;font-weight:var(--r90-weight,400);color:var(--r90-ink,var(--cwn-ink))}
    }
+   &[is_user=true]>.mesAvatarWrapper{display:none!important}
    &[is_user=true]:not(:has(.edit_textarea)){
-     &>.mesAvatarWrapper{display:none!important}
      &>.mes_block{gap:var(--cwn-sp-xs)!important;align-items:flex-end!important}
      &>.mes_block>.mes_text{width:fit-content!important;box-sizing:border-box;font-size:calc(var(--r90-user) * var(--fontScale,1))!important;background-color:var(--r90-card,var(--cwn-hover));border-radius:19px!important;letter-spacing:.01em;padding:var(--r90-bubble)!important}
      &[data-c90-wide]>.mes_block>.mes_text{max-width:var(--r90-max)!important;line-height:1.73!important;padding:var(--r90-multi)!important}
      &>.mes_block>.mes_text>p:not(:last-child){margin:0 0 .51em!important}
    }
-   &[is_user=false][data-cwn-actions]:not(:has(.edit_textarea)){--r90-pad:calc(var(--r90-face) + 8px);
+   &[is_user=false][data-cwn-actions]{--r90-pad:calc(var(--r90-face) + 8px);
      &>.mesAvatarWrapper{position:absolute;inset:calc(var(--r90-gap) + (var(--r90-author) - var(--r90-face))/2) auto auto 0;z-index:1;margin:0;padding:0;width:auto!important;height:calc(var(--r90-face) + 2px)!important;min-width:var(--r90-face)!important;min-height:var(--r90-face)!important;max-width:calc(100% - 36px);border-radius:0!important;grid-template-columns:var(--r90-face);grid-auto-flow:column;grid-auto-columns:max-content;grid-template-rows:1fr auto;column-gap:8px;align-items:end;pointer-events:none}
      /* 删除时绝对定位的头像要和正文一起让出复选框及其间距。 */
      &>.del_checkbox[style*="display: grid"]~.mesAvatarWrapper{left:40px}
@@ -138,17 +137,17 @@ html[data-cwn][data-c90][data-cwn-mode] {
        /* 写明 display：有的美化主题会把这一行设为 display:contents，给头像留的边距和行高就会失效。 */
        &>.ch_name>.flex1{position:relative;top:calc(-1 * var(--cwn-head-lift,0px));display:flex!important;box-sizing:border-box;height:var(--r90-author)!important;min-height:var(--r90-author);padding-inline-start:var(--r90-pad)!important;margin:0 0 var(--r90-lead)!important;align-items:center;min-width:0;gap:0}
        &>.ch_name>.flex1 .alignItemsBaseline{display:flex;gap:9px;min-width:0;max-width:100%}
-       &>.ch_name>.flex1 .name_text{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--r90-ink,var(--cwn-ink));min-width:0}
+       &>.ch_name>.flex1 .name_text{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--r90-ink,var(--cwn-ink));min-width:0;max-width:100%!important}
        &>.ch_name>.flex1 .timestamp{flex:none;font:400 var(--cwn-fs-xs)/16px var(--r90-ui)!important;color:var(--r90-muted,var(--cwn-muted));margin:0}
        &>.mes_text{padding:0!important;margin:0!important;font-size:calc(var(--r90-prose) * var(--fontScale,1))!important;line-height:var(--r90-line)!important}
        &>.mes_text>p:not(:last-child){margin:0 0 var(--r90-para)!important}
       }
     }
   }
- & body:not(.hideChatAvatars) #sheld #chat:not([data-cwn-avatars=off])>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea))>.mesAvatarWrapper,
- & body #sheld #chat[data-cwn-avatars=on]>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea))>.mesAvatarWrapper{display:grid!important}
- & body.hideChatAvatars #sheld #chat:not([data-cwn-avatars=on])>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea)),
- & body #sheld #chat[data-cwn-avatars=off]>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea)){--r90-pad:0px;--cwn-head-lift:0px!important}
+ & body:not(.hideChatAvatars) #sheld #chat:not([data-cwn-avatars=off])>.mes[is_user=false][is_system=false][data-cwn-actions]>.mesAvatarWrapper,
+ & body #sheld #chat[data-cwn-avatars=on]>.mes[is_user=false][is_system=false][data-cwn-actions]>.mesAvatarWrapper{display:grid!important}
+ & body.hideChatAvatars #sheld #chat:not([data-cwn-avatars=on])>.mes[is_user=false][is_system=false][data-cwn-actions],
+ & body #sheld #chat[data-cwn-avatars=off]>.mes[is_user=false][is_system=false][data-cwn-actions]{--r90-pad:0px;--cwn-head-lift:0px!important}
  /* 下面还有楼层号、耗时或 Token 数时，时间这一行上移，两行在头像高度里排开；没有时保持居中。 */
  & body:not(.no-mesIDDisplay) #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions],
  & body:not(.no-timer) #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]:has(>.mesAvatarWrapper>.mes_timer:not(:empty)),
@@ -167,10 +166,12 @@ html[data-cwn][data-c90][data-cwn-mode=mobile] body:not(.waifuMode) #sheld:not([
  html[data-cwn][data-cwn-mode=mobile] #top-settings-holder>.drawer>.drawer-toggle>.drawer-icon{min-width:0!important;width:8.5vw!important;max-width:8.5vw!important;font-size:var(--cwn-fs-xl)!important}
 }
 html[data-c90][data-cwn] body #sheld #chat>.mes[is_system=false]>.mes_block:has(#curEditTextarea){
+ &>.mes_text{width:100%!important;max-width:100%!important;padding:0!important;margin:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
  & #curEditTextarea{
+   display:block;width:100%!important;
    font:400 calc(var(--r90-prose) * var(--fontScale,1))/var(--cwn-reading-spacing,1.72) var(--r90-ui)!important;
    color:var(--cwn-ink)!important;
-   border:1px solid var(--cwn-line)!important;border-radius:var(--cwn-r-md);padding:var(--cwn-sp-md)!important;box-sizing:border-box;
+   border:1px solid var(--cwn-line)!important;border-radius:var(--cwn-r-md);padding:var(--cwn-sp-md) var(--cwn-sp-lg)!important;box-sizing:border-box;
    max-width:100%;letter-spacing:.01em;text-shadow:none!important
  }
  & #curEditTextarea:focus{outline:1px solid var(--cwn-muted);outline-offset:-1px}
@@ -228,13 +229,13 @@ html[data-cwn][data-c90][data-cwn-mode] {
        color:var(--p2-head-ink);font-weight:var(--r90-weight,400)!important;line-height:1.7!important
     }
     &[is_user=true][data-c90-wide]>.mes_block>.mes_text{max-width:var(--r90-max)!important;line-height:1.71!important}
-    &[is_user=false][data-cwn-actions]{
-       &>.mes_block>.mes_text{font-weight:var(--r90-weight,400)!important}
-       &>.mesAvatarWrapper :is(.avatar,.avatar img){border-radius:11px!important}
-       &>.mesAvatarWrapper .avatar img{outline:1px solid rgb(110 105 100 / .11);outline-offset:-1px}
-       &>.mes_block>.ch_name>.flex1 .name_text{font:600 var(--cwn-fs-sm)/1.36 var(--p2-ui)!important}
-       &>.mes_block>.ch_name>.flex1 .timestamp{color:var(--p2-quiet);font-size:var(--cwn-fs-xs)!important}
-    }
+    &[is_user=false][data-cwn-actions]>.mes_block>.mes_text{font-weight:var(--r90-weight,400)!important}
+ }
+ & body #sheld #chat>.mes[is_system=false][is_user=false][data-cwn-actions]{
+    &>.mesAvatarWrapper :is(.avatar,.avatar img){border-radius:11px!important}
+    &>.mesAvatarWrapper .avatar img{outline:1px solid rgb(110 105 100 / .11);outline-offset:-1px}
+    &>.mes_block>.ch_name>.flex1 .name_text{font:600 var(--cwn-fs-sm)/1.36 var(--p2-ui)!important}
+    &>.mes_block>.ch_name>.flex1 .timestamp{color:var(--p2-quiet);font-size:var(--cwn-fs-xs)!important}
  }
  /* The role lives in the centered title for a solo thread. Keep it next to the
     real avatar in groups and in the native edit state. */
@@ -243,17 +244,19 @@ html[data-cwn][data-c90][data-cwn-mode] {
  }
  /* Edit mode styles the original six/seven controls. No replacement click proxy. */
  & body #sheld #chat>.mes[is_system=false]>.mes_block:has(#curEditTextarea){
+   &>.ch_name>.flex1{margin:0 0 var(--cwn-sp-md)!important}
    & .mes_edit_buttons{
-      gap:var(--cwn-sp-xs);align-items:center;margin:0 0 var(--cwn-sp-sm);padding:0;border:0;background:transparent;box-shadow:none;filter:none!important;transition:none;
+      --cwn-edit-btn:32px;
+      gap:var(--cwn-sp-sm);align-items:center;margin:0 0 var(--cwn-sp-md);padding:0;border:0;background:transparent;box-shadow:none;filter:none!important;transition:none;
       &>.menu_button{
-         display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:var(--cwn-ctl-sm);width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);border:1px solid transparent!important;background:none!important;color:var(--cwn-muted)!important;
+         display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:var(--cwn-edit-btn);width:var(--cwn-edit-btn);height:var(--cwn-edit-btn);border:1px solid transparent!important;background:none!important;color:var(--cwn-muted)!important;
          opacity:1;filter:none!important;box-shadow:none!important;text-shadow:none!important;font-size:var(--cwn-fs-sm)!important;line-height:1;
-         border-radius:8px!important;padding:0 4px!important;
+         border-radius:var(--cwn-r-sm)!important;padding:0!important;
          &:is(:hover,:focus-visible){background:var(--cwn-hover)!important;color:var(--cwn-ink)!important}
          &.disabled{opacity:.32}
       }
-      &>.mes_edit_done{font-size:0!important;min-width:var(--cwn-ctl-sm);width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);padding:0!important;background:var(--p2-accent)!important;color:white!important}
-      &>.mes_edit_cancel{font-size:0!important;min-width:var(--cwn-ctl-sm);width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);padding:0!important;border-color:var(--p2-line)!important}
+      &>.mes_edit_done{font-size:0!important;min-width:var(--cwn-edit-btn);width:var(--cwn-edit-btn);height:var(--cwn-edit-btn);padding:0!important;margin-inline-end:var(--cwn-sp-xs)!important;background:var(--p2-accent)!important;color:white!important}
+      &>.mes_edit_cancel{font-size:0!important;min-width:var(--cwn-edit-btn);width:var(--cwn-edit-btn);height:var(--cwn-edit-btn);padding:0!important;margin-inline-start:var(--cwn-sp-xs)!important;border-color:var(--p2-line)!important}
       &>.menu_button::before{filter:none!important;text-shadow:none!important}
       &>.mes_edit_done::before,&>.mes_edit_cancel::before{display:none!important}
       &>.mes_edit_done,&>.mes_edit_cancel{flex:none;white-space:nowrap;letter-spacing:.03em}
@@ -263,6 +266,9 @@ html[data-cwn][data-c90][data-cwn-mode] {
       &>.mes_edit_delete:hover{color:var(--p2-accent)!important}
    }
    & #curEditTextarea{border-color:var(--p2-line)!important;background:var(--cwn-card)!important;box-shadow:none!important}
+ }
+ @media(max-width:370px){
+   &[data-cwn-mode=mobile] body #sheld #chat>.mes[is_system=false]>.mes_block:has(#curEditTextarea) .mes_edit_buttons{gap:6px}
  }
 }
 
@@ -412,8 +418,8 @@ html[data-cwn] #sheld #chat>.mes .mes_reasoning_header .thinking-icon{display:no
 
 /* 正在思考时不限高：酒馆只滚动整个对话，限高会让新内容停在框外。 */
 html[data-cwn] #chat>.mes[data-reasoning-state=thinking]{--think-max:none}
-/* 思考过程：标题和头像、时间同一行，点开后在下方展开成整栏宽的卡片。 */
-html[data-cwn] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_block:not(:has(.edit_textarea))>.mes_reasoning_details{
+/* 思考过程：标题和头像、时间同一行，点开后在下方展开成整栏宽的卡片；编辑态继续复用这套外观。 */
+html[data-cwn] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_block>.mes_reasoning_details{
  box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;margin:0 0 var(--cwn-sp-md)!important;padding:0!important;
  &>.mes_reasoning_summary{
   display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:var(--cwn-sp-xs)!important;
@@ -463,6 +469,11 @@ html[data-cwn] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_
   border:1px solid var(--cwn-line)!important;border-radius:var(--cwn-r-md)!important;
   background:var(--cwn-card)!important;color:var(--cwn-ink)!important;font:400 calc(var(--cwn-fs-sm)*var(--fontScale,1))/1.65 var(--cwn-sans)!important;
  }
+}
+/* 消息编辑同时打开思考编辑时，宿主会藏掉思考标题和思考操作栏，摘要行不能再留白。 */
+html[data-cwn] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_block:has(.edit_textarea)>.mes_reasoning_details:has(.reasoning_edit_textarea){
+ &>.mes_reasoning_summary{display:none!important}
+ &>.reasoning_edit_textarea{margin-top:0!important}
 }
 html[data-cwn][data-c90][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block:has(>.mes_reasoning_details):not(:has(.edit_textarea)){
  display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;grid-auto-rows:max-content;align-items:start;gap:0;
