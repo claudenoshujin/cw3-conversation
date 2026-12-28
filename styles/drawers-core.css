@@ -190,8 +190,8 @@ html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-preset=parameters] #openai_se
 /* 说明文字另起一行，标签与下拉框同居中线并统一靠右。 */
 html[data-cwn] #left-nav-panel.cwn-preset .oneline-dropdown{
  align-items:center;gap:0 var(--cwn-sp-md);
- &>label{margin:0!important;flex:1;min-width:0;display:inline-flex;align-items:center;gap:var(--cwn-sp-xs);text-align:start;font-size:var(--cwn-fs-md);color:var(--r6ink)}
- &>select{min-width:0;max-width:55%}
+ &>label{margin:0!important;flex:1;display:inline-flex;align-items:center;gap:var(--cwn-sp-xs);text-align:start;font-size:var(--cwn-fs-md);color:var(--r6ink)}
+ &>select{width:max-content;min-width:40%;max-width:100%;margin-inline-start:auto}
  &>.toggle-description{flex:1 0 100%}
 }
 html[data-cwn] .cwn-preset-head{gap:var(--cwn-sp-sm);justify-content:flex-start}
