@@ -1,8 +1,9 @@
 import {hostExtensions} from '../../host/version-gate.js';
 import {mountDragSort} from '../../core/drag-sort.js';
 import {icons} from '../../core/ui-icons.js';
-import {requestUpdate,updateAll,updatingAll} from '../extension-updates.js';
+import {requestUpdate,updateAll,updatingAll,uninstallExtensions} from '../extension-updates.js';
 import {resolveExtensionSource,nativeStandaloneComponents,nativeExtensionLabels} from '../../host/extension-sources.js';
+import {createBatchBar,confirmBatch,applyRangeSelect,formatNamePreview} from '../batch-manager.js';
 
 // 每天会用到的原生扩展：配专属图标，单独排在最前。
 const nativeIcons={regex:'terminal','quick-reply':'reply','connection-manager':'plug'},pinnedIds=Object.keys(nativeIcons);
@@ -195,27 +196,120 @@ export function mountExtensions(kit){
   const tabs=D(main,'r6tabs');
   const box=D(h,'c94-drawer-search');svg(box,'search');
   const search=filter(box,'搜索扩展',()=>refresh());search.value=query;
-  let sortMode=false;
-  const setSort=on=>{sortMode=on;paintSort();refresh()};
-  // 平时是“⋯”菜单，排序时变成“完成”按钮。
-  const sortBtn=btn(h,'',()=>sortMode?setSort(false):menu.open(sortBtn,'扩展选项',()=>[
+  let sortMode=false,batchMode=false,batchBusy=false,activeBatchAction=null,anchorId=null;
+  const selected=new Set();
+  let visibleSelectable=[];
+  const setSort=on=>{
+   sortMode=on;
+   if(on){batchMode=false;selected.clear();anchorId=null;batchBar.el.hidden=true;}
+   paintSort();refresh();
+  };
+  const setBatch=on=>{
+   batchMode=on;
+   if(on)sortMode=false;
+   else{selected.clear();anchorId=null;}
+   batchBar.el.hidden=!batchMode;
+   paintSort();refresh();
+  };
+  // 平时是“⋯”菜单，排序或批量管理时变成“完成”按钮。
+  const sortBtn=btn(h,'',()=>sortMode?setSort(false):batchMode?setBatch(false):menu.open(sortBtn,'扩展选项',()=>[
+   {icon:'check',label:'批量管理',run:()=>{setBatch(true);sortBtn.focus({preventScroll:true})}},
    {icon:'list',label:'排序和隐藏',run:()=>{setSort(true);sortBtn.focus({preventScroll:true})}},
    {icon:'download',label:updatingAll()?'正在更新全部扩展…':'更新全部扩展',disabled:updatingAll(),run:()=>updateAll(updateHost,stockList.filter(item=>item.third))},
    {icon:'plug',label:'管理扩展',run:()=>native('extensions_details')}
   ]),'c87-sort-toggle c94-drawer-sort');
   function paintSort(){
-   sortBtn.title=sortMode?'完成排序':'扩展选项';
+   const active=sortMode||batchMode;
+   sortBtn.title=sortMode?'完成排序':batchMode?'完成批量管理':'扩展选项';
    sortBtn.setAttribute('aria-label',sortBtn.title);
-   sortBtn.classList.toggle('c94-sorting',sortMode);
-   if(sortMode){sortBtn.textContent='完成';sortBtn.removeAttribute('aria-haspopup');sortBtn.removeAttribute('aria-expanded')}
+   sortBtn.classList.toggle('c94-sorting',active);
+   if(active){sortBtn.textContent='完成';sortBtn.removeAttribute('aria-haspopup');sortBtn.removeAttribute('aria-expanded')}
    else{sortBtn.replaceChildren();svg(sortBtn,'more');sortBtn.setAttribute('aria-haspopup','menu')}
   }
   paintSort();
 
+  const {m,core,orderId,write,isHidden,setHidden,stockList}=extensionCatalog();
+  const itemById=new Map(stockList.map(it=>[it.id,it]));
+  const selectedObjects=()=>[...selected].map(id=>itemById.get(id)).filter(Boolean);
+
+  async function batchToggleEnabled(enable){
+   if(batchBusy)return;
+   const disabledList=m.extension_settings.disabledExtensions;
+   const targets=selectedObjects().filter(it=>it.manifest&&it.id!==core&&(enable?disabledList.includes(it.id):!disabledList.includes(it.id)));
+   if(!targets.length)return;
+   const verb=enable?'启用':'停用';
+   const msg=formatNamePreview(targets.map(x=>x.label))+' 将在重新加载后'+verb+'。';
+   if(!await confirmBatch(port,win,{title:verb+' '+targets.length+' 个扩展？',message:msg,okText:verb,danger:!enable}))return;
+   batchBusy=true;activeBatchAction=enable?'enable':'disable';syncBatchBar();
+   let changed=0;
+   try{
+    for(const item of targets){
+     await (enable?hostExtensions.enableExtension:hostExtensions.disableExtension)(item.id,false);
+     changed++;
+    }
+   }finally{
+    batchBusy=false;activeBatchAction=null;refresh();
+   }
+   if(changed&&await confirmBatch(port,win,{
+    title:'已'+verb+' '+changed+' 个扩展',
+    message:'需要重新加载酒馆才能让扩展状态生效，现在重新加载吗？',
+    okText:'立即重新加载',cancelText:'稍后刷新',
+   })){
+    win.location.reload();
+   }
+  }
+  function batchToggleHidden(hide){
+   if(batchBusy)return;
+   const targets=selectedObjects().filter(it=>!it.component&&it.id!==core&&(hide?!isHidden(it):isHidden(it)));
+   if(!targets.length)return;
+   for(const item of targets)setHidden(item.id,hide);
+   win.toastr?.success((hide?'已隐藏 ':'已显示 ')+targets.length+' 个扩展。');
+   refresh();
+  }
+  async function batchUpdateSelected(){
+   if(batchBusy||updatingAll())return;
+   const targets=selectedObjects().filter(it=>it.third);
+   if(!targets.length)return;
+   batchBusy=true;activeBatchAction='update';syncBatchBar();
+   try{await updateAll(updateHost,targets,{scope:'selected'});}
+   finally{batchBusy=false;activeBatchAction=null;syncBatchBar();}
+  }
+  async function batchUninstallSelected(){
+   if(batchBusy)return;
+   const targets=selectedObjects().filter(it=>it.third&&it.id!==core);
+   if(!targets.length)return;
+   const msg=formatNamePreview(targets.map(x=>x.label))+' 将被卸载，此操作不可撤销。卸载完成后页面将重新加载。';
+   if(!await confirmBatch(port,win,{title:'卸载 '+targets.length+' 个第三方扩展？',message:msg,okText:'卸载',danger:true}))return;
+   batchBusy=true;activeBatchAction='uninstall';syncBatchBar();
+   try{await uninstallExtensions(updateHost,targets);}
+   finally{batchBusy=false;activeBatchAction=null;refresh();}
+  }
+
+  const batchBar=createBatchBar({
+   doc,
+   actions:[
+    {id:'enable',label:'启用',busyLabel:'启用中…',run:()=>void batchToggleEnabled(true)},
+    {id:'disable',label:'停用',busyLabel:'停用中…',run:()=>void batchToggleEnabled(false)},
+    {id:'hide',label:'隐藏',run:()=>batchToggleHidden(true)},
+    {id:'show',label:'显示',run:()=>batchToggleHidden(false)},
+    {id:'update',label:'更新',busyLabel:'更新中…',run:()=>void batchUpdateSelected()},
+    {id:'uninstall',label:'卸载',busyLabel:'卸载中…',danger:true,run:()=>void batchUninstallSelected()},
+   ],
+   onToggleAll:checked=>{
+    if(batchBusy)return;
+    for(const item of visibleSelectable){
+     if(checked)selected.add(item.id);else selected.delete(item.id);
+    }
+    syncBatchRows();syncBatchBar();
+   },
+   onExit:()=>setBatch(false),
+  });
+  batchBar.el.hidden=true;
+  main.append(batchBar.el);
+
   const [L,R]=phone?cols(root,'r6ratio'):[D(main,'r6col'),D(desktopLayout,'c130-ext-aside c132-ext-management')];
   const ctl=section(R,'选项',phone?'':'c130-ext-options');
   checkbox(ctl,'扩展有更新时通知我','extensions_notify_updates','打开酒馆时检查一次');
-  const {m,core,orderId,write,isHidden,setHidden,stockList}=extensionCatalog();
   function snapshot(focus){listState={query:search.value,mode,pos:panel.scrollTop,focus}}
   function extras(){
    snapshot('.c131-old-extras');reset();
@@ -232,10 +326,39 @@ export function mountExtensions(kit){
    btn(row(ctl,'旧版 Extras API'),'打开',extras,'r6flat c131-old-extras').setAttribute('aria-label','旧版 Extras API');
   }else actionLine(ctl,'旧版 Extras API','plug',extras,'c131-old-extras');
   const names=['全部','已停用','已隐藏'];
-  const tabsButtons=names.map((name,i)=>tab(tabs,name,()=>{mode=i;paintTabs();refresh()}));
+  const tabsButtons=names.map((name,i)=>tab(tabs,name,()=>{mode=i;selected.clear();anchorId=null;paintTabs();refresh()}));
   const install=simpleAction(h,'plus','安装扩展',()=>native('third_party_extension_button'),phone?'c187-install':'c132-ext-install');
   install.setAttribute('aria-label','安装扩展');
   function paintTabs(){tabsButtons.forEach((b,i)=>{b.classList.toggle('on',i===mode);b.setAttribute('aria-pressed',String(i===mode))})}
+
+  function syncBatchRows(){
+   for(const row of many(L,'.r6app[data-batch-row]')){
+    const id=row.dataset.extensionId,isSel=selected.has(id);
+    row.dataset.selected=String(isSel);
+    const cb=row.querySelector('input.cwn-batch-check');
+    if(cb&&row.dataset.disabled!=='true'){cb.checked=isSel;cb.disabled=batchBusy}
+   }
+  }
+  function syncBatchBar(){
+   if(!batchMode)return;
+   const disabledList=m.extension_settings.disabledExtensions;
+   const picked=selectedObjects();
+   const selInVis=visibleSelectable.filter(it=>selected.has(it.id)).length;
+   batchBar.sync({
+    selectedCount:picked.length,visibleCount:visibleSelectable.length,
+    allVisibleSelected:visibleSelectable.length>0&&selInVis===visibleSelectable.length,
+    someVisibleSelected:selInVis>0,
+    busy:batchBusy,activeId:activeBatchAction,
+    actionStates:{
+     enable:{disabled:!picked.some(it=>it.manifest&&it.id!==core&&disabledList.includes(it.id))},
+     disable:{disabled:!picked.some(it=>it.manifest&&it.id!==core&&!disabledList.includes(it.id))},
+     hide:{disabled:!picked.some(it=>!it.component&&it.id!==core&&!isHidden(it))},
+     show:{disabled:!picked.some(it=>!it.component&&it.id!==core&&isHidden(it))},
+     update:{disabled:updatingAll()||!picked.some(it=>it.third)},
+     uninstall:{disabled:!picked.some(it=>it.third&&it.id!==core)},
+    },
+   });
+  }
 
   const components=nativeStandaloneComponents(doc,panel,stockList);
   function openItem(item){
@@ -271,11 +394,53 @@ export function mountExtensions(kit){
    }
    const q=search.value.trim().toLocaleLowerCase();
    const matches=[...stockList,...components].filter(r=>(!q||[r.label,r.id,r.version,...r.aliases].some(v=>String(v||'').trim().toLocaleLowerCase().includes(q)))&&(mode===0?q||!isHidden(r):mode===1?disabled.includes(r.id):isHidden(r)));
+   const groups=grouped(matches,!q&&mode===0);
+   visibleSelectable=groups.flatMap(([items])=>items).filter(it=>!it.component&&it.id!==core);
+   const validInTab=new Set([...stockList].filter(r=>mode===0?true:mode===1?disabled.includes(r.id):isHidden(r)).map(r=>r.id));
+   for(const id of [...selected])if(!validInTab.has(id)||id===core)selected.delete(id);
+   const visIds=visibleSelectable.map(it=>it.id);
+
    function list(items,title){
     const parent=section(L,title,'r6apps c153-group');
     el('span','c153-count',String(items.length),parent.previousElementSibling);
     for(const item of items){
      const b=D(parent,'r6row r6app');b.dataset.extensionId=item.id;
+     if(batchMode){
+      const locked=item.id===core||Boolean(item.component);
+      b.dataset.batchRow='';
+      b.dataset.selected=String(!locked&&selected.has(item.id));
+      if(locked)b.dataset.disabled='true';
+      const cb=el('input','cwn-batch-check',null,b);cb.type='checkbox';
+      cb.checked=!locked&&selected.has(item.id);cb.disabled=locked||batchBusy;
+      cb.setAttribute('aria-label','选择 '+item.label);
+      const icon=D(b,'r6appicon');icon.setAttribute('aria-hidden','true');
+      if(nativeIcons[item.id])svg(icon,nativeIcons[item.id]);
+      else icon.textContent=item.label.slice(0,1);
+      const textWrap=D(b,'r6apptitle c153-identity');
+      el('span','',item.label,textWrap);if(item.version)el('small','','v'+item.version,textWrap);
+      const badges=D(b,'cwn-batch-badges');
+      if(item.id===core)el('span','cwn-batch-badge cwn-batch-badge-on','当前界面',badges);
+      else if(item.component)el('span','cwn-batch-badge','宿主组件',badges);
+      else{
+       if(disabled.includes(item.id))el('span','cwn-batch-badge','已停用',badges);
+       if(isHidden(item))el('span','cwn-batch-badge','已隐藏',badges);
+      }
+      if(!locked){
+       const toggleRow=(checked,shiftKey)=>{
+        if(batchBusy)return;
+        anchorId=applyRangeSelect({visibleIds:visIds,selected,anchorId,targetId:item.id,checked,shiftKey});
+        syncBatchRows();syncBatchBar();
+       };
+       let cbShift=false;
+       on(cb,'click',e=>{e.stopPropagation();cbShift=e.shiftKey});
+       on(cb,'change',()=>{const s=cbShift;cbShift=false;toggleRow(cb.checked,s)});
+       on(b,'click',e=>{
+        if(e.target===cb)return;
+        toggleRow(!selected.has(item.id),e.shiftKey);
+       });
+      }
+      continue;
+     }
      const icon=D(b,'r6appicon');icon.setAttribute('aria-hidden','true');
      if(nativeIcons[item.id])svg(icon,nativeIcons[item.id]);
      else icon.textContent=item.label.slice(0,1);
@@ -294,9 +459,9 @@ export function mountExtensions(kit){
      on(b,'click',()=>goTo.click());
     }
    }
-   const groups=grouped(matches,!q&&mode===0);
    for(const group of groups)list(...group);
    if(!groups.length)el('small','r6status','没有符合条件的扩展。',L);
+   if(batchMode)syncBatchBar();
   }
   paintTabs();refresh();if(pos)panel.scrollTop=pos;
   if(focus)(focus.startsWith('.')?root.querySelector(focus):

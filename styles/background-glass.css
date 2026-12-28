@@ -219,7 +219,7 @@ html[data-cwn][data-c87-image] :is(#options,#extensionsMenu)::before{
 html[data-cwn][data-c87-image] .c87-account :is(.c87-opt:last-child:not(:only-child,.c87-side>*),.cwn-rail-sort-reset)::before{background:transparent;border-top-color:var(--c87-glass-line)}
 html[data-cwn][data-c87-image] .c87-account .cwn-rail-sort-reset{background:color-mix(in oklab,var(--cwn-card) 92%,transparent)}
 html[data-cwn][data-c87-image] .select2-dropdown .select2-results__options{background:transparent!important}
-html[data-cwn][data-c87-image] :is(dialog.popup:not(.transparent_dialogue_popup),body>dialog.c91-floor-panel[open],body>dialog.cwn-prompt-sheet[open],#select_chat_popup,#dialogue_popup,#bulk_tag_popup,#dialogue_del_mes,#floatingPrompt,#cfgConfig,#logprobsViewer){
+html[data-cwn][data-c87-image] :is(dialog.popup:not(.transparent_dialogue_popup),.TH-popup .popup[role=dialog]:not(.h-dvh),body>dialog.cwn-batch-dialog[open],body>dialog.c91-floor-panel[open],body>dialog.cwn-prompt-sheet[open],#select_chat_popup,#dialogue_popup,#bulk_tag_popup,#dialogue_del_mes,#floatingPrompt,#cfgConfig,#logprobsViewer){
  background:var(--c87-glass-sheet)!important;
  backdrop-filter:blur(28px) saturate(1.35)!important;-webkit-backdrop-filter:blur(28px) saturate(1.35)!important;
  border-color:var(--c87-glass-line)!important;

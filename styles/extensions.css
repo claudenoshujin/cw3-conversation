@@ -252,3 +252,23 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .c
 html[data-cwn-mode=mobile] #top-settings-holder .cwn-r86-page .r6return{margin-inline-start:calc(var(--cwn-sp-md)*-1)}
 /* 标题旁只留箭头，按钮仍是一整格，手指点得准。 */
 html[data-cwn-mode=mobile] #top-settings-holder :is(.c153-detail-header,.r6persona-head)>.r6return{width:var(--cwn-ctl);max-width:none!important;margin-inline-start:calc(var(--cwn-sp-md)*-1)!important;padding:0!important;&>span:last-child{display:none}}
+
+/* 扩展页行内批量管理模式。 */
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .cwn-batch-bar{
+ margin-top:var(--cwn-sp-sm);
+}
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .r6app[data-batch-row]{
+ gap:var(--cwn-sp-md);
+}
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .r6app[data-batch-row] .r6apptitle{
+ justify-content:center;font:500 var(--cwn-fs-sm)/19px var(--cwn-sans);color:var(--r6ink);
+}
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .r6app[data-batch-row][data-selected=true]{
+ background:color-mix(in oklab,var(--r6ink) 7%,var(--r6base));
+}
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .r6app[data-batch-row][data-disabled=true]{
+ cursor:default;opacity:.64;
+}
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live=extensions] .r6-extensions .r6app[data-batch-row] .cwn-batch-badges{
+ display:flex;align-items:center;gap:var(--cwn-sp-xs);flex:none;margin-inline-start:auto;
+}
