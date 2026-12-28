@@ -1,8 +1,9 @@
 import {motion} from '../core/motion.js';
 import {icons} from '../core/ui-icons.js';
+const INTRO_MS=3000, IDLE_MS=2000, RETURN_MS=6000, TOP_GAP=6;
 /** Floor navigation: local picker UI; host is sole owner of loading/scrolling. */
-export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,landOn}){
- const active=new AbortController(), signal=active.signal, view=win.visualViewport;
+export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onIntent,landOn}){
+ const active=new AbortController(), signal=active.signal, view=win.visualViewport, root=doc.documentElement, sheld=chat.parentElement;
  const mk=(tag,cls,text)=>{const el=doc.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el;};
  const back=mk('button','cwn-floor-back');back.type='button';
  back.innerHTML=icons.reset;back.hidden=true;
@@ -15,6 +16,77 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
  picker.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 5h8M8 10h8M8 15h8M4 5h.1M4 10h.1M4 15h.1"/></svg>');
  const group=mk('div','cwn-floor-nav');group.append(back,previous,picker);anchor.before(group);group.append(jump);
  let pane=null, pop=null, press=null, timer=0, operation=0, focusReturn=null, origin=null, flashRow=null, flashTimer=0;
+ let hideTimer=0, hideAt=0, currentDrop=0, lastTop=chat.scrollTop, lastGap=chat.scrollHeight-chat.clientHeight-lastTop;
+ const held=new Set();
+ const now=()=>win.performance?.now?win.performance.now():Date.now();
+ const isMobile=()=>root.dataset.cwnMode==='mobile';
+ const idleDelay=()=>!back.hidden?RETURN_MS:IDLE_MS;
+ const isShellHidden=()=>Boolean(sheld?.hasAttribute('data-cwn-welcome')||sheld?.hasAttribute('data-cwn-empty-chat'));
+ function clearHide(){win.clearTimeout(hideTimer);hideTimer=0;hideAt=0;}
+ function setIdle(on){group.toggleAttribute('data-cwn-idle',on);}
+ function setDrop(px){
+   if(px===currentDrop)return;
+   currentDrop=px;
+   if(px>0)group.style.setProperty('--cwn-floor-drop',px+'px');
+   else group.style.removeProperty('--cwn-floor-drop');
+ }
+ function placeNav(){
+   if(!group.isConnected||isShellHidden())return;
+   const host=group.parentElement;
+   const chatRect=chat.getBoundingClientRect?.(), hostRect=host?.getBoundingClientRect?.(), groupRect=group.getBoundingClientRect?.();
+   if(!chatRect||!hostRect||!groupRect||!groupRect.height)return;
+   // 真实布局里 #form_sheld 位于 #chat 下方；测试桩无布局时两者都在 (0,0)，跳过防重叠计算。
+   if(hostRect.top<chatRect.bottom-2)return;
+   const headerRect=doc.querySelector('.cwn-header')?.getBoundingClientRect?.();
+   const headerBottom=headerRect?.height>0?headerRect.bottom:0;
+   const vvTop=view?.offsetTop>0?view.offsetTop:0;
+   const ceiling=Math.max(chatRect.top,headerBottom,vvTop)+TOP_GAP;
+   const naturalTop=groupRect.top-currentDrop;
+   const jumpRect=!jump.hidden?jump.getBoundingClientRect?.():null;
+   const rawBottom=jumpRect?.height>0?Math.max(groupRect.bottom,jumpRect.bottom):groupRect.bottom;
+   const naturalBottom=rawBottom-currentDrop;
+   const visibleHeight=naturalBottom-naturalTop;
+   const bottomMargin=Math.min(8,Math.max(4,Math.floor(hostRect.top-naturalBottom)));
+   const floor=hostRect.top-bottomMargin;
+   const available=floor-ceiling;
+   const backHeight=available<visibleHeight&&isMobile()&&!back.hidden?back.getBoundingClientRect().height:0;
+   const backOnly=backHeight>0&&backHeight<=available;
+   group.toggleAttribute('data-cwn-back-only',backOnly);
+   if(!backOnly&&available<visibleHeight){
+     group.setAttribute('data-cwn-cramped','');
+     setDrop(0);
+     return;
+   }
+   group.removeAttribute('data-cwn-cramped');
+   const overflowTop=Math.max(0,Math.ceil(ceiling-naturalTop));
+   const maxDrop=Math.max(0,Math.floor(floor-(backOnly?naturalTop+backHeight:naturalBottom)));
+   setDrop(Math.min(overflowTop,maxDrop));
+ }
+ const requestPlace=()=>{if(lane)lane.request('floor-nav-place',placeNav);else placeNav();};
+ function pauseHide(){clearHide();setIdle(false);}
+ function scheduleHide(ms,force=false){
+   if(signal.aborted)return;
+   if(!isMobile()){clearHide();setIdle(false);return;}
+   if(held.size||pane){pauseHide();return;}
+   const wasIdle=group.hasAttribute('data-cwn-idle');
+   const target=now()+ms;
+   if(!force&&!wasIdle&&hideTimer&&target<=hideAt)return;
+   clearHide();
+   setIdle(false);
+   if(wasIdle)requestPlace();
+   hideAt=target;
+   hideTimer=win.setTimeout(()=>{
+     hideTimer=0;hideAt=0;
+     if(group.contains(doc.activeElement)&&doc.activeElement.matches(':focus-visible'))return;
+     if(isMobile()&&!held.size&&!pane)setIdle(true);
+   },ms);
+ }
+ function releaseHold(id){
+   if(!held.size)return;
+   if(id===undefined)held.clear();
+   else if(!held.delete(id))return;
+   if(!held.size&&!pane&&isMobile())scheduleHide(idleDelay(),true);
+ }
  function clearFlash(){win.clearTimeout(flashTimer);flashTimer=0;flashRow?.classList.remove('cwn-floor-highlight');flashRow=null;}
  function flash(row){
    clearFlash();flashRow=row;row.classList.add('cwn-floor-highlight');
@@ -36,6 +108,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
     pop.abort();pane.remove();pane=null;
     for(const b of [previous,picker]){b.setAttribute('aria-expanded','false');b.removeAttribute('aria-controls')}
     if(focus)focusReturn.focus({preventScroll:true});
+    if(isMobile()&&!held.size)scheduleHide(idleDelay(),true);
  }
  async function moveTo(id){
    const ticket=++operation;
@@ -47,6 +120,8 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
    if(!row){close(true);win.toastr.warning('这一楼没有加载出来，请稍后再试。');return;}
    origin=start;back.hidden=false;
    landOn(row);flash(row);close(true);
+   scheduleHide(RETURN_MS,true);
+   requestPlace();
  }
  function beforeViewport(){
    const line=chat.getBoundingClientRect().top+8;
@@ -57,6 +132,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
  }
  function open(from=previous){
    if(pane)return;
+   pauseHide();
    const originGesture=press;
    pop=new AbortController();const scope=pop.signal;focusReturn=from;
    pane=mk('dialog','cwn-floor-pane c91-floor-panel');
@@ -138,9 +214,54 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
    if(row?.isConnected)landOn(row,offset);
    else if(top!=null){onIntent();chat.scrollTo({top,behavior:'instant'});}
    else win.toastr.warning('原来的消息已不在页面中。');
+   scheduleHide(IDLE_MS,true);
+   requestPlace();
  },{signal});
- jump.addEventListener('click',clearReturn,{signal});
+ jump.addEventListener('click',()=>{clearReturn();scheduleHide(IDLE_MS,true);requestPlace();},{signal});
  picker.addEventListener('click',()=>open(picker),{signal});
+ group.addEventListener('focusout',()=>{
+   if(!hideTimer&&!group.hasAttribute('data-cwn-idle'))scheduleHide(idleDelay());
+ },{signal});
+ group.addEventListener('pointerdown',e=>{
+   if(!isMobile()||e.button>0)return;
+   held.add(e.pointerId??0);
+   pauseHide();
+ },{signal});
+ win.addEventListener?.('pointerup',e=>releaseHold(e.pointerId??0),{passive:true,signal});
+ win.addEventListener?.('pointercancel',e=>releaseHold(e.pointerId??0),{passive:true,signal});
+ win.addEventListener?.('blur',()=>releaseHold(),{signal});
+ chat.addEventListener('scroll',()=>{
+   const top=chat.scrollTop, gap=chat.scrollHeight-chat.clientHeight-top;
+   const atBottom=gap<=6&&lastGap<=6;
+   const moved=top!==lastTop&&!atBottom;
+   lastTop=top;lastGap=gap;
+   if(moved&&isMobile())scheduleHide(idleDelay());
+ },{passive:true,signal});
+ win.addEventListener?.('resize',requestPlace,{passive:true,signal});
+ view?.addEventListener?.('resize',requestPlace,{passive:true,signal});
+ view?.addEventListener?.('scroll',requestPlace,{passive:true,signal});
+ const resizeObs=win.ResizeObserver?new win.ResizeObserver(requestPlace):null;
+ resizeObs?.observe(chat);
+ if(group.parentElement)resizeObs?.observe(group.parentElement);
+ const jumpObs=win.MutationObserver?new win.MutationObserver(requestPlace):null;
+ jumpObs?.observe(jump,{attributes:true,attributeFilter:['hidden']});
+ const modeObs=win.MutationObserver?new win.MutationObserver(()=>{
+   if(isMobile())scheduleHide(INTRO_MS,true);
+   else{clearHide();setIdle(false);}
+   requestPlace();
+ }):null;
+ modeObs?.observe(root,{attributes:true,attributeFilter:['data-cwn-mode']});
+ let wasShellHidden=isShellHidden();
+ const sheldObs=sheld&&win.MutationObserver?new win.MutationObserver(()=>{
+   const hidden=isShellHidden();
+   if(wasShellHidden&&!hidden){
+     lastTop=chat.scrollTop;lastGap=chat.scrollHeight-chat.clientHeight-lastTop;
+     scheduleHide(INTRO_MS,true);
+     requestPlace();
+   }
+   wasShellHidden=hidden;
+ }):null;
+ sheldObs?.observe(sheld,{attributes:true,attributeFilter:['data-cwn-welcome','data-cwn-empty-chat']});
  previous.addEventListener('pointerdown',e=>{
    if(e.button>0)return;stopPress();press={id:e.pointerId,x:e.clientX,y:e.clientY};
    timer=win.setTimeout(open,450);
@@ -156,6 +277,18 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,onIntent,lan
    if(pane)return;
    const floor=beforeViewport();if(floor!==null)void moveTo(floor);
  },{signal});
- const off=port.subscribe(['CHAT_CHANGED'],()=>{stopPress();clearFlash();clearReturn();close(false);});
- return ()=>{close(false);clearFlash();clearReturn();off();stopPress();active.abort();group.remove();};
+ const off=port.subscribe(['CHAT_CHANGED'],()=>{
+   stopPress();clearFlash();clearReturn();close(false);
+   lastTop=chat.scrollTop;lastGap=chat.scrollHeight-chat.clientHeight-lastTop;
+   scheduleHide(INTRO_MS,true);
+   requestPlace();
+ });
+ scheduleHide(INTRO_MS,true);
+ requestPlace();
+ return ()=>{
+   active.abort();held.clear();close(false);clearHide();clearFlash();clearReturn();off();stopPress();
+   resizeObs?.disconnect();jumpObs?.disconnect();modeObs?.disconnect();sheldObs?.disconnect();
+   setDrop(0);group.removeAttribute('data-cwn-idle');group.removeAttribute('data-cwn-cramped');
+   group.remove();
+ };
 }

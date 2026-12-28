@@ -52,7 +52,8 @@ html[data-cwn] #sheld #chat>.mes.reasoning[is_user=false]>.mes_block:has(#curEdi
 .c90-floor{display:none}
 html[data-cwn][data-c90][data-cwn-mode] {
  --r90-ui:"Segoe UI Variable Text","Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--r90-voice:400;
- --r90-gutter:max(var(--cwn-gutter),var(--cwn-ctl-sm));
+ /* 手机端正文、气泡和输入框共用 --cwn-gutter，右侧楼层按钮靠滚动显隐让开正文。 */
+ --r90-gutter:var(--cwn-gutter);
  &[data-cwn-mode=mobile]{--r90-voice:400;--r90-lead:8px;--r90-prose:16px;--r90-user:15px;--r90-bubble:10px 15px;--r90-multi:11px 15px}
  &[data-cwn-theme=day]:not([data-c87-image]){
     --r90-ink:var(--user-ink,var(--theme-r90-ink,var(--theme-ink,var(--base-ink))));--r90-muted:var(--cwn-muted);--r90-card:var(--cwn-quote);
@@ -95,7 +96,7 @@ html[data-cwn][data-c90][data-cwn-mode] {
  }
  &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome])>#chat{padding-bottom:46px!important}
  &:not([data-c87-image]) body #sheld:not([data-cwn-welcome])>#chat{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%)}
- /* 手机楼层按钮与点击区都留在栏外，抬高整列以避开 Clawd 和末条翻页箭头。 */
+ /* 手机楼层按钮收紧点击区避免向左溢出，抬高整列避开 Clawd 和末条翻页箭头；静止时淡出让开正文。 */
  &[data-cwn-mode=mobile] body #sheld:not([data-cwn-welcome]){
    &>#chat{padding-bottom:48px!important}
    & .cwn-floor-nav{--nav-size:calc(var(--cwn-ctl-sm) - var(--cwn-sp-xs));--nav-gap:var(--cwn-sp-md);--nav-lift:56px;right:2px;
