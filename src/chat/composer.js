@@ -22,18 +22,21 @@ export function mountComposer({ doc, win, root, chat, port, lane, prefs, scrollE
   const releaseViewport = mountComposerViewport({ doc, win, area: textarea, shell: chat.parentElement, root, lane, listen });
   attachImePin({ doc, win, root, chat, port, lane, area: textarea, listen, signal, epoch: scrollEpoch });
 
-  const menus = [doc.getElementById('options'), doc.getElementById('extensionsMenu')];
   // Native controls keep their own open/close/selection semantics. Measure
   // only when either real composer menu is requested, never while the user types.
+  // Look up menus dynamically because hosts like Luker create #extensionsMenu lazily.
+  const menuNodes = () => [doc.getElementById('options'), doc.getElementById('extensionsMenu')];
   listen(form, 'click', event => {
     const trigger = event.target.closest('#extensionsMenuButton,#options_button');
     if (!trigger) return;
     const button = form.querySelector('#extensionsMenuButton');
-    const menu = menus[trigger === button ? 1 : 0];
-    const left = button.getBoundingClientRect(), source = trigger.getBoundingClientRect();
+    const menu = doc.getElementById(trigger === button ? 'extensionsMenu' : 'options');
+    if (!menu) return;
+    const source = trigger.getBoundingClientRect();
+    const left = (button || trigger).getBoundingClientRect();
     const room = Math.max(120, Math.floor(source.top - (win.visualViewport?.offsetTop || 0) - 26));
     menu.style.setProperty('--cwn-native-menu-cap', room + 'px');
-    if (root.dataset.cwnMode === 'mobile' && trigger !== button) {
+    if (root.dataset.cwnMode === 'mobile' && trigger !== button && button) {
       menu.style.setProperty('--cwn-native-menu-x', Math.round(left.left - source.left) + 'px');
     } else {
       menu.style.removeProperty('--cwn-native-menu-x');
@@ -51,7 +54,8 @@ export function mountComposer({ doc, win, root, chat, port, lane, prefs, scrollE
       releaseResize();
       releaseViewport();
       releaseQr();
-      for (const menu of menus) {
+      for (const menu of menuNodes()) {
+        if (!menu) continue;
         menu.style.removeProperty('--cwn-native-menu-cap');
         menu.style.removeProperty('--cwn-native-menu-x');
       }

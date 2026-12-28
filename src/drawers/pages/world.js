@@ -64,6 +64,7 @@ export function mountWorld(kit){
    svg(button,icon);button.title=text;button.setAttribute('aria-label',text);
    return button;
   };
+  if($('workbench_world_ai_btn'))bookAction('edit','AI 帮改世界书',()=>native('workbench_world_ai_btn'));
   bookAction('fileImport','导入世界书',()=>native('world_import_button'));
   bookAction('add','新建世界书',()=>native('world_create_button'));
 

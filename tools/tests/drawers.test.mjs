@@ -603,3 +603,81 @@ test('世界书：全局启用的排在两个列表前面，切换开关后立�
   assert.deepEqual(primary.selectedOptions.map(o => o.textContent), ['丁']);
   kit.reset();
 });
+
+test('luker: page-kit borrow() moves and restores .luker-select wrapper and preferences harvests .luker-us-shell cards', () => {
+  const { doc, win } = createFakeDom();
+  win.getComputedStyle = () => ({ getPropertyValue: () => '#112233' });
+  const panel = doc.createElement('div');
+  panel.id = 'user-settings-block';
+  const hostOrigin = doc.createElement('div');
+  const lukerWrap = doc.createElement('div');
+  lukerWrap.className = 'luker-select';
+  const themesSel = doc.createElement('select');
+  themesSel.id = 'themes';
+  themesSel.className = 'luker-select-native';
+  const trigger = doc.createElement('button');
+  trigger.className = 'luker-select-trigger';
+  lukerWrap.append(themesSel, trigger);
+  hostOrigin.append(lukerWrap);
+
+  for (const id of ['ui_preset_import_button', 'ui_preset_export_button', 'ui-preset-update-button', 'ui-preset-save-button', 'ui-preset-delete-button']) {
+    const b = doc.createElement('div');
+    b.id = id;
+    hostOrigin.append(b);
+  }
+  const palette = doc.createElement('div');
+  palette.id = 'color-picker-block';
+  hostOrigin.append(palette);
+
+  const shell = doc.createElement('div');
+  shell.id = 'user-settings-block-content';
+  shell.className = 'luker-us-shell';
+  const card = doc.createElement('div');
+  card.className = 'luker-us-card';
+  const makeRow = (id, envHidden = false) => {
+    const r = doc.createElement('div');
+    r.className = 'luker-us-row';
+    if (envHidden) r.setAttribute('data-us-env-hidden', 'true');
+    const inp = doc.createElement('input');
+    inp.id = id;
+    r.append(inp);
+    return r;
+  };
+  const sendRow = makeRow('send_on_enter');
+  const autoScrollTopRow = makeRow('auto_scroll_to_new_message_top');
+  const replacedRow = makeRow('hideChatAvatarsEnabled');
+  const hiddenEnvRow = makeRow('luker_mobile_keep_alive', true);
+  card.append(sendRow, autoScrollTopRow, replacedRow, hiddenEnvRow);
+  shell.append(card);
+
+  const root = doc.createElement('div');
+  const nav = doc.createElement('nav');
+  const prefNav = doc.createElement('button');
+  prefNav.dataset.path = 'preferences';
+  nav.append(prefNav);
+  panel.append(hostOrigin, shell, root);
+  doc.body.append(nav, panel);
+
+  const prefs = createPrefs(win);
+  const kit = createPageKit({
+    doc, win, panel, nav, phone: false, root, prefs, changePref: prefs.set,
+    menu: { close() {} },
+  });
+
+  mountPreferences(kit);
+  // Appearance tab borrowed the outer .luker-select wrapper (including trigger), not just hidden select
+  assert.equal(root.contains(lukerWrap), true);
+  assert.equal(root.contains(trigger), true);
+
+  // Switch to 聊天 tab (index 4) and verify Luker rows were harvested
+  const subTabs = nav.querySelectorAll('.r6subnav button');
+  subTabs[4].click();
+  assert.equal(root.contains(sendRow), true, 'send_on_enter harvested from Luker shell');
+  assert.equal(root.contains(autoScrollTopRow), true, 'Luker auto_scroll_to_new_message_top placed in 聊天');
+  assert.equal(root.contains(replacedRow), false, 'replaced hideChatAvatarsEnabled skipped');
+  assert.equal(root.contains(hiddenEnvRow), false, 'env-hidden Luker setting skipped');
+
+  kit.reset();
+  assert.equal(hostOrigin.contains(lukerWrap), true, '.luker-select wrapper restored on reset');
+  assert.equal(card.contains(sendRow), true, 'Luker setting row restored on reset');
+});

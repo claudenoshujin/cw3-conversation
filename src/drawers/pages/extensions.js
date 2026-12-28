@@ -6,7 +6,7 @@ import {resolveExtensionSource,nativeStandaloneComponents,nativeExtensionLabels}
 import {createBatchBar,confirmBatch,applyRangeSelect,formatNamePreview} from '../batch-manager.js';
 
 // 每天会用到的原生扩展：配专属图标，单独排在最前。
-const nativeIcons={regex:'terminal','quick-reply':'reply','connection-manager':'plug'},pinnedIds=Object.keys(nativeIcons);
+const nativeIcons={regex:'terminal','quick-reply':'reply','connection-manager':'plug',workbench:'grid','memory-graph':'book',orchestrator:'branch','card-app':'card','search-tools':'search'},pinnedIds=Object.keys(nativeIcons);
 
 const selfId='third-party/'+decodeURIComponent(new URL('../../../',import.meta.url).pathname.split('/').at(-2));
 
@@ -100,6 +100,14 @@ export function mountExtensions(kit){
    el('p','c153-note r6status','此扩展已停用。启用并重新加载后再查看设置。',settings);
   }else if(source.openChatu){
    actionLine(settings,'打开智绘姬设置','gear',()=>{go('extensions');win.showChatuSettingsPanel()});
+  }else if(source.openWorkbench){
+   el('p','c153-note r6status','工作台以独立浮窗打开，也可从侧栏「更多」或扩展工具栏进入。',settings);
+   actionLine(settings,'打开工作台','grid',()=>{
+    go('extensions');
+    const api=port.context?.()?.getExtensionApi?.('workbench');
+    if(typeof api?.open==='function')void api.open();
+    else(doc.getElementById('workbench_topbar_drawer')||doc.getElementById('luker_workbench_wand_item'))?.click();
+   });
   }else if(source.route){
    el('p','c153-note r6status','这个扩展的设置由酒馆对应页面管理。',settings);
    const [id,label,to]=source.route;
@@ -178,7 +186,7 @@ export function mountExtensions(kit){
    write(hiddenKey,[...hidden]);write(shownKey,[...shown]);
   }
   const m=hostExtensions,ranked=readArray(orderId);
-  const localAliases={'third-party/st-chatu8':'智绘姬 文生图','third-party/Extension-TypingIndicator':'正在输入 输入提示','quick-reply':'快捷回复 QR quick replies','third-party/JS-Slash-Runner':'酒馆助手 Tavern Helper JS Slash Runner'};
+  const localAliases={'third-party/st-chatu8':'智绘姬 文生图','third-party/Extension-TypingIndicator':'正在输入 输入提示','quick-reply':'快捷回复 QR quick replies','third-party/JS-Slash-Runner':'酒馆助手 Tavern Helper JS Slash Runner',workbench:'工作台 Workbench','memory-graph':'记忆图谱 Memory Graph',orchestrator:'多 Agent 编排 Orchestrator','card-app':'角色卡应用 CardApp','search-tools':'搜索工具 Search Tools','hook-order':'钩子顺序 Hook Order'};
   const stockList=m.extensionNames.map(id=>{
    const manifest=m.getExtensionManifest(id),a=manifest||{},name=a.display_name||id.split('/').at(-1);
    return{id,label:id===core?'Claude Web':nativeExtensionLabels[id]||name,sourceName:name,manifest,aliases:[name,localAliases[id]],version:a.version,third:id.startsWith('third-party/')};
@@ -321,7 +329,8 @@ export function mountExtensions(kit){
    const title=extHeading(header,'Extras API','酒馆内置的旧版扩展服务连接。');
    const fields=section(frame,'连接参数','c113-extras');
    for(const [id,cl] of [['extensions_url','c164-extras-fields'],['extensions_status','c164-extras-status']]){
-    const n=borrow(fields,$(id).parentElement);n.classList.add(cl);registerCleanup(()=>n.classList.remove(cl));
+    const hostRow=$(id)?.parentElement;if(!hostRow)continue;
+    const n=borrow(fields,hostRow);n.classList.add(cl);registerCleanup(()=>n.classList.remove(cl));
    }
    panel.scrollTop=0;title.focus({preventScroll:true});
   }

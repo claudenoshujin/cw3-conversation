@@ -3,6 +3,7 @@ import {icons} from '../core/ui-icons.js';
 import {routeIcon} from '../core/route-icons.js';
 import {makeMenu} from '../core/compact.js';
 import {FAST,motion,slideMark} from '../core/motion.js';
+import {LUKER_OVERLAY_SELECTOR} from '../host/luker.js';
 const entries=[
  ['','对话'],['presets','预设'],['api','API 连接'],['formatting','格式化'],
  ['','内容'],['world','世界书'],['characters','角色卡'],['persona','用户角色'],
@@ -68,6 +69,6 @@ export function mountDrawerSurface({doc,win,port,panel,key,go,prefs,changePref,c
  panel.prepend(head);
  const undress=dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,changePref,clawdActions,initialPlugin});
  slideNavigation(nav,from,key);
- doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!doc.querySelector('dialog[open],.select2-container--open')){e.preventDefault();go(key)}},{signal});
+ doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!doc.querySelector('dialog[open],.select2-container--open,'+LUKER_OVERLAY_SELECTOR)){e.preventDefault();go(key)}},{signal});
  return ()=>{undress();scope.abort();menu.close();head.remove();duplicate?.removeAttribute('data-cwn-heading-duplicate');back.remove();nav.remove();delete panel.dataset.cwnDrawer};
 }

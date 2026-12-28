@@ -7,6 +7,9 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { createNativePort, guardDetachedAutocomplete } from '../../src/host/native-port.js';
+import { isTauriTavern, attachDeleteAnchor } from '../../src/host/tauritavern.js';
+import { isLuker, attachLukerThemeSync, lukerSelectCarrier } from '../../src/host/luker.js';
+import { resolveExtensionSource, nativeStandaloneComponents, nativeExtensionLabels } from '../../src/host/extension-sources.js';
 import { createStorage, createFakeDom } from './fake-dom.mjs';
 
 test('autocomplete: resize skips removed editors and preserves live positioning and teardown', async () => {
@@ -503,4 +506,263 @@ test('native-port: closeOtherDrawers synchronously closes stray unpinned .openDr
   assert.equal(hiddenExt.panel.classList.contains('openDrawer'), false, '隐藏扩展的 .openDrawer 也应同步收起');
   assert.equal(hiddenExt.icon.classList.contains('closedIcon'), true);
   assert.equal(pinned.classList.contains('openDrawer'), true, '固定的面板保持不变');
+});
+
+test('tauritavern: isTauriTavern detects all TT markers and attachDeleteAnchor pins tail and restores scroll position', () => {
+  assert.equal(isTauriTavern({ location: { hostname: 'localhost' } }), false);
+  assert.equal(isTauriTavern({ __TAURITAVERN__: true, location: { hostname: 'localhost' } }), true);
+  assert.equal(isTauriTavern({ __TAURI_INTERNALS__: {}, location: { hostname: 'localhost' } }), true);
+  assert.equal(isTauriTavern({ __TAURITAVERN_EMBEDDED_RUNTIME__: {}, location: { hostname: 'localhost' } }), true);
+  assert.equal(isTauriTavern({ location: { hostname: 'tauri.localhost' } }), true);
+
+  const { doc, win } = createFakeDom();
+  win.__TAURITAVERN__ = true;
+  const winListeners = [];
+  win.addEventListener = (type, fn) => winListeners.push({ type, fn });
+  win.removeEventListener = (type, fn) => {
+    const i = winListeners.findIndex(r => r.type === type && r.fn === fn);
+    if (i >= 0) winListeners.splice(i, 1);
+  };
+  doc.removeEventListener = (type, fn) => {
+    const list = doc.documentElement._listeners;
+    const i = list.findIndex(r => r.type === type && r.fn === fn);
+    if (i >= 0) list.splice(i, 1);
+  };
+  doc.dispatchEvent = ev => doc.documentElement.dispatchEvent(ev);
+  let nowMs = 1000;
+  win.performance = { now: () => nowMs };
+  const rafs = [];
+  win.requestAnimationFrame = fn => { rafs.push(fn); return rafs.length; };
+  win.cancelAnimationFrame = () => {};
+  const timeouts = [];
+  win.setTimeout = fn => { timeouts.push(fn); return timeouts.length; };
+  win.clearTimeout = () => {};
+
+  const chat = doc.createElement('div');
+  chat.id = 'chat';
+  chat.clientHeight = 400;
+  chat.scrollHeight = 2000;
+  chat.scrollTop = 600;
+  chat.getBoundingClientRect = () => ({ top: 0, bottom: 400 });
+  const delBar = doc.createElement('div');
+  delBar.id = 'dialogue_del_mes';
+  delBar.style.display = 'none';
+  doc.body.append(chat, delBar);
+
+  const records = [0, 1, 2, 3, 4].map(i => ({ id: i, mes: 'm' + i }));
+  let rowTops = [0, 400, 620, 1000, 1400];
+  const makeRow = (id) => {
+    const row = doc.createElement('div');
+    row.className = 'mes';
+    row.setAttribute('mesid', String(id));
+    row.getBoundingClientRect = () => {
+      const idx = Number(row.getAttribute('mesid'));
+      const top = (rowTops[idx] ?? 0) - chat.scrollTop;
+      return { top, bottom: top + 300 };
+    };
+    return row;
+  };
+  let rows = records.map((_, i) => makeRow(i));
+  chat.append(...rows);
+
+  const listeners = {};
+  const port = {
+    context: () => ({ chat: records }),
+    subscribe(names, fn) {
+      for (const n of names) (listeners[n] ||= []).push(fn);
+      return () => { for (const n of names) listeners[n] = (listeners[n] || []).filter(f => f !== fn); };
+    },
+  };
+  const emit = name => { for (const fn of listeners[name] || []) fn(); };
+
+  const dispose = attachDeleteAnchor({ doc, win, chat, port });
+
+  // Pointerdown snapshots existing rows and topmost visible anchor (mesid=2, offset = 620 - 600 = 20)
+  doc.dispatchEvent({ type: 'pointerdown', target: rows[3] });
+
+  // Simulate TT ChatSurface deleting mesid=3: splice record, replace trailing row with a fresh node,
+  // and clamp scrollTop upward as if content-visibility collapsed height!
+  records.splice(3, 1);
+  rows[3].remove();
+  rows[4].remove();
+  const rebuiltLast = makeRow(3);
+  rowTops = [0, 400, 620, 1000];
+  chat.append(rebuiltLast);
+  chat.scrollTop = 250; // Simulated TT upward jump!
+
+  emit('MESSAGE_DELETED');
+  // Layer 1 synchronously pins the newly replaced trailing row to content-visibility: visible
+  assert.equal(rebuiltLast.style.getPropertyValue('content-visibility'), 'visible');
+  assert.equal(rows[0].style.getPropertyValue('content-visibility'), '');
+  // Layer 2 synchronously restores scrollTop back to 600 (620 - 20)
+  assert.equal(chat.scrollTop, 600);
+
+  // Even if TT drifts scrollTop on the next frame, hold loop restores it
+  chat.scrollTop = 310;
+  nowMs = 1200;
+  rafs.pop()();
+  assert.equal(chat.scrollTop, 600);
+
+  // User wheel cancels hold immediately and releases inline content-visibility
+  doc.dispatchEvent({ type: 'wheel', target: chat });
+  assert.equal(rebuiltLast.style.getPropertyValue('content-visibility'), '');
+  chat.scrollTop = 350;
+  if (rafs.length) rafs.pop()();
+  assert.equal(chat.scrollTop, 350, 'user wheel stops hold without pulling back');
+
+  // Deleting last message while at bottom pins tail and keeps scrollTop at scrollHeight
+  chat.scrollHeight = 1400;
+  chat.scrollTop = 980; // gap = 20 <= 80
+  doc.dispatchEvent({ type: 'pointerdown', target: rebuiltLast });
+  records.pop();
+  rebuiltLast.remove();
+  chat.scrollHeight = 1000;
+  chat.scrollTop = 300;
+  emit('MESSAGE_DELETED');
+  assert.equal(chat.scrollTop, 1000);
+
+  dispose();
+  assert.equal(listeners.MESSAGE_DELETED.length, 0);
+});
+
+test('native-port: deleteMessage invokes context.deleteMessage directly and respects swipe/confirm rules', () => {
+  const { doc } = createFakeDom();
+  const calls = [];
+  const ctx = {
+    chat: [
+      { is_user: true, mes: 'hi' },
+      { is_user: false, mes: 'hello', swipes: ['hello', 'alt'], swipe_id: 1 },
+    ],
+    powerUserSettings: { confirm_message_delete: true },
+    deleteMessage(id, swipeIdx, ask) { calls.push([id, swipeIdx, ask]); },
+  };
+  const port = createNativePort(doc, () => ctx);
+  const row0 = doc.createElement('div'); row0.setAttribute('mesid', '0');
+  const row1 = doc.createElement('div'); row1.setAttribute('mesid', '1');
+
+  assert.equal(port.deleteMessage(row0), true);
+  assert.equal(port.deleteMessage(row1), true);
+  ctx.powerUserSettings.confirm_message_delete = false;
+  assert.equal(port.deleteMessage(row1), true);
+  assert.deepEqual(calls, [
+    [0, undefined, true],
+    [1, 1, true],
+    [1, undefined, false],
+  ]);
+
+  delete ctx.deleteMessage;
+  assert.equal(port.deleteMessage(row0), false, 'returns false so caller can fall back');
+});
+
+test('luker: extraDrawers detects Workbench header, theme sync locks data-theme-luminance, and extension sources resolve Luker built-ins', () => {
+  const { doc, win } = createFakeDom();
+  win.Luker = { getContext: () => ({ getExtensionApi: () => ({ open() {} }) }) };
+  assert.equal(isLuker(win), true);
+
+  // Topbar Workbench drawer (no .drawer-toggle, uses .drawer-header > .drawer-icon[role=button])
+  const holder = doc.createElement('div');
+  holder.id = 'top-settings-holder';
+  const wbHolder = doc.createElement('div');
+  wbHolder.id = 'workbench_topbar_holder';
+  wbHolder.className = 'drawer wb-topbar-drawer';
+  const wbHeader = doc.createElement('div');
+  wbHeader.className = 'drawer-header';
+  const wbBtn = doc.createElement('div');
+  wbBtn.id = 'workbench_topbar_drawer';
+  wbBtn.className = 'drawer-icon';
+  wbBtn.setAttribute('role', 'button');
+  wbBtn.setAttribute('title', '工作台');
+  wbHeader.append(wbBtn);
+  wbHolder.append(wbHeader);
+  holder.append(wbHolder);
+  doc.body.append(holder);
+
+  const port = createNativePort(doc, () => ({}));
+  const extras = port.extraDrawers();
+  assert.equal(extras.length, 1);
+  assert.equal(extras[0].id, 'workbench_topbar_holder');
+  assert.equal(extras[0].label, '工作台');
+  assert.equal(extras[0].toggle, wbBtn);
+  assert.equal(extras[0].panel, null);
+
+  // Theme luminance + .wbench surface sync follows data-cwn-theme, resists host overrides, and restores on dispose
+  const root = doc.documentElement;
+  const observers = [];
+  win.MutationObserver = class {
+    constructor(fn) { this.fn = fn; this.target = null; observers.push(this); }
+    observe(target) { this.target = target; }
+    disconnect() { this.target = null; }
+  };
+  const wbSurface = doc.createElement('div');
+  wbSurface.className = 'wbench lw-surface';
+  wbSurface.dataset.theme = 'light';
+  doc.body.append(wbSurface);
+
+  root.dataset.themeLuminance = 'light';
+  root.dataset.cwnTheme = 'night';
+  const stopTheme = attachLukerThemeSync({ win, root });
+  assert.equal(root.dataset.themeLuminance, 'dark');
+  assert.equal(wbSurface.dataset.theme, 'dark');
+  const rootObs = observers.find(o => o.target === root);
+  const bodyObs = observers.find(o => o.target === doc.body);
+  // Simulate Luker overwriting data-theme-luminance back to light during CW night mode
+  root.dataset.themeLuminance = 'light';
+  rootObs.fn();
+  assert.equal(root.dataset.themeLuminance, 'dark');
+  // Switch CW to day mode -> both luminance and Workbench switch to light
+  root.dataset.cwnTheme = 'day';
+  rootObs.fn();
+  assert.equal(root.dataset.themeLuminance, 'light');
+  assert.equal(wbSurface.dataset.theme, 'light');
+  // Switch back to night, lazy-mount a second surface, then dispose restores initial values
+  root.dataset.cwnTheme = 'night';
+  rootObs.fn();
+  const lazyLens = doc.createElement('div');
+  lazyLens.className = 'mlens lw-surface';
+  lazyLens.dataset.theme = 'light';
+  doc.body.append(lazyLens);
+  bodyObs.fn([{ addedNodes: [lazyLens] }]);
+  assert.equal(lazyLens.dataset.theme, 'dark');
+  stopTheme();
+  assert.equal(root.dataset.themeLuminance, 'light');
+  assert.equal(wbSurface.dataset.theme, 'light');
+  assert.equal(lazyLens.dataset.theme, 'light');
+
+  // lukerSelectCarrier returns outer .luker-select for native select
+  const selWrap = doc.createElement('div');
+  selWrap.className = 'luker-select';
+  const selNative = doc.createElement('select');
+  selNative.className = 'luker-select-native';
+  selWrap.append(selNative);
+  assert.equal(lukerSelectCarrier(selNative), selWrap);
+
+  // Luker built-in extension resolution & labels
+  assert.equal(nativeExtensionLabels.workbench, '工作台');
+  assert.equal(nativeExtensionLabels['memory-graph'], '记忆图谱');
+  const extPanel = doc.createElement('div');
+  const host2 = doc.createElement('div');
+  host2.id = 'extensions_settings2';
+  const mg = doc.createElement('div');
+  mg.id = 'memory_graph_settings';
+  mg.className = 'extension_settings lns-root lns-root-entry';
+  const mgBtn = doc.createElement('div');
+  mgBtn.setAttribute('role', 'button');
+  mg.append(mgBtn);
+  const customLns = doc.createElement('div');
+  customLns.id = 'custom_lns_settings';
+  const customTitle = doc.createElement('b');
+  customTitle.className = 'lns-title';
+  customTitle.textContent = '自定义 Luker 面板';
+  const customBtn = doc.createElement('div');
+  customBtn.setAttribute('role', 'button');
+  customLns.append(customTitle, customBtn);
+  host2.append(mg, customLns);
+  extPanel.append(host2);
+  doc.body.append(extPanel);
+
+  assert.equal(resolveExtensionSource(doc, extPanel, { id: 'memory-graph' }).node, mg);
+  assert.equal(resolveExtensionSource(doc, extPanel, { id: 'workbench' }).openWorkbench, true);
+  const standalone = nativeStandaloneComponents(doc, extPanel, [{ id: 'memory-graph' }]);
+  assert.equal(standalone.length, 1);
+  assert.equal(standalone[0].label, '自定义 Luker 面板');
 });

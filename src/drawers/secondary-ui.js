@@ -186,7 +186,7 @@ function decorateDialog(doc,win,dialog,t){
   scope.abort();
   if(!closed)for(const fn of undo.reverse())fn();
   else if(library)win.requestAnimationFrame(()=>{
-   if(!q(doc,'dialog.popup[open]'))doc.getElementById('extensionsMenuButton').focus({preventScroll:true});
+   if(!q(doc,'dialog.popup[open]'))doc.getElementById('extensionsMenuButton')?.focus({preventScroll:true});
   });
  };
 }

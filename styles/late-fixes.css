@@ -315,3 +315,170 @@ html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .r
 }
 /* 手机上时间和模型图标收紧一点，避免图标掉到第二行。 */
 html[data-cwn][data-cwn-mode=mobile] #chat>.mes>.mes_block>.ch_name>.flex1>.flex-container{column-gap:3px!important}
+
+/* Luker 宿主适配：将内置透镜主题变量（--lt-*）对齐 CW 配色，避免亮/暗反色与布局冲突。
+   html[data-cwn][data-cwn-theme] 特异性高于 lens.css 的 :root[data-theme-palette]。 */
+html[data-cwn][data-cwn-theme]{
+ --lt-ink:var(--cwn-ink);
+ --lt-dim:var(--cwn-muted);
+ --lt-faint:var(--cwn-muted);
+ --lt-surface:var(--cwn-card);
+ --lt-panel:var(--cwn-card);
+ --lt-field:var(--cwn-card);
+ --lt-hair:var(--cwn-line);
+ --lt-hair-strong:color-mix(in oklab,var(--cwn-ink) 22%,var(--cwn-line));
+ --lt-fill:var(--cwn-quote);
+ --lt-fill-2:var(--cwn-hover);
+ --lt-accent:var(--cwn-accent);
+ --lt-accent-soft:color-mix(in oklab,var(--cwn-accent) 14%,transparent);
+ --lt-accent-line:color-mix(in oklab,var(--cwn-accent) 45%,transparent);
+ --lt-on-accent:#ffffff;
+ --lt-backdrop:none;
+ --lt-backdrop-mobile:none;
+ --lt-glass-hi:transparent;
+ --lt-scene-display:none;
+ --lt-theme-color:var(--cwn-bg);
+ --interactable-outline-color:var(--cwn-line);
+ --interactable-outline-color-faint:var(--cwn-line);
+ --theme-palette-accent:var(--cwn-accent);
+}
+/* 抵消 lens.css 对聊天头像栏、输入栏聚焦外环和弹窗底板的覆写。 */
+html[data-cwn] #chat>.mes .mesAvatarWrapper::before{content:none!important;display:none!important}
+html[data-cwn] #chat>.mes .mes_block .ch_name{border-bottom:0;padding-bottom:0}
+html[data-cwn] #form_sheld>#send_form{
+ border-radius:var(--cwn-r-lg)!important;
+ box-shadow:0 2px 12px rgb(0 0 0 / .04),0 0 1px rgb(0 0 0 / .06)!important;
+}
+html[data-cwn] #form_sheld>#send_form:has(#send_textarea:focus-visible){
+ outline:none!important;
+ border-color:color-mix(in oklab,var(--cwn-ink) 22%,var(--cwn-line))!important;
+ box-shadow:0 2px 12px rgb(0 0 0 / .04),0 0 1px rgb(0 0 0 / .06)!important;
+}
+html[data-cwn] dialog.popup:not(.transparent_dialogue_popup)::before{display:none!important}
+html[data-cwn] dialog.popup.popup--flush:not(.transparent_dialogue_popup){padding:0}
+
+/* Luker 自定义下拉框（.luker-select）在 CW 面板与浮层里统一高度与配色。 */
+html[data-cwn] :is(.cwn-r86-page,.cwn-preset,#completion_prompt_manager_popup,dialog.popup:not(.transparent_dialogue_popup)) .luker-select{
+ min-width:0;max-width:100%;
+ &>.luker-select-trigger{
+  min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-md);
+  border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);
+  background-color:var(--cwn-card);color:var(--cwn-ink);
+  font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans);box-shadow:none;
+ }
+ &>.luker-select-trigger:hover:not(:disabled):not([aria-disabled="true"]){
+  border-color:color-mix(in oklab,var(--cwn-ink) 28%,var(--cwn-line));
+ }
+ &.is-open>.luker-select-trigger,&>.luker-select-trigger:focus-visible{
+  border-color:var(--cwn-muted);box-shadow:none;outline:0;
+ }
+ & .luker-select-trigger__chevron,& .luker-select-trigger__placeholder{color:var(--cwn-muted)}
+}
+html[data-cwn] .cwn-r86-page .r6row>.r6control>.luker-select{width:min(100%,260px);flex:0 1 260px}
+html[data-cwn] .cwn-r86-page .c113-api-profiles>.luker-select{flex:1 1 160px;min-width:120px}
+html[data-cwn] .cwn-r86-page .r6toolbar>.luker-select{flex:1 1 180px;min-width:140px}
+html[data-cwn] :is(.luker-select-panel,.luker-gpselect-panel,.luker-select-ctx-menu){
+ z-index:99999;
+ background-color:var(--cwn-card);color:var(--cwn-ink);
+ border:1px solid var(--cwn-line);border-radius:var(--cwn-r-md);
+ box-shadow:0 10px 28px rgb(0 0 0 / .16);
+ & .luker-select-search__input{background-color:var(--cwn-bg);color:var(--cwn-ink);border-color:var(--cwn-line)}
+ & .luker-select-option:hover:not(:disabled):not(.is-disabled),
+ & .luker-select-option[data-active="true"],
+ & .luker-select-group:hover,
+ & .luker-select-group[data-active="true"]{background-color:var(--cwn-hover);color:var(--cwn-ink)}
+ & .luker-select-option.is-selected{background-color:color-mix(in oklab,var(--cwn-accent) 14%,transparent);color:var(--cwn-ink)}
+}
+
+/* Luker 自带 SVG 图标与关闭按钮，关闭 CW 为原生 toastr 补画的伪元素。 */
+html[data-cwn] #toast-container>.toast.luker-toast{
+ padding:10px 14px;
+ &::before{content:none;display:none}
+ & .toast-close-button{
+  margin:0;
+  &::before{content:none;display:none}
+ }
+}
+
+/* Luker 重构后的偏好设置行（.luker-us-*）在 CW 卡片中保持一致的行高、分隔线与文字层级，
+   并盖过旧版 ST 偏好卡片（.pref-layout / .c113-stock-prefs）对原生扁平结构的假定。 */
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .cwn-r86-page.r6-preferences .r6card{
+ & .luker-us-row:not([hidden],[data-us-env-hidden="true"],.displayNone){
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:var(--cwn-sp-md)!important;
+  min-height:var(--cwn-row);padding:var(--cwn-sp-sm) var(--cwn-sp-lg)!important;margin:0;box-sizing:border-box;
+  color:var(--cwn-ink);text-align:start;box-shadow:0 -1px var(--hair,var(--cwn-line));
+ }
+ & :is(.luker-us-row:has(input[type=range]),#MovingUI-presets-block.luker-us-row):not([hidden],[data-us-env-hidden="true"],.displayNone,[style*="display: none"],[style*="display:none"]){
+  display:flex!important;
+ }
+ & .luker-us-composite{display:flex;flex-direction:column;width:100%;min-width:0;box-shadow:0 -1px var(--hair,var(--cwn-line))}
+ & .luker-us-composite>.luker-us-row:first-child{box-shadow:none}
+ & .luker-us-row-main{
+  display:flex!important;align-items:center;justify-content:space-between;gap:var(--cwn-sp-md)!important;
+  flex:1 1 auto;min-width:0;min-height:0!important;padding:0!important;margin:0;box-shadow:none!important;
+ }
+ & .luker-us-row-text{
+  display:flex!important;flex-direction:column;align-items:flex-start;gap:2px!important;
+  flex:1 1 auto;min-width:0;min-height:0!important;padding:0!important;box-shadow:none!important;text-align:start;
+ }
+ & .luker-us-row-title{font-size:var(--cwn-fs-md)!important;font-weight:500;color:var(--cwn-ink)!important;line-height:1.35}
+ & .luker-us-row-desc{font-size:var(--cwn-fs-xs)!important;font-weight:400;color:var(--cwn-muted)!important;opacity:1!important;line-height:1.4}
+ & .luker-us-row-control{
+  display:flex!important;align-items:center;gap:var(--cwn-sp-xs)!important;
+  flex:0 1 min(52%,240px);min-width:0;min-height:0!important;padding:0!important;box-shadow:none!important;justify-content:flex-end;
+ }
+ & .luker-us-row-control>:is(select,.luker-select){width:100%;min-width:0}
+ & .luker-select{display:inline-flex!important;padding:0!important;min-height:0!important;box-shadow:none!important}
+ & .luker-us-slider-control{flex:0 1 min(54%,240px);min-width:170px;gap:var(--cwn-sp-sm)!important}
+ & .luker-us-slider-control input[type=range],
+ & .luker-us-row-control>input[type=range]{flex:1 1 110px!important;width:auto!important;min-width:84px!important;max-width:none!important}
+ & .luker-us-slider-control input[type=number],
+ & .luker-us-row-control>input[type=number]{flex:0 0 64px!important;width:64px!important;min-width:56px!important;max-width:64px!important;text-align:center}
+ & .luker-us-row-action{display:flex;align-items:center;gap:var(--cwn-sp-xs);flex:none}
+ & .luker-us-row-action .menu_button{min-height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-md);background:var(--cwn-card);color:var(--cwn-ink);border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);white-space:nowrap}
+ & .luker-us-row-action .menu_button:hover{background:var(--cwn-hover)}
+ & .luker-us-field{display:flex;flex-direction:column;gap:var(--cwn-sp-xs);padding:var(--cwn-sp-sm) var(--cwn-sp-lg);box-shadow:0 -1px var(--hair,var(--cwn-line))}
+ & .luker-us-row--sub{padding-inline-start:calc(var(--cwn-sp-lg) + var(--cwn-sp-md))!important}
+ & .luker-us-override-reset-btn{flex:none;min-width:var(--cwn-ctl-sm);min-height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-xs)}
+ &>.inline-drawer{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:0 -1px var(--hair,var(--cwn-line))}
+ &>.inline-drawer>.inline-drawer-toggle{padding:var(--cwn-sp-sm) var(--cwn-sp-lg)!important;min-height:var(--cwn-row);justify-content:space-between;box-shadow:none!important}
+ & .luker-us-card,& .luker-us-more{border:0;border-radius:0;background:none;margin:0;padding:0}
+ & #luker_update_controls:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:var(--cwn-sp-sm);padding:var(--cwn-sp-sm) var(--cwn-sp-lg);box-shadow:0 -1px var(--hair,var(--cwn-line))}
+ & #luker_update_controls .luker-select{width:auto;min-width:120px}
+}
+/* .pref-group>.r6card 本身已有左右内边距和顶分隔线，避免给 Luker 行叠双份内边距。 */
+html[data-cwn] #top-settings-holder .drawer-content.openDrawer[data-cwn-live] .cwn-r86-page.r6-preferences .pref-group>.r6card{
+ &>.luker-us-row{padding-inline:0!important;box-shadow:none}
+ &>.luker-us-composite{box-shadow:none}
+ &>.luker-us-composite>.luker-us-row{padding-inline:0!important}
+ &>.inline-drawer{box-shadow:none}
+ &>.inline-drawer>.inline-drawer-toggle{padding-inline:0!important}
+}
+/* 偏好设置里的“其他”卡片若在 Luker 中为空（已全部归位），不显示空框。 */
+html[data-cwn] #top-settings-holder .r6-preferences .r6sect:has(>.r6card:empty){display:none}
+
+/* Luker 工作台设置的单行入口卡片（settings-schema renderNativeEntry）。 */
+html[data-cwn] .c153-detail .lns-root-entry{
+ padding:var(--cwn-sp-sm) 0;
+ & .lns-entry{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cwn-sp-sm) var(--cwn-sp-md);color:var(--cwn-ink)}
+ & .lns-title{font-size:var(--cwn-fs-md);font-weight:600;color:var(--cwn-ink)}
+ & .lns-status{font-size:var(--cwn-fs-xs);color:var(--cwn-muted);margin-inline-end:auto}
+ & .lns-open-wb{display:inline-flex;align-items:center;gap:var(--cwn-sp-xs);min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-md);border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);background:var(--cwn-card);color:var(--cwn-ink);cursor:pointer}
+ & .lns-open-wb:hover{background:var(--cwn-hover)}
+}
+
+/* 预设面板默认只显示 CW 搜索栏，避免与 Luker 原生高级搜索栏重复；需要高级语法时从「⋯」展开。 */
+html[data-cwn] #left-nav-panel.cwn-preset:not([data-cwn-luker-search]) .completion_prompt_manager_search{display:none!important}
+html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-luker-search] .completion_prompt_manager_search{
+ margin-bottom:var(--cwn-sp-sm);
+ & .completion_prompt_manager_search_controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cwn-sp-xs)}
+}
+
+/* Luker 活动胶囊让开 CW 顶栏，且在日/夜模式下可读。 */
+html[data-cwn] .activity-pill-host{--activity-pill-top:72px}
+html[data-cwn] .activity-pill{
+ --SmartThemeBlurTintColor:var(--cwn-card);
+ --SmartThemeBodyColor:var(--cwn-ink);
+ --SmartThemeEmColor:var(--cwn-muted);
+ border-color:var(--cwn-line);
+}

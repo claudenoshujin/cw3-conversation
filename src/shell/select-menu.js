@@ -1,4 +1,5 @@
 import { makeMenu } from '../core/compact.js';
+import { isLukerSelectNative } from '../host/luker.js';
 
 // 接管全站下拉框的弹出列表：原生 <select> 继续存值、发 change，只把系统菜单换成自己画的菜单，酒馆和第三方扩展的逻辑不受影响。
 
@@ -44,7 +45,7 @@ export function mountSelectMenu({doc,signal}){
  let tap=null,opened=null;
  // 角色卡正文里的下拉框归角色卡管。桌面上的多选框是摊开的列表，不是下拉；手机上会收成一行，或者由我们画成一行（data-cwn-picked），也要接管。
  function pickable(node,finger){
-  return node?.tagName==='SELECT'&&!node.matches(':disabled')&&!node.closest('.mes_text')&&(finger||!node.multiple&&node.size<2||!!node.parentElement?.hasAttribute('data-cwn-picked'));
+  return node?.tagName==='SELECT'&&!isLukerSelectNative(node)&&!node.matches(':disabled')&&!node.closest('.mes_text')&&(finger||!node.multiple&&node.size<2||!!node.parentElement?.hasAttribute('data-cwn-picked'));
  }
  function open(event,select,finger=false){
   event.preventDefault();

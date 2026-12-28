@@ -3,6 +3,7 @@ import {drawerNavigation,drawerChoices,slideNavigation} from './drawers.js';
 import {icons} from '../core/ui-icons.js';
 import {slideMark} from '../core/motion.js';
 import {openBatchModal,batchExportPresets,batchDeletePresets} from './batch-manager.js';
+import {LUKER_OVERLAY_SELECTOR} from '../host/luker.js';
 /** Short-lived presentation lease: the native preset list stays in place. */
 // 柏宝箱会重画列表并换掉按钮类名，只有铅笔图标两边都有。
 const EDIT='#completion_prompt_manager_list .fa-pencil';
@@ -121,6 +122,7 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
  const call=button('cwn-presets-more','',()=>menu.open(call,'预设操作',()=>[
    ...(shell.dataset.cwnMode==='mobile'?[invoke('check','保存当前预设','#update_oai_preset')]:[]),
    ...(query('.tt-request-preview-button')?[invoke('paper','预览请求','.tt-request-preview-button')]:[]),
+   ...(query('#workbench_preset_ai_btn')?[invoke('edit','AI 帮改预设','#workbench_preset_ai_btn')]:[]),
    invoke('edit','重命名当前预设','[data-preset-manager-rename="openai"]'),
    invoke('clone','另存为','#new_oai_preset'),
    invoke('fileImport','导入预设','#import_oai_preset'),
@@ -157,6 +159,8 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
  const add=button('','',()=>query('.completion_prompt_manager_footer .fa-plus-square')?.click());add.innerHTML=icons.plus;add.setAttribute('aria-label','新建提示词');
  const more=button('','',()=>menu.open(more,'提示词操作',()=>[
    {icon:'list',label:panel.hasAttribute('data-cwn-arrange')?'收起排序和插入工具':'排序和插入已有提示词',run:()=>panel.toggleAttribute('data-cwn-arrange')},
+   ...(query('.completion_prompt_manager_search')?[{icon:'search',label:panel.hasAttribute('data-cwn-luker-search')?'收起高级搜索':'高级提示词搜索',run:()=>panel.toggleAttribute('data-cwn-luker-search')}]:[]),
+   ...(query('#completion_prompt_manager_group_btn')?[invoke('list','分组与批量编辑','#completion_prompt_manager_group_btn')]:[]),
    invoke('fileImport','导入列表','#prompt-manager-import'),invoke('download','导出列表','#prompt-manager-export'),
    invoke('reset','重置列表','#prompt-manager-reset-character',true),
    ...removeItems(currentPrompt(),'移除当前提示词')
@@ -444,7 +448,7 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
  changeList.observe(savePrompt,{attributes:true,attributeFilter:['data-pm-prompt']});
  changeList.observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  doc.addEventListener('keydown',e=>{
-   if(composing||e.isComposing||e.keyCode===229||e.key!=='Escape'||e.defaultPrevented||panel.classList.contains('ap-panel-covering')||doc.querySelector('dialog[open]'))return;
+   if(composing||e.isComposing||e.keyCode===229||e.key!=='Escape'||e.defaultPrevented||panel.classList.contains('ap-panel-covering')||doc.querySelector('dialog[open],.select2-container--open,'+LUKER_OVERLAY_SELECTOR))return;
    if(editor.classList.contains('openDrawer')){closeNativeEditor();search.focus({preventScroll:true});}
    else onClose();
    e.preventDefault();
@@ -456,7 +460,7 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
    if(blocked.length){panel.removeAttribute('aria-modal');panel.removeAttribute('role');panel.removeAttribute('aria-label');}
    if(blocked.length)restoreFocus.focus({preventScroll:true});panel.classList.remove('cwn-preset');delete panel.dataset.cwnPreset;
    for(const n of target.querySelectorAll('.cwn-prompt-more'))n.remove();
-   clearPath();panel.removeAttribute('data-cwn-compact-list');panel.removeAttribute('data-cwn-arrange');panel.querySelector('[data-cwn-active-prompt]')?.removeAttribute('data-cwn-active-prompt');
+   clearPath();panel.removeAttribute('data-cwn-compact-list');panel.removeAttribute('data-cwn-arrange');panel.removeAttribute('data-cwn-luker-search');panel.querySelector('[data-cwn-active-prompt]')?.removeAttribute('data-cwn-active-prompt');
    for(const n of target.querySelectorAll('[data-cwn-preset-filtered]'))n.removeAttribute('data-cwn-preset-filtered');
  };
 }

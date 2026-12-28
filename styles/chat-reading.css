@@ -162,8 +162,8 @@ html[data-cwn][data-c90][data-cwn-mode=mobile] body:not(.waifuMode) #sheld:not([
    viewport. Shrink only the handles, never clip the panels or the page. */
 @media(max-width:370px){
  html[data-cwn][data-cwn-mode=mobile] #top-settings-holder>.drawer{min-width:0;flex-shrink:1}
- html[data-cwn][data-cwn-mode=mobile] #top-settings-holder>.drawer>.drawer-toggle,
- html[data-cwn][data-cwn-mode=mobile] #top-settings-holder>.drawer>.drawer-toggle>.drawer-icon{min-width:0!important;width:8.5vw!important;max-width:8.5vw!important;font-size:var(--cwn-fs-xl)!important}
+ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder>.drawer>:is(.drawer-toggle,.drawer-header),
+ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder>.drawer>:is(.drawer-toggle,.drawer-header)>.drawer-icon{min-width:0!important;width:8.5vw!important;max-width:8.5vw!important;font-size:var(--cwn-fs-xl)!important}
 }
 html[data-c90][data-cwn] body #sheld #chat>.mes[is_system=false]>.mes_block:has(#curEditTextarea){
  &>.mes_text{width:100%!important;max-width:100%!important;padding:0!important;margin:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
