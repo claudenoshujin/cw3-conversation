@@ -6,8 +6,36 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { createNativePort } from '../../src/host/native-port.js';
+import { createNativePort, guardDetachedAutocomplete } from '../../src/host/native-port.js';
 import { createStorage, createFakeDom } from './fake-dom.mjs';
+
+test('autocomplete: resize skips removed editors and preserves live positioning and teardown', async () => {
+  class AutoComplete {
+    textarea = { isConnected: true };
+    updatePosition() { return [this.updateFloatingPosition(), this.updateFloatingDetailsPosition()]; }
+    updateFloatingPosition() { return this.textarea; }
+    updateFloatingDetailsPosition() { return 'details'; }
+  }
+  const original = AutoComplete.prototype.updateFloatingPosition;
+  const port = { importHostModule: async () => ({ AutoComplete }) };
+  const ac = new AutoComplete();
+  const resize = ac.updatePosition.bind(ac);
+  const stop = guardDetachedAutocomplete(port);
+  await Promise.resolve();
+  assert.deepEqual(resize(), [ac.textarea, 'details']);
+  ac.textarea.isConnected = false;
+  assert.deepEqual(resize(), [undefined, undefined]);
+  ac.textarea.isConnected = true;
+  assert.deepEqual(resize(), [ac.textarea, 'details']);
+  const other = () => 'other extension';
+  AutoComplete.prototype.updateFloatingDetailsPosition = other;
+  stop();
+  assert.equal(AutoComplete.prototype.updateFloatingPosition, original);
+  assert.equal(AutoComplete.prototype.updateFloatingDetailsPosition, other);
+  guardDetachedAutocomplete(port)();
+  await Promise.resolve();
+  assert.equal(AutoComplete.prototype.updateFloatingPosition, original);
+});
 
 test('native-port Bug 2: cw3:pinnedChats overlay protects CW pins across ST rename/cache flush and handles unpinning native pins', async () => {
   const { doc, win } = createFakeDom();
