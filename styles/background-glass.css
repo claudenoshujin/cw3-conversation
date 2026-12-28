@@ -58,7 +58,8 @@ html[data-cwn][data-c87-image][data-c87-veil] #sheld::before{
  backdrop-filter:blur(18px) saturate(1.25)!important;-webkit-backdrop-filter:blur(18px) saturate(1.25)!important;
 }
 html[data-cwn][data-c87-image][data-c87-veil] #sheld::before{z-index:0}
-html[data-cwn][data-c87-image] #sheld>#chat{position:relative;z-index:1}
+html[data-cwn][data-c87-image] #sheld>#chat{z-index:1}
+html[data-cwn][data-c87-image] #sheld:not([data-cwn-welcome])>#chat{position:relative}
 html[data-cwn][data-c87-image] #sheld>#form_sheld{position:relative;z-index:2}
 
 /* 关闭全屏半透明阅读层时，用柔和毛玻璃卡片托底单条正文与顶栏，保证背景清晰且文字始终可读。 */
