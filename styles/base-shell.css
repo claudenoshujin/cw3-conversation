@@ -254,6 +254,17 @@ html[data-cwn] .cwn-floor-nav .cwn-bottom-jump,.cwn-floor-previous,.cwn-floor-ba
 .cwn-floor-back[hidden]{display:none!important;}
 .cwn-floor-back{border-color:color-mix(in oklab,var(--cwn-accent) 45%,var(--cwn-line));color:var(--cwn-accent);}
 :is(.cwn-floor-previous,.cwn-floor-back) svg{width:18px;height:18px;}
+/* 楼层按钮在可用高度不足时下移或暂隐，避免被键盘或长输入框顶到顶栏下面；手机端静止时淡出并撤掉点击区。 */
+html[data-cwn] .cwn-floor-nav{translate:0 var(--cwn-floor-drop,0px);}
+html[data-cwn] #sheld:not([data-cwn-welcome]) .cwn-floor-nav[data-cwn-cramped],
+html[data-cwn][data-cwn-mode=mobile] #sheld:not([data-cwn-welcome]) .cwn-floor-nav[data-cwn-idle]{opacity:0;visibility:hidden;pointer-events:none;}
+html[data-cwn] #sheld:not([data-cwn-welcome]) .cwn-floor-nav[data-cwn-cramped] button,
+html[data-cwn] #sheld:not([data-cwn-welcome]) .cwn-floor-nav[data-cwn-cramped] button::before,
+html[data-cwn][data-cwn-mode=mobile] #sheld:not([data-cwn-welcome]) .cwn-floor-nav[data-cwn-idle] button,
+html[data-cwn][data-cwn-mode=mobile] #sheld:not([data-cwn-welcome]) .cwn-floor-nav[data-cwn-idle] button::before{pointer-events:none;}
+html[data-cwn][data-cwn-mode=mobile] #sheld:not([data-cwn-welcome]) .cwn-floor-nav{transition:opacity var(--cwn-dur) var(--cwn-ease),visibility 0s linear 0s;}
+html[data-cwn][data-cwn-mode=mobile] #sheld:not([data-cwn-welcome]) .cwn-floor-nav:is([data-cwn-idle],[data-cwn-cramped]){transition:opacity var(--cwn-dur) var(--cwn-ease),visibility 0s linear var(--cwn-dur);}
+html[data-cwn][data-cwn-motion=off] #sheld .cwn-floor-nav{transition:none;}
 .cwn-floor-pane{position:fixed;z-index:51;right:12px;bottom:max(118px,calc(env(safe-area-inset-bottom) + 85px));max-height:min(390px,calc(100dvh - 140px));width:min(325px,calc(100vw - 24px));box-sizing:border-box;background:var(--cwn-card);color:var(--cwn-ink);border:1px solid var(--cwn-line);border-radius:12px;box-shadow:0 6px 20px #0002;overflow:auto;padding:11px;font:var(--cwn-fs-md)/1.4 var(--cwn-sans);}
 .cwn-floor-pane button{border:0;background:var(--cwn-quote);color:var(--cwn-ink);border-radius:7px;font:inherit;box-shadow:none;cursor:pointer;}
 .cwn-floor-label{padding-top:8px;color:var(--cwn-muted);}

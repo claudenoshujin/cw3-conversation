@@ -73,7 +73,7 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
   const landing = createRowHold({ win, chat });
   off.push(tail.stop, landing.stop);
 
-  off.push(mountFloorNavigation({ doc, win, chat, anchor, jump, port, onIntent: userMoved, landOn }));
+  off.push(mountFloorNavigation({ doc, win, chat, anchor, jump, port, lane, onIntent: userMoved, landOn }));
 
   listen(chat, 'scroll', () => {
     landing.notice();

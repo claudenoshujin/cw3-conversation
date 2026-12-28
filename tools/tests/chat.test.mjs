@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { mountChatScroll } from '../../src/chat/scroll.js';
+import { mountFloorNavigation } from '../../src/chat/floor-navigation.js';
 import { createRowHold } from '../../src/chat/row-hold.js';
 import { mountComposerResize } from '../../src/chat/composer-resize.js';
 import { createCodeBlocks } from '../../src/chat/code-blocks.js';
@@ -496,11 +497,277 @@ test('composer-resize: shows live dimension pill during drag and syncs with pref
   assert.equal(form.querySelector('.cwn-resize-pill'), null);
 });
 
-test('chat-reading: decouples mobile composer gutter (--r90-form-gutter) from floor-nav chat gutter (--r90-gutter)', () => {
-  const css = fs.readFileSync(new URL('../../styles/chat-reading.css', import.meta.url), 'utf8');
-  assert.match(css, /--r90-gutter\s*:\s*max\(var\(--cwn-gutter\),\s*var\(--cwn-ctl-sm\)\)/);
-  assert.match(css, /--r90-form-gutter\s*:\s*var\(--cwn-gutter\)/);
-  assert.match(css, /&>#chat\{padding-inline:var\(--r90-gutter\)!important/);
-  assert.match(css, /& #form_sheld\{padding-inline:var\(--r90-form-gutter\)!important/);
-  assert.match(css, /&\[data-cwn-mode=desktop\]\s*\{[^}]*--r90-form-gutter:var\(--r90-gutter\)/);
+test('chat-reading: mobile restores full --cwn-gutter for chat and composer while desktop keeps floor-nav gutter', () => {
+  const reading = fs.readFileSync(new URL('../../styles/chat-reading.css', import.meta.url), 'utf8');
+  const shell = fs.readFileSync(new URL('../../styles/base-shell.css', import.meta.url), 'utf8');
+  assert.match(reading, /--r90-gutter\s*:\s*var\(--cwn-gutter\)/);
+  assert.doesNotMatch(reading, /--r90-gutter\s*:\s*max\(/);
+  assert.match(reading, /&>#chat\{padding-inline:var\(--r90-gutter\)!important/);
+  assert.match(reading, /& #form_sheld\{padding-inline:var\(--r90-gutter\)!important/);
+  assert.match(reading, /&\[data-cwn-mode=desktop\]\s*\{[^}]*--r90-gutter:calc\(var\(--cwn-ctl-sm\) \+ 2\*var\(--cwn-sp-xs\)\)/);
+  assert.match(shell, /\.cwn-floor-nav\[data-cwn-idle\]\{opacity:0;visibility:hidden;pointer-events:none;\}/);
+  assert.match(shell, /\.cwn-floor-nav\[data-cwn-cramped\] button::before/);
+  assert.match(shell, /\.cwn-floor-nav\[data-cwn-idle\] button::before\{pointer-events:none;\}/);
+});
+
+function createFloorFixture({ mode = 'mobile' } = {}) {
+  const { doc, win } = createFakeDom({ mode });
+  let clock = 0, nextId = 1;
+  const timers = new Map(), winListeners = [];
+  win.visualViewport = { width: 363, height: 760, scale: 1, offsetTop: 0, addEventListener() {}, removeEventListener() {} };
+  win.innerHeight = 760;
+  win.getComputedStyle = () => ({ getPropertyValue: () => '0ms' });
+  const rawCreate = doc.createElement.bind(doc);
+  doc.createElement = tag => {
+    const el = rawCreate(tag);
+    if (tag === 'dialog') { el.showModal = () => { el.open = true; }; el.close = () => { el.open = false; }; }
+    return el;
+  };
+  win.performance = { now: () => clock };
+  win.setTimeout = (fn, ms = 0) => {
+    const id = nextId++;
+    timers.set(id, { at: clock + ms, fn });
+    return id;
+  };
+  win.clearTimeout = id => { timers.delete(id); };
+  win.addEventListener = (type, fn, opts = {}) => {
+    if (opts?.signal?.aborted) return;
+    const rec = { type, fn };
+    winListeners.push(rec);
+    opts?.signal?.addEventListener('abort', () => {
+      const idx = winListeners.indexOf(rec);
+      if (idx >= 0) winListeners.splice(idx, 1);
+    }, { once: true });
+  };
+  const fireWin = (type, ev = {}) => {
+    for (const rec of [...winListeners]) if (rec.type === type) rec.fn({ type, ...ev });
+  };
+  const advance = ms => {
+    const target = clock + ms;
+    while (true) {
+      let pick = null;
+      for (const [id, item] of timers) {
+        if (item.at <= target && (!pick || item.at < pick.item.at)) pick = { id, item };
+      }
+      if (!pick) break;
+      timers.delete(pick.id);
+      clock = pick.item.at;
+      pick.item.fn();
+    }
+    clock = target;
+  };
+  const resizeCallbacks = [];
+  win.ResizeObserver = class {
+    constructor(fn) { resizeCallbacks.push(fn); }
+    observe() {}
+    disconnect() {}
+  };
+  const triggerResize = () => resizeCallbacks.forEach(fn => fn());
+
+  const header = doc.createElement('header');
+  header.className = 'cwn-header';
+  const sheld = doc.createElement('div');
+  sheld.id = 'sheld';
+  const chat = doc.createElement('div');
+  chat.id = 'chat';
+  chat.scrollHeight = 1600;
+  chat.clientHeight = 600;
+  chat.scrollTop = 1000;
+  const row = doc.createElement('div');
+  row.className = 'mes';
+  row.setAttribute('is_user', 'true');
+  row.setAttribute('mesid', '3');
+  chat.append(row);
+  const formSheld = doc.createElement('div');
+  formSheld.id = 'form_sheld';
+  const sendForm = doc.createElement('form');
+  sendForm.id = 'send_form';
+  formSheld.append(sendForm);
+  sheld.append(chat, formSheld);
+  doc.body.append(header, sheld);
+
+  const jump = doc.createElement('button');
+  jump.className = 'cwn-bottom-jump';
+  jump.hidden = true;
+  const subs = new Map();
+  const emit = ev => { for (const fn of subs.get(ev) ?? []) fn(); };
+  const port = {
+    subscribe: (events, fn) => {
+      for (const e of events) {
+        if (!subs.has(e)) subs.set(e, new Set());
+        subs.get(e).add(fn);
+      }
+      return () => { for (const e of events) subs.get(e)?.delete(fn); };
+    },
+    previousUserFloor: () => 3,
+    messageIdentity: id => ({ id }),
+    revealMessage: async () => row,
+    floorEnd: () => 5,
+    userFloors: () => ({ items: [{ id: 3, text: 'hello' }], before: 0 }),
+  };
+  return { doc, win, header, sheld, chat, row, formSheld, sendForm, jump, port, advance, fireWin, emit, triggerResize };
+}
+
+test('floor-nav mobile: 3s intro, 2s scroll idle, streaming ignored, pointer hold pause, and 6s return linger', async () => {
+  const { doc, win, chat, sendForm, jump, port, advance, fireWin, emit } = createFloorFixture({ mode: 'mobile' });
+  const dispose = mountFloorNavigation({
+    doc, win, chat, anchor: sendForm, jump, port, lane: createImmediateLane(),
+    onIntent() {}, landOn() {},
+  });
+  const nav = doc.querySelector('.cwn-floor-nav');
+  const prev = nav.querySelector('.cwn-floor-previous');
+  const back = nav.querySelector('.cwn-floor-back');
+
+  // 1. Intro reveal lasts 3000ms
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(2999);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(1);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), true);
+
+  // 2. Streaming bottom-follow (gap stays <= 6) must NOT wake buttons
+  chat.scrollHeight = 1660;
+  chat.scrollTop = 1060;
+  chat.dispatchEvent({ type: 'scroll', bubbles: false });
+  assert.equal(nav.hasAttribute('data-cwn-idle'), true);
+
+  // 3. Real scroll wakes buttons and hides 2000ms after scroll stops
+  chat.scrollTop = 800;
+  chat.dispatchEvent({ type: 'scroll', bubbles: false });
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(1500);
+  chat.scrollTop = 700;
+  chat.dispatchEvent({ type: 'scroll', bubbles: false });
+  advance(1999);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(1);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), true);
+
+  // 4. Holding finger on button pauses hide even past 2000ms (e.g. during long-press)
+  chat.scrollTop = 650;
+  chat.dispatchEvent({ type: 'scroll', bubbles: false });
+  advance(1800);
+  prev.dispatchEvent({ type: 'pointerdown', button: 0, pointerId: 7, clientX: 10, clientY: 10, bubbles: true });
+  advance(400);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  prev.dispatchEvent({ type: 'pointerup', pointerId: 7, bubbles: true });
+  fireWin('pointerup', { pointerId: 7 });
+  advance(1999);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(1);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), true);
+
+  // 4b. Full 450ms long-press opens floor picker and keeps nav awake until dialog closes
+  chat.scrollTop = 600;
+  chat.dispatchEvent({ type: 'scroll', bubbles: false });
+  advance(1800);
+  prev.dispatchEvent({ type: 'pointerdown', button: 0, pointerId: 8, clientX: 10, clientY: 10, bubbles: true });
+  advance(500);
+  assert.ok(doc.getElementById('cwn-floor-pane'), 'long-press opens floor picker dialog');
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  prev.dispatchEvent({ type: 'pointerup', pointerId: 8, bubbles: true });
+  fireWin('pointerup', { pointerId: 8 });
+  advance(5000);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false, 'nav stays awake while floor picker dialog is open');
+  doc.querySelector('.c91-floor-close').click();
+  assert.equal(doc.getElementById('cwn-floor-pane'), null);
+  advance(1999);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(1);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), true);
+
+  // 5. Jumping to a floor shows back button and lingers for 6000ms; landing scroll must not shorten it
+  prev.click();
+  await Promise.resolve();
+  assert.equal(back.hidden, false);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  chat.scrollTop = 200;
+  chat.dispatchEvent({ type: 'scroll', bubbles: false });
+  advance(5999);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(1);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), true);
+
+  // 6. Clicking back clears return state and drops back to 2000ms idle timeout
+  back.click();
+  assert.equal(back.hidden, true);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(1999);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(1);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), true);
+
+  // 7. Entering another chat triggers a fresh 3000ms intro reveal
+  emit('CHAT_CHANGED');
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(2999);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(1);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), true);
+
+  dispose();
+});
+
+test('floor-nav desktop: stays permanently visible without idle hiding', () => {
+  const { doc, win, chat, sendForm, jump, port, advance } = createFloorFixture({ mode: 'desktop' });
+  const dispose = mountFloorNavigation({
+    doc, win, chat, anchor: sendForm, jump, port, lane: createImmediateLane(),
+    onIntent() {}, landOn() {},
+  });
+  const nav = doc.querySelector('.cwn-floor-nav');
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  advance(10000);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  chat.scrollTop = 500;
+  chat.dispatchEvent({ type: 'scroll', bubbles: false });
+  advance(10000);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  dispose();
+});
+
+test('floor-nav overlap guard: drops below header when squeezed and hides when chat is too cramped', () => {
+  const { doc, win, header, chat, formSheld, sendForm, jump, port, triggerResize } = createFloorFixture({ mode: 'mobile' });
+  const layout = { headerBottom: 65, chatBottom: 652 };
+  header.getBoundingClientRect = () => ({ top: 0, bottom: layout.headerBottom, height: layout.headerBottom });
+  chat.getBoundingClientRect = () => ({ top: layout.headerBottom, bottom: layout.chatBottom, height: Math.max(0, layout.chatBottom - layout.headerBottom) });
+  formSheld.getBoundingClientRect = () => ({ top: layout.chatBottom, bottom: 760, height: 760 - layout.chatBottom });
+
+  const dispose = mountFloorNavigation({
+    doc, win, chat, anchor: sendForm, jump, port, lane: createImmediateLane(),
+    onIntent() {}, landOn() {},
+  });
+  const nav = doc.querySelector('.cwn-floor-nav');
+  const drop = () => parseFloat(nav.style.getPropertyValue('--cwn-floor-drop')) || 0;
+  // Emulate mobile CSS: previous sits 124px..96px above formSheld, jump sits 84px..56px above formSheld
+  nav.getBoundingClientRect = () => ({ top: layout.chatBottom - 124 + drop(), bottom: layout.chatBottom - 96 + drop(), height: 28 });
+  jump.getBoundingClientRect = () => ({ top: layout.chatBottom - 84 + drop(), bottom: layout.chatBottom - 56 + drop(), height: 28 });
+
+  // Normal mobile height (587px chat): no drop, not cramped
+  triggerResize();
+  assert.equal(drop(), 0);
+  assert.equal(nav.hasAttribute('data-cwn-cramped'), false);
+
+  // Keyboard + tall composer leaves 95px chat (65..160) with jump visible (68px stack):
+  // natural top would be 160 - 124 = 36 (under 65px header!); clamp drops it to y = 71 (drop = 35px)
+  jump.hidden = false;
+  layout.chatBottom = 160;
+  triggerResize();
+  assert.equal(nav.hasAttribute('data-cwn-cramped'), false);
+  assert.equal(drop(), 35);
+  assert.ok(nav.getBoundingClientRect().top >= layout.headerBottom + 6);
+  assert.ok(jump.getBoundingClientRect().bottom <= layout.chatBottom - 8);
+
+  // Even tighter chat (55px, 65..120) cannot fit 68px stack -> hides cleanly via data-cwn-cramped
+  layout.chatBottom = 120;
+  triggerResize();
+  assert.equal(nav.hasAttribute('data-cwn-cramped'), true);
+  assert.equal(drop(), 0);
+
+  // Closing keyboard restores normal room -> un-cramped and drop reset
+  layout.chatBottom = 652;
+  triggerResize();
+  assert.equal(nav.hasAttribute('data-cwn-cramped'), false);
+  assert.equal(drop(), 0);
+
+  dispose();
 });
