@@ -113,7 +113,8 @@ html[data-cwn][data-c90][data-cwn-mode] {
    &>.mes_block{box-sizing:border-box;position:relative;padding:0!important;margin:0!important;min-width:0;max-width:100%;width:100%}
    &:not(:has(.edit_textarea))>.mes_block>.mes_text{
       color:var(--r90-ink,var(--cwn-ink));line-break:strict;overflow-wrap:anywhere;word-break:normal;
-      &>p{white-space:normal;line-height:var(--cwn-reading-spacing,inherit)!important;overflow-wrap:anywhere;word-break:normal;text-wrap:pretty}
+      /* 不用 text-wrap:pretty：Safari 26 会整段缩窄中文行宽，正文右侧会明显短一截且各段参差不齐。 */
+      &>p{white-space:normal;line-height:var(--cwn-reading-spacing,inherit)!important;overflow-wrap:anywhere;word-break:normal}
       &>p:last-child{margin-bottom:0!important}
       &>p[data-c90-voice]{text-indent:0;font-weight:var(--r90-weight,400);color:var(--r90-ink,var(--cwn-ink))}
    }
