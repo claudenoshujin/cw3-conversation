@@ -58,7 +58,7 @@ html[data-cwn] #top-settings-holder .c113-stock-prefs>.r6card{overflow:clip!impo
 
  & :where(
   label:has(>:is(input[type=checkbox],input[type=number])),
-  div:has(>select,>.flexFlowRow>select,>.doubleRangeContainer):not(.flexFlowRow,.flexnowrap),
+  div:has(>select,>.flexFlowRow>select,>.doubleRangeContainer):not(.flexFlowRow,.flexnowrap,.inline-drawer-content,.inline-drawer),
   [id=MovingUI-presets-block]>div,
   .flex-container:has(>.menu_button),
   .inline-drawer-toggle
@@ -84,7 +84,7 @@ html[data-cwn] #top-settings-holder .c113-stock-prefs>.r6card{overflow:clip!impo
   & select{flex:1}
  }
 
- & div:has(>input[type=range]+input[type=number]){
+ & div:has(>input[type=range]+input[type=number]):not(.inline-drawer-content,.inline-drawer){
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,36%) 65px;align-items:center;gap:0 var(--cwn-sp-md)!important;
   width:100%;min-height:var(--cwn-row);padding:var(--cwn-sp-md) var(--cwn-sp-lg);box-shadow:0 -1px var(--hair);
   &>:is(small,label):first-child,&>label>small{font-size:var(--cwn-fs-md)!important;color:var(--cwn-ink)!important;margin:0;text-align:start}
@@ -111,6 +111,17 @@ html[data-cwn] #top-settings-holder .c113-stock-prefs>.r6card{overflow:clip!impo
   &>.auto_swipe{display:contents}
   &>small,&>.auto_swipe>small{padding-inline:var(--cwn-sp-lg);font-size:var(--cwn-fs-md)!important;color:var(--cwn-ink)!important}
   & :is(input[type=number],textarea){width:calc(100% - var(--cwn-sp-lg))}
+ }
+ /* 旧版酒馆里自动补全“可见性”的标签和下拉框直接放在折叠内容里，没有外层 div；只在展开时用网格配成行，收起仍由酒馆控制。 */
+ & .inline-drawer-content[style*=block]:has(>label+select){
+  display:grid!important;grid-template-columns:minmax(0,1fr) min(55% - 1.1 * var(--cwn-sp-lg),320px) var(--cwn-sp-lg);align-items:center;box-shadow:inset 0 1px var(--hair);
+  &>*{grid-column:1/-1}
+  &>label:has(+select){
+   grid-column:1;display:flex;align-items:center;min-height:var(--cwn-row);margin:0;padding:var(--cwn-sp-md) var(--cwn-sp-lg);
+   font-size:var(--cwn-fs-md);color:var(--r6ink);
+   & small{font-size:inherit!important;color:inherit!important;margin:0}
+  }
+  &>label+select{grid-column:2;width:100%!important;margin:var(--cwn-sp-md) 0!important}
  }
 }
 /* 只有一栏内容时占满整行，不空着右半边。 */
