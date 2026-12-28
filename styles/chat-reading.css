@@ -53,7 +53,7 @@ html[data-cwn][data-cwn-mode=desktop] #sheld #chat>.mes.reasoning[is_user=false]
 .c90-floor{display:none}
 html[data-cwn][data-c90][data-cwn-mode] {
  --r90-ui:"Segoe UI Variable Text","Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--r90-voice:400;
- --r90-gutter:var(--cwn-gutter);
+ --r90-gutter:max(var(--cwn-gutter),var(--cwn-ctl-sm));
  &[data-cwn-mode=mobile]{--r90-voice:400;--r90-lead:8px;--r90-prose:16px;--r90-user:15px;--r90-bubble:10px 15px;--r90-multi:11px 15px}
  &[data-cwn-theme=day]:not([data-c87-image]){
     --r90-ink:var(--user-ink,var(--theme-r90-ink,var(--theme-ink,var(--base-ink))));--r90-muted:var(--cwn-muted);--r90-card:var(--cwn-quote);
@@ -96,11 +96,11 @@ html[data-cwn][data-c90][data-cwn-mode] {
  }
  &[data-cwn-mode=desktop] body #sheld:not([data-cwn-welcome])>#chat{padding-bottom:46px!important}
  &:not([data-c87-image]) body #sheld:not([data-cwn-welcome])>#chat{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 34px),transparent 100%)}
- /* 手机右侧空白窄，按钮收小贴边，点按范围另外撑大；整列抬高，让开小 Clawd 和最后一条消息的翻页箭头。 */
+ /* 手机楼层按钮与点击区都留在栏外，抬高整列以避开 Clawd 和末条翻页箭头。 */
  &[data-cwn-mode=mobile] body #sheld:not([data-cwn-welcome]){
    &>#chat{padding-bottom:48px!important}
-   & .cwn-floor-nav{--nav-size:28px;--nav-gap:var(--cwn-sp-md);--nav-lift:56px;right:2px;
-     &>button::before{content:"";position:absolute;inset:-7px -3px -7px -15px}
+   & .cwn-floor-nav{--nav-size:calc(var(--cwn-ctl-sm) - var(--cwn-sp-xs));--nav-gap:var(--cwn-sp-md);--nav-lift:56px;right:2px;
+     &>button::before{content:"";position:absolute;inset:-7px -3px}
    }
  }
  &[data-cwn-font=system] #sheld #chat>.mes[is_system=false]:not(:has(.edit_textarea))>.mes_block>.mes_text{
