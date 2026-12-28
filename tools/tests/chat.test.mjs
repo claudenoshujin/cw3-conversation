@@ -547,6 +547,18 @@ test('message-actions: inline erase uses port.deleteMessage directly without cli
   assert.ok(eraseBtn);
   eraseBtn.click();
   assert.deepEqual(deletedRows, [row]);
+  const range = doc.createElement('div');
+  range.id = 'dialogue_del_mes';
+  range.getClientRects = () => [{}];
+  doc.body.append(range);
+  buttons.querySelector('.extraMesButtonsHint').click();
+  assert.equal(row.querySelector('.cwn-inline button[data-op="erase"]').disabled, true);
+  range.getClientRects = () => [];
+  buttons.querySelector('.extraMesButtonsHint').click();
+  buttons.querySelector('.extraMesButtonsHint').click();
+  range.getClientRects = () => [{}];
+  row.querySelector('.cwn-inline button[data-op="erase"]').click();
+  assert.deepEqual(deletedRows, [row], 'range mode started after opening menu');
   assert.equal(editClicks, 0, 'direct delete must not open native edit textarea');
   stop();
 });

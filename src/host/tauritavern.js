@@ -171,9 +171,20 @@ export function attachDeleteAnchor({ doc, win, chat, port }) {
     const list = port.context()?.chat;
     if (!Array.isArray(list)) return;
     const top = chat.getBoundingClientRect().top;
-    for (const message of messages()) {
+    // Rows follow chat order. Skip offscreen history without measuring every row.
+    const rows = messages();
+    let low = 0, high = rows.length;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      const rect = rows[mid].getBoundingClientRect();
+      if (rect.height === 0) break; // Hidden rows have no ordered position.
+      if (rect.bottom <= top + 1) low = mid + 1;
+      else high = mid;
+    }
+    for (let i = low; i < rows.length; i++) {
+      const message = rows[i];
       const rect = message.getBoundingClientRect();
-      if (rect.bottom <= top + 1) continue;
+      if (rect.height === 0 || rect.bottom <= top + 1) continue;
       const id = Number(message.getAttribute('mesid'));
       const data = list[id];
       const start = Math.max(0, id - 3);

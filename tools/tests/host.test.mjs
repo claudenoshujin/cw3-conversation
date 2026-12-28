@@ -550,12 +550,14 @@ test('tauritavern: isTauriTavern detects all TT markers and attachDeleteAnchor p
   doc.body.append(chat, delBar);
 
   const records = [0, 1, 2, 3, 4].map(i => ({ id: i, mes: 'm' + i }));
+  let measurements = 0;
   let rowTops = [0, 400, 620, 1000, 1400];
   const makeRow = (id) => {
     const row = doc.createElement('div');
     row.className = 'mes';
     row.setAttribute('mesid', String(id));
     row.getBoundingClientRect = () => {
+      measurements++;
       const idx = Number(row.getAttribute('mesid'));
       const top = (rowTops[idx] ?? 0) - chat.scrollTop;
       return { top, bottom: top + 300 };
@@ -620,6 +622,24 @@ test('tauritavern: isTauriTavern detects all TT markers and attachDeleteAnchor p
   chat.scrollTop = 300;
   emit('MESSAGE_DELETED');
   assert.equal(chat.scrollTop, 1000);
+
+  doc.dispatchEvent({ type: 'wheel', target: chat });
+  for (let i = records.length; i < 500; i++) {
+    records.push({ id: i });
+    rowTops[i] = i * 400;
+    chat.append(makeRow(i));
+  }
+  chat.scrollHeight = 500 * 400;
+  chat.scrollTop = 450 * 400 + 40;
+  measurements = 0;
+  doc.dispatchEvent({ type: 'scroll', target: chat });
+  rafs.pop()();
+  assert.ok(measurements > 0 && measurements < 20, 'long chat should skip offscreen history');
+  records.pop();
+  chat.querySelector('.mes[mesid="499"]').remove();
+  chat.scrollTop = 0;
+  emit('MESSAGE_DELETED');
+  assert.equal(chat.scrollTop, 450 * 400 + 40);
 
   dispose();
   assert.equal(listeners.MESSAGE_DELETED.length, 0);

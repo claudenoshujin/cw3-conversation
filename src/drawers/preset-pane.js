@@ -6,7 +6,7 @@ import {openBatchModal,batchExportPresets,batchDeletePresets} from './batch-mana
 import {LUKER_OVERLAY_SELECTOR} from '../host/luker.js';
 /** Short-lived presentation lease: the native preset list stays in place. */
 // 柏宝箱会重画列表并换掉按钮类名，只有铅笔图标两边都有。
-const EDIT='#completion_prompt_manager_list .fa-pencil';
+const EDIT='#completion_prompt_manager_list li[data-pm-identifier] .fa-pencil';
 export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
  const target=doc.getElementById('completion_prompt_manager'),select=doc.getElementById('settings_preset_openai');
  let advanced=panel.querySelector(':scope > ap-panel');
@@ -155,22 +155,31 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
    const counts=filter();
    menu.open(toggle,'按启用状态筛选',()=>['全部','已启用','已停用'].map((label,n)=>({label,checked:n===mode,detail:counts[n],run:()=>{mode=n;filter();toggle.focus({preventScroll:true})}})));
  });toggle.innerHTML=icons.adjust;toggle.setAttribute('aria-label','按启用状态筛选');
- const clear=button('cwn-filter-reset','清除筛选',()=>{mode=0;search.value='';filter();search.focus({preventScroll:true})});
+ const nativeSearch=()=>query('#completion_prompt_manager_search');
+ function clearNativeSearch(){
+   const input=nativeSearch();
+   if(!input?.value)return;
+   input.value='';
+   input.dispatchEvent(new win.Event('input',{bubbles:true}));
+ }
+ if(nativeSearch()?.value)panel.setAttribute('data-cwn-luker-search','');
+ const clear=button('cwn-filter-reset','清除筛选',()=>{mode=0;search.value='';clearNativeSearch();filter();search.focus({preventScroll:true})});
  const add=button('','',()=>query('.completion_prompt_manager_footer .fa-plus-square')?.click());add.innerHTML=icons.plus;add.setAttribute('aria-label','新建提示词');
  const more=button('','',()=>menu.open(more,'提示词操作',()=>[
    {icon:'list',label:panel.hasAttribute('data-cwn-arrange')?'收起排序和插入工具':'排序和插入已有提示词',run:()=>panel.toggleAttribute('data-cwn-arrange')},
-   ...(query('.completion_prompt_manager_search')?[{icon:'search',label:panel.hasAttribute('data-cwn-luker-search')?'收起高级搜索':'高级提示词搜索',run:()=>panel.toggleAttribute('data-cwn-luker-search')}]:[]),
+   ...(query('.completion_prompt_manager_search')?[{icon:'search',label:panel.hasAttribute('data-cwn-luker-search')?'收起高级搜索':'高级提示词搜索',run:()=>{
+     if(!panel.toggleAttribute('data-cwn-luker-search'))clearNativeSearch();
+   }}]:[]),
    ...(query('#completion_prompt_manager_group_btn')?[invoke('list','分组与批量编辑','#completion_prompt_manager_group_btn')]:[]),
    invoke('fileImport','导入列表','#prompt-manager-import'),invoke('download','导出列表','#prompt-manager-export'),
    invoke('reset','重置列表','#prompt-manager-reset-character',true),
    ...removeItems(currentPrompt(),'移除当前提示词')
  ]));more.innerHTML=icons.more;more.setAttribute('aria-label','提示词操作');
  const label=make('span','cwn-preset-amount');promptTab.append(label);
- const read=()=>{const value='  '+target.querySelectorAll('li[data-pm-identifier] .fa-toggle-on').length+' / '+target.querySelectorAll('li[data-pm-identifier]').length;if(label.textContent!==value)label.textContent=value};
  const empty=make('p','cwn-preset-empty','当前接口没有提示词列表，可在「参数」中调整。');
  const live=()=>panel.toggleAttribute('data-cwn-compact-list',!!target.querySelector('.completion_prompt_manager_footer .fa-plus-square'));
  const syncSupport=()=>{const none=noPrompts();empty.hidden=!none;bar.hidden=label.hidden=none;reflect();};
- live();read();syncSupport();mainApi.addEventListener('change',syncSupport,{signal:active});
+ live();syncSupport();mainApi.addEventListener('change',syncSupport,{signal:active});
  const savePrompt=editor.querySelector('#completion_prompt_manager_popup_entry_form_save');
  function currentPrompt(){
    const id=savePrompt.dataset.pmPrompt;
@@ -272,7 +281,7 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
    if(held?.contains(e.target)&&e.detail){held=null;e.preventDefault();e.stopPropagation();return}
    if(!e.target.closest(EDIT+',.prompt-manager-inspect-action'))return;
    panel.querySelector('[data-cwn-active-prompt]')?.removeAttribute('data-cwn-active-prompt');
-   e.target.closest('[data-pm-identifier]').setAttribute('data-cwn-active-prompt','')
+   e.target.closest('li[data-pm-identifier]')?.setAttribute('data-cwn-active-prompt','')
  },{signal:active,capture:true});
  status.append(count,clear);status.hidden=true;bar.append(search,toggle,add,more);head.append(bar,status,empty);
 
@@ -422,12 +431,21 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
    if(!composing)committed=search.value;
    const needle=committed.trim().toLocaleLowerCase();
    const totals=[0,0,0];
-   for(const row of target.querySelectorAll('li[data-pm-identifier]')){
-    const state=row.querySelector('.prompt-manager-toggle-action.fa-toggle-on')?1:2;
+   const rows=target.querySelectorAll('li[data-pm-identifier]');
+   let enabled=0;
+   for(const row of rows){
+    // Luker 批量编辑时用复选框替换开关，启用状态留在行上。
+    const on=row.classList.contains('prompt-manager-group-editing')
+     ?!row.classList.contains('completion_prompt_manager_prompt_disabled')
+     :!!row.querySelector('.prompt-manager-toggle-action.fa-toggle-on');
+    if(on)enabled++;
+    const state=on?1:2;
     const found=!needle||row.querySelector('[data-pm-name]').dataset.pmName.toLocaleLowerCase().includes(needle);
     if(found){totals[0]++;totals[state]++}
     row.toggleAttribute('data-cwn-preset-filtered',!found||!!mode&&mode!==state);
    }
+   const amount='  '+enabled+' / '+rows.length;
+   if(label.textContent!==amount)label.textContent=amount;
    const value=(totals[mode]||'没有')+' 项匹配'+['',' · 已启用',' · 已停用'][mode];
    if(count.textContent!==value)count.textContent=value;
    status.hidden=!(mode||needle);toggle.setAttribute('aria-pressed',String(!!mode));return totals
@@ -443,7 +461,7 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
    if(next!==advanced){advanced=next;bindPath()}
    if(records.some(r=>r.type==='childList'&&target.contains(r.target)))syncPromptActions();
    if(records.some(r=>r.target===savePrompt))edited=false;
-   if(records.some(r=>target.contains(r.target))){live();read();syncSupport();filter();}if(records.some(r=>r.target.closest('#openai_api-presets')))reflect();if(panel.dataset.cwnPreset==='prompts')openNativeEditor();
+   if(records.some(r=>target.contains(r.target))){live();syncSupport();filter();}if(records.some(r=>r.target.closest('#openai_api-presets')))reflect();if(panel.dataset.cwnPreset==='prompts')openNativeEditor();
  });
  changeList.observe(savePrompt,{attributes:true,attributeFilter:['data-pm-prompt']});
  changeList.observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
@@ -453,6 +471,7 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
    else onClose();
    e.preventDefault();
  },{signal:active});
+ filter();
  change(noPrompts()?'parameters':'prompts');
  slideNavigation(sidebar,from,'presets');
  return ()=>{activeBatch?.close();for(let i=paramRestores.length-1;i>=0;i--)paramRestores[i]();chromeMode.disconnect();changeList.disconnect();cancelHold();sheet.remove();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();

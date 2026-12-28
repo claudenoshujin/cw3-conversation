@@ -1,7 +1,7 @@
 // Luker-specific host detection, theme luminance sync, and control/overlay helpers.
 
 export const LUKER_LIST_SELECTOR = '.luker-select-panel,.luker-gpselect-panel,.luker-select-ctx-menu';
-export const LUKER_OVERLAY_SELECTOR = `${LUKER_LIST_SELECTOR},.wbench:not(.is-collapsed),.dw-layer`;
+export const LUKER_OVERLAY_SELECTOR = `${LUKER_LIST_SELECTOR},.wbench:has(> .wb-win:not([hidden])),.dw-layer`;
 
 export function isLuker(win) {
   return Boolean(
