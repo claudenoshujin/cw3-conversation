@@ -119,7 +119,11 @@ export function mountMessageActions({doc, chat, lane, port}) {
    add('clone','克隆消息',()=>edit('.mes_edit_copy',true),mutable);
    add('up','上移',()=>edit('.mes_edit_up',true),mutable&&!!row.previousElementSibling?.matches('.mes'));
    add('down','下移',()=>edit('.mes_edit_down',true),mutable&&!!row.nextElementSibling?.matches('.mes'));
-   add('erase','删除',()=>edit('.mes_edit_delete'),mutable);
+   const deletingRange=()=>!!doc.getElementById('dialogue_del_mes')?.getClientRects().length;
+   add('erase','删除',()=>{
+     if(deletingRange()||port.isBusy()||doc.getElementById('curEditTextarea'))return;
+     if(!port.deleteMessage?.(row))edit('.mes_edit_delete');
+   },mutable&&!deletingRange());
    const more=doc.createElement('button');more.className='cwn-expand-inline';more.type='button';more.innerHTML=icons.more;more.setAttribute('aria-label','其他原生操作');
    more.addEventListener('click',()=>{const open=strip.toggleAttribute('data-expanded');more.setAttribute('aria-expanded',String(open));if(open)reveal();});strip.append(more);
    for(const n of row.querySelectorAll('.extraMesButtons > .mes_button:not(.mes_create_branch,.mes_copy)')){

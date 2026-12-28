@@ -244,7 +244,8 @@ html[data-cwn][data-cwn-theme=night] #top-settings-holder #left-nav-panel.cwn-pr
 html[data-cwn][data-cwn-theme=night] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer{background:var(--cwn-bg)!important}
 html[data-cwn][data-cwn-theme=night] #completion_prompt_manager_popup[data-cwn-inline-editor] :is(input,select,textarea){background-color:var(--cwn-card)!important}
 html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list{max-height:none!important}
-html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list>li:not([data-pm-identifier]){display:none}
+html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list>li:not([data-pm-identifier],.prompt-manager-group,.prompt-manager-group-edit-label,.prompt-manager-group-end){display:none}
+html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list li:is(.prompt-manager-group-child-hidden,.prompt-manager-group-editing-hidden){display:none!important}
 html[data-cwn-mode=desktop] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer{border:none;border-inline-start:1px solid var(--cwn-line);border-radius:0;top:calc(var(--cwn-preset-bound-y) + var(--cwn-sp-xl) + 2*var(--cwn-ctl) + 2*var(--cwn-sp-md) + 1px)!important;padding:0 0 0 var(--cwn-sp-lg)}
 /* 原生 promptmanager.css 给提示词框和外层容器写了 flex:1 与 height:100%，会盖掉浏览器拖动缩放写入的行内 height。 */
 html[data-cwn] #completion_prompt_manager_popup:is([data-cwn-inline-editor],.openDrawer) :is(#completion_prompt_manager_popup_edit,.completion_prompt_manager_popup_entry_form){height:auto!important}

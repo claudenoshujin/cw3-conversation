@@ -59,10 +59,14 @@ export function createNativePort(doc, context) {
       if (node.hidden || node.classList.contains('displayNone') || node.style.display === 'none') continue;
       const id = node.id;
       if (nativeDrawerIds.has(id)) continue;
-      const toggle = node.querySelector(':scope > .drawer-toggle');
+      const toggle = node.querySelector(':scope > .drawer-toggle')
+        || node.querySelector(':scope > .drawer-header > .drawer-icon[role="button"]')
+        || node.querySelector(':scope > .drawer-header');
       if (!toggle || toggle.hidden || toggle.style.display === 'none') continue;
       const panel = node.querySelector(':scope > .drawer-content');
-      const iconEl = toggle.querySelector('.drawer-icon,[title],[aria-label]');
+      const iconEl = toggle.matches('.drawer-icon,[title],[aria-label]')
+        ? toggle
+        : toggle.querySelector('.drawer-icon,[title],[aria-label]');
       const rawLabel = toggle.getAttribute('title') || toggle.getAttribute('aria-label')
         || iconEl?.getAttribute('title') || iconEl?.getAttribute('aria-label')
         || toggle.textContent.trim() || id;
@@ -520,6 +524,23 @@ export function createNativePort(doc, context) {
   // 'none' 是酒馆给没有头像的角色填的值，群聊没有头像。
   const avatarUrl=avatar=>!avatar||avatar==='none'?'':context().getThumbnailUrl('avatar',avatar);
   const nativeHistory=()=>invoke(by('option_select_chat'),'#option_select_chat');
+  function deleteMessage(row) {
+    const id = Number(row?.getAttribute?.('mesid'));
+    if (!Number.isInteger(id) || id < 0) return false;
+    const ctx = context();
+    const message = ctx.chat?.[id];
+    if (typeof ctx.deleteMessage !== 'function' || !message) return false;
+    const confirm = ctx.powerUserSettings?.confirm_message_delete !== false;
+    const selectedSwipe = message.swipe_id ?? undefined;
+    const swipes = Array.isArray(message.swipes) ? message.swipes : [];
+    const canDeleteSwipe = confirm
+      && !message.is_user
+      && swipes.length > 1
+      && id === ctx.chat.length - 1
+      && selectedSwipe !== undefined;
+    void ctx.deleteMessage(id, canDeleteSwipe ? selectedSwipe : undefined, confirm);
+    return true;
+  }
   return {
     personaImage:async()=>{const p=await importHostModule('scripts/personas.js');return p.getUserAvatar(p.user_avatar);},
     searchLibrary,avatarUrl,
@@ -562,7 +583,7 @@ export function createNativePort(doc, context) {
       while(i>0&&items.length<count){const id=--i; if(list[id].is_user)items.push({id,text:list[id].mes.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,160)});}
       return {before:i,items};
     },
-    swipe,swipeProjection:projection,swipeAvailable,
+    swipe,swipeProjection:projection,swipeAvailable,deleteMessage,
     fontState:()=>{
       const {value,min,max}=by('font_scale');return {ok:true,value:Number(value),min:Number(min),max:Number(max)};
     },

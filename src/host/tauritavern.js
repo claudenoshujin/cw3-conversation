@@ -1,6 +1,11 @@
-// TauriTavern-only runtime adaptations (iframe soft-parking & mobile IME pin).
-function isTauriTavern(win) {
-  return Boolean(win.__TAURITAVERN_EMBEDDED_RUNTIME__ || win.location.hostname === 'tauri.localhost');
+// TauriTavern-only runtime adaptations (iframe soft-parking, mobile IME pin, and delete-scroll anchor).
+export function isTauriTavern(win) {
+  return Boolean(
+    win.__TAURITAVERN_EMBEDDED_RUNTIME__
+    || win.__TAURITAVERN__
+    || win.__TAURI_INTERNALS__
+    || win.location?.hostname === 'tauri.localhost'
+  );
 }
 
 // On TT the last IME resize can be followed by a second scroll offset.
@@ -143,5 +148,290 @@ export function retainTavernCards(doc, win, chat) {
       untrack(frame);
     }
     for (const mark of chat.querySelectorAll(ghost)) release(mark, 'replaceWith', restore);
+  };
+}
+
+// On TauriTavern, deleting a message replaces trailing .mes nodes whose
+// content-visibility:auto temporarily collapses chat height and clamps scrollTop.
+// Layer 1 pins replaced tail nodes to content-visibility:visible synchronously;
+// Layer 2 holds the pre-delete viewport anchor across layout settlement until user input.
+export function attachDeleteAnchor({ doc, win, chat, port }) {
+  if (!isTauriTavern(win) || !chat) return () => {};
+  const RELEASE_MS = 1000, HOLD_MS = 700, LAST_HOLD_MS = 1500, BOTTOM_PX = 80, PIN_TAIL = 20;
+  let anchor = null, known = null, holding = false, holdKind = '', userMoved = false;
+  let stopAt = 0, captureFrame = 0, holdFrame = 0, releaseTimer = 0, resetTimer = 0, destroyed = false;
+  let pinned = [];
+  let frameObserver = null, frameCleanups = [];
+
+  const messages = () => chat.querySelectorAll(':scope > .mes');
+  const now = () => win.performance?.now ? win.performance.now() : Date.now();
+
+  function capture() {
+    if (destroyed || holding || doc.querySelector('dialog[open]')) return;
+    const list = port.context()?.chat;
+    if (!Array.isArray(list)) return;
+    const top = chat.getBoundingClientRect().top;
+    // Rows follow chat order. Skip offscreen history without measuring every row.
+    const rows = messages();
+    let low = 0, high = rows.length;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      const rect = rows[mid].getBoundingClientRect();
+      if (rect.height === 0) break; // Hidden rows have no ordered position.
+      if (rect.bottom <= top + 1) low = mid + 1;
+      else high = mid;
+    }
+    for (let i = low; i < rows.length; i++) {
+      const message = rows[i];
+      const rect = message.getBoundingClientRect();
+      if (rect.height === 0 || rect.bottom <= top + 1) continue;
+      const id = Number(message.getAttribute('mesid'));
+      const data = list[id];
+      const start = Math.max(0, id - 3);
+      const before = list.slice(start, id).map((entry, idx) => {
+        const prior = chat.querySelector(`:scope > .mes[mesid="${start + idx}"]`);
+        return { data: entry, offset: prior ? prior.getBoundingClientRect().top - top : 0 };
+      }).reverse();
+      anchor = data ? {
+        data,
+        before,
+        after: list.slice(id + 1, id + 4),
+        offset: rect.top - top,
+        count: list.length,
+        last: list[list.length - 1],
+        beforeLast: list[list.length - 2],
+        atBottom: chat.scrollHeight - chat.clientHeight - chat.scrollTop <= BOTTOM_PX,
+      } : null;
+      return;
+    }
+    anchor = null;
+  }
+
+  function scheduleCapture() {
+    if (captureFrame) return;
+    captureFrame = win.requestAnimationFrame(() => {
+      captureFrame = 0;
+      capture();
+    });
+  }
+
+  function release() {
+    win.clearTimeout(releaseTimer);
+    releaseTimer = 0;
+    for (const { message, value, priority } of pinned) {
+      if (value) message.style.setProperty('content-visibility', value, priority);
+      else message.style.removeProperty('content-visibility');
+    }
+    pinned = [];
+  }
+
+  function stopHolding() {
+    win.cancelAnimationFrame(holdFrame);
+    holdFrame = 0;
+    holding = false;
+    holdKind = '';
+    frameObserver?.disconnect();
+    frameObserver = null;
+    for (const cleanup of frameCleanups.splice(0)) cleanup();
+  }
+
+  function moved() {
+    userMoved = true;
+    stopHolding();
+    release();
+  }
+
+  function watchFrameInput() {
+    const seen = new WeakSet(), options = { capture: true, passive: true };
+    const watch = frame => {
+      if (seen.has(frame)) return;
+      seen.add(frame);
+      let unbind = () => {};
+      const bind = () => {
+        unbind();
+        try {
+          const child = frame.contentDocument;
+          if (!child) return;
+          for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) child.addEventListener(type, moved, options);
+          unbind = () => {
+            for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) child.removeEventListener(type, moved, options);
+          };
+          frameObserver?.observe(child, { childList: true, subtree: true });
+          scan(child);
+        } catch { /* Cross-origin frames yield through host blur below. */ }
+      };
+      frame.addEventListener('load', bind);
+      frameCleanups.push(() => { unbind(); frame.removeEventListener('load', bind); });
+      bind();
+    };
+    const scan = rootNode => {
+      if (rootNode.matches?.('iframe')) watch(rootNode);
+      for (const frame of rootNode.querySelectorAll?.('iframe') || []) watch(frame);
+    };
+    if (win.MutationObserver) {
+      frameObserver = new win.MutationObserver(records => {
+        if (!holding) return;
+        for (const record of records) for (const node of record.addedNodes) {
+          if (node.nodeType === 1) scan(node);
+        }
+      });
+      frameObserver.observe(chat, { childList: true, subtree: true });
+    }
+    scan(chat);
+  }
+
+  function pinTail(before, all, duration) {
+    release();
+    for (const message of [...messages()].slice(-PIN_TAIL)) {
+      const value = message.style.getPropertyValue('content-visibility');
+      if (value === 'visible' || (!all && (before?.has(message) || value))) continue;
+      pinned.push({ message, value, priority: message.style.getPropertyPriority('content-visibility') });
+      message.style.setProperty('content-visibility', 'visible');
+    }
+    if (pinned.length) releaseTimer = win.setTimeout(release, Math.max(RELEASE_MS, duration + 100));
+  }
+
+  function startHold(apply, duration, kind) {
+    stopHolding();
+    holding = true;
+    holdKind = kind;
+    userMoved = false;
+    watchFrameInput();
+    stopAt = now() + duration;
+    apply();
+    const tick = () => {
+      holdFrame = 0;
+      if (destroyed) return;
+      if (userMoved || now() > stopAt) {
+        stopHolding();
+        release();
+        capture();
+        return;
+      }
+      apply();
+      holdFrame = win.requestAnimationFrame(tick);
+    };
+    holdFrame = win.requestAnimationFrame(tick);
+  }
+
+  function restore() {
+    const saved = anchor, list = port.context()?.chat, before = known;
+    known = null;
+    if (destroyed || !saved || !Array.isArray(list)) return;
+    // Identity checks distinguish a single deletion from multi-delete or chat switch.
+    if (list.length !== saved.count - 1) return;
+    const lastDeleted = !list.includes(saved.last) && list[list.length - 1] === saved.beforeLast;
+    if (!lastDeleted && list[list.length - 1] !== saved.last) return;
+    if (lastDeleted && saved.atBottom) {
+      pinTail(before, true, LAST_HOLD_MS);
+      startHold(() => { chat.scrollTop = chat.scrollHeight; }, LAST_HOLD_MS, 'delete');
+      return;
+    }
+    let id = list.indexOf(saved.data), offset = saved.offset;
+    if (id < 0) {
+      id = saved.after.map(data => list.indexOf(data)).find(index => index >= 0) ?? -1;
+      offset = Math.max(0, offset);
+    }
+    if (id < 0 && lastDeleted) {
+      const prior = saved.before.find(item => list.includes(item.data));
+      if (prior) { id = list.indexOf(prior.data); offset = prior.offset; }
+    }
+    if (id < 0) return;
+    const duration = lastDeleted ? LAST_HOLD_MS : HOLD_MS;
+    pinTail(before, !before, duration);
+    const apply = () => {
+      const message = chat.querySelector(`:scope > .mes[mesid="${id}"]`);
+      if (!message) return;
+      const drift = message.getBoundingClientRect().top - chat.getBoundingClientRect().top - offset;
+      if (Math.abs(drift) > 1) chat.scrollTop += drift;
+    };
+    startHold(apply, duration, 'delete');
+  }
+
+  function reset() {
+    anchor = null;
+    known = null;
+    stopHolding();
+    release();
+    win.clearTimeout(resetTimer);
+    resetTimer = win.setTimeout(() => { resetTimer = 0; capture(); }, 300);
+  }
+
+  function onPointerDown() {
+    userMoved = true;
+    stopHolding();
+    release();
+    known = new WeakSet(messages());
+    capture();
+  }
+
+  function onHostBlur(event) {
+    if (!holding || event.target !== win) return;
+    const frame = doc.activeElement;
+    if (frame?.tagName !== 'IFRAME' || !chat.contains(frame)) { moved(); return; }
+    try { if (!frame.contentDocument) moved(); } catch { moved(); }
+  }
+
+  function onScroll(event) {
+    if (event.target === chat) scheduleCapture();
+  }
+
+  const listeners = [
+    [doc, 'scroll', onScroll, { capture: true, passive: true }],
+    [doc, 'pointerdown', onPointerDown, { capture: true, passive: true }],
+    [win, 'blur', onHostBlur, { passive: true }],
+    ...['wheel', 'touchstart', 'keydown'].map(type => [doc, type, moved, { capture: true, passive: true }]),
+  ];
+  for (const [target, type, fn, options] of listeners) target.addEventListener(type, fn, options);
+
+  const deleteMode = doc.getElementById('dialogue_del_mes');
+  const deleteModeActive = () => Boolean(
+    deleteMode
+    && !deleteMode.hidden
+    && (deleteMode.style.display ? deleteMode.style.display !== 'none' : win.getComputedStyle(deleteMode).display !== 'none')
+  );
+  let modeOpen = deleteModeActive();
+  const modeObserver = deleteMode && win.MutationObserver ? new win.MutationObserver(() => {
+    const open = deleteModeActive();
+    if (open === modeOpen) return;
+    modeOpen = open;
+    if (!open) {
+      if (holdKind === 'mode') { stopHolding(); release(); }
+      return;
+    }
+    const saved = anchor, list = port.context()?.chat;
+    if (!saved || !Array.isArray(list) || list.length !== saved.count) return;
+    const id = list.indexOf(saved.data);
+    if (id < 0) return;
+    pinTail(known, saved.atBottom || !known, LAST_HOLD_MS);
+    startHold(() => {
+      if (saved.atBottom) { chat.scrollTop = chat.scrollHeight; return; }
+      const message = chat.querySelector(`:scope > .mes[mesid="${id}"]`);
+      if (message) {
+        const drift = message.getBoundingClientRect().top - chat.getBoundingClientRect().top - saved.offset;
+        if (Math.abs(drift) > 1) chat.scrollTop += drift;
+      }
+    }, LAST_HOLD_MS, 'mode');
+  }) : null;
+  modeObserver?.observe(deleteMode, { attributes: true, attributeFilter: ['style', 'hidden'] });
+
+  const unsub = [
+    port.subscribe(['MESSAGE_DELETED'], restore),
+    port.subscribe(['CHAT_CHANGED', 'MORE_MESSAGES_LOADED'], reset),
+  ];
+  capture();
+
+  return () => {
+    if (destroyed) return;
+    destroyed = true;
+    modeObserver?.disconnect();
+    win.cancelAnimationFrame(captureFrame);
+    win.clearTimeout(resetTimer);
+    stopHolding();
+    release();
+    for (const [target, type, fn, options] of listeners) target.removeEventListener(type, fn, options);
+    for (const off of unsub) off();
+    anchor = null;
+    known = null;
   };
 }

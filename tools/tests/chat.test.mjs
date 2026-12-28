@@ -9,6 +9,7 @@ import { mountComposerResize } from '../../src/chat/composer-resize.js';
 import { createCodeBlocks } from '../../src/chat/code-blocks.js';
 import { createPrefs } from '../../src/core/prefs.js';
 import { mountMessageActions } from '../../src/chat/message-actions.js';
+import { mountComposer } from '../../src/chat/composer.js';
 import { createNativePort } from '../../src/host/native-port.js';
 import { createFakeDom, createImmediateLane } from './fake-dom.mjs';
 
@@ -494,4 +495,126 @@ test('composer-resize: shows live dimension pill during drag and syncs with pref
   assert.equal(root.style.getPropertyValue('--cwn-col-set'), '');
   release();
   assert.equal(form.querySelector('.cwn-resize-pill'), null);
+});
+
+test('message-actions: inline erase uses port.deleteMessage directly without clicking .mes_edit', () => {
+  const { doc, win } = createFakeDom();
+  win.getComputedStyle = () => ({ getPropertyValue: () => '' });
+  win.matchMedia = () => ({ matches: false });
+  const origCreate = doc.createElement.bind(doc);
+  doc.createElement = tag => { const n = origCreate(tag); n.scrollIntoView = () => {}; return n; };
+  const chat = doc.createElement('div');
+  chat.id = 'chat';
+  const row = doc.createElement('div');
+  row.className = 'mes last_mes';
+  row.setAttribute('mesid', '0');
+  row.setAttribute('is_user', 'false');
+  row.setAttribute('is_system', 'false');
+  const block = doc.createElement('div');
+  block.className = 'mes_block';
+  const ch = doc.createElement('div');
+  ch.className = 'ch_name';
+  const buttons = doc.createElement('div');
+  buttons.className = 'mes_buttons';
+  let editClicks = 0;
+  for (const cls of ['mes_copy', 'mes_narrate', 'mes_edit', 'extraMesButtonsHint']) {
+    const b = doc.createElement('div');
+    b.className = cls;
+    if (cls === 'mes_edit') b.addEventListener('click', () => { editClicks++; });
+    buttons.append(b);
+  }
+  const extra = doc.createElement('div');
+  extra.className = 'extraMesButtons';
+  buttons.append(extra);
+  ch.append(buttons);
+  block.append(ch);
+  row.append(block);
+  chat.append(row);
+  doc.body.append(chat);
+
+  const deletedRows = [];
+  const port = {
+    atLast: () => row,
+    swipeProjection: () => ({ count: 1, current: 0, swipeable: true, canGenerate: true, canLoop: false }),
+    swipeAvailable: () => true,
+    isBusy: () => false,
+    subscribe: () => () => {},
+    deleteMessage: target => { deletedRows.push(target); return true; },
+  };
+  const stop = mountMessageActions({ doc, win, chat, lane: createImmediateLane(), port });
+  buttons.querySelector('.extraMesButtonsHint').click();
+  const eraseBtn = row.querySelector('.cwn-inline button[data-op="erase"]');
+  assert.ok(eraseBtn);
+  eraseBtn.click();
+  assert.deepEqual(deletedRows, [row]);
+  const range = doc.createElement('div');
+  range.id = 'dialogue_del_mes';
+  range.getClientRects = () => [{}];
+  doc.body.append(range);
+  buttons.querySelector('.extraMesButtonsHint').click();
+  assert.equal(row.querySelector('.cwn-inline button[data-op="erase"]').disabled, true);
+  range.getClientRects = () => [];
+  buttons.querySelector('.extraMesButtonsHint').click();
+  buttons.querySelector('.extraMesButtonsHint').click();
+  range.getClientRects = () => [{}];
+  row.querySelector('.cwn-inline button[data-op="erase"]').click();
+  assert.deepEqual(deletedRows, [row], 'range mode started after opening menu');
+  assert.equal(editClicks, 0, 'direct delete must not open native edit textarea');
+  stop();
+});
+
+test('composer: handles dynamically mounted or absent #extensionsMenuButton/#extensionsMenu safely', () => {
+  const { doc, win } = createFakeDom();
+  win.innerWidth = 1280;
+  win.innerHeight = 900;
+  win.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  win.addEventListener = () => {};
+  win.removeEventListener = () => {};
+  doc.elementsFromPoint = () => [];
+  const shell = doc.createElement('div');
+  shell.id = 'form_sheld';
+  const chat = doc.createElement('div');
+  chat.id = 'chat';
+  const form = doc.createElement('div');
+  form.id = 'send_form';
+  const textarea = doc.createElement('textarea');
+  textarea.id = 'send_textarea';
+  const optBtn = doc.createElement('div');
+  optBtn.id = 'options_button';
+  optBtn.getBoundingClientRect = () => ({ top: 500, left: 20 });
+  const optionsMenu = doc.createElement('div');
+  optionsMenu.id = 'options';
+  form.append(optBtn, textarea);
+  shell.append(chat, form);
+  doc.body.append(shell, optionsMenu);
+
+  const prefs = createPrefs(win);
+  const port = {
+    nodes: () => ({ chat, form, textarea }),
+    isBusy: () => false,
+    subscribe: () => () => {},
+  };
+  const composer = mountComposer({
+    doc, win, root: doc.documentElement, chat, port, lane: createImmediateLane(), prefs,
+    scrollEpoch: () => 0,
+    mountCompanion: () => () => {},
+  });
+
+  // Clicking #options_button before #extensionsMenuButton exists must not throw
+  optBtn.dispatchEvent({ type: 'click', bubbles: true });
+  assert.ok(optionsMenu.style.getPropertyValue('--cwn-native-menu-cap'));
+
+  // Dynamically mount #extensionsMenuButton and #extensionsMenu (as Luker does)
+  const extBtn = doc.createElement('div');
+  extBtn.id = 'extensionsMenuButton';
+  extBtn.getBoundingClientRect = () => ({ top: 500, left: 10 });
+  const extMenu = doc.createElement('div');
+  extMenu.id = 'extensionsMenu';
+  form.append(extBtn);
+  doc.body.append(extMenu);
+  extBtn.dispatchEvent({ type: 'click', bubbles: true });
+  assert.ok(extMenu.style.getPropertyValue('--cwn-native-menu-cap'));
+
+  composer.dispose();
+  assert.equal(extMenu.style.getPropertyValue('--cwn-native-menu-cap'), '');
 });

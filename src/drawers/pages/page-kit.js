@@ -1,5 +1,6 @@
 import {icons} from '../../core/ui-icons.js';
 import {slideMark} from '../../core/motion.js';
+import {lukerSelectCarrier} from '../../host/luker.js';
 
 // Shared drawer DOM/lifecycle kit for pages under src/drawers/pages/.
 export function createPageKit(view){
@@ -27,10 +28,11 @@ export function createPageKit(view){
  }
  function borrow(parent,id){
   const n=typeof id==='string'?$(id):id;
+  const moved=lukerSelectCarrier(n);
   const stub=doc.createComment('cw3 mount');
-  n.before(stub);
-  loan.push([n,stub]);
-  parent.append(n);
+  moved.before(stub);
+  loan.push([moved,stub]);
+  parent.append(moved);
   return n;
  }
  function btn(p,text,fn,cl=''){

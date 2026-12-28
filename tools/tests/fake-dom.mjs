@@ -148,11 +148,13 @@ class FakeNode {
     this.clientWidth = 800;
     this._styleMap = new Map();
     const styleMap = this._styleMap;
+    const priorityMap = new Map();
     this.style = new Proxy({}, {
       get: (_, prop) => {
-        if (prop === 'setProperty') return (k, v) => styleMap.set(k, String(v));
-        if (prop === 'removeProperty') return k => styleMap.delete(k);
+        if (prop === 'setProperty') return (k, v, p = '') => { styleMap.set(k, String(v)); if (p) priorityMap.set(k, String(p)); else priorityMap.delete(k); };
+        if (prop === 'removeProperty') return k => { styleMap.delete(k); priorityMap.delete(k); };
         if (prop === 'getPropertyValue') return k => styleMap.get(k) ?? '';
+        if (prop === 'getPropertyPriority') return k => priorityMap.get(k) ?? '';
         return styleMap.get(prop) ?? '';
       },
       set: (_, prop, val) => { styleMap.set(prop, String(val)); return true; },

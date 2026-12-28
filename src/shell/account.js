@@ -2,6 +2,7 @@ import {COLOR_LIST} from '../core/prefs.js';
 import {icons as menuGlyphs} from '../core/ui-icons.js';
 import {routeIcon} from '../core/route-icons.js';
 import {leave} from '../core/motion.js';
+import {LUKER_OVERLAY_SELECTOR} from '../host/luker.js';
 const PAGE_ROWS=[['persona','用户角色设置'],['preferences','偏好设置'],['extensions','扩展'],['formatting','格式化'],['background','背景']];
 // 二级面板和菜单的间距，和面板内边距一致，展开后第一项正好对齐触发行。
 const SIDE_GAP=4,EDGE=8;
@@ -69,7 +70,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    }
    home();pin(menu,Math.max(EDGE,Math.min(r.left,win.innerWidth-260)),height=>r.top-EDGE-height);
    // 二级面板里弹出的小菜单开着时，点外面和 Esc 只收小菜单，由它自己处理。
-   const popup=()=>doc.querySelector('.cwn-compact:not([inert])');
+   const popup=()=>doc.querySelector('.cwn-compact:not([inert]),'+LUKER_OVERLAY_SELECTOR);
    on(doc,'pointerdown',e=>{if(!popup()&&![menu,side,persona].some(n=>n?.contains(e.target)))close()},{capture:true,signal:scope});
    on(doc,'keydown',e=>{if(e.key==='Escape'&&!popup()){e.stopPropagation();if(side)closeSide(true);else close(true)}},{capture:true,signal:scope});
    on(win,'resize',()=>close(),{signal:scope})
@@ -80,7 +81,7 @@ export function attachCapabilities({doc,win,root,rail,chat,persona,editRail,port
    const t=e.touches[0];begin=null;
    if(!prefs.get('sideSwipe')||e.touches.length!==1||root.dataset.cwnMode!=='mobile'||$('#top-settings-holder[data-cwn-native-open]'))return;
    if(rail.hidden){
-     if(t.clientX>21||e.target.closest('textarea,input,dialog,[contenteditable=true],.drawer-content,.cwn-compact'))return;
+     if(t.clientX>21||e.target.closest('textarea,input,dialog,[contenteditable=true],.drawer-content,.cwn-compact,'+LUKER_OVERLAY_SELECTOR))return;
      begin={x:t.clientX,y:t.clientY,mode:'open'};
    }else{
      if(!e.target.closest('#cwn-rail,.cwn-veil')||e.target.closest('input,textarea,[contenteditable=true],.cwn-sort-grip,.c87-account,.cwn-compact'))return;

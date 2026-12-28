@@ -49,6 +49,7 @@ export function mountCharacter(kit){
   // 酒馆选格式的小框贴着原生导出按钮定位；那个按钮被我们藏了，小框会跑到屏幕左上角，所以直接点格式。
   const exportAs=format=>native(doc.querySelector('.export_format[data-format='+format+']'));
   more(actions,'角色操作',()=>[
+   ...($('workbench_card_ai_btn')?[['AI 帮改角色卡','workbench_card_ai_btn','edit']]:[]),
    ['更换头像','add_avatar_button','image'],['改名',()=>action('renameCharButton'),'edit'],['导出为 PNG',()=>exportAs('png'),'download'],['导出为 JSON',()=>exportAs('json'),'download'],['复制角色','dupe_button','clone'],
    ...[['import_character_info','导入角色卡世界书','book'],['convert_to_persona','转换为用户角色','user'],['character_source','来源链接','link'],['replace_update','替换／更新','redo'],['import_tags','导入标签','bookmark'],['set_as_assistant','切换欢迎页助手','chat']].filter(([id])=>$(id).style.display!=='none').map(([id,label,icon])=>[label,()=>action(id),icon]),
    null,['删除角色','delete_button','erase',true]

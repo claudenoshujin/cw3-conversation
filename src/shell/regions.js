@@ -23,7 +23,8 @@ import { mountChatRows } from '../chat/rows.js';
 import { mountComposer } from '../chat/composer.js';
 import { mountClawd } from '../clawd/clawd.js';
 import { createClawdScroll } from '../clawd/clawd-scroll.js';
-import { retainTavernCards } from '../host/tauritavern.js';
+import { retainTavernCards, attachDeleteAnchor } from '../host/tauritavern.js';
+import { attachLukerThemeSync } from '../host/luker.js';
 
 const halloweenDress = () => import('../clawd/pile-costume-art.js').then(art => art.halloweenPileCells);
 
@@ -60,7 +61,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   off.push(clock.dispose);
 
   const appearance = createAppearance({ doc, win, root, prefs, signal });
-  off.push(appearance.dispose);
+  off.push(appearance.dispose, attachLukerThemeSync({ win, root }));
 
   const header = make('header', 'cwn-header');
   const toggle = button('', 'cwn-toggle', () => rail.setRail(!rail.isOpen()), 'menu');
@@ -228,6 +229,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   });
   off.push(petScroll.dispose, prefs.subscribe('scrollHide', petScroll.update));
   off.push(retainTavernCards(doc, win, chat));
+  off.push(attachDeleteAnchor({ doc, win, chat, port }));
 
   // 用轻量 DOM 属性同步立绘和 QR 助手可见状态，替代 body:has()，避免拉伸窗口时触发整页样式重算。
   {

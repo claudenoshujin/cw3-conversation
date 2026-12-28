@@ -9,32 +9,32 @@ const GROUP='pref-group',SLIDERS='pref-group pref-layout',STOCK='c113-stock-pref
 const REPLACED='#hideChatAvatarsEnabled,#chat_width_slider';
 const NATIVE_CARDS=[
  ['界面',0,'尺寸','font_scale',SLIDERS],
- ['界面',0,'通知与声音','toastr_position play_message_sound play_sound_unfocused',GROUP],
+ ['界面',0,'通知与声音','toastr_position message_complete_notification message_complete_notification_detail_mode play_message_sound play_sound_unfocused',GROUP],
  ['界面',1,'动效与模糊','reduced_motion fast_ui_mode noShadowsmode background_thumbnails_animation blur_strength shadow_width',SLIDERS],
- ['界面',1,'面板与滑块','movingUImode MovingUI-presets-block enableZenSliders enableLabMode',STOCK],
+ ['界面',1,'面板与滑块','movingUImode MovingUI-presets-block immersiveKeepTopBar enableZenSliders enableLabMode',STOCK],
  ['消息',0,'显示样式','chat_display media_display waifuMode pin_styles',GROUP],
  ['消息',0,'头像','avatar_style zoomed_avatar_magnification',GROUP],
  ['消息',0,'流式显示','smooth_streaming_control smooth_streaming_no_think_control smooth_streaming_speed_control stream_fade_in streaming_fps',STOCK],
  ['消息',1,'消息信息','messageTimerEnabled messageTimestampsEnabled messageModelIconEnabled mesIDDisplayEnabled messageTokensEnabled messageFirstTokenEnabled messageTokenRateEnabled messageCacheEnabled show_swipe_num_all_messages',GROUP],
  ['消息',1,'编辑与操作','click_to_edit expandMessageActions auto_save_msg_edits confirm_message_delete',GROUP],
- ['消息',1,'内容与格式','auto_fix_generated_markdown encode_tags forbid_external_media allow_name2_display allow_name1_display',GROUP],
- ['聊天',0,'发送与输入','send_on_enter continue_on_send quick_continue quick_impersonate restore_user_input enable_auto_select_input enable_md_hotkeys compact_input_area',GROUP],
- ['聊天',1,'加载与滚动','chat_truncation auto-load-chat-checkbox auto_scroll_chat_to_bottom',SLIDERS],
- ['聊天',1,'备选回复','swipes-checkbox gestures-checkbox image_overswipe',GROUP],
+ ['消息',1,'内容与格式','auto_fix_generated_markdown encode_tags forbid_external_media message_media_lazy_load allow_name2_display allow_name1_display',GROUP],
+ ['聊天',0,'发送与输入','send_on_enter expand_composer_on_long_draft continue_on_send quick_continue quick_impersonate impersonate_settings_block restore_user_input enable_auto_select_input enable_md_hotkeys compact_input_area',GROUP],
+ ['聊天',1,'加载与滚动','chat_truncation auto-load-chat-checkbox auto_scroll_chat_to_bottom auto_scroll_to_new_message_top',SLIDERS],
+ ['聊天',1,'备选回复','swipes-checkbox gestures-checkbox arrow-key-swipes image_overswipe',GROUP],
  ['聊天',1,'自动滑动与续写','auto_swipe auto_continue_enabled',STOCK],
  ['聊天',1,'群聊','disable_group_trimming show_group_chat_queue',GROUP],
  ['角色',0,'角色列表','aux_field fuzzy_search_checkbox hotswapEnabled bogus_folders spoiler_free_mode',GROUP],
  ['角色',1,'导入','tag_import_setting world_import_dialog',GROUP],
  ['角色',1,'提示词','prefer_character_prompt prefer_character_jailbreak example_messages_behavior',GROUP],
  ['角色',0,'图片','never_resize_avatars show_card_avatar_urls',GROUP],
- ['高级',0,'维护','reload_chat',GROUP],
- ['高级',0,'调试与实验','console_log_prompts request_token_probabilities experimental_macro_engine relaxed_api_urls',GROUP],
- ['高级',1,'脚本','stscript_parser_flag_strict_escaping stscript_autocomplete_state',STOCK],
+ ['高级',0,'维护','reload_chat data_maid_button luker_mobile_keep_alive luker_open_external_links_in_browser luker_endpoint_settings_row',GROUP],
+ ['高级',0,'调试与实验','console_log_prompts request_token_probabilities experimental_macro_engine relaxed_api_urls debug_menu',GROUP],
+ ['高级',1,'脚本','stscript_parser_flag_strict_escaping stscript_parser_flag_replace_getvar stscript_autocomplete_state stscript_autocomplete_autoHide stscript_autocomplete_showInAllMacroFields stscript_matching stscript_autocomplete_style stscript_autocomplete_select stscript_autocomplete_font_scale stscript_autocomplete_width_left stscript_autocomplete_width_right',STOCK],
  ['高级',0,'其他','',GROUP],
  ['高级',1,'自定义样式','CustomCSS-block',STOCK],
  ['账户和语言',0,'语言','UI-language-block',STOCK],
  ['账户和语言',1,'酒馆账户','account_controls',STOCK],
- ['账户和语言',1,'宿主版本','version_display',STOCK],
+ ['账户和语言',1,'宿主版本','version_display luker_update_controls',STOCK],
 ];
 
 export function mountPreferences(kit){
@@ -49,12 +49,17 @@ export function mountPreferences(kit){
  // 每个原生项只归一张卡片。
  function nativeCards(){
   const rows=name=>[...(by('[name="'+name+'"]')?.children||[])].filter(n=>!n.matches('h4,hr,br,script,style'));
-  const pool=[
-   ...['themeToggles','AvatarAndChatDisplay','FontBlurChatWidthBlock','CharacterHandlingToggles','ChatMessageHandlingToggles','MiscellaneousToggles'].flatMap(rows)
-    .flatMap(n=>n.matches('.checkbox-container')||n.querySelector('#chat_truncation')?[...n.children]:[n]),
+  const stockBlocks=['themeToggles','AvatarAndChatDisplay','FontBlurChatWidthBlock','CharacterHandlingToggles','ChatMessageHandlingToggles','MiscellaneousToggles'].flatMap(rows);
+  const lukerShell=by('#user-settings-block-content.luker-us-shell');
+  const lukerSkip='h4,h5,hr,br,script,style,.luker-us-card-title,.luker-us-hint,.luker-us-banner,#UI-presets-block,#color-picker-block,#customCSS_builtin_notice,#customCSS_draft_notice,[data-us-env-hidden="true"]';
+  const pool=(!stockBlocks.length&&lukerShell?[
+   ...[...lukerShell.querySelectorAll('.luker-us-card')].flatMap(card=>[...card.children]).filter(n=>!n.matches(lukerSkip)&&!n.querySelector('#UI-presets-block,#color-picker-block')),
+   ...['#UI-language-block','#account_controls','#version_display','#luker_update_controls'].map(by).filter(Boolean)
+  ]:[
+   ...stockBlocks.flatMap(n=>n.matches('.checkbox-container')||n.querySelector('#chat_truncation')?[...n.children]:[n]),
    ...['[name="STscriptToggles"]','[name="AutoCompleteToggle"]','#UI-language-block','#account_controls','#version_display'].map(by).filter(Boolean)
   // “显示头像”由我们自己的开关代替，“页面宽度”改为直接拖动输入框边缘。
-  ].filter(n=>!n.matches(REPLACED)&&!n.querySelector(REPLACED));
+  ]).filter(n=>!n.matches(REPLACED)&&!n.querySelector(REPLACED));
   const cards=NATIVE_CARDS.map(([page,col,label,ids,cl])=>{
    const nodes=[];
    for(const id of ids.split(' ').filter(Boolean)){

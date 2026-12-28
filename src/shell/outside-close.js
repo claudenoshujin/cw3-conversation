@@ -1,6 +1,8 @@
+import { LUKER_LIST_SELECTOR } from '../host/luker.js';
+
 // 点弹窗外面的空白处就关闭，等同于按 Esc。点头像放大的图片也在这里关。
 const POPUP = 'dialog.popup[open]:not([closing],.transparent_dialogue_popup)'; // 透明的是加载遮罩，不能点掉
-const OPEN_LIST = '.cwn-compact:not([inert]),.select2-container--open'; // inert 的正在淡出，不算开着
+const OPEN_LIST = `.cwn-compact:not([inert]),.select2-container--open,${LUKER_LIST_SELECTOR}`; // inert 的正在淡出，不算开着
 const ZOOMED = '.zoomed_avatar[forchar]';
 const NOT_TYPING = '[type=search],[type=checkbox],[type=radio]';
 
@@ -41,7 +43,7 @@ export function mountOutsideClose({ doc, win, signal }) {
   // 按下和松开都在空白处才算，免得在输入框里拖选文字时误关；下拉列表开着时，这一下只收列表。
   on('pointerdown', e => {
     const blank = blankOf(e);
-    pressed = blank?.querySelector(OPEN_LIST) ? null : blank;
+    pressed = blank?.querySelector(OPEN_LIST) || doc.querySelector(LUKER_LIST_SELECTOR) ? null : blank;
   });
   on('click', e => {
     const blank = blankOf(e);
