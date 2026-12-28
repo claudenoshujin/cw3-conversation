@@ -9,6 +9,11 @@ export function mountWorld(kit){
   const context=port.context(),scope=section(root,'','r6worldscopes');
   const primary=$('world_info'),pick=$('world_editor_select');
   const values=()=>[...primary.selectedOptions].map(x=>x.textContent.trim()).join('、')||'未绑定';
+  /** 全局启用的排在前面，其余保持酒馆原来的顺序。两个下拉框里同一本书的 value 相同。 */
+  const enabledFirst=select=>{
+   const enabled=new Set([...primary.selectedOptions].map(o=>o.value));
+   return [...select.options].filter(o=>o.value).sort((a,b)=>enabled.has(b.value)-enabled.has(a.value));
+  };
   const title=context.characters[context.characterId]?.name;
   /** 一行：名称在左，当前值在右；返回放值的节点。 */
   const line=(node,name,value='')=>{node.classList.add('c113-world-line');el('span','r6labelText',name,node);return el('span','c113-world-value',value,node)};
@@ -17,13 +22,19 @@ export function mountWorld(kit){
   const fields=D(listbox,'c113-world-options');
   const selectWorlds=()=>{
    fields.replaceChildren();
-   const options=[...primary.options].filter(o=>o.value);
+   const options=enabledFirst(primary),rows=new Map();
    if(!options.length)el('small','','尚无世界书',fields);
    for(const option of options){
     const label=el('label','',null,fields),tick=el('input','',null,label);
     tick.type='checkbox';tick.role='switch';tick.checked=option.selected;
-    el('span','',option.textContent,label);
-    on(tick,'change',()=>{option.selected=tick.checked;primary.dispatchEvent(new win.Event('change',{bubbles:true}));summary.textContent=values()});
+    el('span','',option.textContent,label);rows.set(option,label);
+    on(tick,'change',()=>{
+     option.selected=tick.checked;primary.dispatchEvent(new win.Event('change',{bubbles:true}));summary.textContent=values();
+     const order=enabledFirst(primary);
+     fields.insertBefore(label,rows.get(order[order.indexOf(option)+1])??null);
+     tick.focus({preventScroll:true}); // 挪动节点会丢焦点
+     paintBooks();
+    });
    }
    summary.textContent=values();
   };
@@ -61,7 +72,7 @@ export function mountWorld(kit){
    pick.value=value;pick.dispatchEvent(new win.Event('change',{bubbles:true}));
   }
   function paintBooks(){
-   const options=[...pick.options].filter(x=>x.value);
+   const options=enabledFirst(pick);
    label.textContent=options.length;list.replaceChildren();
    for(const opt of options){
     const b=btn(list,'',()=>editBook(opt.value),'r6book');b.dataset.cwnWiId=opt.value;
