@@ -75,7 +75,7 @@ html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=fa
  padding:var(--cwn-sp-md) var(--cwn-sp-lg)!important;margin-block:var(--cwn-sp-sm)!important;
  box-shadow:0 4px 18px rgb(0 0 0 / .08);
 }
-html[data-cwn][data-c90][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]:not(:has(.edit_textarea))>.mesAvatarWrapper{
+html[data-cwn][data-c90][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mesAvatarWrapper{
  inset:var(--cwn-sp-md) auto auto var(--cwn-sp-lg)!important;
 }
 html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name{
