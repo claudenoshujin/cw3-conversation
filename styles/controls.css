@@ -3,7 +3,7 @@
 html[data-cwn] body{--cwn-seg-face:var(--cwn-card);--cwn-sw-w:35px;--cwn-sw-h:20px;--cwn-sw-off:#d4d4d0;--cwn-sw-on:#5093c4}
 html[data-cwn][data-cwn-theme=night] body{--cwn-seg-face:color-mix(in oklab,var(--cwn-ink) 20%,var(--cwn-card));--cwn-sw-off:#454545}
 html[data-cwn] :is(
- :is(.cwn-r86-page,.cwn-reading-pane,.cwn-local-settings,#left-nav-panel.drawer-content,#completion_prompt_manager_popup,#rm_group_chats_block,#floatingPrompt,dialog.popup:not(.transparent_dialogue_popup,[data-cwn-ext-manager]) .popup-inputs,dialog.popup :is(#regex_editor_template,#qr--modalEditor,label[for=del_chat_checkbox],label[for=del_char_checkbox])) input[type=checkbox]:not(.regex_bulk_checkbox,.bulk_select_checkbox,[id$=panel_pin]),
+ :is(.cwn-r86-page,.cwn-reading-pane,.cwn-local-settings,#left-nav-panel.drawer-content,#completion_prompt_manager_popup,#rm_group_chats_block,#floatingPrompt,dialog.popup:not(.transparent_dialogue_popup,[data-cwn-ext-manager]) .popup-inputs,dialog.popup :is(#regex_editor_template,#qr--modalEditor,label[for=del_chat_checkbox],label[for=del_char_checkbox])) input[type=checkbox]:not(.regex_bulk_checkbox,.bulk_select_checkbox,.cwn-batch-check,[id$=panel_pin]),
  .r6-preferences .c173-quote-switch,
  #left-nav-panel.drawer-content #completion_prompt_manager_list .prompt-manager-toggle-action:is(.fa-toggle-on,.fa-toggle-off),
  #WorldInfo .killSwitch:is(.fa-toggle-on,.fa-toggle-off),
@@ -118,6 +118,31 @@ html[data-cwn] input.cwn-color-range{
  &::-moz-range-thumb{box-sizing:border-box;width:16px!important;height:16px!important;border:2px solid #fff!important;border-radius:50%!important;background:var(--thumb)!important;box-shadow:0 0 0 1px rgba(0,0,0,.3)!important}
 }
 html[data-cwn] .cwn-color :is(.cwn-color-area,.cwn-color-range,button):focus-visible{outline:2px solid var(--cwn-muted)!important}
+
+/* 批量管理勾选框：统一为干净的方形勾选框，不走滑轨开关样式。 */
+html[data-cwn] input[type=checkbox].cwn-batch-check{
+ appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;
+ position:relative!important;display:inline-grid!important;place-items:center!important;flex:0 0 18px!important;
+ width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-height:18px!important;
+ margin:0!important;padding:0!important;border-radius:5px!important;
+ border:1.5px solid color-mix(in oklab,var(--cwn-ink) 32%,var(--cwn-line))!important;
+ background:transparent!important;box-shadow:none!important;filter:none!important;transform:none!important;
+ cursor:pointer;opacity:1;
+ transition:background-color var(--cwn-dur-fast) var(--cwn-ease),border-color var(--cwn-dur-fast) var(--cwn-ease);
+ &::before{content:none!important;display:none!important}
+ &::after{content:''!important;display:block!important;opacity:0;pointer-events:none;transition:opacity var(--cwn-dur-fast) var(--cwn-ease)}
+ &:hover:not(:disabled){border-color:color-mix(in oklab,var(--cwn-ink) 58%,var(--cwn-line))!important}
+ &:checked{
+  background:var(--cwn-ink)!important;border-color:var(--cwn-ink)!important;
+  &::after{width:5px;height:9px;border:solid var(--cwn-card);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg);opacity:1}
+ }
+ &:indeterminate{
+  background:var(--cwn-ink)!important;border-color:var(--cwn-ink)!important;
+  &::after{width:9px;height:2px;border:0;border-radius:1px;background:var(--cwn-card);transform:none;opacity:1}
+ }
+ &:disabled{opacity:.32;cursor:not-allowed}
+ &:focus-visible{outline:2px solid var(--cwn-muted)!important;outline-offset:2px}
+}
 html[data-cwn] .cwn-color-foot{
  display:flex;align-items:center;gap:var(--cwn-sp-sm);
  &>i{flex:none;width:28px;height:28px;box-sizing:border-box;border:1px solid var(--cwn-line);border-radius:50%;background:var(--pick)}

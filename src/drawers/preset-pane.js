@@ -2,6 +2,7 @@ import {makeMenu} from '../core/compact.js';
 import {drawerNavigation,drawerChoices,slideNavigation} from './drawers.js';
 import {icons} from '../core/ui-icons.js';
 import {slideMark} from '../core/motion.js';
+import {openBatchModal,batchExportPresets,batchDeletePresets} from './batch-manager.js';
 /** Short-lived presentation lease: the native preset list stays in place. */
 // 柏宝箱会重画列表并换掉按钮类名，只有铅笔图标两边都有。
 const EDIT='#completion_prompt_manager_list .fa-pencil';
@@ -79,6 +80,44 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
  const invoke=(icon,label,selector,warn=false)=>({icon,label,warn,disabled:!query(selector),run:()=>query(selector).click()});
  // 酒馆只在聊天补全接口下显示提示词列表，其他接口时列表留空或被隐藏。
  const mainApi=doc.getElementById('main_api'),noPrompts=()=>mainApi.value!=='openai';
+ let activeBatch=null;
+ function openPresetBatch(){
+  activeBatch?.close();
+  activeBatch=openBatchModal({
+   doc,win,title:'批量管理预设',subtitle:'可批量导出 JSON 或删除预设（至少保留 1 个）',
+   searchPlaceholder:'搜索预设名称',emptyText:'当前没有可管理的预设',
+   getItems:()=>Array.from(select.options,o=>{
+    const name=o.textContent.trim();
+    const isGui=o.value==='gui';
+    return {
+     id:name,label:name,value:o.value,current:o.selected,protected:isGui,
+     badge:o.selected?'当前':isGui?'内置':'',
+     badgeTone:o.selected?'on':'',
+    };
+   }),
+   actions:[
+    {
+     id:'export',label:'导出 JSON',busyLabel:'导出中…',icon:'download',
+     run:async picked=>{await batchExportPresets({doc,win,port,names:picked.map(x=>x.id)});},
+    },
+    {
+     id:'delete',label:'删除',busyLabel:'删除中…',icon:'erase',danger:true,
+     disabled:(picked,all)=>{
+      const del=picked.filter(x=>!x.protected);
+      return del.length===0||all.length-del.length<1;
+     },
+     hint:(picked,all)=>{
+      const del=picked.filter(x=>!x.protected);
+      if(picked.length>0&&del.length===0)return '内置预设不可删除';
+      if(del.length>0&&all.length-del.length<1)return '至少需保留 1 个预设';
+      return '';
+     },
+     run:async picked=>{await batchDeletePresets({win,port,select,names:picked.map(x=>x.id),reflect});},
+    },
+   ],
+   onDone:()=>{activeBatch=null;reflect();},
+  });
+ }
  const call=button('cwn-presets-more','',()=>menu.open(call,'预设操作',()=>[
    ...(shell.dataset.cwnMode==='mobile'?[invoke('check','保存当前预设','#update_oai_preset')]:[]),
    ...(query('.tt-request-preview-button')?[invoke('paper','预览请求','.tt-request-preview-button')]:[]),
@@ -86,7 +125,8 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
    invoke('clone','另存为','#new_oai_preset'),
    invoke('fileImport','导入预设','#import_oai_preset'),
    invoke('download','导出预设','#export_oai_preset'),
-   invoke('plug','绑定到连接','#bind_preset_to_connection'),null,
+   invoke('plug','绑定到连接','#bind_preset_to_connection'),
+   {icon:'list',label:'批量管理预设',disabled:select.options.length<1,run:openPresetBatch},null,
    {...invoke('erase','删除预设','#delete_oai_preset',true),disabled:select.options.length<2}
  ]));
  call.setAttribute('aria-label','预设操作');call.innerHTML=icons.more;
@@ -411,7 +451,7 @@ export function mountPresetPane({doc,panel,port,from,onClose,onRoute}){
  },{signal:active});
  change(noPrompts()?'parameters':'prompts');
  slideNavigation(sidebar,from,'presets');
- return ()=>{for(let i=paramRestores.length-1;i>=0;i--)paramRestores[i]();chromeMode.disconnect();changeList.disconnect();cancelHold();sheet.remove();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
+ return ()=>{activeBatch?.close();for(let i=paramRestores.length-1;i>=0;i--)paramRestores[i]();chromeMode.disconnect();changeList.disconnect();cancelHold();sheet.remove();menu.close();panel.removeAttribute('data-cwn-pick');controller.abort();if(frame)win.cancelAnimationFrame(frame);closeNativeEditor();editor.removeAttribute('data-cwn-inline-editor');head.remove();backdrop.remove();sidebar.remove();
    for(const node of blocked)node.inert=false;
    if(blocked.length){panel.removeAttribute('aria-modal');panel.removeAttribute('role');panel.removeAttribute('aria-label');}
    if(blocked.length)restoreFocus.focus({preventScroll:true});panel.classList.remove('cwn-preset');delete panel.dataset.cwnPreset;

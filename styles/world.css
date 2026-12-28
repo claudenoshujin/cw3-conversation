@@ -408,6 +408,24 @@ html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6book>.r6s
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6book:hover>.r6svg{color:var(--r6ink)}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6book>span:not(.r6svg){flex:1}
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6books:not(:has(>.r6book:not([hidden])))::before{content:"没有世界书";display:block;padding-block:var(--cwn-sp-2xl);text-align:center;color:var(--muted);font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6worldtitle.all{min-height:var(--cwn-ctl-sm)}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6worldtitle.all .cwn-world-batch-trigger{
+ margin-inline-start:auto;margin-inline-end:calc(-1*var(--cwn-sp-sm));
+ min-height:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);padding:0 var(--cwn-sp-sm);gap:5px;
+ color:var(--muted)!important;font:500 var(--cwn-fs-sm)/1 var(--cwn-sans);
+}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6worldtitle.all .cwn-world-batch-trigger:hover:not(:disabled){
+ color:var(--r6ink)!important;
+}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6worldtitle.all .cwn-world-batch-trigger>.r6svg svg{
+ width:15px;height:15px;
+}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6books.cwn-batch-active .r6book{gap:var(--cwn-sp-md)}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6books.cwn-batch-active .r6book::after{display:none}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6books.cwn-batch-active .r6book[data-selected=true]{
+ background:color-mix(in oklab,var(--r6ink) 7%,var(--r6base))!important;
+}
+html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .r6books.cwn-batch-active .r6book>span.cwn-batch-badge{flex:none}
 
 /* 激活设置：借用原生控件，不改保存方式。滑块两列，标签在左、数值在右、滑块在下；开关排在滑块后面，也分两列。 */
 html[data-cwn] #top-settings-holder #WorldInfo[data-cwn-live=world] .c113-world-activation #wiActivationSettings{display:grid!important;gap:var(--cwn-sp-lg);padding:0 var(--cwn-sp-lg) var(--cwn-sp-lg);min-width:0}
