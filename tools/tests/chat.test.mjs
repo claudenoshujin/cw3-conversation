@@ -495,3 +495,12 @@ test('composer-resize: shows live dimension pill during drag and syncs with pref
   release();
   assert.equal(form.querySelector('.cwn-resize-pill'), null);
 });
+
+test('chat-reading: decouples mobile composer gutter (--r90-form-gutter) from floor-nav chat gutter (--r90-gutter)', () => {
+  const css = fs.readFileSync(new URL('../../styles/chat-reading.css', import.meta.url), 'utf8');
+  assert.match(css, /--r90-gutter\s*:\s*max\(var\(--cwn-gutter\),\s*var\(--cwn-ctl-sm\)\)/);
+  assert.match(css, /--r90-form-gutter\s*:\s*var\(--cwn-gutter\)/);
+  assert.match(css, /&>#chat\{padding-inline:var\(--r90-gutter\)!important/);
+  assert.match(css, /& #form_sheld\{padding-inline:var\(--r90-form-gutter\)!important/);
+  assert.match(css, /&\[data-cwn-mode=desktop\]\s*\{[^}]*--r90-form-gutter:var\(--r90-gutter\)/);
+});
