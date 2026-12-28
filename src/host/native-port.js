@@ -366,7 +366,12 @@ export function createNativePort(doc, context) {
     return ()=>{off();watch.disconnect();};
   }
   let swipePending=false;
-  const swipeAvailable=()=>!swipePending&&context().swipe.state()==='none';
+  function swipeAvailable(){
+    const api=context().swipe;
+    if(swipePending||!api)return false;
+    if(api.state)return api.state()==='none';
+    return Boolean(api.left&&api.right&&api.isAllowed?.());
+  }
   async function swipe(row,action,event){
     if(busy()||!swipeAvailable()||row!==recentRow()||Number(row.getAttribute('mesid'))!==context().chat.length-1)return;
     if(by('curEditTextarea')){doc.defaultView.toastr.warning('请先完成消息编辑。');return;}
@@ -390,9 +395,24 @@ export function createNativePort(doc, context) {
       return;
     }
     const direction=action==='left'?'left':'right';
-    const options={source:'swipe_picker',forceDuration:0,forceSwipeId};
+    const api=context().swipe;
     swipePending=true;
-    try{await context().swipe.to(event,direction,options);}finally{swipePending=false;}
+    try{
+      if(api.to){
+        await api.to(event,direction,{source:'swipe_picker',forceDuration:0,forceSwipeId});
+        return;
+      }
+      // Go-Enhanced 只能逐条翻页。让宿主同步每条回复，末条再右翻一次才会追加。
+      const message=context().chat.at(-1);
+      if(action==='roll'){
+        for(let i=current;i<count-1;i++){
+          await api.right(event,{message});
+          if(context().chat.at(-1)!==message||row!==recentRow()||busy()||by('curEditTextarea')||
+             !api.isAllowed()||message.swipe_id!==i+1||message.swipes.length!==count)return;
+        }
+      }
+      await api[direction](event,{message});
+    }finally{swipePending=false;}
   }
   function chatIdentity(){
     const {group,file,name}=info();
