@@ -150,6 +150,21 @@ test('P2 presets: batchExportPresets strips sensitive fields when confirmed and 
   const res2 = await batchExportPresets({ doc, win, port, names: ['Preset A'] });
   assert.equal(res2.cancelled, true);
   assert.equal(downloaded.length, 0);
+
+  confirmResult = null;
+  const run = () => batchExportPresets({ doc, win, port, names: ['Preset A'] });
+  assert.equal((await run()).cancelled, true);
+  const load = port.importHostModule;
+  port.importHostModule = async mod => {
+    if (mod === 'scripts/popup.js') throw new Error('popup unavailable');
+    return load(mod);
+  };
+  win.confirm = () => false;
+  assert.equal((await run()).cancelled, true);
+  assert.equal(downloaded.length, 0);
+  win.confirm = () => true;
+  await run();
+  assert.deepEqual(JSON.parse(downloaded[0].blob.text), { temperature: 0.7 });
 });
 
 test('P2 presets: batchDeletePresets guards last preset, skips gui, deletes non-current before current (no-arg)', async () => {
@@ -212,6 +227,23 @@ test('P2 presets: batchDeletePresets guards last preset, skips gui, deletes non-
   ]);
   assert.equal(saved, 1);
   assert.equal(reflected, 1);
+
+  const registry = { Gamma: 2, GUI: 'gui' };
+  pm.getPresetList = () => ({ preset_names: registry });
+  const gamma = select.options[0];
+  gamma.index = 0;
+  select.add = (option, index) => select.options.splice(index, 0, option);
+  pm.deletePreset = async () => {
+    delete registry.Gamma;
+    select.options.shift();
+    gamma.selected = false;
+    return false;
+  };
+  const retry = await batchDeletePresets({ win, port, select, names: ['Gamma'] });
+  assert.equal(retry.failed, 1);
+  assert.equal(registry.Gamma, 2);
+  assert.equal(select.selectedOptions[0], gamma);
+  assert.equal(emitted.length, 2);
 });
 
 test('P3 API profiles: batchDeleteProfiles removes selected, resets current, syncs DOM & emits events', async () => {
@@ -280,6 +312,7 @@ test('P4 world info: inline batch mode toggles global selection and deletes book
   let primaryChanges = 0;
   primary.addEventListener('change', () => { primaryChanges++; });
   const deletedBooks = [];
+  const world_info = { charLore: [{ extraBooks: ['港口'] }, { extraBooks: ['港口', '法术'] }] };
   const menus = {};
   const kit = createPageKit({
     doc, win, panel, phone: false, root, bridge: {},
@@ -303,10 +336,13 @@ test('P4 world info: inline batch mode toggles global selection and deletes book
         }
         if (mod === 'scripts/world-info.js') {
           return {
+            world_info,
             deleteWorldInfo: async name => {
               deletedBooks.push(name);
+              if (deletedBooks.length === 2) return false;
               primary.options = primary.options.filter(o => o.textContent !== name);
               pick.options = pick.options.filter(o => o.textContent !== name);
+              pick.options.forEach((o, i) => { o.value = i ? String(i) : ''; });
               return true;
             },
           };
@@ -343,10 +379,15 @@ test('P4 world info: inline batch mode toggles global selection and deletes book
   assert.equal(primaryChanges, 2);
   assert.deepEqual(primary.selectedOptions.map(o => o.textContent), ['星际']);
 
-  // Batch delete removes both and stays cleanly in batch mode despite doc close event
+  // A partial failure reindexes the surviving book before retry.
   bar.querySelector('[data-batch-action="delete"]').click();
   await new Promise(r => setTimeout(r, 220));
   assert.deepEqual(deletedBooks, ['港口', '法术']);
+  assert.deepEqual(world_info.charLore, [{ extraBooks: ['法术'] }]);
+  bar.querySelector('[data-batch-action="delete"]').click();
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(deletedBooks, ['港口', '法术', '法术']);
+  assert.deepEqual(world_info.charLore, []);
   assert.equal(bar.hidden, false, 'batch mode not torn down by confirm dialog close event');
   assert.equal(root.querySelectorAll('.r6books .r6book').length, 1);
 

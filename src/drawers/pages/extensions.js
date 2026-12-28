@@ -8,6 +8,8 @@ import {createBatchBar,confirmBatch,applyRangeSelect,formatNamePreview} from '..
 // 每天会用到的原生扩展：配专属图标，单独排在最前。
 const nativeIcons={regex:'terminal','quick-reply':'reply','connection-manager':'plug'},pinnedIds=Object.keys(nativeIcons);
 
+const selfId='third-party/'+decodeURIComponent(new URL('../../../',import.meta.url).pathname.split('/').at(-2));
+
 export function mountExtensions(kit){
  const {$,by,many,doc,win,panel,phone,menu,root,port,go,bridge,reset,registerCleanup,D,el,svg,btn,section,borrow,native,switcher,row,heading,filter,cols,checkbox,tab,simpleAction,backward,on,watch}=kit;
  let listState;
@@ -17,7 +19,7 @@ export function mountExtensions(kit){
  function extHeading(hostNode,title,note,item){
   const h=D(hostNode,'c130-ext-heading');
   if(item){
-   const badge=D(h,'c130-ext-badge');const ico=item.id==='third-party/cw3-conversation'?'branch':item.third?'plug':'gear';svg(badge,ico);badge.setAttribute('aria-hidden','true');
+   const badge=D(h,'c130-ext-badge');const ico=item.id===selfId?'branch':item.third?'plug':'gear';svg(badge,ico);badge.setAttribute('aria-hidden','true');
   }
   const text=D(h,'c130-ext-heading-text');
   const titleNode=el('h2','',title,text);titleNode.tabIndex=-1;
@@ -165,7 +167,7 @@ export function mountExtensions(kit){
   svg(b,icon);el('span','',label,b);svg(b,'r');return b;
  }
  function extensionCatalog(){
-  const orderId='cw3:plugins:order',hiddenKey='cw3:drawer:hidden-extensions',shownKey='cw3:drawer:shown-extensions',core='third-party/cw3-conversation';
+  const orderId='cw3:plugins:order',hiddenKey='cw3:drawer:hidden-extensions',shownKey='cw3:drawer:shown-extensions',core=selfId;
   const readArray=k=>JSON.parse(win.localStorage.getItem(k)||'[]');
   const write=(k,value)=>{try{win.localStorage.setItem(k,JSON.stringify(value))}catch{win.toastr.warning('当前更改仅在本页有效。')}};
   const hidden=new Set(readArray(hiddenKey)),shown=new Set(readArray(shownKey));
@@ -262,13 +264,14 @@ export function mountExtensions(kit){
    if(batchBusy)return;
    const targets=selectedObjects().filter(it=>!it.component&&it.id!==core&&(hide?!isHidden(it):isHidden(it)));
    if(!targets.length)return;
-   for(const item of targets)setHidden(item.id,hide);
+   for(const item of targets){setHidden(item.id,hide);selected.delete(item.id);}
+   anchorId=null;
    win.toastr?.success((hide?'已隐藏 ':'已显示 ')+targets.length+' 个扩展。');
    refresh();
   }
   async function batchUpdateSelected(){
    if(batchBusy||updatingAll())return;
-   const targets=selectedObjects().filter(it=>it.third);
+   const targets=selectedObjects().filter(it=>it.third&&it.id!==core);
    if(!targets.length)return;
    batchBusy=true;activeBatchAction='update';syncBatchBar();
    try{await updateAll(updateHost,targets,{scope:'selected'});}

@@ -357,10 +357,10 @@ export async function batchExportPresets({doc,win,port,names}){
       customButtons:[{text:'取消',result:POPUP_RESULT.CANCELLED,appendAtEnd:true}],
      },
     );
-    if(res===POPUP_RESULT.CANCELLED)return {exported:0,missing,cancelled:true};
+    if(res==null||res!==POPUP_RESULT.AFFIRMATIVE&&res!==POPUP_RESULT.NEGATIVE)return {exported:0,missing,cancelled:true};
     strip=res===POPUP_RESULT.AFFIRMATIVE;
    }catch{
-    strip=Boolean(win.confirm('所选预设包含反代或自定义端点信息，是否在导出前移除？'));
+    if(!win.confirm('所选预设包含反代或自定义端点信息。移除这些字段并导出？'))return {exported:0,missing,cancelled:true};
    }
   }
   if(strip){
@@ -404,19 +404,32 @@ export async function batchDeletePresets({win,port,select,names,reflect}){
  const ctx=port.context?.();
  let deleted=0,failed=0;
  for(const name of ordered){
+  // 酒馆在请求返回前就移除了 OpenAI 预设的选项和名称索引。
+  const option=options.find(o=>o.textContent.trim()===name);
+  const index=option.index;
+  const registry=pm.getPresetList?.().preset_names;
+  const value=registry?.[name];
+  const current=name===currentName&&pm.getSelectedPresetName?.()===name;
+  let ok=false;
   try{
-   const ok=name===currentName&&pm.getSelectedPresetName?.()===name
-    ?await pm.deletePreset()
-    :await pm.deletePreset(name);
-   if(ok){
-    deleted++;
-    if(ctx?.eventSource&&ctx?.eventTypes?.PRESET_DELETED){
-     await ctx.eventSource.emit(ctx.eventTypes.PRESET_DELETED,{apiId:'openai',name});
-    }
-   }else failed++;
+   ok=current?await pm.deletePreset():await pm.deletePreset(name);
   }catch(error){
    console.warn('[CW] 批量删除预设失败',name,error);
+  }
+  if(!ok){
    failed++;
+   if(value!==undefined)registry[name]=value;
+   if(![...select.options].includes(option))select.add(option,index);
+   if(current&&select.selectedOptions[0]!==option){
+    option.selected=true;
+    select.dispatchEvent(new win.Event('change',{bubbles:true}));
+   }
+   continue;
+  }
+  deleted++;
+  if(ctx?.eventSource&&ctx?.eventTypes?.PRESET_DELETED){
+   try{await ctx.eventSource.emit(ctx.eventTypes.PRESET_DELETED,{apiId:'openai',name});}
+   catch(error){console.warn('[CW] 预设删除通知失败',name,error);}
   }
  }
  ctx?.saveSettingsDebounced?.();
