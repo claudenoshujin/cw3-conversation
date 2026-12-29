@@ -21,6 +21,7 @@ const sources={
  'third-party/Extension-TypingIndicator':'typing_indicator_container',
  'third-party/ST-BaiBai-Tools':'bai_bai_toolkit_container',
  'third-party/QR':'qr-assistant-settings',
+ 'third-party/SillyTavern-Auto-Rewrite':'auto-rewrite-settings-entry',
 };
 const jumps={
  'connection-manager':['connection_profiles','打开连接配置','api'],
