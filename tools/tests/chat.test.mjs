@@ -32,7 +32,9 @@ test('scroll: mountChatScroll encapsulates inputScrollGeneration via epoch/userM
     subscribe: () => () => {},
   };
   const life = new AbortController();
+  const prefs = createPrefs(win);
   const scroll = mountChatScroll({
+    prefs,
     doc, win, root: doc.documentElement, chat, anchor, port,
     lane: createImmediateLane(), signal: life.signal, onSample() {},
   });
@@ -54,6 +56,13 @@ test('scroll: mountChatScroll encapsulates inputScrollGeneration via epoch/userM
   chat.dispatchEvent({ type: 'keydown', key: 'a', bubbles: false });
   assert.equal(scroll.epoch(), 4);
 
+  assert.equal(scroll.jump.isConnected, true);
+  prefs.set('floorNavigation', false);
+  assert.equal(doc.querySelector('.cwn-floor-nav'), null);
+  assert.equal(scroll.jump.isConnected, false);
+  assert.equal(createPrefs(win).get('floorNavigation'), false);
+  prefs.set('floorNavigation', true);
+  assert.equal(doc.querySelectorAll('.cwn-floor-nav').length, 1);
   assert.equal(scroll.jump.isConnected, true);
   scroll.dispose();
   life.abort();
@@ -589,6 +598,26 @@ function createFloorFixture({ mode = 'mobile' } = {}) {
   };
   return { doc, win, header, sheld, chat, row, formSheld, sendForm, jump, port, advance, fireWin, emit, triggerResize };
 }
+
+test('floor-nav: dim the up arrow only when no earlier user message is reachable', () => {
+  const {doc, win, chat, row, sendForm, jump, port, emit} = createFloorFixture({ mode: 'mobile' });
+  port.previousUserFloor = () => null;
+  row.getBoundingClientRect = () => ({ top: 120 - chat.scrollTop });
+  chat.scrollTop = 0;
+  const dispose = mountFloorNavigation({ doc, win, chat, anchor: sendForm, jump, port, lane: createImmediateLane() });
+  const prev = doc.querySelector('.cwn-floor-previous');
+  assert.equal(prev.getAttribute('aria-disabled'), 'true');
+  chat.scrollTop = 200;
+  chat.dispatchEvent({ type: 'scroll' });
+  assert.equal(prev.getAttribute('aria-disabled'), 'false');
+  chat.scrollTop = 0;
+  chat.dispatchEvent({ type: 'scroll' });
+  assert.equal(prev.getAttribute('aria-disabled'), 'true');
+  port.previousUserFloor = () => 0;
+  emit('CHAT_CHANGED');
+  assert.equal(prev.getAttribute('aria-disabled'), 'false');
+  dispose();
+});
 
 test('floor-nav mobile: 3s intro, 2s scroll idle, streaming ignored, pointer hold pause, and 6s return linger', async () => {
   const { doc, win, chat, sendForm, jump, port, advance, fireWin, emit } = createFloorFixture({ mode: 'mobile' });

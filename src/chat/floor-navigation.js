@@ -10,7 +10,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
  back.title='返回跳转前位置';back.setAttribute('aria-label',back.title);
  const previous=mk('button','cwn-floor-previous');previous.type='button';
  previous.innerHTML=icons.up;
- previous.setAttribute('aria-label','上一条我说的 · 长按选择楼层');previous.setAttribute('aria-expanded','false');previous.title=previous.getAttribute('aria-label');
+ previous.setAttribute('aria-expanded','false');
  const picker=mk('button','c90-floor','楼层');picker.type='button';picker.title='选择楼层';picker.setAttribute('aria-label',picker.title);
  picker.setAttribute('aria-haspopup','dialog');picker.setAttribute('aria-expanded','false');
  picker.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 5h8M8 10h8M8 15h8M4 5h.1M4 10h.1M4 15h.1"/></svg>');
@@ -30,8 +30,11 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
    if(px>0)group.style.setProperty('--cwn-floor-drop',px+'px');
    else group.style.removeProperty('--cwn-floor-drop');
  }
+ let hasOlder=false;
  function placeNav(){
    if(!group.isConnected||isShellHidden())return;
+   hasOlder=olderFloor()!==null;
+   syncPrevious();
    const host=group.parentElement;
    const chatRect=chat.getBoundingClientRect?.(), hostRect=host?.getBoundingClientRect?.(), groupRect=group.getBoundingClientRect?.();
    if(!chatRect||!hostRect||!groupRect||!groupRect.height)return;
@@ -123,12 +126,26 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
    scheduleHide(RETURN_MS,true);
    requestPlace();
  }
+ function olderFloor(){
+   const first=chat.querySelector(':scope>.mes');
+   return first?port.previousUserFloor(Number(first.getAttribute('mesid'))):null;
+ }
+ // 滚动时只量最早一条发言；真正点击时再找离视口最近的一条。
+ function syncPrevious(){
+   if(signal.aborted)return;
+   const first=!hasOlder&&chat.querySelector(':scope>.mes[is_user=true]');
+   const available=hasOlder||Boolean(first&&chat.scrollTop>0&&first.getBoundingClientRect().top<chat.getBoundingClientRect().top+8);
+   if(previous.getAttribute('aria-disabled')===String(!available))return;
+   previous.setAttribute('aria-disabled',String(!available));
+   previous.title=(available?'上一条我说的':'没有更早的发言')+' · 长按选择楼层';
+   previous.setAttribute('aria-label',previous.title);
+ }
  function beforeViewport(){
+   if(chat.scrollTop<=0)return olderFloor();
    const line=chat.getBoundingClientRect().top+8;
    const rows=chat.querySelectorAll(':scope>.mes[is_user=true]');
    for(let i=rows.length-1;i>=0;i--)if(rows[i].getBoundingClientRect().top<line)return Number(rows[i].getAttribute('mesid'));
-   const first=chat.querySelector(':scope>.mes');
-   return first?port.previousUserFloor(Number(first.getAttribute('mesid'))):null;
+   return olderFloor();
  }
  function open(from=previous){
    if(pane)return;
@@ -231,6 +248,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
  win.addEventListener?.('pointercancel',e=>releaseHold(e.pointerId??0),{passive:true,signal});
  win.addEventListener?.('blur',()=>releaseHold(),{signal});
  chat.addEventListener('scroll',()=>{
+   if(lane)lane.request('floor-previous',syncPrevious);else syncPrevious();
    const top=chat.scrollTop, gap=chat.scrollHeight-chat.clientHeight-top;
    const atBottom=gap<=6&&lastGap<=6;
    const moved=top!==lastTop&&!atBottom;
@@ -245,6 +263,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
  if(group.parentElement)resizeObs?.observe(group.parentElement);
  const jumpObs=win.MutationObserver?new win.MutationObserver(requestPlace):null;
  jumpObs?.observe(jump,{attributes:true,attributeFilter:['hidden']});
+ jumpObs?.observe(chat,{childList:true});
  const modeObs=win.MutationObserver?new win.MutationObserver(()=>{
    if(isMobile())scheduleHide(INTRO_MS,true);
    else{clearHide();setIdle(false);}
@@ -289,6 +308,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
    active.abort();held.clear();close(false);clearHide();clearFlash();clearReturn();off();stopPress();
    resizeObs?.disconnect();jumpObs?.disconnect();modeObs?.disconnect();sheldObs?.disconnect();
    setDrop(0);group.removeAttribute('data-cwn-idle');group.removeAttribute('data-cwn-cramped');
+   jump.remove();
    group.remove();
  };
 }

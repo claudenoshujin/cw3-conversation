@@ -279,7 +279,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   markEditing(doc.activeElement);
 
   const scroll = mountChatScroll({
-    doc, win, root, chat, anchor: port.nodes().form, port, lane, signal,
+    doc, win, root, chat, anchor: port.nodes().form, port, lane, signal, prefs,
     onSample: ({ top, previousTop, away, moved }) => {
       people.scroll(top, previousTop);
       petScroll.sample(away, moved);

@@ -54,6 +54,7 @@ const CORE_GROUPS = [
    ['recentSize', '侧栏「最近」大小', 'l', [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']], { legacy: ['recents-size'] }],
    ['recentDate', '侧栏「最近」日期', 'en', [['en', '英文（Dec 25）'], ['zh', '中文（12月25日）']]],
    ['avatars', '显示头像', true, null, { legacy: ['avatars'] }],
+   ['floorNavigation', '楼层导航', true],
    ['sideSwipe', '从屏幕边缘滑动打开侧栏', true, null, { legacy: ['side-swipe'] }],
   ],
  },

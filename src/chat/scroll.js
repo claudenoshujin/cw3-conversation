@@ -5,7 +5,7 @@ import { mountFloorNavigation } from './floor-navigation.js';
 const DOWN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 
 // Owns scroll intent epoch, bottom-jump affordance, floor navigation, and tail leasing.
-export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, signal, onSample }) {
+export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, signal, prefs, onSample }) {
   let inputScrollGeneration = 0;
   let nativeFollow = null;
   let observedTop = chat.scrollTop;
@@ -73,7 +73,15 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
   const landing = createRowHold({ win, chat });
   off.push(tail.stop, landing.stop);
 
-  off.push(mountFloorNavigation({ doc, win, chat, anchor, jump, port, lane, onIntent: userMoved, landOn }));
+  let removeFloors;
+  function syncFloors() {
+    removeFloors?.();
+    removeFloors = prefs.get('floorNavigation')
+      ? mountFloorNavigation({ doc, win, chat, anchor, jump, port, lane, onIntent: userMoved, landOn })
+      : null;
+  }
+  syncFloors();
+  off.push(prefs.subscribe('floorNavigation', syncFloors), () => removeFloors?.());
 
   listen(chat, 'scroll', () => {
     landing.notice();
