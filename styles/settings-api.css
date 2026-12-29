@@ -30,7 +30,7 @@ html[data-cwn] #top-settings-holder .drawer-content[data-cwn-live=api]{
  .c113-api-host .inline-drawer{margin:var(--cwn-sp-md) 0;padding:var(--cwn-sp-xs) 0;border:solid var(--hair);border-width:1px 0;border-radius:0;background:none}
  .c113-api-host .inline-drawer-header{min-height:var(--cwn-ctl);padding:0;background:none;color:inherit;font-size:var(--cwn-fs-sm)}
  .c113-api-host .inline-drawer-content{padding:0 0 var(--cwn-sp-md)}
- .c113-api-host .online_status{border-top:1px solid var(--hair);margin-block:var(--cwn-sp-md) 0;padding-top:var(--cwn-sp-md)}
+ .c113-api-host .online_status{opacity:1;border-top:1px solid var(--hair);margin-block:var(--cwn-sp-md) 0;padding-top:var(--cwn-sp-md)}
  .c113-api-profiles{flex-wrap:wrap}
  .c113-api-secret-row .r6control a{font-size:var(--cwn-fs-xs)}
  &[data-cwn-live=api] :is(button,input,select,textarea,.menu_button):focus-visible{outline:2px solid var(--c112-focus,#a06e50);outline-offset:2px}

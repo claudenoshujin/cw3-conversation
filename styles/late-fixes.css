@@ -235,7 +235,7 @@ html[data-cwn][data-cwn-mode=mobile] #completion_prompt_manager_popup.openDrawer
    flex-wrap:wrap;
    &>.completion_prompt_manager_popup_entry_form_control{flex:1 1 105px;min-width:0}
  }
- & .text_muted{font-size:var(--cwn-fs-xs);color:var(--cwn-muted)}
+ & .text_muted{font-size:var(--cwn-fs-xs);color:var(--cwn-muted);opacity:1}
  & :is(input:not([type=checkbox],[type=radio]),select,textarea:not(.select2-search__field),.tt-codemirror-editor,.select2-selection,.menu_button){
    color:var(--cwn-ink)!important;background-color:var(--cwn-card)!important;
    border:1px solid var(--cwn-line)!important;border-radius:var(--cwn-r-sm);box-shadow:none;
