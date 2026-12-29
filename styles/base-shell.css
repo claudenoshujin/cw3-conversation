@@ -508,7 +508,7 @@ html[data-cwn] #top-settings-holder .cwn-native-drawer-close{top:3px;left:calc(1
 .cwn-persona-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;}
 .cwn-persona-avatar[hidden]{display:none;}
 html[data-cwn-mode=mobile] .cwn-persona-avatar,html[data-cwn-mode=mobile] .cwn-recent-row :is(img){width:30px;height:30px;}
-html[data-cwn-mode=mobile] .cwn-recent-more{color:var(--cwn-muted);opacity:.65;}
+html[data-cwn-mode=mobile] .cwn-recent-more{color:var(--cwn-muted);opacity:.8;}
 /* Only the surrounding frame may catch clicks, irrespective of host stacking contexts. */
 /* 洞口四角切掉 16px：面板是圆角，直角洞口会在角外露出没变暗的页面。 */
 html[data-cwn-mode=desktop] .cwn-preset-backdrop{

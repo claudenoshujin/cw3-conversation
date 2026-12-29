@@ -179,3 +179,8 @@ html[data-cwn] #floatingPrompt[data-c154-author-note] #ANClose::before{
  content:"";display:block;width:20px;height:20px;background:currentColor;
  --cwn-mask-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='m5 5 14 14M19 5 5 19'/%3E%3C/svg%3E");-webkit-mask:var(--cwn-mask-icon) center/contain no-repeat;mask:var(--cwn-mask-icon) center/contain no-repeat;
 }
+
+/* 搜索框的提示字：浏览器默认的灰色不分日夜，夜间看不清。 */
+html[data-cwn] :is(.r6filter,.cwn-preset-filter,.cwn-preset-side-search)::placeholder,
+html[data-cwn] #completion_prompt_manager_popup .select2-search__field::placeholder{color:var(--cwn-muted)!important;opacity:1}
+html[data-cwn] #completion_prompt_manager_popup .select2-search__field{opacity:1}

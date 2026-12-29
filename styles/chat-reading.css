@@ -469,6 +469,9 @@ html[data-cwn] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_
   font:400 calc(var(--cwn-fs-sm)*var(--fontScale,1))/var(--cwn-reading-spacing,1.74) var(--cwn-sans)!important;max-height:var(--think-max,min(46dvh,420px));overflow-y:auto;
   & p{margin:0 0 .65em!important;color:inherit!important;white-space:normal;overflow-wrap:anywhere}
   & p:last-child{margin-bottom:0!important}
+  /* 酒馆的主题色是配深色底的，这里的引号、斜体、下划线和引用块改用我们的颜色。 */
+  & :is(q,em,i,u):not([class],[style]){color:inherit}
+  & blockquote:not([class],[style]){background:var(--cwn-quote);border-color:var(--cwn-accent)}
  }
  & .reasoning_edit_textarea{
   box-sizing:border-box;width:100%!important;margin:var(--cwn-sp-sm) 0 0!important;padding:var(--cwn-sp-md)!important;
@@ -525,3 +528,6 @@ html[data-cwn][data-c90][data-cwn-mode=mobile] body #sheld #chat>.mes[is_user=fa
 html[data-cwn][data-c90][data-cwn-mode=mobile] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning:not(body:is([data-generating=true],[data-swiping=true]) .last_mes)>.mes_block:not(:has(.edit_textarea))>.mes_reasoning_details[open]>:is(.mes_reasoning,.reasoning_edit_textarea){
  margin-block-start:0!important;padding-block-start:0!important;border-block-start:0!important;border-radius:0 0 var(--cwn-r-md) var(--cwn-r-md)!important;
 }
+
+/* 链接用强调色往墨色靠一档，日夜都看得清。选择器不加优先级，角色卡自己写的链接颜色照常生效。 */
+:where(html[data-cwn] #chat :is(.mes_text,.mes_reasoning)>:is(p,ul,ol,blockquote,table,h1,h2,h3,h4,h5,h6):not([class],[style])) a:where(:not([class],[style])){color:color-mix(in oklab,var(--cwn-accent) 75%,var(--cwn-ink))}
