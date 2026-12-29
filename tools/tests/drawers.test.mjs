@@ -198,7 +198,7 @@ test('preferences page: every registered field gets a control, including ones ad
       'themes', 'color-picker-block', 'ui_preset_import_button', 'ui_preset_export_button',
       'ui-preset-update-button', 'ui-preset-save-button', 'ui-preset-delete-button',
       'smooth_streaming_control', 'smooth_streaming_no_think_control', 'smooth_streaming_speed_control',
-      'UI-language-block', 'account_controls', 'version_display',
+      'UI-language-block', 'account_controls', 'version_display', 'tauritavern_settings',
     ];
     const nodes = ids.map(id => { const n = doc.createElement('div'); n.id = id; return n; });
     const names = ['themeToggles', 'AvatarAndChatDisplay', 'FontBlurChatWidthBlock', 'CharacterHandlingToggles', 'ChatMessageHandlingToggles', 'MiscellaneousToggles', 'STscriptToggles', 'AutoCompleteToggle'];
@@ -326,7 +326,7 @@ test('preferences page: every registered field gets a control, including ones ad
       assert.equal(totalCounts.get(key) || 0, 1, `${modeTag} total.${key} once`);
     }
     // 酒馆原生项：认识的进指定页，不认识的（酒馆或扩展新增）进“高级”，每项只出现一次。
-    for (const [id, page] of [['zoomed_avatar_magnification', '消息'], ['hotswapEnabled', '角色'], ['chat_truncation', '聊天'], ['streaming_fps', '消息'], ['font_scale', '界面'], ['tmpUnknown', '高级']]) {
+    for (const [id, page] of [['zoomed_avatar_magnification', '消息'], ['hotswapEnabled', '角色'], ['chat_truncation', '聊天'], ['streaming_fps', '消息'], ['font_scale', '界面'], ['tauritavern_settings', '高级'], ['tmpUnknown', '高级']]) {
       const seen = ALL_CATEGORIES.filter(name => { openPage(name); return root.querySelector('#' + id); });
       assert.deepEqual(seen, [page], `${modeTag} native ${id}`);
     }

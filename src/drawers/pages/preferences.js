@@ -27,6 +27,7 @@ const NATIVE_CARDS=[
  ['角色',1,'导入','tag_import_setting world_import_dialog',GROUP],
  ['角色',1,'提示词','prefer_character_prompt prefer_character_jailbreak example_messages_behavior',GROUP],
  ['角色',0,'图片','never_resize_avatars show_card_avatar_urls',GROUP],
+ ['高级',0,'TauriTavern','tauritavern_settings',GROUP],
  ['高级',0,'维护','reload_chat data_maid_button luker_mobile_keep_alive luker_open_external_links_in_browser luker_endpoint_settings_row',GROUP],
  ['高级',0,'调试与实验','console_log_prompts request_token_probabilities experimental_macro_engine relaxed_api_urls debug_menu',GROUP],
  ['高级',1,'脚本','stscript_parser_flag_strict_escaping stscript_parser_flag_replace_getvar stscript_autocomplete_state stscript_autocomplete_autoHide stscript_autocomplete_showInAllMacroFields stscript_matching stscript_autocomplete_style stscript_autocomplete_select stscript_autocomplete_font_scale stscript_autocomplete_width_left stscript_autocomplete_width_right',STOCK],
@@ -57,7 +58,7 @@ export function mountPreferences(kit){
    ...['#UI-language-block','#account_controls','#version_display','#luker_update_controls'].map(by).filter(Boolean)
   ]:[
    ...stockBlocks.flatMap(n=>n.matches('.checkbox-container')||n.querySelector('#chat_truncation')?[...n.children]:[n]),
-   ...['[name="STscriptToggles"]','[name="AutoCompleteToggle"]','#UI-language-block','#account_controls','#version_display'].map(by).filter(Boolean)
+   ...['[name="STscriptToggles"]','[name="AutoCompleteToggle"]','#tauritavern_settings','#UI-language-block','#account_controls','#version_display'].map(by).filter(Boolean)
   // “显示头像”由我们自己的开关代替，“页面宽度”改为直接拖动输入框边缘。
   ]).filter(n=>!n.matches(REPLACED)&&!n.querySelector(REPLACED));
   const cards=NATIVE_CARDS.map(([page,col,label,ids,cl])=>{
@@ -219,6 +220,7 @@ export function mountPreferences(kit){
    脚本:'自动补全',
    自定义样式:'自定义 CSS',
    宿主版本:'版本',
+   TauriTavern:'TT DOM 虚拟化 同步',
   };
   const cardIndex=[
    {page:0,card:'风格',hay:fold('外观 风格 主题 官网 明暗 日间 夜间 跟随系统 按时段 '+(appGroupRef?.fields.filter(f=>!['reading-face','fontFamily','reading-weight','weightScope','quote-tone'].includes(f.key)).map(f=>f.label).join(' ')||'')+' '+allGroups.filter(g=>g.theme).flatMap(g=>[g.theme].flat().map(t=>t.label)).join(' '))},
