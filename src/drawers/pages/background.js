@@ -3,7 +3,10 @@ const TILE_ICONS={lock:'pin',unlock:'pin',copy:'clone',edit:'edit',delete:'erase
 
 export function mountBackground(kit){
  const {$,win,host,panel,menu,root,phone,prefs,changePref,heading,simpleAction,native,more,D,section,field,btn,choice,switcher,el,on,watch,row,tab,borrow,resolveButton,many,registerCleanup,trackLocal}=kit;
- const h=heading('背景');simpleAction(h,'plus','添加背景',()=>native('add_background_button_top'));more(h,'背景操作',[['新建文件夹','bg_add_folder_button','plus'],['批量管理',()=>toggleBackgroundBatch(),'list'],['回到顶部',()=>panel.scrollTo({top:0,behavior:'instant'}),'up']]);
+ const h=heading('背景'),control=$('bg_selection_mode_button');
+ simpleAction(h,'plus','添加背景',()=>native('add_background_button_top'));
+ const actions=[];
+ if($('bg_add_folder_button'))actions.push(['新建文件夹','bg_add_folder_button','plus']);
  const options=D(root,'r6card r6bgoptions');field(options,'填充方式','background_fitting');
  btn(row(options,'按聊天内容自动选择','让 AI 选一张适合的背景'),'自动选择',()=>native('auto_background'));
 
@@ -68,39 +71,57 @@ export function mountBackground(kit){
   registerCleanup(offPrefs);
  }
 
- const tools=D(root,'r6flex r6bgtools'),nav=D(tools,'r6flex r6seg'),tabs=$('bg_tabs');
- for(const [i,label] of ['全局','聊天'].entries()){
-  const b=tab(nav,label,()=>native(many(tabs,'[role=tab] a')[i]));b.classList.toggle('on',many(tabs,'[role=tab]')[i].classList.contains('ui-tabs-active'))
- }
+ const tools=D(root,'r6flex r6bgtools'),nav=D(tools,'r6flex r6seg'),nativeTabs=$('bg_tabs');
  borrow(tools,'bg-filter');
- borrow(tools,'bg-sort');
+ if($('bg-sort'))borrow(tools,'bg-sort');
  // 手机固定两列，缩放按钮用不上。
  if(!phone)for(const [id,label,g] of [['bg_thumb_zoom_out','缩小缩略图','−'],['bg_thumb_zoom_in','放大缩略图','＋']]){
   const b=resolveButton(tools,id,g,'r6zoom');
   b.title=label;b.setAttribute('aria-label',label);
  }
- borrow(root,tabs);
- const control=$('bg_selection_mode_button'),bgcount=$('bg_group_select_count'),modeBar=D(null,'c114-bulk-toolbar');
- tabs.before(modeBar);
- el('strong','','批量管理',modeBar);
- const tally=el('span','','未选择背景',modeBar);tally.setAttribute('aria-live','polite');
- const add=$('bg_group_add_to_folder_button'),remove=$('bg_folder_remove_selected_button');
- const addBtn=btn(modeBar,'加入文件夹',()=>native(add),'r6flat');
- const removeBtn=btn(modeBar,'移出文件夹',()=>native(remove),'r6flat');
- btn(modeBar,'完成',()=>toggleBackgroundBatch(),'r6flat');
- const syncBatch=()=>{const active=control.classList.contains('active'),n=bgcount.textContent.trim();
-  modeBar.hidden=!active;root.classList.toggle('c114-bg-bulk',active);
-  tally.textContent=n?'已选 '+n.replace(/[()]/g,''):'未选择背景';
-  addBtn.hidden=add.style.display==='none';removeBtn.hidden=remove.style.display==='none';
- };
- function toggleBackgroundBatch(){
-  if(control.style.display==='none')return;
-  native(control);syncBatch();
+ const tabs=nativeTabs?borrow(root,nativeTabs):D(root);
+ const labels=['全局','聊天'];
+ if(nativeTabs){
+  for(const [i,label] of labels.entries()){
+   const b=tab(nav,label,()=>native(many(tabs,'[role=tab] a')[i]));
+   b.classList.toggle('on',many(tabs,'[role=tab]')[i].classList.contains('ui-tabs-active'));
+  }
+ }else{
+  // ST 1.14 将两个列表上下排列。只切换外层，保留酒馆的搜索、选中和空列表提示。
+  tabs.id='bg_tabs';
+  const pages=[D(tabs),D(tabs)];
+  borrow(pages[0],'bg_menu_content');
+  borrow(pages[1],'bg_chat_hint');
+  borrow(pages[1],'bg_custom_content');
+  pages[1].hidden=true;
+  labels.forEach((label,i)=>tab(nav,label,()=>pages.forEach((p,j)=>{p.hidden=i!==j})).classList.toggle('on',i===0));
  }
- syncBatch();watch(control,syncBatch,{attributes:true,attributeFilter:['class']});
- for(const node of [add,remove,bgcount])watch(node,syncBatch,{attributes:true,attributeFilter:['style'],childList:true});
- registerCleanup(()=>{if(control.classList.contains('active'))native(control)});
+ if(control){
+  function toggleBatch(){
+   if(control.style.display==='none')return;
+   native(control);syncBatch();
+  }
+  const bgcount=$('bg_group_select_count'),modeBar=D(null,'c114-bulk-toolbar');
+  tabs.before(modeBar);
+  el('strong','','批量管理',modeBar);
+  const tally=el('span','','未选择背景',modeBar);tally.setAttribute('aria-live','polite');
+  const add=$('bg_group_add_to_folder_button'),remove=$('bg_folder_remove_selected_button');
+  const addBtn=btn(modeBar,'加入文件夹',()=>native(add),'r6flat');
+  const removeBtn=btn(modeBar,'移出文件夹',()=>native(remove),'r6flat');
+  btn(modeBar,'完成',toggleBatch,'r6flat');
+  const syncBatch=()=>{const active=control.classList.contains('active'),n=bgcount.textContent.trim();
+   modeBar.hidden=!active;root.classList.toggle('c114-bg-bulk',active);
+   tally.textContent=n?'已选 '+n.replace(/[()]/g,''):'未选择背景';
+   addBtn.hidden=add.style.display==='none';removeBtn.hidden=remove.style.display==='none';
+  };
+  actions.push(['批量管理',toggleBatch,'list']);
+  syncBatch();watch(control,syncBatch,{attributes:true,attributeFilter:['class']});
+  for(const node of [add,remove,bgcount])watch(node,syncBatch,{attributes:true,attributeFilter:['style'],childList:true});
+  registerCleanup(()=>{if(control.classList.contains('active'))native(control)});
+ }
 
+ actions.push(['回到顶部',()=>panel.scrollTo({top:0,behavior:'instant'}),'up']);
+ more(h,'背景操作',actions);
  on(tabs,'click',e=>{const t=e.target.closest('.r6photo');if(!t)return;e.stopPropagation();e.preventDefault();const n=t.closest('.bg_example');menu.open(t,'背景操作',()=>many(n,'.jg-button').filter(x=>win.getComputedStyle(x).display!=='none').map(x=>({label:x.title,icon:TILE_ICONS[x.dataset.action],warn:/^delete/.test(x.dataset.action),run:()=>native(x)})))},{capture:true});
  function decorate(){for(const x of many(tabs,'.bg_example')){if(x.querySelector('.r6photo'))continue;const k=el('button','r6btn r6photo','⋯',x);k.type='button';k.setAttribute('aria-label','背景操作');trackLocal(k)}}
  decorate();for(const n of [$('bg_menu_content'),$('bg_custom_content')])watch(n,decorate);
