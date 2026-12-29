@@ -583,7 +583,9 @@ export function createNativePort(doc, context) {
     chatIdentity,messageIdentity,findUniqueMessage,revealMessage,currentAccount,
     floorEnd:()=>context().chat.length,
     previousUserFloor:before=>{
-      const id=context().chat.findLastIndex((m,i)=>i<before&&m.is_user);return id<0?null:id;
+      const list=context().chat;
+      for(let i=Math.min(before,list.length)-1;i>=0;i--)if(list[i].is_user)return i;
+      return null;
     },
     userFloors:(before,count)=>{
       const list=context().chat, items=[];let i=before;

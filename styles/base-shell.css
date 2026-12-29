@@ -252,6 +252,7 @@ html[data-cwn] #chat>.mes.cwn-floor-highlight{background:color-mix(in oklab,var(
 .cwn-floor-nav{position:absolute;right:16px;top:-39px;display:flex;gap:4px;z-index:8;}
 html[data-cwn] .cwn-floor-nav .cwn-bottom-jump,.cwn-floor-previous,.cwn-floor-back{position:static;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:6px;border-radius:50%;border:1px solid var(--cwn-line);background:var(--cwn-card);color:var(--cwn-muted);box-shadow:none;cursor:pointer;}
 .cwn-floor-back[hidden]{display:none!important;}
+.cwn-floor-previous[aria-disabled=true]{opacity:.4;cursor:default}
 .cwn-floor-back{border-color:color-mix(in oklab,var(--cwn-accent) 45%,var(--cwn-line));color:var(--cwn-accent);}
 :is(.cwn-floor-previous,.cwn-floor-back) svg{width:18px;height:18px;}
 /* 楼层按钮在可用高度不足时下移或暂隐，避免被键盘或长输入框顶到顶栏下面；手机端静止时淡出并撤掉点击区。 */
