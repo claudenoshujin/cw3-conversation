@@ -336,14 +336,15 @@ html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=f
 /* 角色卡自带的网页和面板按可用宽度排版，不能跟着短气泡缩窄；只有思考、没有正文时不画空气泡。 */
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text:has(iframe,div,details,table,section,img){width:100%!important}
 html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text:empty{display:none!important}
-html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text>p[data-c90-voice]{
+/* 编辑时正文里没有 <p>，不用再判断；重复类名只为保持优先级。 */
+html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block.mes_block.mes_block>.mes_text>p[data-c90-voice]{
  position:relative;border-inline-start:0;padding-inline-start:12px!important;
  margin-block:.98em!important;letter-spacing:.014em;text-indent:0!important;
  hanging-punctuation:first allow-end;
 }
-html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text>p[data-c90-voice]:first-child{margin-top:0!important}
-html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text>p[data-c90-voice]:last-child{margin-bottom:0!important}
-html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block:not(:has(>.mes_text>.edit_textarea))>.mes_text>p[data-c90-voice]::before{
+html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block.mes_block.mes_block>.mes_text>p[data-c90-voice]:first-child{margin-top:0!important}
+html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block.mes_block.mes_block>.mes_text>p[data-c90-voice]:last-child{margin-bottom:0!important}
+html[data-cw-noel=r9i][data-cwn][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mes_block.mes_block.mes_block>.mes_text>p[data-c90-voice]::before{
  content:"";position:absolute;inset-inline-start:1px;top:calc(var(--cwn-reading-spacing,var(--r90-line,1.88)) * .5em);
  width:4.5px;height:4.5px;border-radius:50%;transform:translateY(-50%);
  background:var(--cw-voice-dot);opacity:.82;pointer-events:none;
@@ -373,7 +374,7 @@ html[data-cw-noel=r9i][data-cwn-mode=desktop] #sheld:not([data-cwn-welcome]) .nv
  display:block;position:absolute;inset:0;pointer-events:none;overflow:clip;z-index:0;
 }
 /* 对话区和外层同色，去掉它的底色，雪才不会被盖住。 */
-html[data-cwn][data-cw-noel=r9i][data-cwn-mode=desktop]:not([data-c87-image]) #sheld:not([data-cwn-welcome]):has(>.nv95-snow[data-drift=drift]:not([hidden]))>#chat{background:transparent!important}
+html[data-cwn][data-cw-noel=r9i][data-cwn-mode=desktop]:not([data-c87-image]) #sheld:not([data-cwn-welcome])>.nv95-snow[data-drift=drift]:not([hidden])~#chat{background:transparent!important}
 @media(prefers-reduced-motion:no-preference){
  html[data-cw-noel=r9i]:not([data-cwn-motion=off]) .nv95-snow:not([data-drift=static])>i{top:-28px!important;animation:cw184Snow var(--drift) linear var(--lead) infinite}
 }

@@ -13,10 +13,8 @@ html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset[data-cwn-pick] #o
 html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-pick] #openai_api-presets :has(ap-preset-banner){
  display:contents!important;
 }
-html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-pick] #openai_api-presets :is(:scope,:has(ap-preset-banner)) > :not(ap-preset-banner,:has(ap-preset-banner)){
- display:none!important;
-}
-html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-pick] #openai_api-presets > :not(ap-preset-banner,:has(ap-preset-banner)){
+/* :has() 只能写在被隐藏的元素自己身上；写在祖先上、结尾又没有类名时，消息里每插一个节点都会重算整个聊天区。 */
+html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-pick] #openai_api-presets :not(ap-preset-banner,:has(ap-preset-banner),ap-preset-banner *){
  display:none!important;
 }
 html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-pick] #openai_api-presets ap-preset-banner{

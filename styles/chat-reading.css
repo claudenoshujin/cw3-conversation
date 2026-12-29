@@ -50,6 +50,8 @@ html[data-cwn] #sheld #chat>.mes.reasoning[is_user=false]>.mes_block:has(#curEdi
 
 /* R90 | 雨后的旧栈道. The host retains message, avatar, details and action nodes. */
 .c90-floor{display:none}
+/* 屏幕外的状态栏暂停绘制，否则每一帧都要处理全部状态栏的动画和图层。只管已经写好高度的，占位不变，滚动不会跳。 */
+html[data-cwn] #chat .TH-render>iframe[style*=height]{content-visibility:auto}
 /* 酒馆助手的百分比宽度 iframe 在 fit-content 气泡里会缩到默认的 300px。 */
 html[data-cwn][data-cwn-mode=desktop] body #sheld #chat>.mes[is_user=true][is_system=false]:not(:has(.edit_textarea))>.mes_block>.mes_text:has(>div.TH-render){
  width:100%!important;
@@ -108,9 +110,8 @@ html[data-cwn][data-c90][data-cwn-mode] {
      &>button::before{content:"";position:absolute;inset:-7px -3px}
    }
  }
- &[data-cwn-font=system] #sheld #chat>.mes[is_system=false]:not(:has(.edit_textarea))>.mes_block>.mes_text{
-    &>p[data-c90-voice]{font-family:var(--r90-ui)!important}
- }
+ /* 段落规则不加 “没在编辑” 的判断：编辑时正文里没有 <p>，加了反而每插一个节点就重算所有段落。重复类名只为保持优先级。 */
+ &[data-cwn-font=system] #sheld #chat>.mes.mes[is_system=false]>.mes_block>.mes_text>p[data-c90-voice]{font-family:var(--r90-ui)!important}
  & body #sheld #chat>.mes[is_system=false]{
    &>.del_checkbox{width:20px;height:20px;margin:7px 10px 0;transform:none;opacity:1}
    &:has(>.del_checkbox:checked[style*="display: grid"]){background:color-mix(in srgb,var(--c112-danger) 9%,transparent);border-radius:var(--cwn-r-md)}
@@ -118,6 +119,8 @@ html[data-cwn][data-c90][data-cwn-mode] {
    &>.mes_block{box-sizing:border-box;position:relative;padding:0!important;margin:0!important;min-width:0;max-width:100%;width:100%}
    &:not(:has(.edit_textarea))>.mes_block>.mes_text{
       color:var(--r90-ink,var(--cwn-ink));line-break:strict;overflow-wrap:anywhere;word-break:normal;
+   }
+   &.mes>.mes_block>.mes_text{
       /* 不用 text-wrap:pretty：Safari 26 会整段缩窄中文行宽，正文右侧会明显短一截且各段参差不齐。 */
       &>p{white-space:normal;line-height:var(--cwn-reading-spacing,inherit)!important;overflow-wrap:anywhere;word-break:normal}
       &>p:last-child{margin-bottom:0!important}
@@ -128,8 +131,8 @@ html[data-cwn][data-c90][data-cwn-mode] {
      &>.mes_block{gap:var(--cwn-sp-xs)!important;align-items:flex-end!important}
      &>.mes_block>.mes_text{width:fit-content!important;box-sizing:border-box;font-size:calc(var(--r90-user) * var(--fontScale,1))!important;background-color:var(--r90-card,var(--cwn-hover));border-radius:19px!important;letter-spacing:.01em;padding:var(--r90-bubble)!important}
      &[data-c90-wide]>.mes_block>.mes_text{max-width:var(--r90-max)!important;line-height:1.73!important;padding:var(--r90-multi)!important}
-     &>.mes_block>.mes_text>p:not(:last-child){margin:0 0 .51em!important}
    }
+   &[is_user=true].mes>.mes_block>.mes_text>p:not(:last-child){margin:0 0 .51em!important}
    &[is_user=false][data-cwn-actions]{--r90-pad:calc(var(--r90-face) + 8px);
      &>.mesAvatarWrapper{position:absolute;inset:calc(var(--r90-gap) + (var(--r90-author) - var(--r90-face))/2) auto auto 0;z-index:1;margin:0;padding:0;width:auto!important;height:calc(var(--r90-face) + 2px)!important;min-width:var(--r90-face)!important;min-height:var(--r90-face)!important;max-width:calc(100% - 36px);border-radius:0!important;grid-template-columns:var(--r90-face);grid-auto-flow:column;grid-auto-columns:max-content;grid-template-rows:1fr auto;column-gap:8px;align-items:end;pointer-events:none}
      /* 删除时绝对定位的头像要和正文一起让出复选框及其间距。 */
@@ -226,6 +229,8 @@ html[data-cwn][data-c90][data-cwn-mode] {
  /* 对话与旁白均采用清爽 400 字重，仅以极克制的炭墨微色差拉开层次，告别粗笨黑体。 */
  &[data-cwn-font=system] #sheld #chat>.mes[is_system=false]:not(:has(.edit_textarea))>.mes_block>.mes_text{
     font-family:var(--p2-ui)!important;
+ }
+ &[data-cwn-font=system] #sheld #chat>.mes.mes[is_system=false]>.mes_block>.mes_text{
     &>p[data-c90-voice]{font-family:inherit!important;font-size:1em;text-indent:0;letter-spacing:inherit;font-weight:var(--r90-weight,400);color:var(--p2-head-ink)}
  }
  & body #sheld #chat>.mes[is_system=false]:not(:has(.edit_textarea)){
@@ -481,10 +486,12 @@ html[data-cwn] #sheld #chat>.mes[is_user=false][is_system=false].reasoning>.mes_
  &>.mes_reasoning_summary{display:none!important}
  &>.reasoning_edit_textarea{margin-top:0!important}
 }
+/* 只有下面的网格生效时才起作用。单独写是因为 “:has() 祖先 + 不带类名的结尾” 会让消息里每次增删节点都重算整个聊天区。 */
+html[data-cwn][data-c90][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block>:not(.ch_name),html[data-cwn][data-c90][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block>.ch_name>*{grid-column:1/-1}
 html[data-cwn][data-c90][data-cwn-mode] body #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions].reasoning>.mes_block:has(>.mes_reasoning_details):not(:has(.edit_textarea)){
  display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;grid-auto-rows:max-content;align-items:start;gap:0;
  &::before{content:none!important}
- &>:not(.ch_name),&>.ch_name>*{grid-column:1/-1;min-width:0}
+ &>.mes_text,&>.ch_name>:is(.flex1,.mes_buttons){min-width:0}
  &>.ch_name>.flex1{
   grid-area:1/1!important;align-self:start;width:max-content;max-width:min(62vw,420px)!important;
   margin:0 0 var(--r90-lead)!important;

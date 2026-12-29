@@ -113,9 +113,9 @@ html[data-cwn] #top-settings-holder .c113-stock-prefs>.r6card{overflow:clip!impo
   & :is(input[type=number],textarea){width:calc(100% - var(--cwn-sp-lg))}
  }
  /* 旧版酒馆里自动补全“可见性”的标签和下拉框直接放在折叠内容里，没有外层 div；只在展开时用网格配成行，收起仍由酒馆控制。 */
+ & :where([name=AutoCompleteToggle])>.inline-drawer-content[style*=block]>*{grid-column:1/-1} /* 不写进下面的 :has() 里，原因见 docs/DESIGN.md 第三节 */
  & .inline-drawer-content[style*=block]:has(>label+select){
   display:grid!important;grid-template-columns:minmax(0,1fr) min(55% - 1.1 * var(--cwn-sp-lg),320px) var(--cwn-sp-lg);align-items:center;box-shadow:inset 0 1px var(--hair);
-  &>*{grid-column:1/-1}
   &>label:has(+select){
    grid-column:1;display:flex;align-items:center;min-height:var(--cwn-row);margin:0;padding:var(--cwn-sp-md) var(--cwn-sp-lg);
    font-size:var(--cwn-fs-md);color:var(--r6ink);
