@@ -27,6 +27,7 @@ export function mountWelcome({doc,win,chat,port,lane}){
  function paint(){
    state=port.welcomeState();
    if(state.show!==shown){shown=state.show;hero.hidden=!shown;shell.toggleAttribute('data-cwn-welcome',shown);}
+   shell.toggleAttribute('data-cwn-note',shown&&!!chat.querySelector(':scope>.mes[type=assistant_note]'));
    if(!shown){hero.remove();pick=-1;for(const fn of hooks)fn({hero,...state});return;}
    if(hero.parentElement!==chat){chat.prepend(hero);chat.scrollTop=0;}
    const choices=heading(state.person);
@@ -49,6 +50,6 @@ export function mountWelcome({doc,win,chat,port,lane}){
      fn({hero,...state});
      return ()=>hooks.delete(fn);
    },
-   dispose(){off();watch.disconnect();hooks.clear();shell.removeAttribute('data-cwn-welcome');hero.remove();},
+   dispose(){off();watch.disconnect();hooks.clear();shell.removeAttribute('data-cwn-welcome');shell.removeAttribute('data-cwn-note');hero.remove();},
  };
 }

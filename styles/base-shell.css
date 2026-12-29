@@ -675,7 +675,7 @@ html[data-cwn-mode=mobile] #sheld[data-cwn-welcome]>#chat>.acu-wrapper{margin-bo
  html[data-cwn] #sheld[data-cwn-welcome] #form_sheld{anchor-name:--cwn-form}
  html[data-cwn] #sheld[data-cwn-welcome]>#chat{position:static;-webkit-backdrop-filter:none!important;backdrop-filter:none!important} /* 否则 #chat 成了定位基准，够不到输入框 */
  html[data-cwn] #sheld[data-cwn-welcome]>#chat>.mes[type=assistant_note]{anchor-name:--cwn-note;position:absolute;position-anchor:--cwn-form;top:anchor(bottom);inset-inline:anchor(left) anchor(right);width:auto;margin-block:var(--cwn-sp-xs) 0}
- html[data-cwn-mode=mobile] #sheld[data-cwn-welcome]:has(>#chat>.mes[type=assistant_note]) #form_sheld{margin-bottom:76px}
+ html[data-cwn-mode=mobile] #sheld[data-cwn-welcome][data-cwn-note] #form_sheld{margin-bottom:76px} /* 标记由 welcome.js 打，#sheld 上用 :has() 会让整个聊天区反复重算 */
  html[data-cwn-mode=desktop] #sheld[data-cwn-welcome]>#chat>.acu-wrapper{position:absolute!important;top:calc(anchor(--cwn-note bottom,anchor(--cwn-form bottom)) + var(--cwn-sp-sm));inset-inline:anchor(--cwn-form left) anchor(--cwn-form right);margin-block:0!important}
 }
 html[data-cwn] #sheld[data-cwn-welcome]>.cwn-bottom-jump{display:none!important;}

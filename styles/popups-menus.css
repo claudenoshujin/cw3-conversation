@@ -723,6 +723,10 @@ html[data-cwn] .cwn-clawd[data-clawd-clip=fly]{z-index:10}
 /* 酒馆等弹窗动画放完才把多选列表换成标签框，动画期间先占住同样的高度，免得闪一下原生列表；手机上一直是原生列表，不用管。 */
 html[data-cwn][data-cwn-mode=desktop] dialog.popup[opening] .character_extra_world_info_selector:not(.select2-hidden-accessible){height:var(--cwn-ctl)!important;opacity:0}
 /* 世界书绑定弹窗（角色 / 聊天 / 用户角色）：统一左对齐标题、清晰分区层次与下拉控件外观。 */
+/* 不放进下面的 :has() 里：占位符伪元素会让浏览器把聊天区一起重算。 */
+html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) :is(.character_world,.chat_world,.persona_world) .select2-selection--multiple .select2-search__field::placeholder{
+ color:var(--c112-quiet)!important;opacity:1!important;
+}
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup):has(:is(.character_world,.chat_world,.persona_world)){
  width:min(520px,var(--c112-fit));
  & :is(.character_world,.chat_world,.persona_world){
@@ -763,7 +767,7 @@ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup):has(:is(.character_
  /* 原生多选列表收成一行：选项藏起来，已选的名字由外层显示，点按交给自绘菜单。 */
  & [data-cwn-picked]:has(>select:not(.select2-hidden-accessible)){
   position:relative;
-  &>select{display:block;height:var(--cwn-ctl)!important;overflow:hidden!important;color:transparent!important;cursor:pointer;&>*{visibility:hidden}}
+  &>select{display:block;height:var(--cwn-ctl)!important;overflow:hidden!important;color:transparent!important;cursor:pointer;&>:is(option,optgroup){visibility:hidden}}
   &::before{
    content:attr(data-cwn-picked);position:absolute;inset:0 34px 0 calc(var(--cwn-sp-md) + 1px);pointer-events:none;
    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c112-ink);font:400 var(--cwn-fs-sm)/var(--cwn-ctl) var(--cwn-sans);
@@ -811,9 +815,6 @@ html[data-cwn] dialog.popup:not(.transparent_dialogue_popup):has(:is(.character_
   width:100%!important;min-height:24px!important;margin:0!important;padding:0!important;
   border:0!important;background:transparent!important;color:var(--c112-ink)!important;
   font:400 var(--cwn-fs-sm)/1.4 var(--cwn-sans)!important;box-shadow:none!important;
- }
- & :is(.character_world,.chat_world,.persona_world) .select2-selection--multiple .select2-search__field::placeholder{
-  color:var(--c112-quiet)!important;opacity:1!important;
  }
  & :is(.character_world,.chat_world,.persona_world) .select2-selection--multiple .select2-selection__choice{
   display:inline-flex!important;align-items:center!important;gap:4px!important;
