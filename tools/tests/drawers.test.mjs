@@ -8,8 +8,35 @@ import { createPageKit } from '../../src/drawers/pages/page-kit.js';
 import { mountCharacter } from '../../src/drawers/pages/character.js';
 import { mountPreferences } from '../../src/drawers/pages/preferences.js';
 import { mountWorld } from '../../src/drawers/pages/world.js';
+import { mountBackground } from '../../src/drawers/pages/background.js';
 import { updateAll, updatingAll } from '../../src/drawers/extension-updates.js';
 import * as routes from '../../src/drawers/routes.js';
+
+test('ST 1.14 background: switch between native lists and restore them on close', () => {
+  const {doc, win} = createFakeDom();
+  win.getComputedStyle = () => ({ getPropertyValue: () => '0' });
+  const panel = doc.createElement('div'), root = doc.createElement('div');
+  doc.body.append(panel);
+  panel.append(root);
+  const nodes = ['background_fitting','bg-filter','bg_thumb_zoom_in','bg_thumb_zoom_out','bg_menu_content','bg_chat_hint','bg_custom_content'].map(id => {
+    const node = doc.createElement('div');
+    node.id = id;
+    panel.append(node);
+    return node;
+  });
+  const kit = createPageKit({ doc, win, panel, root, prefs: createPrefs(win), menu: { close() {} } });
+  mountBackground(kit);
+  const tabs = root.querySelectorAll('.r6tab');
+  assert.equal(tabs.length, 2);
+  const [global, hint, chat] = nodes.slice(-3);
+  assert.equal(chat.parentElement.hidden, true);
+  tabs[1].click();
+  assert.equal(global.parentElement.hidden, true);
+  assert.equal(chat.parentElement.hidden, false);
+  assert.equal(hint.parentElement, chat.parentElement);
+  kit.reset();
+  for (const node of nodes) assert.ok(node.parentElement === panel);
+});
 
 test('character page Bug 4 & Bug 15: borrows/restores #tagList and enforces spoiler-free masking on desktop and mobile', () => {
   function runCase({ phone, spoilerSetting = false }) {

@@ -8,7 +8,10 @@ const formalRepo = /^(?:https?:\/\/github\.com\/|git@github\.com:)claudenoshujin
 export function formalOwnsInterface() {
   const off=hostExtensions.extension_settings.disabledExtensions;
   return hostExtensions.extensionNames.some(name=>{
-    const manifest=!off.includes(name)&&hostExtensions.getExtensionManifest(name);
+    if(off.includes(name))return false;
+    // ST 1.14.0 没有公开清单查询接口，只能按正式版目录识别。
+    if(!hostExtensions.getExtensionManifest)return /(?:^|\/)claude-web$/i.test(name);
+    const manifest=hostExtensions.getExtensionManifest(name);
     return manifest&&/^2\./.test(manifest.version)&&(/(?:^|\/)claude-web$/i.test(name)||formalRepo.test(manifest.homePage));
   });
 }
