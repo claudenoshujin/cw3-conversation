@@ -109,6 +109,39 @@ test('跳楼层：页面被用户或酒馆滚走后不再拽回，并还原滚�
   }
 });
 
+test('跳楼层：st-mate 休眠远处楼层改写滚动位置后再对齐一次，用户自己滚过就不管', async () => {
+  for (const { mate, userScrolls, expected } of [
+    { mate: true, userScrolls: false, expected: 980 },
+    { mate: true, userScrolls: true, expected: 0 },
+    { mate: false, userScrolls: false, expected: 0 },
+  ]) {
+    const { doc, win } = createFakeDom(), life = new AbortController();
+    win.ResizeObserver = class { observe() {} disconnect() {} };
+    let settle;
+    const wait = win.setTimeout;
+    win.setTimeout = (fn, ms) => ms === 150 ? (settle = fn, 0) : wait(fn, ms);
+    const chat = doc.createElement('div'), row = doc.createElement('div'), anchor = doc.createElement('div');
+    chat.append(row);
+    doc.body.append(chat, anchor);
+    doc.body.classList.toggle('stm-turbo-active', mate);
+    chat.scrollHeight = 5000;
+    chat.getBoundingClientRect = () => ({ top: 0 });
+    row.getBoundingClientRect = () => ({ top: 1000 - chat.scrollTop });
+    const scroll = mountChatScroll({
+      prefs: createPrefs(win), doc, win, root: doc.documentElement, chat, anchor, lane: createImmediateLane(), signal: life.signal, onSample() {},
+      port: { info: () => ({}), isBusy: () => false, atLast: () => null, autoScroll: () => ({ enabled: false }), subscribe: () => () => {} },
+    });
+    scroll.landOn(row);
+    assert.equal(chat.scrollTop, 980);
+    chat.scrollTop = 0;
+    if (userScrolls) chat.dispatchEvent({ type: 'wheel', bubbles: false });
+    settle?.();
+    assert.equal(chat.scrollTop, expected);
+    scroll.dispose();
+    life.abort();
+  }
+});
+
 // 用数字模拟样式：宽度限制在 560–1200，高度限制在 36–360，内容再多就由内容撑高。
 function resizable(stored = {}) {
   const { doc, win, storage } = createFakeDom();

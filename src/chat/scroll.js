@@ -4,6 +4,8 @@ import { mountFloorNavigation } from './floor-navigation.js';
 
 const DOWN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 
+const ST_MATE_SETTLE_MS = 150;
+
 // Owns scroll intent epoch, bottom-jump affordance, floor navigation, and tail leasing.
 export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, signal, prefs, onSample }) {
   let inputScrollGeneration = 0;
@@ -40,6 +42,12 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
   function landOn(row, offset) {
     userMoved();
     landing.hold(row, offset);
+    if (!doc.body.classList.contains('stm-turbo-active')) return;
+    // st-mate 会在跳转后让远处楼层休眠并改写滚动位置，等它做完再对齐一次；这期间用户自己滚过就不管。
+    const mark = inputScrollGeneration;
+    win.setTimeout(() => {
+      if (mark === inputScrollGeneration && !signal.aborted && row.isConnected) landing.hold(row, offset);
+    }, ST_MATE_SETTLE_MS);
   }
 
   function toBottom() {
