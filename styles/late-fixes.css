@@ -254,6 +254,10 @@ html[data-cwn][data-cwn-mode=mobile] #top-settings-holder #WorldInfo[data-c116-w
    siblings of #tt-assistant. Expose only CW's header and current page. */
 html[data-cwn] #top-settings-holder #AdvancedFormatting[data-cwn-drawer=formatting][data-tt-assistant].openDrawer{
  &>.cwn-page-head{display:flex!important;flex-shrink:0}
+ &[data-cwn-original][data-tt-assistant=assistant]{
+   display:flex!important;
+   overflow:hidden;
+ }
  &[data-cwn-live=formatting]{
    display:block!important;
    &>.r6head{display:block!important}
