@@ -50,6 +50,11 @@ html[data-cwn] #sheld #chat>.mes.reasoning[is_user=false]>.mes_block:has(#curEdi
 
 /* R90 | 雨后的旧栈道. The host retains message, avatar, details and action nodes. */
 .c90-floor{display:none}
+/* 酒馆助手的百分比宽度 iframe 在 fit-content 气泡里会缩到默认的 300px。 */
+html[data-cwn][data-cwn-mode=desktop] body #sheld #chat>.mes[is_user=true][is_system=false]:not(:has(.edit_textarea))>.mes_block>.mes_text:has(>div.TH-render){
+ width:100%!important;
+}
+
 html[data-cwn][data-c90][data-cwn-mode] {
  --r90-ui:"Segoe UI Variable Text","Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--r90-voice:400;
  /* 手机端正文、气泡和输入框共用 --cwn-gutter，右侧楼层按钮靠滚动显隐让开正文。 */
