@@ -242,13 +242,20 @@ export function createNativePort(doc, context) {
   // A filename alone is not unique: different characters can have identically named logs.
   // Keep writes and event ordering in ST. Only preflight *names*, not entire chat logs.
   let navigating = false;
-  const draftOrEdit = () => !!(by('curEditTextarea') || by('send_textarea').value.trim() || by('file_form_input').files.length);
+  const onWelcome = () => canTemporary() && context().chat.every(m => !m.is_user && /^(welcome|assistant)/.test(m.extra?.type));
+  const welcomeDraft = () => onWelcome() ? by('send_textarea').value : '';
+  const draftOrEdit = (allowed = '') => {
+    const text = by('send_textarea').value;
+    return !!(by('curEditTextarea') || by('file_form_input').files.length || (text.trim() && text !== allowed));
+  };
   /** 打开一条对话；manage 再打开历史窗口并标出它。那个窗口只显示当前角色的，别的角色要先切过去。 */
   async function followRecent({group, avatar, file}, manage = false) {
     const win = doc.defaultView;
     const skip = message => { win.toastr.info(message); return {ok:false}; };
     if (navigating) return skip('正在切换对话，请稍候。');
-    if (busy() || draftOrEdit()) return skip('请先处理草稿、编辑或生成中的消息。');
+    // 选角后可能还要打开指定记录，只放行启动页原有的文字。
+    const draft = manage || group ? '' : welcomeDraft();
+    if (busy() || draftOrEdit(draft)) return skip('请先处理草稿、编辑或生成中的消息。');
     const belongs = owner => group ? owner.group === group : !owner.group && owner.avatar === avatar;
     const matches = owner => belongs(owner) && owner.file_name === file;
     const origin = chatIdentity();
@@ -258,7 +265,7 @@ export function createNativePort(doc, context) {
       closeArchiveHint();
       const native = await importHostModule('script.js');
       const groups = await importHostModule('scripts/group-chats.js');
-      const occupied = () => busy() || draftOrEdit() || native.is_send_press || groups.is_group_generating;
+      const occupied = () => busy() || draftOrEdit(draft) || native.is_send_press || groups.is_group_generating;
       const getIndex = () => context().characters.findIndex(c => c.avatar === avatar);
       const missing = '这条记录已不存在，未切换对话。';
       if (group ? !context().groups.find(g => g.id === group)?.chats.includes(file) : getIndex() < 0) return skip(missing);
@@ -554,13 +561,13 @@ export function createNativePort(doc, context) {
       const {characters,characterId,groupId}=context();return characters.map((a,i)=>({name:a.name,avatar:a.avatar,active:!groupId&&String(i)===characterId}));
     },
     chooseActor:async avatar=>{
-      if(busy()||draftOrEdit())return false;
+      if(busy()||draftOrEdit(welcomeDraft()))return false;
       const {characters,characterId,groupId,selectCharacterById}=context(), i=characters.findIndex(a=>a.avatar===avatar);
       if(groupId||String(i)!==characterId)await selectCharacterById(i);
       return true;
     },
     // 欢迎页只容得下酒馆自己的开场提示；有了别的消息就按普通对话显示，免得叠在问候语下面。
-    welcomeState:()=>({show:canTemporary()&&context().chat.every(m=>!m.is_user&&/^(welcome|assistant)/.test(m.extra?.type)),person:context().name1}),
+    welcomeState:()=>({show:onWelcome(),person:context().name1}),
     canTemporary,
     // 和酒馆自己的判断一致：没选角色，当前名字是内置的 Assistant。
     inTemporary:()=>canTemporary()&&context().name2==='Assistant',

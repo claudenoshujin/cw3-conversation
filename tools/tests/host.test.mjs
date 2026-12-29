@@ -260,6 +260,28 @@ test('native-port: an updated extension runs its own update hook, and a broken h
   assert.equal(warned, 2);
 });
 
+test('native-port: only welcome text may follow a character switch', async () => {
+  const { doc } = createFakeDom();
+  const text = doc.createElement('textarea'), file = doc.createElement('input');
+  text.id = 'send_textarea';
+  text.value = '未发送的草稿';
+  file.id = 'file_form_input';
+  file.files = [{}];
+  doc.body.append(text, file);
+  const ctx = {
+    chat: [{ extra: { type: 'welcome' } }],
+    characters: [{ avatar: 'Alice.png' }, { avatar: 'Bob.png' }],
+    selectCharacterById: i => { ctx.characterId = i; },
+  };
+  const port = createNativePort(doc, () => ctx);
+  assert.equal(await port.chooseActor('Alice.png'), false);
+  file.files = [];
+  assert.equal(await port.chooseActor('Alice.png'), true);
+  assert.equal(text.value, '未发送的草稿');
+  assert.equal(await port.chooseActor('Bob.png'), false);
+  assert.equal(ctx.characterId, 0);
+});
+
 test('native-port: any recent chat can be renamed, exported or deleted without disturbing the open chat or other owners', async () => {
   const { doc, win } = createFakeDom();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cw3-delete-'));
