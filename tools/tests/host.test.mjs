@@ -530,6 +530,40 @@ test('native-port: closeOtherDrawers synchronously closes stray unpinned .openDr
   assert.equal(pinned.classList.contains('openDrawer'), true, '固定的面板保持不变');
 });
 
+test('锁定的面板：启动时被酒馆重新展开会立刻收起，停手后不再干预', () => {
+  const { doc, win } = createFakeDom();
+  let mutated, ready, expire, watching = true;
+  win.MutationObserver = class { constructor(cb) { mutated = () => watching && cb(); } observe() {} disconnect() { watching = false; } };
+  win.setTimeout = fn => { expire = fn; return 1; };
+  win.clearTimeout = () => {};
+  const make = (id, pinned) => {
+    const wrap = doc.createElement('div'), toggle = doc.createElement('div'), panel = doc.createElement('div');
+    wrap.id = id;
+    toggle.className = 'drawer-toggle';
+    panel.className = 'drawer-content closedDrawer' + (pinned ? ' pinnedOpen' : '');
+    toggle.addEventListener('click', () => { panel.classList.toggle('openDrawer'); panel.classList.toggle('closedDrawer'); mutated(); });
+    wrap.append(toggle, panel);
+    doc.body.append(wrap);
+    return { toggle, isOpen: () => panel.classList.contains('openDrawer') };
+  };
+  const presets = make('ai-config-button', true), world = make('WI-SP-button', true), characters = make('rightNavHolder', false);
+  const eventSource = { on: (_, fn) => { ready = fn; }, removeListener: () => { ready = null; } };
+  mutated = () => {};
+  world.toggle.click();
+  const port = createNativePort(doc, () => ({ eventSource, eventTypes: { APP_READY: 'app_ready' } }));
+  port.holdPinnedDrawers();
+  assert.equal(world.isOpen(), false, '接管前已经展开的也收起');
+  presets.toggle.click();
+  assert.equal(presets.isOpen(), false, '刚展开就收起');
+  characters.toggle.click();
+  assert.equal(characters.isOpen(), true, '没锁定的不管');
+  ready();
+  expire();
+  presets.toggle.click();
+  assert.equal(presets.isOpen(), true, '启动阶段过后不再干预');
+  assert.equal(ready, null, '监听已解除');
+});
+
 test('tauritavern: isTauriTavern detects all TT markers and attachDeleteAnchor pins tail and restores scroll position', () => {
   assert.equal(isTauriTavern({ location: { hostname: 'localhost' } }), false);
   assert.equal(isTauriTavern({ __TAURITAVERN__: true, location: { hostname: 'localhost' } }), true);
