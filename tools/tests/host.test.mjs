@@ -808,3 +808,16 @@ test('luker: extraDrawers detects Workbench header, theme sync locks data-theme-
   assert.equal(standalone.length, 1);
   assert.equal(standalone[0].label, '自定义 Luker 面板');
 });
+
+test('正文重写扩展：扩展页能接入它挂在原生设置里的入口', () => {
+  const { doc } = createFakeDom();
+  const panel = doc.createElement('div');
+  const mount = doc.createElement('div');
+  mount.id = 'extensions_settings2';
+  const entry = doc.createElement('div');
+  entry.id = 'auto-rewrite-settings-entry';
+  entry.append(doc.createElement('button'));
+  mount.append(entry);
+  panel.append(mount);
+  assert.equal(resolveExtensionSource(doc, panel, { id: 'third-party/SillyTavern-Auto-Rewrite', third: true }).node, entry);
+});

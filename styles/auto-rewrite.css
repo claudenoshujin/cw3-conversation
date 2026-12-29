@@ -1,0 +1,43 @@
+/* 适配第三方扩展“正文重写 · 独立版”（SillyTavern-Auto-Rewrite）。没装时这些规则都不会命中。 */
+
+/* 它的颜色都从这几个变量算出来，默认按酒馆主题取色，日间会是白底白字。换成我们的日夜主题。 */
+html[data-cwn] :is(.auto-rewrite-actions,.auto-rewrite-dialog,.auto-rewrite-menu,.auto-rewrite-entry,.auto-rewrite-preview-waiting,.auto-rewrite-drag-ghost){
+ --SmartThemeBodyColor:var(--cwn-ink);--SmartThemeEmColor:var(--cwn-muted);--SmartThemeQuoteColor:var(--cwn-accent);
+ --SmartThemeBorderColor:var(--cwn-line);--SmartThemeBlurTintColor:var(--cwn-card);
+ --ar-accent:var(--cwn-accent);--ar-accent-deep:var(--cwn-accent);
+ --ar-accent-ink:color-mix(in oklab,var(--cwn-accent) 60%,var(--cwn-ink));--ar-accent-icon:var(--ar-accent-ink);
+ --ar-accent-soft:color-mix(in oklab,var(--cwn-accent) 14%,transparent);--ar-accent-line:color-mix(in oklab,var(--cwn-accent) 38%,transparent);
+ --ar-surface-subtle:color-mix(in oklab,var(--cwn-ink) 6%,transparent);--ar-surface-hover:color-mix(in oklab,var(--cwn-ink) 10%,transparent);
+ --ar-hairline:var(--cwn-line);
+ text-shadow:none;
+}
+
+/* 工具行原本压在我们的操作栏上，让它单独占下面一行。 */
+html[data-cwn][data-cwn-mode] body #sheld #chat#chat>.mes:has(>.auto-rewrite-actions){padding-bottom:calc(var(--r90-gap,12px) + 36px)!important}
+html[data-cwn] #chat>.mes>.auto-rewrite-actions{bottom:calc(var(--r90-gap,12px) - 4px);padding:0;justify-content:flex-start}
+html[data-cwn] .auto-rewrite-row{transform-origin:left center}
+html[data-cwn] .auto-rewrite-actions{
+ & button:not(.auto-rewrite-quick-run),& .auto-rewrite-quick-toggle{background:none;box-shadow:none;color:var(--cwn-muted);opacity:1}
+ & button:not(:disabled):is(:hover,[aria-expanded=true]){background:var(--cwn-hover);color:var(--cwn-ink)}
+ & [data-rewrite]:not(:disabled){color:var(--ar-accent-ink);background:var(--ar-accent-soft)}
+ & button:disabled{opacity:.5}
+ & .auto-rewrite-meta{color:var(--cwn-muted);opacity:1}
+}
+html[data-cwn] :is(.auto-rewrite-quick-toggle,.auto-rewrite-setting-toggle) input:checked{background:var(--cwn-sw-on);border-color:transparent}
+
+/* 弹窗和下拉菜单里照深色底写死的浅色字、深色底。 */
+html[data-cwn] :is(.auto-rewrite-dialog,.auto-rewrite-menu,.auto-rewrite-entry,.auto-rewrite-preview-waiting){
+ & :is(.auto-rewrite-entry-icon,.auto-rewrite-entry-button i,.auto-rewrite-preview-label,.auto-rewrite-dialog-heading small,.auto-rewrite-model-icon,.auto-rewrite-role-tag.is-accent,.auto-rewrite-model-badge.is-accent,
+  .auto-rewrite-select-tag,.auto-rewrite-menu-tag,.auto-rewrite-caret,button.auto-rewrite-combo-btn,.auto-rewrite-model-summary,.auto-rewrite-menu-search i,.auto-rewrite-menu-check,
+  .auto-rewrite-library-summary-heading>div>i,.auto-rewrite-library-count,.auto-rewrite-library-active-chip small,.auto-rewrite-library-preview summary,button.is-primary,
+  .auto-rewrite-library-heading small,.auto-rewrite-library-search>i,.auto-rewrite-library-filters>button[aria-pressed=true],.auto-rewrite-library-order,.auto-rewrite-library-row-text small.is-active,
+  .auto-rewrite-library-scope button[aria-pressed=true],.auto-rewrite-library-match button[aria-pressed=true],.auto-rewrite-library-save-note>i,.auto-rewrite-library-empty>i,.auto-rewrite-library-back,.ar-md-tag){color:var(--ar-accent-ink)!important}
+ & :is(button.auto-rewrite-menu-item.is-active,button.auto-rewrite-menu-item:hover,button.auto-rewrite-menu-item[aria-selected=true]){color:var(--cwn-ink)!important}
+ & :is(button.auto-rewrite-select-btn,.auto-rewrite-combo){background:var(--cwn-bg);border-color:var(--cwn-line);box-shadow:none}
+ & .auto-rewrite-summary-chip{border-color:var(--cwn-line);background:none;opacity:1}
+ & .auto-rewrite-summary-chip[data-active=true]{border-color:var(--ar-accent-line);background:var(--ar-accent-soft)}
+ & .auto-rewrite-summary-chip[data-active=true] .auto-rewrite-chip-label{color:var(--cwn-ink)}
+ & :is(.ar-live-surface,.ar-md-preview-box,pre){background:var(--cwn-quote)}
+ & :is(.ar-live-tail,.auto-rewrite-chip-label,.auto-rewrite-library-sort-note,.auto-rewrite-content-count,.auto-rewrite-content-tip,.auto-rewrite-library-row-text small:not(.is-active)){color:var(--cwn-muted);opacity:1}
+}
+html[data-cwn] :is(.auto-rewrite-actions,.auto-rewrite-dialog,.auto-rewrite-menu) :is(input,textarea)::placeholder{color:var(--cwn-muted)!important;opacity:1}
