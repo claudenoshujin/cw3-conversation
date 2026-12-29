@@ -1,0 +1,59 @@
+/* 适配第三方扩展 st-mate（砚台）和它自动安装的书架（yantai-bookshelf）。没装时这些规则都不会命中。
+   它默认自己管整屏布局，规则里重复写了多个 ID，这里也只能重复 ID 才压得住。 */
+
+/* 它的内容和面板都按下面两个 --stm-* 变量避开顶栏，这里换成我们顶栏的高度。 */
+html[data-cwn] body.stm-shell-active{
+ --cwn-mate-head:var(--r90-head,56px);--cwn-mate-bar:0px;
+ --stm-active-top-offset:0px!important;
+ --stm-drawer-top:calc(var(--cwn-mate-head) + var(--cwn-mate-bar))!important;
+}
+html[data-cwn-mode=desktop] body.stm-shell-active:has(>.cwn-header[data-cwn-welcome-head]){--cwn-mate-head:52px}
+html[data-cwn-mode=mobile] body.stm-shell-active:has(>.cwn-header[data-cwn-welcome-head]){--cwn-mate-head:56px}
+/* “伴侣顶栏”模式：它的顶栏在最上面，我们的往下让一格。 */
+html[data-cwn] body.stm-shell-active:not(.stm-native-topbar,.stm-home-cloak,.stm-pure-reading){
+ --cwn-mate-bar:calc(var(--stm-bar-core-height) + var(--stm-safe-top));
+}
+html[data-cwn] body.stm-shell-active .cwn-header{top:var(--cwn-mate-bar)}
+html[data-cwn] body.stm-shell-active:not(.waifuMode) #sheld#sheld#sheld#sheld#sheld{
+ top:calc(var(--cwn-mate-head) + var(--cwn-mate-bar))!important;
+ height:calc(100dvh - var(--cwn-mate-head) - var(--cwn-mate-bar) - var(--cwn-ime-inset,0px))!important;
+ max-height:calc(100dvh - var(--cwn-mate-head) - var(--cwn-mate-bar) - var(--cwn-ime-inset,0px))!important;
+}
+
+/* 我们自己的设置弹窗不跟着顶栏下移。 */
+html[data-cwn-mode=desktop] body.stm-shell-active #top-settings-holder .drawer-content[data-cwn-drawer]{--stm-drawer-top:var(--cwn-preset-bound-y)!important}
+html[data-cwn-mode=mobile] body.stm-shell-active #top-settings-holder .drawer-content[data-cwn-drawer]{--stm-drawer-top:0px!important}
+
+/* 全屏阅读：顶栏一起收起，正文补上同样高的内边距，文字不跳动。 */
+html[data-cwn] body.stm-shell-active.stm-pure-reading:not(.stm-native-drawer-open){
+ --stm-active-top-offset:var(--cwn-mate-head)!important;
+ & .cwn-header{opacity:0;visibility:hidden;pointer-events:none}
+ &:not(.waifuMode) #sheld#sheld#sheld#sheld#sheld{
+  top:0!important;height:calc(100dvh - var(--cwn-ime-inset,0px))!important;max-height:calc(100dvh - var(--cwn-ime-inset,0px))!important;
+ }
+}
+
+/* 消息操作只留我们这一排；它的“已对 AI 隐藏”等状态标签照常显示。 */
+html[data-cwn] body.stm-floor-actions-bottom #sheld #chat>.mes{
+ & .stm-floor-btns,& .stm-floor-bar:not(:has(.stm-floor-pill)){display:none!important}
+ & .mes_buttons>.mes_edit,
+ &:not([bookmark_link=""]) .mes_buttons>.mes_bookmark{display:inline-flex!important}
+ /* 编辑时用它放在文本框下方的那排，长消息不用滚回顶部保存。 */
+ &:has(.stm-floor-edit-bar:not([hidden])) .mes_edit_buttons{display:none!important}
+}
+html[data-cwn] body.stm-floor-actions-bottom:not(.expand_message_actions) #sheld #chat>.mes .mes_buttons>.extraMesButtonsHint{display:inline-flex!important}
+html[data-cwn] body.stm-floor-actions-bottom.expand_message_actions #sheld #chat>.mes .mes_buttons>.extraMesButtons{display:flex!important}
+
+/* 书架接管首页时整块让给它，不套欢迎页的居中排版。 */
+html[data-cwn][data-cwn-mode] body.jd-bookshelf-home-active #sheld[data-cwn-welcome]{
+ justify-content:flex-start;padding-top:0;
+ &>#chat.jd-bookshelf-home{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0;overflow:hidden auto}
+ & .cwn-welcome-hero{display:none}
+ & #form_sheld{margin-top:var(--cwn-sp-sm)}
+}
+
+/* 人设馆放在用户角色页顶部时按内容撑开，整页一起滚动。 */
+html[data-cwn-mode=desktop] #top-settings-holder #persona-management-button #PersonaManagement#PersonaManagement.ytps-drawer-takeover.openDrawer{
+ overflow-y:auto!important;
+ &>.flex-container{flex:none!important}
+}

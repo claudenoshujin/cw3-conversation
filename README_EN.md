@@ -77,7 +77,7 @@ Copy this repository into your current SillyTavern user's `extensions/cw3-conver
 
 | Area | Details |
 | --- | --- |
-| **Tested Environments** | Isolated desktop SillyTavern `1.18.0` (desktop & emulated mobile viewports); historical R191 regression on TauriTavern `2.5.1` in an Android 14 emulator |
+| **Tested Environments** | Isolated desktop SillyTavern `1.18.0` (desktop & emulated mobile viewports); historical R191 regression on TauriTavern `2.5.1` in an Android 14 emulator; st-mate `1.1.39` with its bookshelf and persona studio (desktop & emulated mobile viewports only) |
 | **Uncertified Scope** | This does **not** constitute certification on physical Android or iOS devices; touch quirks, native IMEs, third-party extensions, and other host versions may vary |
 | **Package Contents** | Pure frontend extension only — excludes host performance patches, third-party extensions, settings, presets, and chats |
 
