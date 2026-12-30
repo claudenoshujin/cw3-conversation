@@ -1,5 +1,7 @@
 import { parseRecentTime } from '../core/recent-time.js';
 const UPDATE_HOOK_TIMEOUT = 5000;
+// 酒馆自己等 300ms 才展开锁定的面板，多留一些余量。
+const PINNED_RESTORE_MS = 1000;
 
 // ST 1.18 的 resize 回调在编辑框移除后仍会调用浮窗定位，此时已没有父节点。
 export function guardDetachedAutocomplete(port) {
@@ -52,6 +54,29 @@ export function createNativePort(doc, context) {
   function drawer(section) {
     const selector = `#${endpoint[section]} > .drawer-toggle`;
     invoke(doc.querySelector(selector), selector);
+  }
+  /**
+   * 酒馆启动后会重新展开上次锁定的面板，露在侧栏后面，这里在启动阶段把它们收起。
+   * 点的是 .drawer-toggle 而不是图标，不会改动锁定记录，停用扩展后照旧。返回停止函数。
+   */
+  function holdPinnedDrawers() {
+    const win = doc.defaultView, pinnable = ['characters', 'presets', 'world'];
+    let timer = 0;
+    const shut = () => {
+      for (const key of pinnable) {
+        if (doc.querySelector(`#${endpoint[key]} > .drawer-content.pinnedOpen.openDrawer`)) drawer(key);
+      }
+    };
+    const watch = new win.MutationObserver(shut);
+    for (const key of pinnable) {
+      const panel = doc.querySelector(`#${endpoint[key]} > .drawer-content`);
+      if (panel) watch.observe(panel, { attributes: true, attributeFilter: ['class'] });
+    }
+    // 酒馆的展开定时器在 APP_READY 之前就排好了，从这里起再等一会儿一定晚于它。
+    const off = subscribe(['APP_READY'], () => { win.clearTimeout(timer); timer = win.setTimeout(stop, PINNED_RESTORE_MS); });
+    function stop() { watch.disconnect(); win.clearTimeout(timer); off(); }
+    shut();
+    return stop;
   }
   function extraDrawers() {
     const out = [];
@@ -606,7 +631,7 @@ export function createNativePort(doc, context) {
       const { auto_scroll_chat_to_bottom: enabled, waifuMode } = context().powerUserSettings;
       return { enabled, waifuMode };
     },
-    importHostModule, runExtensionUpdateHook, warnMissing, invoke, extraDrawers,
+    importHostModule, runExtensionUpdateHook, warnMissing, invoke, extraDrawers, holdPinnedDrawers,
     closeOtherDrawers: keep => {
       for (const [key, id] of Object.entries(endpoint)) {
         if (key !== keep && by(id)?.querySelector(':scope > .drawer-content.openDrawer')) drawer(key);

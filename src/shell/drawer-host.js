@@ -11,6 +11,8 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   let extraWatch = null, extraClose = null;
   let finishClosing = null, closingKey = null, activeFades = [];
   let opener = null;
+  // 用户一打开面板就停手，免得把他要看的收回去。
+  const stopHoldingPinned = port.holdPinnedDrawers();
 
   function cancelFades() {
     for (const fade of activeFades.splice(0)) fade.cancel();
@@ -115,6 +117,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   }
 
   function route(key, initialPlugin = '') {
+    stopHoldingPinned();
     const from = panelKey, panel = port.drawerPanel(key);
     if (!from) opener = doc.activeElement;
     // 导航会整个重建，离开偏好设置时把旧的二级列表带到新导航里淡出。
@@ -159,6 +162,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   }
 
   function openExtra({ id, toggle, panel }) {
+    stopHoldingPinned();
     port.closeOtherDrawers(id);
     clearExtra();
     toggle.click();
@@ -180,6 +184,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   }
 
   function dispose() {
+    stopHoldingPinned();
     finishClosing?.();
     cancelFades();
     panelWatch?.disconnect();
