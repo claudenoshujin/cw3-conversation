@@ -98,6 +98,11 @@ export function createNativePort(doc, context) {
     for (const name of names) eventSource.on(eventTypes[name], callback);
     return () => { for (const name of names) eventSource.removeListener(eventTypes[name], callback); };
   }
+  /** 告诉其他扩展：这一楼的内容已重画，需要重新处理。 */
+  function announceUpdated(row) {
+    const {eventSource, eventTypes} = context();
+    return eventSource.emit(eventTypes.MESSAGE_UPDATED, Number(row.getAttribute('mesid')));
+  }
   function currentActor() {
     const { groupId, groups, characterId, characters } = context();
     return groupId ? groups.find(g => g.id === groupId) : characters[characterId];
@@ -631,7 +636,7 @@ export function createNativePort(doc, context) {
         node.classList.add('closedDrawer');
       }
     },
-    drawer, subscribe, info, drawerPanel: key => by(endpoint[key]).querySelector(':scope > .drawer-content'),
+    drawer, subscribe, announceUpdated, info, drawerPanel: key => by(endpoint[key]).querySelector(':scope > .drawer-content'),
     isBusy: busy, onGenerating, nativeHistory, atLast: recentRow,
     nativeNew: () => invoke(by('option_start_new_chat'), '#option_start_new_chat'),
   };

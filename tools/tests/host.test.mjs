@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 import { createNativePort, guardDetachedAutocomplete } from '../../src/host/native-port.js';
 import { isTauriTavern, attachDeleteAnchor } from '../../src/host/tauritavern.js';
+import { attachCardRecovery } from '../../src/host/card-recovery.js';
 import { isLuker, attachLukerThemeSync, lukerSelectCarrier } from '../../src/host/luker.js';
 import { resolveExtensionSource, nativeStandaloneComponents, nativeExtensionLabels } from '../../src/host/extension-sources.js';
 import { createStorage, createFakeDom } from './fake-dom.mjs';
@@ -820,4 +821,38 @@ test('正文重写扩展：扩展页能接入它挂在原生设置里的入口',
   mount.append(entry);
   panel.append(mount);
   assert.equal(resolveExtensionSource(doc, panel, { id: 'third-party/SillyTavern-Auto-Rewrite', third: true }).node, entry);
+});
+
+test('状态栏补渲染：楼层被重画后仍露出代码时，只通知一次', () => {
+  const { doc, win } = createFakeDom();
+  let observed, timer = null, stopped = false, busy = false;
+  win.MutationObserver = class { constructor(fn) { observed = fn; } observe() {} disconnect() { stopped = true; } };
+  win.setTimeout = fn => { timer = fn; return 1; };
+  win.clearTimeout = () => { timer = null; };
+  const make = (tag, cls = '') => { const node = doc.createElement(tag); node.className = cls; return node; };
+  const chat = make('div'), toggle = make('input'), streaming = make('input');
+  toggle.id = 'TH-render-enabled'; toggle.checked = true;
+  streaming.id = 'TH-render-allow-streaming'; streaming.checked = false;
+  doc.body.append(chat, toggle, streaming);
+  const row = make('div', 'mes last_mes'), text = make('div', 'mes_text'), holder = make('div', 'TH-render'), pre = make('pre');
+  row.setAttribute('mesid', '4'); pre.textContent = '<!doctype html><html></html>';
+  holder.append(pre); text.append(holder); row.append(text); chat.append(row);
+  const old = make('div', 'mes'); old.setAttribute('mesid', '4');
+  const told = [];
+  const stop = attachCardRecovery({ doc, win, chat, port: { atLast: () => row, isBusy: () => busy, announceUpdated: r => told.push(r.getAttribute('mesid')) } });
+  const run = (removedNodes = [old]) => { observed([{ removedNodes, addedNodes: [] }, { removedNodes: [], addedNodes: [row] }]); const fn = timer; timer = null; fn?.(); };
+
+  run();
+  assert.deepEqual(told, ['4'], '重画后没有渲染，要补一次');
+  run([]);
+  assert.equal(told.length, 1, '普通新增楼层不算重画');
+  busy = true; run(); busy = false;
+  toggle.checked = false; run(); toggle.checked = true;
+  streaming.checked = true; run(); streaming.checked = false;
+  row.setAttribute('is_system', 'true'); run(); row.setAttribute('is_system', 'false');
+  assert.equal(told.length, 1, '生成中、渲染器关闭、流式渲染和隐藏楼层都不补');
+  holder.append(make('iframe')); run();
+  assert.equal(told.length, 1, '酒馆助手自己渲染好了就不插手');
+  stop();
+  assert.equal(stopped, true);
 });
