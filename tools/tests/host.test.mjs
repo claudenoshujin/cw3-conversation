@@ -823,7 +823,7 @@ test('正文重写扩展：扩展页能接入它挂在原生设置里的入口',
   assert.equal(resolveExtensionSource(doc, panel, { id: 'third-party/SillyTavern-Auto-Rewrite', third: true }).node, entry);
 });
 
-test('状态栏补渲染：楼层被重画后仍露出代码时，只通知一次', () => {
+test('状态栏补渲染：只让酒馆助手重新渲染，不惊动翻译扩展', () => {
   const { doc, win } = createFakeDom();
   let observed, timer = null, stopped = false, busy = false;
   win.MutationObserver = class { constructor(fn) { observed = fn; } observe() {} disconnect() { stopped = true; } };
@@ -838,21 +838,38 @@ test('状态栏补渲染：楼层被重画后仍露出代码时，只通知一�
   row.setAttribute('mesid', '4'); pre.textContent = '<!doctype html><html></html>';
   holder.append(pre); text.append(holder); row.append(text); chat.append(row);
   const old = make('div', 'mes'); old.setAttribute('mesid', '4');
-  const told = [];
-  const stop = attachCardRecovery({ doc, win, chat, port: { atLast: () => row, isBusy: () => busy, announceUpdated: r => told.push(r.getAttribute('mesid')) } });
+  // 照旧版酒馆助手 4.9.5、4.11.3 打包后的写法，识别靠的就是这个形状。
+  const told = [], _ = { reject: (list, drop) => list.filter(x => !drop(x)) };
+  const e = { settings: { render: { enabled: true } } }, on = { value: true }, fold = { value: 'all' }, depth = { value: 0 }, t = {};
+  Object.defineProperty(t, 'value', { get: () => [], set: () => {} });
+  const K = () => told.push('渲染'), Q = id => told.push('宏' + id), r = id => told.push('折叠' + id);
+  const macros = new Function('e', 'Q', 'return t=>{e.value&&Q(Number(t))}')(on, Q);
+  const render = new Function('e', 't', 'K', '_', 'return n=>{if(e.settings.render.enabled){let r=Number(n);t.value=K(_.reject(t.value,e=>e.message_id===r),e.settings.render.depth,e.settings.render.depth_ignore_hidden)}}')(e, t, K, _);
+  const folding = new Function('e', 't', 'r', 'return n=>{e.value!==`none`&&r(Number(n),e.value,t.value)}')(fold, depth, r);
+  // 酒馆翻译扩展：关闭自动翻译时收到消息更新，会删掉手动译文并保存聊天。
+  const message = { extra: { display_text: '手动译文' } };
+  let saved = 0;
+  const translate = async () => { delete message.extra.display_text; saved++; };
+  let listeners = [translate, macros, render, folding];
+  const stop = attachCardRecovery({ doc, win, chat, port: { atLast: () => row, isBusy: () => busy, listenersOf: name => name === 'MESSAGE_UPDATED' ? listeners : [] } });
   const run = (removedNodes = [old]) => { observed([{ removedNodes, addedNodes: [] }, { removedNodes: [], addedNodes: [row] }]); const fn = timer; timer = null; fn?.(); };
 
   run();
-  assert.deepEqual(told, ['4'], '重画后没有渲染，要补一次');
+  assert.deepEqual(told, ['宏4', '渲染', '折叠4'], '重画后没有渲染，按原顺序补一次');
+  assert.equal(message.extra.display_text, '手动译文', '手动译文要保留');
+  assert.equal(saved, 0, '不能额外保存聊天');
   run([]);
-  assert.equal(told.length, 1, '普通新增楼层不算重画');
+  assert.equal(told.length, 3, '普通新增楼层不算重画');
   busy = true; run(); busy = false;
   toggle.checked = false; run(); toggle.checked = true;
   streaming.checked = true; run(); streaming.checked = false;
   row.setAttribute('is_system', 'true'); run(); row.setAttribute('is_system', 'false');
-  assert.equal(told.length, 1, '生成中、渲染器关闭、流式渲染和隐藏楼层都不补');
+  assert.equal(told.length, 3, '生成中、渲染器关闭、流式渲染和隐藏楼层都不补');
   holder.append(make('iframe')); run();
-  assert.equal(told.length, 1, '酒馆助手自己渲染好了就不插手');
+  assert.equal(told.length, 3, '酒馆助手自己渲染好了就不插手');
+  holder.querySelector('iframe').remove(); listeners = [translate, macros, folding]; run();
+  assert.equal(told.length, 3, '认不出渲染函数时什么都不做');
+  assert.equal(saved, 0);
   stop();
   assert.equal(stopped, true);
 });
