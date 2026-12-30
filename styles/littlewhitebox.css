@@ -1,0 +1,10 @@
+/* 适配第三方扩展“小白X”（LittleWhiteBox）。没装时这些规则都不会命中。 */
+
+/* 菜单底色默认取酒馆主题色，日间会是黑底黑字，换成我们的日夜主题。 */
+html[data-cwn] #chat .xiaobaix-sub-container{
+ --SmartThemeBlurTintColor:var(--cwn-card);color:var(--cwn-ink);box-shadow:inset 0 0 0 1px var(--cwn-line);
+}
+
+/* 楼层 X 按钮设为“右”时，菜单默认向左弹。AI 回复的操作栏从左边排起，X 在最左侧，菜单会弹到屏幕外或被裁掉，所以改为向右弹。
+   其他按钮按 order 排在 X 后面，会盖住菜单，因此要提高层级。 */
+html[data-cwn] #chat>.mes[data-cwn-actions]>.mes_block>.ch_name>.mes_buttons>.xiaobaix-collapse-btn>.xiaobaix-sub-container{left:38px;right:auto;z-index:8}
