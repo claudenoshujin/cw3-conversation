@@ -1,9 +1,10 @@
-// src/themes 的测试：圣诞主题。
+// src/themes 的测试：圣诞主题、元旦主题。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createPrefs } from '../../src/core/prefs.js';
 import { isChristmasSeason, mountNoel } from '../../src/themes/noel/noel-v95.js';
+import { isNewYearSeason, mountNewYear, newYearCopy } from '../../src/themes/newyear/newyear.js';
 import { createStorage, createFakeDom, createImmediateLane } from './fake-dom.mjs';
 
 test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, and clean dispose()', () => {
@@ -109,4 +110,77 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
   assert.equal(doc.documentElement.dataset.cwNoel, undefined);
   assert.equal(prefs.groups().some(g => g.id === 'noel'), false, 'dispose unregisters noel prefs group');
   assert.equal(welcomeListener, null);
+});
+
+function newYearPage(stored = {}) {
+  const { doc, win } = createFakeDom({ storage: createStorage(stored) });
+  const [header, sheld, hero] = ['header', 'div', 'h1'].map(name => doc.createElement(name));
+  header.className = 'cwn-header';
+  sheld.id = 'sheld';
+  doc.body.append(header, sheld, hero);
+  win.matchMedia ??= () => ({ matches: false });
+  const prefs = createPrefs(win);
+  let paint = null, dress = null;
+  const mount = () => mountNewYear({
+    doc, prefs, lane: createImmediateLane(),
+    welcome: { onPaint: fn => { paint = fn; fn({ hero, show: true, person: '哥哥' }); return () => { paint = null; }; } },
+    dressPile: load => { dress = load; },
+  });
+  const load = () => doc.head.querySelector('link').dispatchEvent({ type: 'load', bubbles: false });
+  return { doc, prefs, header, sheld, hero, mount, load, dress: () => dress, paint: state => paint(state), listening: () => paint !== null };
+}
+
+test('元旦主题：12 月 31 日到 1 月 3 日默认开启，手动选择优先，已选圣诞的不换掉', () => {
+  for (const [y, m, d, on] of [[2026, 11, 30, false], [2026, 11, 31, true], [2027, 0, 1, true], [2027, 0, 3, true], [2027, 0, 4, false], [2027, 6, 1, false]])
+    assert.equal(isNewYearSeason(new Date(y, m, d)), on, `${m + 1} 月 ${d} 日`);
+  for (const [stored, expected] of [[{}, isNewYearSeason()], [{ 'cw3:newyear': 'off' }, false], [{ 'cw3:newyear': 'on' }, true]]) {
+    const page = newYearPage(stored), dispose = page.mount();
+    assert.equal(page.prefs.get('newyear'), expected);
+    dispose();
+  }
+  const page = newYearPage({ 'cw3:noel': 'on' });
+  page.prefs.registerGroup('noel', { label: '圣诞主题', fields: [['noel', '圣诞', false]] });
+  const dispose = page.mount();
+  assert.equal(page.prefs.get('newyear'), false);
+  dispose();
+});
+
+test('元旦主题：问候语跟着日期走', () => {
+  assert.equal(newYearCopy(new Date(2026, 11, 31), '哥哥').greeting, '明年见，哥哥。');
+  assert.equal(newYearCopy(new Date(2027, 0, 1), '').greeting, '新年快乐。');
+  assert.equal(newYearCopy(new Date(2027, 6, 1), '哥哥').greeting, '新的一页，哥哥。');
+});
+
+test('元旦主题：装饰随设置和欢迎页出现、收起，关闭后不留节点', () => {
+  const page = newYearPage({ 'cw3:newyear': 'on' }), { doc, prefs, header, sheld, hero } = page, root = doc.documentElement;
+  const dispose = page.mount();
+  page.load();
+  assert.equal(root.dataset.cwNewyear, 'on');
+  assert.equal(header.querySelectorAll('.cwny-lantern').length, 2);
+  assert.ok(hero.querySelector('.cwny-greeting').textContent.includes('哥哥'));
+  assert.equal(hero.querySelector('.cwny-day').textContent, String(new Date().getDate()));
+  const sky = sheld.querySelector('.cwny-sky');
+  assert.equal(sky.hidden, false);
+  page.paint({ hero, show: false, person: '' });
+  assert.equal(sky.hidden, true, '进聊天后收起夜空');
+  prefs.set('newyearLanterns', false);
+  assert.equal(header.querySelector('.cwny-lanterns').hidden, true);
+
+  assert.equal(typeof page.dress(), 'function');
+  for (const [key, off, on] of [['newyearClawd', 'off', 'sparkler'], ['decorations', false, true], ['newyear', false, true]]) {
+    prefs.set(key, off);
+    assert.equal(page.dress(), null, key + ' 关掉后要脱掉');
+    prefs.set(key, on);
+    if (key === 'newyear') page.load();
+    assert.equal(typeof page.dress(), 'function', key + ' 打开后要穿回');
+  }
+
+  dispose();
+  assert.equal(page.dress(), null);
+  assert.equal(doc.head.querySelector('link'), null);
+  for (const cl of ['lanterns', 'sky', 'calendar', 'greeting', 'caption', 'pop']) assert.equal(doc.querySelector('.cwny-' + cl), null, cl + ' 没有清掉');
+  assert.equal(root.dataset.cwNewyear, undefined);
+  assert.equal(root.dataset.cwNewyearClawd, undefined);
+  assert.equal(prefs.groups().some(g => g.id === 'newyear'), false);
+  assert.equal(page.listening(), false);
 });

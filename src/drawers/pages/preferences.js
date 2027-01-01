@@ -445,7 +445,7 @@ export function mountPreferences(kit){
    btn(colorTools,'清除自定义',()=>prefs.resetColors(),'r6flat c192-color-reset');
    let pickerRaf=0;
    const schedulePickers=()=>{pickerRaf||=win.requestAnimationFrame(()=>{pickerRaf=0;syncPickers()})};
-   watch(host,schedulePickers,{attributes:true,attributeFilter:['data-cwn-theme','data-cw-noel']});
+   watch(host,schedulePickers,{attributes:true,attributeFilter:['data-cwn-theme','data-cw-noel','data-cw-newyear']});
    syncHooks.push(key=>{if(key.startsWith('tint-'))schedulePickers()});
    registerCleanup(()=>win.cancelAnimationFrame(pickerRaf));
 
@@ -481,12 +481,17 @@ export function mountPreferences(kit){
    depChecks.push(state=>{posRow.hidden=!state.clawd;if(state.clawd)syncPosReset();});
 
    for(const g of allGroups)for(const f of g.fields)if(f.costume)cwField(holidayCard,f,g.deps?.[f.key]);
-   const conflictNote=el('p','cwn-clawd-notice','万圣节换装当前优先于圣诞 Clawd，关闭万圣节开关后圣诞装扮会立即生效。',holidayCard);
-   const noelHint=el('p','cwn-clawd-notice cwn-clawd-notice-muted','在「外观 → 风格」启用圣诞主题后，这里会出现圣诞老人 / 麋鹿 / 小松树换装。',holidayCard);
+   // 主题自带的换装：主题开着、又没选“不换装”时生效。
+   const themeCostume=state=>{
+    for(const g of allGroups)if(g.theme&&[g.theme].flat().some(t=>state[t.key]))for(const f of g.fields)if(f.costume&&state[f.key]&&state[f.key]!=='off')return {value:state[f.key],preview:f.preview};
+    return null;
+   };
+   const conflictNote=el('p','cwn-clawd-notice','万圣节换装当前优先于主题换装，关闭万圣节开关后主题装扮会立即生效。',holidayCard);
+   const themeHint=el('p','cwn-clawd-notice cwn-clawd-notice-muted','在「外观 → 风格」选择节日主题后，这里会出现对应的换装。',holidayCard);
    depChecks.push(state=>{
     holidayCard.parentElement.hidden=!state.clawd;
-    conflictNote.hidden=!(state.clawd&&state.halloween&&state.noel&&state.noelClawd&&state.noelClawd!=='off');
-    noelHint.hidden=!(state.clawd&&!state.noel);
+    conflictNote.hidden=!(state.clawd&&state.halloween&&themeCostume(state));
+    themeHint.hidden=!(state.clawd&&!allGroups.some(g=>[g.theme??[]].flat().some(t=>state[t.key])));
    });
 
    const previewCard=section(R,'外观预览与互动');
@@ -509,12 +514,12 @@ export function mountPreferences(kit){
    registerCleanup(()=>win.clearTimeout?.(petResetTimer));
 
    const costumeName={default:'普通装扮',halloween:'万圣节装扮',santa:'圣诞 · 圣诞老人',reindeer:'圣诞 · 麋鹿',tree:'圣诞 · 小松树'};
-   const previewBigSvg=(costume,pose,night)=>{
+   const previewBigSvg=(costume,pose,night,ownHat)=>{
     const eye='#141413',hatDark=night?'#36303f':'#1a1820';
     const eyes=pose==='pet'
       ?`<rect x="3" y="11" width="1" height="1" fill="${eye}"/><rect x="4" y="10" width="1" height="1" fill="${eye}"/><rect x="5" y="11" width="1" height="1" fill="${eye}"/><rect x="10" y="11" width="1" height="1" fill="${eye}"/><rect x="11" y="10" width="1" height="1" fill="${eye}"/><rect x="12" y="11" width="1" height="1" fill="${eye}"/>`
       :`<rect x="4" y="10" width="1" height="2" fill="${eye}"/><rect x="11" y="10" width="1" height="2" fill="${eye}"/>`;
-    const hat=costume==='halloween'
+    const hat=ownHat??(costume==='halloween'
       ?`<rect x="10" y="2" width="3" height="1" fill="${hatDark}"/><rect x="8" y="3" width="4" height="1" fill="${hatDark}"/><rect x="6" y="4" width="6" height="2" fill="${hatDark}"/><rect x="4" y="6" width="9" height="1" fill="#c9b3f7"/><rect x="8" y="6" width="2" height="1" fill="#ffcd73"/><rect x="1" y="7" width="14" height="1" fill="${hatDark}"/>`
       :costume==='santa'
       ?`<rect x="5" y="2" width="5" height="1" fill="#c23b3e"/><rect x="4" y="3" width="8" height="2" fill="#c23b3e"/><rect x="3" y="5" width="9" height="2" fill="#c23b3e"/><rect x="12" y="5" width="2" height="2" fill="#fff9ef"/><rect x="2" y="7" width="12" height="1" fill="#fff9ef"/>`
@@ -522,7 +527,7 @@ export function mountPreferences(kit){
       ?`<rect x="3" y="3" width="1" height="3" fill="#aa7446"/><rect x="1" y="4" width="2" height="1" fill="#aa7446"/><rect x="4" y="6" width="1" height="2" fill="#aa7446"/><rect x="12" y="3" width="1" height="3" fill="#aa7446"/><rect x="13" y="4" width="2" height="1" fill="#aa7446"/><rect x="11" y="6" width="1" height="2" fill="#aa7446"/>`
       :costume==='tree'
       ?`<rect x="7" y="3" width="2" height="1" fill="#ebba44"/><rect x="6" y="4" width="4" height="1" fill="#2c7561"/><rect x="5" y="5" width="6" height="1" fill="#2c7561"/><rect x="8" y="5" width="1" height="1" fill="#bd2039"/><rect x="4" y="6" width="8" height="1" fill="#2c7561"/><rect x="5" y="6" width="1" height="1" fill="#bd2039"/><rect x="3" y="7" width="10" height="1" fill="#2c7561"/><rect x="9" y="7" width="1" height="1" fill="#ebba44"/>`
-      :'';
+      :'');
     const heart=pose==='pet'?'<rect x="7" y="3" width="1" height="1" fill="#cc4f45"/><rect x="9" y="3" width="1" height="1" fill="#cc4f45"/><rect x="6" y="4" width="5" height="1" fill="#cc4f45"/><rect x="7" y="5" width="3" height="1" fill="#cc4f45"/><rect x="8" y="6" width="1" height="1" fill="#cc4f45"/>':'';
     return `<svg viewBox="0 1 16 17" aria-hidden="true" shape-rendering="crispEdges"><rect x="3" y="16" width="1" height="2" fill="#d97757"/><rect x="5" y="16" width="1" height="2" fill="#d97757"/><rect x="10" y="16" width="1" height="2" fill="#d97757"/><rect x="12" y="16" width="1" height="2" fill="#d97757"/><rect x="2" y="8" width="12" height="8" fill="#d97757"/><rect x="0" y="11" width="2" height="2" fill="#d97757"/><rect x="14" y="11" width="2" height="2" fill="#d97757"/>${eyes}${hat}${heart}</svg>`;
    };
@@ -539,20 +544,20 @@ export function mountPreferences(kit){
 
    function paintPreview(pose='idle'){
     const s=prefs.all(),night=host.dataset.cwnTheme==='night';
-    const christmas=s.decorations&&s.noel&&s.noelClawd&&s.noelClawd!=='off';
-    const activeCostume=s.halloween?'halloween':christmas?s.noelClawd:'default';
-    const pileMode=s.halloween?'halloween':christmas?'christmas':'default';
-    badge.textContent=(costumeName[activeCostume]||'普通装扮')+' · 点它试戳';
-    previewBig.innerHTML=previewBigSvg(activeCostume,pose,night);
+    const themed=!s.halloween&&s.decorations?themeCostume(s):null,own=themed?.preview?.[themed.value];
+    const activeCostume=s.halloween?'halloween':themed?.value??'default';
+    const pileMode=s.halloween?'halloween':themed?'christmas':'default';
+    badge.textContent=(own?.label??costumeName[activeCostume]??'普通装扮')+' · 点它试戳';
+    previewBig.innerHTML=previewBigSvg(activeCostume,pose,night,own?.hat);
     previewPile.hidden=!s.pile;
-    previewPile.innerHTML=previewPileSvg(pileMode,night);
+    previewPile.innerHTML=own?.pile??previewPileSvg(pileMode,night);
     offMask.hidden=Boolean(s.clawd);
    }
    on(previewPile,'click',()=>{
     previewPile.animate?.([{translate:'0 0'},{offset:.35,translate:'0 -5px'},{translate:'0 0'}],{duration:240,easing:'ease-out'});
    });
    paintPreview();
-   syncHooks.push(key=>{if(['clawd','pile','decorations','halloween','noel','noelClawd'].includes(key))paintPreview();});
+   syncHooks.push(key=>{if(['clawd','pile','decorations','halloween'].includes(key)||allGroups.some(g=>g.theme&&g.fields.some(f=>f.key===key)))paintPreview();});
    watch(host,()=>paintPreview(),{attributes:true,attributeFilter:['data-cwn-theme','data-cw-noel','data-cw-noel-clawd','data-cwn-halloween']});
 
    const tips=D(previewCard,'cwn-clawd-tips');

@@ -21,7 +21,7 @@
 **Claude Web 3.0** (`cw3-conversation`) is a standalone frontend UI extension for SillyTavern. It lives separately from Claude Web 2.0 and does **not** replace or overwrite your 2.0 installation.
 
 ### Themes & Palette
-- **Two Built-in Looks**: The default **Official (官网)** theme uses a neutral light/dark palette (clean white `#fcfcfb` / deep charcoal `#181818`), alongside a pluggable **Christmas theme (“平安夜来信” / Christmas Eve Letter)** with micro-lights, snow flecks, line icons, and a festive welcome cover (auto-enabled Dec 20–26 unless you pick a theme manually; Official theme otherwise).
+- **Three Built-in Looks**: The default **Official (官网)** theme uses a neutral light/dark palette (clean white `#fcfcfb` / deep charcoal `#181818`), alongside a pluggable **Christmas theme (“平安夜来信” / Christmas Eve Letter)** with micro-lights, snow flecks, line icons, and a festive welcome cover (auto-enabled Dec 20–26 unless you pick a theme manually), and a **New Year theme** with lanterns, a tear-off calendar, rooftops, and fireworks (auto-enabled Dec 31–Jan 3 unless you have set it manually). The Official theme is used at all other times.
 - **Light/Dark Modes & Custom Tints**: Switch between Day, Night, Follow System, or Scheduled dawn/dusk transitions. Customize **9 color slots** (page, composer, bubble, rail, ink, muted, divider, accent, hover) backed by a 3-layer cascade (`user > theme > base`) so themes never override your picks.
 
 ### Reading & Chat Experience
@@ -34,7 +34,7 @@
 
 ### Interactive Mascot Clawd
 - **Playful Desktop Companion**: Blinks, performs ambient idle animations, and reacts to typing and generation states. Drag Clawd, flick it with inertia, **catch mini-Clawds mid-air**, and release one above another to snap it into a **Clawd Pile**, where unsupported pieces tumble down naturally.
-- **Lazy-Loaded & Toggleable**: Includes Christmas and Halloween outfits (heavy art loads on demand), with independent toggles for Clawd, piling, idle motion, and decorations.
+- **Lazy-Loaded & Toggleable**: Includes Christmas, New Year, and Halloween outfits (heavy art loads on demand), with independent toggles for Clawd, piling, idle motion, and decorations.
 
 ---
 
@@ -63,9 +63,9 @@ Copy this repository into your current SillyTavern user's `extensions/cw3-conver
 ## Quick Usage & Rollback
 
 - **Themes, Light/Dark, Fonts & Colors**: Open the bottom-left **Account Menu → Preferences → Appearance** (or tap the moon button at the bottom of the sidebar for instant Day/Night switching).
-- **Clawd**: Go to **Preferences → Clawd** to toggle Clawd, Clawd Pile, idle motion, decorations, and the Halloween outfit. With the Christmas theme selected, you can also choose a Christmas outfit.
+- **Clawd**: Go to **Preferences → Clawd** to toggle Clawd, Clawd Pile, idle motion, decorations, and the Halloween outfit. With the Christmas or New Year theme selected, you can also choose the matching outfit.
 - **Background**: Adjust it on the **Background** page.
-- **Christmas Options**: With the Christmas theme selected, adjust micro-lights, snow, icons, and more under **Preferences → Appearance → 圣诞主题** (Christmas Theme).
+- **Holiday Options**: With the Christmas theme selected, adjust micro-lights, snow, icons, and more under **Preferences → Appearance → 圣诞主题** (Christmas Theme). With the New Year theme selected, toggle lanterns and fireworks under **元旦主题** (New Year Theme).
 - **Updates & Release Notes**: Go to **Extensions → Claude Web**, click “更新 Claude Web” (Update Claude Web), and refresh. Release notes for each version appear on the same page (in Chinese).
 - **Extension List**: Less-used built-in components are tucked into “已隐藏” (Hidden) by default. Use “⋯ → 在列表显示” (Show in list) to bring one back.
 - **Restore Native UI**: Go to **Extensions → Claude Web**, turn off “启用 Claude Web” (Enable Claude Web). The page reloads immediately into stock SillyTavern (chats, presets, and cards are untouched).
@@ -97,7 +97,7 @@ src/
 ├── drawers/              Drawer shell, preset pane & src/drawers/pages/ settings views
 ├── clawd/                Clawd mascot physics, animations, pile & lazy-loaded art styles
 ├── shell/                Sidebar, account menu, custom select/suggest menus, appearance & wiring
-└── themes/noel/          Self-contained pluggable Christmas theme
+└── themes/               Self-contained pluggable Christmas (noel) and New Year (newyear) themes
 ```
 
 Zero-dependency local checks (Node.js):

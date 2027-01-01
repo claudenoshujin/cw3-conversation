@@ -67,6 +67,7 @@ const CORE_GROUPS = [
    ['motion', '待机动效', true, null, { legacy: ['motion'] }],
    ['decorations', '显示装饰', true, null, { legacy: ['decorations'] }],
    // costume 标记的字段显示在“Clawd → 节日换装”，主题包里的也一样。
+   // 主题包可以再带 preview: { 选项值: { label, hat, pile } }，设置页的预览就会画成那个样子。
    ['halloween', '万圣节 Clawd', false, null, { legacy: ['halloween'], costume: true }],
    ['halloweenMotion', '节日动画', true, null, { costume: true }],
   ],
