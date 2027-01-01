@@ -205,6 +205,16 @@ test('元旦主题：戳 Clawd 不放烟花，只有它自己的放烟花动作�
   assert.equal(bursts(), 0, '戳一下只做原来的反应');
   perform('press');
   assert.equal(bursts(), 0, '举到一半被抓起来就不放');
+  const trick = page.trick(), shown = hand.getBoundingClientRect;
+  const late = change => { timers.length = 0; clawd.dataset.clawdClip = 'firework'; trick.run(clawd); change(); timers[0]?.(); };
+  for (const [key, off, on] of [['newyearClawd', 'off', 'sparkler'], ['decorations', false, true]]) {
+    late(() => prefs.set(key, off));
+    assert.equal(bursts(), 0, '举棒时关掉 ' + key + ' 就不放');
+    prefs.set(key, on);
+  }
+  late(() => { hand.getBoundingClientRect = () => ({ left: 0, top: 0, width: 0 }); });
+  assert.equal(bursts(), 0, 'Clawd 被隐藏时不放到左上角');
+  hand.getBoundingClientRect = shown;
   perform('firework');
   assert.equal(bursts(), 1);
 

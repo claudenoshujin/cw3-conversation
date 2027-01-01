@@ -43,6 +43,7 @@ export function mountNewYear({doc,lane,prefs,welcome,dressPile,teachClawd}){
  let link=null,active=null,ready=false,greeted=false,welcomeState={hero:null,show:false,person:''};
  const timers=new Set(),pops=new Set();
  const still=()=>root.dataset.cwnMotion==='off'||win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const dressed=()=>prefs.get('newyearClawd')!=='off'&&prefs.get('decorations');
  const canLaunch=()=>active&&prefs.get('newyearFireworks')&&!doc.hidden&&!still();
 
  function quiet(){
@@ -64,8 +65,9 @@ export function mountNewYear({doc,lane,prefs,welcome,dressPile,teachClawd}){
  const trick={clip:'firework',ms:3200,weight:5,minutes:1,run(button){
   const id=win.setTimeout(()=>{
    timers.delete(id);
-   if(!canLaunch()||button.dataset.clawdClip!=='firework')return;
+   if(!canLaunch()||!dressed()||button.dataset.clawdClip!=='firework')return;
    const hand=button.querySelector('.clr-p-clawR').getBoundingClientRect(),scale=hand.width/SPARK.unit;
+   if(!scale)return; // Clawd 被隐藏，量不到位置
    fire(active.pop,{x:hand.left+SPARK.x*scale+'px',y:hand.top+SPARK.y*scale-POP_SIZE*.6+'px',size:POP_SIZE,tone:'gold'});
   },FIREWORK_DELAY);
   timers.add(id);
@@ -110,9 +112,8 @@ export function mountNewYear({doc,lane,prefs,welcome,dressPile,teachClawd}){
   root.dataset.cwNewyear='on';
   const clawd=prefs.get('newyearClawd');
   root.dataset.cwNewyearClawd=clawd;
-  const dressed=clawd!=='off'&&prefs.get('decorations');
-  dressPile(dressed?newYearDress:null);
-  teachClawd(dressed&&prefs.get('newyearFireworks')?trick:null);
+  dressPile(dressed()?newYearDress:null);
+  teachClawd(dressed()&&prefs.get('newyearFireworks')?trick:null);
   active.lanterns.hidden=active.mark.hidden=!prefs.get('newyearLanterns');
   if(!prefs.get('newyearFireworks'))quiet();
   paintWelcome();

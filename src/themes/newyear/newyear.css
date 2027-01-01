@@ -36,10 +36,10 @@ html[data-cw-newyear=on][data-cwn]{
  }
 
  /* 灯笼左右对称，从屏幕顶边挂下来，大的靠外。--drop 是垂出顶栏的长度：聊天栏两侧空白不够时归零，整盏收进顶栏，不压正文。
-    --acts、--temp 是顶栏右边可能多出来的按钮，两边一起往中间让 */
+    --acts、--temp 是顶栏右边可能多出来的按钮，两边一起往中间让；写在顶栏上，标题限宽也要用 */
+ & .cwn-header{--acts:0px;--temp:0px;--side:calc(100px + var(--acts) + var(--temp))}
  & .cwny-lanterns{
   position:absolute;inset:0;z-index:1;container-type:inline-size;
-  --acts:0px;--temp:0px;--side:calc(100px + var(--acts) + var(--temp));
   --drop:clamp(0px,calc(((100cqi - min(100cqi,var(--cwn-col,840px)))/2 - var(--side) - 45px)*9),22px);
  }
  & .cwny-lantern{
@@ -54,9 +54,11 @@ html[data-cw-newyear=on][data-cwn]{
  /* 欢迎页的顶栏会藏掉按钮以外的所有东西 */
  & .cwn-header[data-cwn-welcome-head]>.cwny-lanterns:not([hidden]){display:block!important;--drop:22px}
  &[data-cwn-sprite] .cwny-lanterns,& body.waifuMode .cwny-lanterns{--drop:0px}
- & .cwn-header:not([data-cwn-welcome-head])>.cwn-temp:not([hidden])~.cwny-lanterns{--temp:40px}
- & .cwn-header:not([data-cwn-welcome-head])>.cwn-temp[data-cwn-on]:not([hidden])~.cwny-lanterns{--temp:76px}
- &[data-cwn-mode=desktop]:not([data-cwn-rail][data-c111-rail-character]) .cwn-header:not([data-cwn-welcome-head])>.cwny-lanterns{--acts:40px}
+ & .cwn-header:not([data-cwn-welcome-head]):has(>.cwn-temp:not([hidden])){--temp:40px}
+ & .cwn-header:not([data-cwn-welcome-head]):has(>.cwn-temp[data-cwn-on]:not([hidden])){--temp:76px}
+ &[data-cwn-mode=desktop]:not([data-cwn-rail][data-c111-rail-character]) .cwn-header:not([data-cwn-welcome-head]){--acts:40px}
+ /* 关掉长文排版后标题靠左，左边不挂 */
+ &:not([data-c90]) .cwn-header:not([data-cwn-welcome-head]) .is-left{display:none}
  @media(max-height:480px){& .cwny-lantern.is-big{--hang:0px}}
  &[data-cwn-theme=night] .cwny-lantern::after{
   content:"";position:absolute;z-index:-1;left:50%;bottom:calc(var(--w)*.99);width:calc(var(--w)*2.6);height:calc(var(--w)*2.6);
@@ -65,15 +67,25 @@ html[data-cw-newyear=on][data-cwn]{
  &[data-cwn-mode=mobile] .cwn-header[data-cwn-welcome-head]>.cwny-lanterns:not([hidden]){--drop:12px}
  &[data-cwn-mode=mobile] .cwny-lantern.is-big{--w:25px;--h:54px;--at:60px}
  &[data-cwn-mode=mobile] .cwny-lantern.is-small{--w:18px;--h:42px;--at:94px}
- /* 窗口窄、名字长时标题提前省略，不钻到灯笼底下 */
- &[data-cwn-mode=desktop] .cwn-header:not([data-cwn-welcome-head]):has(>.cwny-lanterns:not([hidden]))>.cwn-title{max-width:min(45%,calc(100% - 346px))}
- /* 手机聊天页只够在标题两边各挂一盏小的；右边多出临时聊天按钮时，右边那盏收起来 */
+ /* 居中的标题最宽到小灯笼内侧（44 + 23 + 6），名字长时提前省略 */
+ &[data-cwn-mode=desktop][data-c90] .cwn-header:not([data-cwn-welcome-head]):has(>.cwny-lanterns:not([hidden]))>.cwn-title{max-width:min(45%,calc(100% - 2*(var(--side) + 73px)))}
+ /* 没有头像时靠左的标题会一直伸到右边 */
+ &[data-cwn-mode=desktop]:not([data-c90]) .cwn-header:not([data-cwn-welcome-head],[data-portrait]):has(>.cwny-lanterns:not([hidden]))>.cwn-title{max-width:calc(100% - var(--side) - 120px)}
+ /* 窄窗口又多出临时聊天按钮时放不下，灯笼让给标题 */
+ @media(max-width:900px){
+  &[data-cwn-mode=desktop] .cwn-header:not([data-cwn-welcome-head]):has(>.cwn-temp:not([hidden])){
+   &>.cwny-lanterns{display:none}
+   &:has(>.cwny-lanterns)>.cwn-title{max-width:45%}
+  }
+ }
+ /* 手机聊天页只够在标题两边各挂一盏小的；临时聊天多出「退出」按钮，就不挂了 */
  &[data-cwn-mode=mobile] .cwn-header:not([data-cwn-welcome-head]){
   & .is-big{display:none}
   & .is-small{--at:98px;--h:48px}
   &:has(>.cwny-lanterns:not([hidden]))>.cwn-title{max-width:calc(100% - 238px)}
-  & .cwn-temp:not([hidden])~.cwny-lanterns .is-right{display:none}
+  &>.cwn-temp:not([hidden])~.cwny-lanterns{display:none}
  }
+ &[data-cwn-mode=mobile]:not([data-c90]) .cwn-header:not([data-cwn-welcome-head],[data-portrait])>.cwny-lanterns{display:none}
 
  /* 侧栏名字旁的小灯笼 */
  & .cwny-mark{
