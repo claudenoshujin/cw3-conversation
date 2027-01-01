@@ -1,0 +1,162 @@
+@import url("./newyear-clawd.css");
+/* 元旦主题的配色、灯笼、台历、屋檐和烟花。Clawd 的样式在 newyear-clawd.css。 */
+
+/* 写成算好的色值而不是 color-mix()：设置页的取色器直接读变量原文，遇到公式会显示成白色。
+   每组先定底色、墨色、强调色，其余都在 oklab 里从这三个混出来。 */
+html[data-cw-newyear=on][data-cwn-theme=day]{
+ --theme-bg:#FBF7F0;--theme-ink:#3A2E28;--theme-accent:#A8402F;
+ --theme-card:#FFFDF8;--theme-composer-fill:#FFFDF8;--theme-rail:#F4EFE8;
+ --theme-quote:#EEEAE3;--theme-bubble:#EEEAE3;--theme-line:#E2DCD5;--theme-hover:#E8E3DC;
+ --theme-fg:#483C36;--theme-muted:#685D56;
+ --cwny-brick:#A8402F;--cwny-roof:#EEEAE3;--cwny-shade:rgba(58,46,40,.14);
+ --cwny-red:#A8402F;--cwny-red-tip:#CF8671;--cwny-gold:#BD8527;--cwny-gold-tip:#D9A441;--cwny-burst:.8;
+}
+html[data-cw-newyear=on][data-cwn-theme=night]{
+ --theme-bg:#161B26;--theme-ink:#EDE6DA;--theme-accent:#DD7A64;
+ --theme-card:#1F242F;--theme-composer-fill:#1F242F;--theme-rail:#11151E;
+ --theme-quote:#282C36;--theme-bubble:#282C36;--theme-line:#33373F;--theme-hover:#2A2F38;
+ --theme-fg:#D5CFC6;--theme-muted:#A19E9C;
+ --cwny-brick:#A8402F;--cwny-roof:#0E131B;--cwny-shade:rgba(0,0,0,.34);
+ --cwny-red:#DD7A64;--cwny-red-tip:#F3E3CE;--cwny-gold:#E0B057;--cwny-gold-tip:#F6EBD3;--cwny-burst:.95;
+}
+
+html[data-cw-newyear=on][data-cwn]{
+ & .cwny-lanterns,& .cwny-sky,& .cwny-pop{pointer-events:none}
+ & :is(.cwny-lanterns,.cwny-sky,.cwny-pop)[hidden]{display:none}
+ & :is(.cwny-lantern,.cwny-roofs,.cwny-month,.cwny-day,.cwny-week){display:block;font-style:normal}
+
+ /* 手机发送键原本是纯黑配纯白 */
+ &[data-cwn-mode=mobile] #form_sheld #send_form #send_but{color:var(--cwn-bg)}
+ &[data-cwn-mode=mobile] #form_sheld #send_form:not([data-cwn-draft]) #send_but{background:var(--cwn-ink)}
+
+ /* 顶栏分隔线：只有正中一小段带旧金 */
+ & .cwn-header:not([data-cwn-welcome-head]){
+  background-image:linear-gradient(90deg,var(--cwn-line) 42%,#D9A441 50%,var(--cwn-line) 58%);
+  background-size:100% 1px;background-position:bottom;background-repeat:no-repeat;
+ }
+
+ /* 灯笼从屏幕顶边挂下来。--drop 是垂出顶栏的长度：聊天栏右侧空白不够时归零，整盏收进顶栏，不压正文。
+    --acts、--temp 是顶栏右边可能多出来的按钮，灯笼跟着往左让 */
+ & .cwny-lanterns{
+  position:absolute;inset:0;z-index:1;container-type:inline-size;
+  --acts:0px;--temp:0px;--side:calc(100px + var(--acts) + var(--temp));
+  --drop:clamp(0px,calc(((100cqi - min(100cqi,var(--cwn-col,840px)))/2 - var(--side) - 45px)*9),22px);
+ }
+ & .cwny-lantern{
+  position:absolute;top:0;width:var(--w);height:calc(min(var(--h),var(--r90-head,68px) - 4px) + var(--hang,0px));
+  isolation:isolate;transform-origin:50% 0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 62' width='40' height='62'%3E%3Cdefs%3E%3CradialGradient id='b' cx='.36' cy='.34' r='.78'%3E%3Cstop offset='0' stop-color='%23CC6C55'/%3E%3Cstop offset='.5' stop-color='%23AE4936'/%3E%3Cstop offset='1' stop-color='%23843020'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M20 0V5' stroke='%23B98733'/%3E%3Cellipse cx='20' cy='22' rx='18' ry='14.5' fill='url(%23b)'/%3E%3Cg fill='none' stroke='%236E2618' stroke-opacity='.38' stroke-width='.8'%3E%3Cellipse cx='20' cy='22' rx='11.5' ry='14.5'/%3E%3Cellipse cx='20' cy='22' rx='4.5' ry='14.5'/%3E%3C/g%3E%3Cpath d='M7.5 17.5Q10 12 15 10' fill='none' stroke='%23F0C9A8' stroke-opacity='.5' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M13 5H27V9H13ZM13 35H27V39H13Z' fill='%23D9A441'/%3E%3Cpath d='M13 8H27V9H13ZM13 38H27V39H13Z' fill='%23A87728'/%3E%3Cpath d='M20 39V44M17 45.5V57M20 45.5V61M23 45.5V57' fill='none' stroke='%23C4923A' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='44' r='2' fill='%23D9A441'/%3E%3C/svg%3E") bottom/var(--w) calc(var(--w)*1.55) no-repeat,
+   linear-gradient(#B98733,#B98733) top/1px calc(100% - var(--w)*1.55 + 2px) no-repeat;
+ }
+ & .cwny-lantern.is-big{--w:34px;--h:62px;--hang:var(--drop);right:var(--side)}
+ & .cwny-lantern.is-small{--w:23px;--h:46px;right:calc(var(--side) + 44px)}
+ /* 欢迎页的顶栏会藏掉按钮以外的所有东西 */
+ & .cwn-header[data-cwn-welcome-head]>.cwny-lanterns:not([hidden]){display:block!important;--drop:22px}
+ &[data-cwn-sprite] .cwny-lanterns,& body.waifuMode .cwny-lanterns{--drop:0px}
+ & .cwn-header:not([data-cwn-welcome-head])>.cwn-temp:not([hidden])~.cwny-lanterns{--temp:40px}
+ & .cwn-header:not([data-cwn-welcome-head])>.cwn-temp[data-cwn-on]:not([hidden])~.cwny-lanterns{--temp:76px}
+ &[data-cwn-mode=desktop]:not([data-cwn-rail][data-c111-rail-character]) .cwn-header:not([data-cwn-welcome-head])>.cwny-lanterns{--acts:40px}
+ @media(max-height:480px){& .cwny-lantern.is-big{--hang:0px}}
+ &[data-cwn-theme=night] .cwny-lantern::after{
+  content:"";position:absolute;z-index:-1;left:50%;bottom:calc(var(--w)*.99);width:calc(var(--w)*2.6);height:calc(var(--w)*2.6);
+  translate:-50% 50%;background:radial-gradient(closest-side,rgba(217,164,65,.26),rgba(217,164,65,.09) 55%,transparent);
+ }
+ &[data-cwn-mode=mobile] .cwn-header[data-cwn-welcome-head]>.cwny-lanterns:not([hidden]){--drop:12px}
+ &[data-cwn-mode=mobile] .cwny-lantern.is-big{--w:25px;--h:54px;right:60px}
+ &[data-cwn-mode=mobile] .cwny-lantern.is-small{--w:18px;--h:42px;right:94px}
+ /* 手机聊天页右边被按钮占满，只在左侧按钮和标题之间留一盏小的 */
+ &[data-cwn-mode=mobile] .cwn-header:not([data-cwn-welcome-head]){
+  & .is-big{display:none}
+  & .is-small{right:auto;left:62px;--h:48px}
+ }
+
+ /* 天空垫在 #sheld 自己的底色之上、所有内容之下 */
+ /* 聊天区的底色在 base-shell.css 里带 !important，不让开会盖住烟花和手机上的屋檐 */
+ & #sheld[data-cwn-welcome]>#chat{background:none!important}
+ & .cwny-sky{position:absolute;inset:0;z-index:-1;overflow:hidden}
+ & .cwny-roofs{
+  position:absolute;inset:auto 0 0;height:120px;background:var(--cwny-roof);
+  --roofs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 120' width='720' height='120'%3E%3Cpath d='M0 106H720V120H0ZM53 57Q56 61 60 62H132Q136 61 139 57L138 65Q148 81 170 78Q163 86 154 87H150V120H42V87H38Q29 86 22 78Q44 81 54 65ZM225 12H227V30H225ZM215 25Q218 29 222 30H230Q234 29 237 25L236 33Q242 43 256 40Q249 48 240 49H241V120H211V49H212Q203 48 196 40Q210 43 216 33ZM209 47Q212 51 216 52H236Q240 51 243 47L242 55Q248 63 262 60Q255 68 246 69H246V120H206V69H206Q197 68 190 60Q204 63 210 55ZM203 69Q206 73 210 74H242Q246 73 249 69L248 77Q254 85 268 82Q261 90 252 91H252V120H200V91H200Q191 90 184 82Q198 85 204 77ZM357 21Q360 25 364 26H436Q440 25 443 21L442 29Q451 47 472 44Q465 52 456 53H450V120H350V53H344Q335 52 328 44Q349 47 358 29ZM331 57Q334 61 338 62H462Q466 61 469 57L468 65Q479 81 504 78Q497 86 488 87H486V120H314V87H312Q303 86 296 78Q321 81 332 65ZM511 71Q514 75 518 76H562Q566 75 569 71L568 79Q574 91 590 88Q583 96 574 97H576V120H504V97H506Q497 96 490 88Q506 91 512 79ZM605 53Q608 57 612 58H668Q672 57 675 53L674 61Q681 77 698 74Q691 82 682 83H682V120H598V83H598Q589 82 582 74Q599 77 606 61Z'/%3E%3C/svg%3E");
+  -webkit-mask:var(--roofs) 50% 0/720px 120px repeat-x;mask:var(--roofs) 50% 0/720px 120px repeat-x;
+ }
+ &[data-cwn-theme=night] .cwny-roofs::after{
+  content:"";position:absolute;inset:0;background:#D9A441;opacity:.5;
+  --windows:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 120' width='720' height='120'%3E%3Cpath d='M74 92h5v7h-5zM223 94h5v7h-5zM384 55h5v7h-5zM336 92h5v7h-5zM368 92h5v7h-5zM452 92h5v7h-5zM537 100h5v7h-5zM656 88h5v7h-5z'/%3E%3C/svg%3E");
+  -webkit-mask:var(--windows) 50% 0/720px 120px repeat-x;mask:var(--windows) 50% 0/720px 120px repeat-x;
+ }
+ /* 手机输入框贴底，屋檐从输入框上沿露出来，下面一段垫实 */
+ &[data-cwn-mode=mobile] .cwny-roofs{
+  height:190px;
+  -webkit-mask:var(--roofs) 50% 0/540px 90px repeat-x,linear-gradient(#000,#000) 0 89px/100% 101px no-repeat;
+  mask:var(--roofs) 50% 0/540px 90px repeat-x,linear-gradient(#000,#000) 0 89px/100% 101px no-repeat;
+ }
+ &[data-cwn-mode=mobile] .cwny-roofs::after{-webkit-mask-size:540px 90px;mask-size:540px 90px}
+ &[data-c87-image] .cwny-roofs{display:none}
+
+ /* 欢迎语：台历、问候、小字竖排。--tall 是键盘弹出后剩下的高度，不够时先收小字再收台历 */
+ & #sheld[data-cwn-welcome]{
+  --tall:calc(100dvh - var(--cwn-ime-inset,0px));--need:424px;
+  & :is(.cwn-welcome-mark,.cwn-welcome-line){display:none}
+  & .cwn-welcome-hero{
+   position:static;display:flex;flex-direction:column;align-items:center;gap:0;transform:none;
+   max-width:100%;min-height:0;padding-inline:var(--cwn-gutter);line-height:1.3;white-space:normal;
+  }
+ }
+ &[data-cwn-mode=desktop] #sheld[data-cwn-welcome]{
+  padding-top:clamp(8px,calc(27.2dvh - 134px),168px);
+  &>#chat{height:auto;min-height:0;place-items:start center}
+  & #form_sheld{margin-top:54px}
+ }
+ &[data-cwn-mode=mobile] #sheld[data-cwn-welcome]{
+  --need:370px;
+  &>#chat:not(:has(>.acu-wrapper)){align-content:center}
+  /* 让出站在输入框上的 Clawd */
+  & .cwn-welcome-hero{margin-bottom:56px}
+ }
+ & .cwny-greeting{max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+ & .cwny-caption{
+  font:400 var(--cwn-fs-md)/28px var(--cwn-sans);color:var(--r90-muted,var(--cwn-muted));
+  overflow:hidden;max-height:clamp(0px,calc((var(--tall) - var(--need))*99),28px);
+ }
+ & .cwny-calendar{
+  --page:88px;
+  position:relative;flex:none;box-sizing:border-box;width:76px;height:clamp(0px,calc((var(--tall) - var(--need) + 30px)*99),var(--page));
+  margin-bottom:12px;padding:0 1px;overflow:hidden;text-align:center;
+  filter:drop-shadow(0 2px 5px var(--cwny-shade));transform-origin:50% 0;
+  &::before{content:"";position:absolute;z-index:-1;inset:5px 0 0;box-sizing:border-box;height:calc(var(--page) - 5px);
+   border:1px solid var(--cwn-line);border-radius:var(--cwn-r-sm);background:var(--cwn-card)}
+  &::after{content:"";position:absolute;inset:0 22%;height:11px;
+   background:linear-gradient(#C4923A,#C4923A) left/3px 100% no-repeat,linear-gradient(#C4923A,#C4923A) right/3px 100% no-repeat}
+ }
+ & .cwny-month{margin-top:6px;font:600 11px/21px var(--cwn-sans);color:#FBF7F0;background:var(--cwny-brick);border-radius:7px 7px 0 0}
+ & .cwny-day{font:500 34px/38px var(--cwn-reading);font-variant-numeric:lining-nums;color:var(--cwn-ink)}
+ & .cwny-week{font:400 11px/16px var(--cwn-sans);color:var(--cwn-muted)}
+ &[data-cwn-mode=mobile]{
+  & .cwny-calendar{--page:74px;width:64px;margin-bottom:10px}
+  & .cwny-month{line-height:18px}
+  & .cwny-day{font-size:28px;line-height:30px}
+ }
+
+ /* 戳 Clawd 的烟花：高过聊天区（30），低于顶栏（45）和各类弹窗 */
+ & .cwny-pop{position:fixed;inset:0;z-index:44;overflow:hidden}
+ & .cwny-firework{
+  position:absolute;translate:-50% -50%;aspect-ratio:1;opacity:var(--cwny-burst);
+  &>i{position:absolute;inset:0;opacity:0}
+  &>.is-trail{inset:50% auto auto 50%;width:2px;height:22%;margin-left:-1px;border-radius:2px;background:linear-gradient(var(--tip),transparent)}
+  &>.is-rays{background:radial-gradient(circle,var(--tip) 12%,var(--tone) 34%);--shape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' width='200' height='200'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' d='M144.0 100.0L182.0 100.0M142.9 109.8L168.2 115.6M139.6 119.1L170.3 133.8M134.4 127.4L150.0 139.9M127.4 134.4L151.1 164.1M119.1 139.6L130.4 163.1M109.8 142.9L117.4 176.0M100.0 144.0L100.0 164.0M90.2 142.9L81.8 179.9M80.9 139.6L69.6 163.1M72.6 134.4L51.4 161.0M65.6 127.4L50.0 139.9M60.4 119.1L26.1 135.6M57.1 109.8L31.8 115.6M56.0 100.0L22.0 100.0M57.1 90.2L37.6 85.8M60.4 80.9L26.1 64.4M65.6 72.6L45.3 56.4M72.6 65.6L51.4 39.0M80.9 60.4L72.2 42.3M90.2 57.1L81.8 20.1M100.0 56.0L100.0 30.0M109.8 57.1L117.4 24.0M119.1 60.4L127.8 42.3M127.4 65.6L151.1 35.9M134.4 72.6L154.7 56.4M139.6 80.9L170.3 66.2M142.9 90.2L162.4 85.8'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' d='M113.8 102.4L139.4 106.9M112.1 107.0L128.6 116.5M109.0 110.7L125.7 130.6M104.8 113.2L111.3 131.0M100.0 114.0L100.0 140.0M95.2 113.2L88.7 131.0M91.0 110.7L74.3 130.6M87.9 107.0L71.4 116.5M86.2 102.4L60.6 106.9M86.2 97.6L67.5 94.3M87.9 93.0L65.4 80.0M91.0 89.3L78.8 74.7M95.2 86.8L86.3 62.4M100.0 86.0L100.0 67.0M104.8 86.8L113.7 62.4M109.0 89.3L121.2 74.7M112.1 93.0L134.6 80.0M113.8 97.6L132.5 94.3'/%3E%3C/svg%3E")}
+  &>.is-stars{background:var(--tip);--shape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' width='200' height='200'%3E%3Cpath fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' d='M192.0 100.0h.01M178.0 117.8h.01M179.3 138.2h.01M157.9 146.1h.01M157.4 171.9h.01M134.7 172.1h.01M119.6 185.8h.01M100.0 174.0h.01M79.5 189.7h.01M65.3 172.1h.01M45.1 168.8h.01M42.1 146.1h.01M17.1 139.9h.01M22.0 117.8h.01M12.0 100.0h.01M27.9 83.5h.01M17.1 60.1h.01M37.5 50.1h.01M45.1 31.2h.01M67.9 33.3h.01M79.5 10.3h.01M100.0 20.0h.01M119.6 14.2h.01M132.1 33.3h.01M157.4 28.1h.01M162.5 50.1h.01M179.3 61.8h.01M172.1 83.5h.01'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' d='M147.3 108.3h.01M135.5 120.5h.01M130.9 136.8h.01M114.0 138.5h.01M100.0 148.0h.01M86.0 138.5h.01M69.1 136.8h.01M64.5 120.5h.01M52.7 108.3h.01M59.6 92.9h.01M58.4 76.0h.01M73.6 68.6h.01M83.6 54.9h.01M100.0 59.0h.01M116.4 54.9h.01M126.4 68.6h.01M141.6 76.0h.01M140.4 92.9h.01'/%3E%3C/svg%3E")}
+  &>:is(.is-rays,.is-stars){-webkit-mask:var(--shape) center/contain no-repeat;mask:var(--shape) center/contain no-repeat}
+  &[data-tone=red]{--tone:var(--cwny-red);--tip:var(--cwny-red-tip)}
+  &[data-tone=gold]{--tone:var(--cwny-gold);--tip:var(--cwny-gold-tip)}
+ }
+}
+
+@media(prefers-reduced-motion:no-preference){
+ html[data-cw-newyear=on]:not([data-cwn-motion=off]){
+  & .cwny-lantern{animation:cwnySway 3.6s ease-in-out infinite alternate}
+  & .cwny-lantern.is-small{animation-duration:3.1s;animation-delay:-1.4s}
+  & .cwny-calendar{animation:cwnyFlip .52s cubic-bezier(.22,.7,.24,1)}
+ }
+}
+@keyframes cwnySway{from{rotate:-2deg}to{rotate:2deg}}
+@keyframes cwnyFlip{from{opacity:0;transform:perspective(320px) rotateX(-58deg)}}

@@ -521,6 +521,13 @@ test('preferences Clawd page: deps hide children when Clawd off, reset position 
     ],
     deps: { noelClawd: s => s.noel },
   });
+  prefs.registerGroup('lamp', {
+    label: '灯主题', order: 16, theme: { key: 'lamp', label: '灯' },
+    fields: [
+      ['lamp', '启用', false],
+      ['lampClawd', '灯 Clawd', 'hold', [['hold', '提灯'], ['off', '不换装']], { costume: true, preview: { hold: { label: '提灯', hat: '', pile: '<svg id="lamp"></svg>' } } }],
+    ],
+  });
 
   const panel = doc.createElement('div');
   const nav = doc.createElement('nav');
@@ -572,6 +579,13 @@ test('preferences Clawd page: deps hide children when Clawd off, reset position 
   assert.notEqual(pilePreview.innerHTML, halloweenPile);
   prefs.set('decorations', true);
   assert.ok(badge.textContent.includes('圣诞老人'));
+  prefs.set('noel', false);
+  prefs.set('lamp', true);
+  assert.ok(badge.textContent.includes('提灯'), '主题自带的预览优先');
+  assert.equal(pilePreview.innerHTML, '<svg id="lamp"></svg>');
+  assert.equal(noelHint.hidden, true);
+  prefs.set('lamp', false);
+  prefs.set('noel', true);
 
   // 3. 关闭显示 Clawd 后，子项、节日换装卡自动隐藏且预览显示关闭蒙层
   const holidayCard = root.querySelectorAll('.r6label').find(n => n.textContent === '节日换装').parentElement;

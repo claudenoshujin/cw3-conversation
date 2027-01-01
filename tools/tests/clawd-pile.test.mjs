@@ -9,13 +9,14 @@ import { align, dropPile, loadPile, unseat } from '../../src/clawd/pile-layout.j
 import { pileArt } from '../../src/clawd/pile-sprites.js';
 import { halloweenPileCells } from '../../src/clawd/pile-costume-art.js';
 import { christmasPileCells } from '../../src/themes/noel/noel-pile-art.js';
+import { newYearPileCells } from '../../src/themes/newyear/newyear-pile-art.js';
 
 test('clawd costumes: each companion gets its own art per costume and distinct dangleB kicks', () => {
   for (const id of ['cowboy', 'wizard', 'shades']) {
-    const looks = [null, halloweenPileCells, christmasPileCells].map(costume => pileArt(id, { eyes: 'open', pose: 'stand' }, costume));
-    assert.equal(new Set(looks).size, 3, id + ' 的三种样子不能共用缓存');
+    const looks = [null, halloweenPileCells, christmasPileCells, newYearPileCells].map(costume => pileArt(id, { eyes: 'open', pose: 'stand' }, costume));
+    assert.equal(new Set(looks).size, 4, id + ' 的四种样子不能共用缓存');
     assert.ok(looks.every(look => !look.includes('undefined')), id + ' 用到了没有定义的颜色');
-    for (const costume of [null, halloweenPileCells, christmasPileCells]) {
+    for (const costume of [null, halloweenPileCells, christmasPileCells, newYearPileCells]) {
       for (const night of [false, true]) {
         const a = pileArt(id, { eyes: 'open', pose: 'dangleA' }, costume, night);
         const b = pileArt(id, { eyes: 'open', pose: 'dangleB' }, costume, night);
