@@ -1,4 +1,4 @@
-// 元旦主题：灯笼、翻页日历、屋檐和烟花，给 Clawd 系上围巾。只管装饰，不碰导航、输入和聊天数据。
+// 元旦主题：灯笼、翻页日历、屋檐和烟花，给 Clawd 系上围巾、教它放烟花。只管装饰，不碰导航、输入和聊天数据。
 import {launchFirework} from './newyear-fireworks.js';
 import {newYearPreview} from './newyear-preview.js';
 
@@ -9,6 +9,10 @@ const WEEKDAYS=['星期日','星期一','星期二','星期三','星期四','星
 // 欢迎页的开场烟花：[水平位置, 离顶部距离, 大小, 颜色, 延时毫秒]，绕开正中的问候语，后几朵放在屋檐上空。
 const OPENING=[['17%','26%',260,'red',400],['83%','32%',320,'gold',1100],['33%','68%',240,'gold',1900],['72%','70%',290,'red',2600],['14%','62%',200,'gold',3300]];
 const POP_SIZE=120;
+// Clawd 放烟花：举起仙女棒后多久放出。动作画在 newyear-clawd.css，时间要对得上。
+const FIREWORK_DELAY=900;
+// 仙女棒火星在右手图层里的位置（图层自身 3px 宽，随 Clawd 缩放）。
+const SPARK={x:49.5,y:9,unit:3};
 const newYearDress=()=>import('./newyear-pile-art.js').then(art=>art.newYearPileCells);
 
 export function newYearCopy(now,person){
@@ -18,7 +22,7 @@ export function newYearCopy(now,person){
  return {greeting:'新的一页'+name+'。',caption:'今天从哪里写起？'};
 }
 
-export function mountNewYear({doc,lane,prefs,welcome,dressPile}){
+export function mountNewYear({doc,lane,prefs,welcome,dressPile,teachClawd}){
  const win=doc.defaultView,root=doc.documentElement,header=doc.querySelector('.cwn-header'),sheld=doc.getElementById('sheld');
  if(!header||!sheld||!prefs)return ()=>{};
  const unregisterPrefs=prefs.registerGroup('newyear',{
@@ -56,18 +60,21 @@ export function mountNewYear({doc,lane,prefs,welcome,dressPile}){
    timers.add(id);
   }
  }
- // 戳 Clawd 时在它头顶放一朵小烟花。
- function onTap(event){
-  const button=event.target.closest?.('.cwn-clawd');
-  if(!button||!canLaunch()||prefs.get('newyearClawd')==='off')return;
-  const box=button.getBoundingClientRect();
-  fire(active.pop,{x:box.left+box.width/2+'px',y:box.top-POP_SIZE/3+'px',size:POP_SIZE,tone:'gold'});
- }
+ // Clawd 闲着时偶尔举起仙女棒，在棒尖上空放一朵小烟花；中途被打断就不放。
+ const trick={clip:'firework',ms:3200,weight:5,minutes:1,run(button){
+  const id=win.setTimeout(()=>{
+   timers.delete(id);
+   if(!canLaunch()||button.dataset.clawdClip!=='firework')return;
+   const hand=button.querySelector('.clr-p-clawR').getBoundingClientRect(),scale=hand.width/SPARK.unit;
+   fire(active.pop,{x:hand.left+SPARK.x*scale+'px',y:hand.top+SPARK.y*scale-POP_SIZE*.6+'px',size:POP_SIZE,tone:'gold'});
+  },FIREWORK_DELAY);
+  timers.add(id);
+ }};
  function paintWelcome(){
   if(!active)return;
   const {hero,show,person}=welcomeState;
   active.sky.hidden=!show;
-  if(!show){greeted=false;quiet();return;}
+  if(!show){if(greeted)quiet();greeted=false;return;}
   const {calendar,greeting,caption,month,day,week}=active,now=new Date(),copy=newYearCopy(now,person);
   if(calendar.parentElement!==hero)hero.append(calendar,greeting,caption);
   for(const [node,text] of [[month,now.getMonth()+1+' 月'],[day,String(now.getDate())],[week,WEEKDAYS[now.getDay()]],[greeting,copy.greeting],[caption,copy.caption]])
@@ -76,15 +83,16 @@ export function mountNewYear({doc,lane,prefs,welcome,dressPile}){
  }
  function mount(){
   const lanterns=decor('cwny-lanterns',header);
-  for(const size of ['big','small'])create('i','cwny-lantern is-'+size,lanterns);
+  for(const side of ['left','right'])for(const size of ['big','small'])create('i','cwny-lantern is-'+size+' is-'+side,lanterns);
+  const mark=decor('cwny-mark',doc.querySelector('#cwn-rail .cwn-brand-label'));
   const sky=decor('cwny-sky');sheld.prepend(sky);create('i','cwny-roofs',sky);
   const calendar=decor('cwny-calendar'),greeting=create('span','cwny-greeting'),caption=decor('cwny-caption');
   const month=create('i','cwny-month',calendar),day=create('i','cwny-day',calendar),week=create('i','cwny-week',calendar);
-  return {lanterns,sky,calendar,greeting,caption,month,day,week,pop:decor('cwny-pop',doc.body)};
+  return {lanterns,mark,sky,calendar,greeting,caption,month,day,week,pop:decor('cwny-pop',doc.body)};
  }
  function clear(){
   quiet();greeted=false;
-  if(active){dressPile(null);for(const n of Object.values(active))n.remove();active=null;}
+  if(active){dressPile(null);teachClawd(null);for(const n of Object.values(active))n.remove();active=null;}
   delete root.dataset.cwNewyear;delete root.dataset.cwNewyearClawd;
  }
  const stopLink=()=>{link?.remove();link=null;ready=false;};
@@ -102,14 +110,15 @@ export function mountNewYear({doc,lane,prefs,welcome,dressPile}){
   root.dataset.cwNewyear='on';
   const clawd=prefs.get('newyearClawd');
   root.dataset.cwNewyearClawd=clawd;
-  dressPile(clawd!=='off'&&prefs.get('decorations')?newYearDress:null);
-  active.lanterns.hidden=!prefs.get('newyearLanterns');
+  const dressed=clawd!=='off'&&prefs.get('decorations');
+  dressPile(dressed?newYearDress:null);
+  teachClawd(dressed&&prefs.get('newyearFireworks')?trick:null);
+  active.lanterns.hidden=active.mark.hidden=!prefs.get('newyearLanterns');
   if(!prefs.get('newyearFireworks'))quiet();
   paintWelcome();
  }
- const taps=new AbortController();sheld.addEventListener('click',onTap,{signal:taps.signal});
  const offWelcome=welcome.onPaint(state=>{welcomeState=state;if(active)lane.request('newyear-welcome',paintWelcome);});
  const offPrefs=prefs.subscribe(KEYS,apply);
  apply();
- return ()=>{taps.abort();offPrefs();offWelcome();unregisterPrefs();clear();stopLink();};
+ return ()=>{offPrefs();offWelcome();unregisterPrefs();clear();stopLink();};
 }

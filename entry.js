@@ -21,7 +21,7 @@ if (!window.__cwClean) {
     const lane = createLane(window);
     const app = mountRegions({ doc, window, port, lane, prefs });
     const noel = mountNoel({ doc, port, lane, prefs, welcome: app.welcome, dressPile: app.dressPile });
-    const newYear = mountNewYear({ doc, lane, prefs, welcome: app.welcome, dressPile: app.dressPile });
+    const newYear = mountNewYear({ doc, lane, prefs, welcome: app.welcome, dressPile: app.dressPile, teachClawd: app.teachClawd });
     const extensionManager = mountExtensionManager(doc);
     const secondaryUI = mountSecondaryUI(doc);
     const releaseAutocomplete = doc.querySelector('[data-macros]') && guardDetachedAutocomplete(port);

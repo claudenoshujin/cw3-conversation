@@ -3,7 +3,7 @@ import {createIdleBlink} from './clawd-idle-blink.js';
 import {createAmbient} from './clawd-ambient.js';
 import {bindRhythm} from './clawd-rhythm.js';
 import {pauseIdleArt} from './clawd-scroll.js';
-export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,header,rail}){
+export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,header,rail,trick=()=>null}){
  const style=doc.createElement('link');style.rel='stylesheet';style.href=new URL('./clawd-art.css',import.meta.url);doc.head.append(style);owned.add(style);
  const button=doc.createElement('button');button.type='button';button.className='cwn-clawd';button.title='Clawd';button.setAttribute('aria-label','Clawd');
  const rig=doc.createElement('span'),atom=doc.createElement('span'),flex=doc.createElement('span');
@@ -91,7 +91,9 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    allowed:()=>active()&&!scrollPaused&&!state});
  const ambient=createAmbient({win,load,walk:()=>pointer.walk(),riders:()=>seated()||pile?.riders(),
    allowed:()=>active()&&!scrollPaused&&!state&&!generation&&!drafting(),
-   play(next,ms){play(next,ms);ambientClip=true;}});
+   // 主题自带的动作；万圣节有自己的一套姿势，不混用。
+   trick(){const t=halloween()?null:trick();return t&&[t.clip,t.weight,t.minutes,t.ms];},
+   play(next,ms){play(next,ms);ambientClip=true;const t=trick();if(t?.clip===next)t.run(button);}});
  const rhythm=bindRhythm({win,textarea,flex,listen,port,active:()=>active()&&!scrollPaused,writing:()=>!!generation,compose});
  // Snapshot only visible props on pickup. Their animation ends independently of the drag.
  function dropProps(){

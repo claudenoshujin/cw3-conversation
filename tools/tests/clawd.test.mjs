@@ -44,6 +44,25 @@ test('Clawd cancels a pending idle clip when an interaction takes over', async (
   await loading;
 });
 
+test('主题带来的待机动作会被选中，收回后不再出现', async () => {
+  let run, extra = ['firework', 1000, 1, 3200];
+  const played = [], realRandom = Math.random;
+  Math.random = () => .39;
+  try {
+    const idle = createAmbient({
+      win: { setTimeout(fn) { run = fn; }, clearTimeout() {} }, trick: () => extra,
+      riders: () => false, allowed: () => true, load: async () => true, walk: () => true, play: (...args) => played.push(args),
+    });
+    idle.schedule(); await run();
+    assert.deepEqual(played, [['firework', 3200]]);
+    idle.schedule(); await run();
+    assert.equal(played.filter(([clip]) => clip === 'firework').length, 1, '冷却期内不连着放');
+    extra = null;
+    idle.schedule(); await run();
+    assert.equal(played.filter(([clip]) => clip === 'firework').length, 1);
+  } finally { Math.random = realRandom; }
+});
+
 test('Clawd keeps its planned idle time when scrolling reschedules it', () => {
   const waits = [], realNow = Date.now;
   let now = 1000;
