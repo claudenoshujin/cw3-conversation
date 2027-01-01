@@ -1,11 +1,11 @@
 {
-  "display_name": "Claude Web · 3.1.1",
+  "display_name": "Claude Web · 3.1.2",
   "loading_order": 100,
   "requires": [],
   "optional": [],
   "js": "entry.js",
   "css": "shell.css",
   "author": "lulu",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "auto_update": false
 }
