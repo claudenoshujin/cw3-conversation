@@ -10,7 +10,7 @@ const long=[
 // 两次动作之间的间隔（毫秒）；被打断后至少再等 soonest 才动。
 const opening=5000,gap=()=>6000+Math.random()*6000,soonest=1500;
 const pick=list=>list[Math.floor(Math.random()*list.length)];
-export function createAmbient({win,allowed,load,play,walk,riders}){
+export function createAmbient({win,allowed,load,play,walk,riders,trick=()=>null}){
  const cooldown=new Map();
  let timer=0,due=0,first=true,last='',ticket=0,neglect=Infinity;
  function cancel(){win.clearTimeout(timer);ticket++;}
@@ -28,7 +28,8 @@ export function createAmbient({win,allowed,load,play,walk,riders}){
      if(now>=neglect&&!riders()){
        next='neglected';ms=6800;group='reaction';neglect=now+240000;
      }else if(!riders()&&Math.random()<.4){
-       const pool=long.filter(([key])=>!(cooldown.get(key)>now));
+       const extra=trick();
+       const pool=(extra?[...long,extra]:long).filter(([key])=>!(cooldown.get(key)>now));
        const meal=[7,8,12,13,18,19].includes(new Date().getHours());
        const weight=([key,w])=>key==='eat'&&meal?3:w;
        let n=Math.random()*pool.reduce((sum,item)=>sum+weight(item),0);

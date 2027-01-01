@@ -288,14 +288,14 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   off.push(scroll.dispose);
 
   // 万圣节是用户自己打开的，优先于主题带的装扮。
-  let themeDress = null;
+  let themeDress = null, themeTrick = null;
   const pileDress = () => prefs.get('halloween') ? halloweenDress : themeDress;
 
   const composer = mountComposer({
     doc, win, root, chat, port, lane, prefs,
     scrollEpoch: scroll.epoch,
     mountCompanion: ({ form, textarea, listen: composerListen, owned }) => {
-      const clawd = mountClawd({ doc, win, form, textarea, port, listen: composerListen, owned, root, chat, header, rail: rail.rail });
+      const clawd = mountClawd({ doc, win, form, textarea, port, listen: composerListen, owned, root, chat, header, rail: rail.rail, trick: () => themeTrick });
       let pile = null, pileGeneration = 0;
       const updatePile = () => {
         const ticket = ++pileGeneration;
@@ -355,6 +355,8 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   return {
     welcome,
     dressPile(load) { themeDress = load; appearance.refreshClawd(); },
+    /** 主题给 Clawd 加一个待机动作 { clip, ms, weight, minutes, run(button) }，传 null 收回。 */
+    teachClawd(trick) { themeTrick = trick; },
     dispose() {
       lifetime.abort();
       off.forEach(fn => fn());

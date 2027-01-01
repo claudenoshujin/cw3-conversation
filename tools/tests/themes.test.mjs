@@ -120,14 +120,14 @@ function newYearPage(stored = {}) {
   doc.body.append(header, sheld, hero);
   win.matchMedia ??= () => ({ matches: false });
   const prefs = createPrefs(win);
-  let paint = null, dress = null;
+  let paint = null, dress = null, trick = null;
   const mount = () => mountNewYear({
     doc, prefs, lane: createImmediateLane(),
     welcome: { onPaint: fn => { paint = fn; fn({ hero, show: true, person: '哥哥' }); return () => { paint = null; }; } },
-    dressPile: load => { dress = load; },
+    dressPile: load => { dress = load; }, teachClawd: next => { trick = next; },
   });
   const load = () => doc.head.querySelector('link').dispatchEvent({ type: 'load', bubbles: false });
-  return { doc, prefs, header, sheld, hero, mount, load, dress: () => dress, paint: state => paint(state), listening: () => paint !== null };
+  return { doc, prefs, header, sheld, hero, mount, load, dress: () => dress, trick: () => trick, win, paint: state => paint(state), listening: () => paint !== null };
 }
 
 test('元旦主题：12 月 31 日到 1 月 3 日默认开启，手动选择优先，已选圣诞的不换掉', () => {
@@ -156,7 +156,7 @@ test('元旦主题：装饰随设置和欢迎页出现、收起，关闭后不�
   const dispose = page.mount();
   page.load();
   assert.equal(root.dataset.cwNewyear, 'on');
-  assert.equal(header.querySelectorAll('.cwny-lantern').length, 2);
+  for (const side of ['left', 'right']) assert.equal(header.querySelectorAll('.cwny-lantern.is-' + side).length, 2);
   assert.ok(hero.querySelector('.cwny-greeting').textContent.includes('哥哥'));
   assert.equal(hero.querySelector('.cwny-day').textContent, String(new Date().getDate()));
   const sky = sheld.querySelector('.cwny-sky');
@@ -178,9 +178,53 @@ test('元旦主题：装饰随设置和欢迎页出现、收起，关闭后不�
   dispose();
   assert.equal(page.dress(), null);
   assert.equal(doc.head.querySelector('link'), null);
-  for (const cl of ['lanterns', 'sky', 'calendar', 'greeting', 'caption', 'pop']) assert.equal(doc.querySelector('.cwny-' + cl), null, cl + ' 没有清掉');
+  for (const cl of ['lanterns', 'mark', 'sky', 'calendar', 'greeting', 'caption', 'pop']) assert.equal(doc.querySelector('.cwny-' + cl), null, cl + ' 没有清掉');
   assert.equal(root.dataset.cwNewyear, undefined);
   assert.equal(root.dataset.cwNewyearClawd, undefined);
   assert.equal(prefs.groups().some(g => g.id === 'newyear'), false);
   assert.equal(page.listening(), false);
+});
+
+test('元旦主题：戳 Clawd 不放烟花，只有它自己的放烟花动作才放，被打断就不放', () => {
+  const page = newYearPage({ 'cw3:newyear': 'on' }), { doc, win, prefs, sheld } = page, timers = [];
+  win.setTimeout = fn => timers.push(fn);
+  win.clearTimeout = id => { timers[id - 1] = null; };
+  const rail = doc.createElement('nav'), label = doc.createElement('span');
+  rail.id = 'cwn-rail'; label.className = 'cwn-brand-label'; rail.append(label); doc.body.append(rail);
+  const clawd = doc.createElement('button'), hand = doc.createElement('i');
+  clawd.className = 'cwn-clawd'; hand.className = 'clr-p-clawR'; clawd.append(hand); sheld.append(clawd);
+  hand.getBoundingClientRect = () => ({ left: 100, top: 400, width: 3 });
+  const dispose = page.mount();
+  page.load();
+  page.paint({ hero: page.hero, show: false, person: '' });
+  assert.ok(label.querySelector('.cwny-mark'), '侧栏名字旁有小灯笼');
+  const bursts = () => doc.querySelectorAll('.cwny-pop .cwny-firework').length;
+  const perform = clip => { timers.length = 0; clawd.dataset.clawdClip = 'firework'; page.trick().run(clawd); clawd.dataset.clawdClip = clip; timers[0]?.(); };
+
+  clawd.dispatchEvent({ type: 'click', bubbles: true });
+  assert.equal(bursts(), 0, '戳一下只做原来的反应');
+  perform('press');
+  assert.equal(bursts(), 0, '举到一半被抓起来就不放');
+  const trick = page.trick(), shown = hand.getBoundingClientRect;
+  const late = change => { timers.length = 0; clawd.dataset.clawdClip = 'firework'; trick.run(clawd); change(); timers[0]?.(); };
+  for (const [key, off, on] of [['newyearClawd', 'off', 'sparkler'], ['decorations', false, true]]) {
+    late(() => prefs.set(key, off));
+    assert.equal(bursts(), 0, '举棒时关掉 ' + key + ' 就不放');
+    prefs.set(key, on);
+  }
+  late(() => { hand.getBoundingClientRect = () => ({ left: 0, top: 0, width: 0 }); });
+  assert.equal(bursts(), 0, 'Clawd 被隐藏时不放到左上角');
+  hand.getBoundingClientRect = shown;
+  perform('firework');
+  assert.equal(bursts(), 1);
+
+  for (const [key, off, on] of [['newyearFireworks', false, true], ['newyearClawd', 'off', 'sparkler'], ['decorations', false, true]]) {
+    prefs.set(key, off);
+    assert.equal(page.trick(), null, key + ' 关掉后不再放烟花');
+    prefs.set(key, on);
+    assert.equal(page.trick().clip, 'firework');
+  }
+  dispose();
+  assert.equal(page.trick(), null);
+  assert.equal(doc.querySelector('.cwny-mark'), null);
 });
