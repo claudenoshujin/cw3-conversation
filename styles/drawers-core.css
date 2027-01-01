@@ -244,7 +244,8 @@ html[data-cwn][data-cwn-theme=night] #top-settings-holder #left-nav-panel.cwn-pr
 html[data-cwn][data-cwn-theme=night] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer{background:var(--cwn-bg)!important}
 html[data-cwn][data-cwn-theme=night] #completion_prompt_manager_popup[data-cwn-inline-editor] :is(input,select,textarea){background-color:var(--cwn-card)!important}
 html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list{max-height:none!important}
-html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list>li:not([data-pm-identifier],.prompt-manager-group,.prompt-manager-group-edit-label,.prompt-manager-group-end){display:none}
+/* 只去掉原生表头和分隔线，插件的分组容器也可能是 li。 */
+html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset #completion_prompt_manager_list>li:is(.completion_prompt_manager_list_head,.completion_prompt_manager_list_separator){display:none}
 html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager_list li:is(.prompt-manager-group-child-hidden,.prompt-manager-group-editing-hidden){display:none!important}
 html[data-cwn-mode=desktop] #completion_prompt_manager_popup[data-cwn-inline-editor].openDrawer{border:none;border-inline-start:1px solid var(--cwn-line);border-radius:0;top:calc(var(--cwn-preset-bound-y) + var(--cwn-sp-xl) + 2*var(--cwn-ctl) + 2*var(--cwn-sp-md) + 1px)!important;padding:0 0 0 var(--cwn-sp-lg)}
 /* 原生 promptmanager.css 给提示词框和外层容器写了 flex:1 与 height:100%，会盖掉浏览器拖动缩放写入的行内 height。 */
@@ -285,7 +286,12 @@ html[data-cwn] #right-nav-panel[data-cwn-drawer] #avatar_controls{gap:5px;align-
 html[data-cwn] #right-nav-panel[data-cwn-drawer] #avatar_controls .menu_button:not(.displayNone){box-sizing:border-box;min-width:31px;height:31px;padding:6px;border-radius:9px;line-height:17px}
 
 /* Preserve native controls and remove inherited ST widths and nested row dividers. */
-html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset.openDrawer{height:100dvh!important;min-height:100dvh!important}
+html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset.openDrawer{
+ inset:0!important;margin:0!important;height:100dvh!important;min-height:100dvh!important;
+ /* 标题吸顶，面板统一滚动，避免内层按原生标题高度计算后被截断。 */
+ overflow-y:auto;
+ &>.scrollableInner{height:auto;max-height:none;overflow:visible}
+}
 html[data-cwn-mode=desktop] #top-settings-holder #left-nav-panel.cwn-preset[data-cwn-preset=prompts] #completion_prompt_manager{width:var(--cwn-preset-list-w)!important;min-width:var(--cwn-preset-list-w)!important;box-sizing:border-box!important}
 html[data-cwn-mode=mobile] #top-settings-holder #left-nav-panel.cwn-preset[data-cwn-preset=prompts] #completion_prompt_manager{width:100%!important;min-width:0!important}
 html[data-cwn] #left-nav-panel.cwn-preset #completion_prompt_manager :is(.range-block,.range-block-range){width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 100%;border:none!important;padding:0!important;margin:0!important}
