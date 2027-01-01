@@ -52,6 +52,7 @@ html[data-cwn] #top-settings-holder>.drawer>.drawer-content.closedDrawer,
 html[data-cwn] #top-settings-holder #completion_prompt_manager_popup.closedDrawer{
  display:none!important
 }
+html[data-cwn] #sheld[data-cwn-empty-chat]>#chat.chat_opened[data-empty-hint]::before{content:none}
 html[data-cwn] #sheld>.c110-empty-chat{
  position:absolute;inset-inline:var(--cwn-sp-lg);top:clamp(84px,43%,50dvh);z-index:31;margin:0;text-align:center;
  pointer-events:none;color:var(--cwn-muted);font:400 var(--cwn-fs-md)/1.5 var(--cwn-sans)

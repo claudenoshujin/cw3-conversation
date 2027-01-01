@@ -56,6 +56,10 @@ html[data-cwn] dialog.popup[open]:not(.transparent_dialogue_popup)::backdrop{bac
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup)>.popup-body{
  min-height:0;width:100%;max-height:100%;padding:0;
 }
+/* 普通弹窗由内容撑开，避免 WebKit 按尚未定高的外框计算正文高度。 */
+html[data-cwn-mode=mobile] dialog.popup:not(.transparent_dialogue_popup,.large_dialogue_popup,:has(.maximized_textarea))>.popup-body{
+ height:auto;max-height:none;
+}
 html[data-cwn] dialog.popup:not(.transparent_dialogue_popup) .popup-content{
  min-width:0;min-height:0;margin:0;padding:0;overflow-wrap:anywhere;overscroll-behavior:contain;
 }
