@@ -98,10 +98,10 @@ export function createNativePort(doc, context) {
     for (const name of names) eventSource.on(eventTypes[name], callback);
     return () => { for (const name of names) eventSource.removeListener(eventTypes[name], callback); };
   }
-  /** 某个酒馆事件当前登记的监听函数，按触发顺序排列。 */
+  /** 某个事件当前登记的监听函数，按触发顺序排列；扩展自定的事件直接传事件名。 */
   function listenersOf(name) {
     const {eventSource, eventTypes} = context();
-    return [...eventSource.events?.[eventTypes[name]] ?? []];
+    return [...eventSource.events?.[eventTypes[name] ?? name] ?? []];
   }
   function currentActor() {
     const { groupId, groups, characterId, characters } = context();

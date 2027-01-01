@@ -850,8 +850,8 @@ test('状态栏补渲染：只让酒馆助手重新渲染，不惊动翻译扩�
   const message = { extra: { display_text: '手动译文' } };
   let saved = 0;
   const translate = async () => { delete message.extra.display_text; saved++; };
-  let listeners = [translate, macros, render, folding];
-  const stop = attachCardRecovery({ doc, win, chat, port: { atLast: () => row, isBusy: () => busy, listenersOf: name => name === 'MESSAGE_UPDATED' ? listeners : [] } });
+  let listeners = [translate, macros, render, folding], own = [];
+  const stop = attachCardRecovery({ doc, win, chat, port: { atLast: () => row, isBusy: () => busy, listenersOf: name => ({ MESSAGE_UPDATED: listeners, TH_REQUEST_RENDER_MESSAGE: own })[name] } });
   const run = (removedNodes = [old]) => { observed([{ removedNodes, addedNodes: [] }, { removedNodes: [], addedNodes: [row] }]); const fn = timer; timer = null; fn?.(); };
 
   run();
@@ -869,6 +869,10 @@ test('状态栏补渲染：只让酒馆助手重新渲染，不惊动翻译扩�
   assert.equal(told.length, 3, '酒馆助手自己渲染好了就不插手');
   holder.querySelector('iframe').remove(); listeners = [translate, macros, folding]; run();
   assert.equal(told.length, 3, '认不出渲染函数时什么都不做');
+  // 4.13.2 的渲染函数换了写法，自带补救默认关闭，但仍监听自用的事件。
+  listeners = [translate, macros, render, folding]; own = [id => told.push('自用宏' + id), id => told.push('自用渲染' + id)]; run();
+  assert.deepEqual(told.slice(3), ['自用宏4', '自用渲染4'], '有自用事件时只走它，不重复渲染');
+  assert.equal(message.extra.display_text, '手动译文');
   assert.equal(saved, 0);
   stop();
   assert.equal(stopped, true);
