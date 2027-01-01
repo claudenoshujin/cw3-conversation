@@ -24,6 +24,7 @@ import { mountComposer } from '../chat/composer.js';
 import { mountClawd } from '../clawd/clawd.js';
 import { createClawdScroll } from '../clawd/clawd-scroll.js';
 import { retainTavernCards, attachDeleteAnchor } from '../host/tauritavern.js';
+import { attachCardRecovery } from '../host/card-recovery.js';
 import { attachLukerThemeSync } from '../host/luker.js';
 
 const halloweenDress = () => import('../clawd/pile-costume-art.js').then(art => art.halloweenPileCells);
@@ -230,6 +231,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   off.push(petScroll.dispose, prefs.subscribe('scrollHide', petScroll.update));
   off.push(retainTavernCards(doc, win, chat));
   off.push(attachDeleteAnchor({ doc, win, chat, port }));
+  off.push(attachCardRecovery({ doc, win, chat, port }));
 
   // 用轻量 DOM 属性同步立绘和 QR 助手可见状态，替代 body:has()，避免拉伸窗口时触发整页样式重算。
   {
