@@ -75,17 +75,20 @@ html[data-cw-newyear=on][data-cwn]{
  @media(max-width:900px){
   &[data-cwn-mode=desktop] .cwn-header:not([data-cwn-welcome-head]):has(>.cwn-temp:not([hidden])){
    &>.cwny-lanterns{display:none}
-   &:has(>.cwny-lanterns)>.cwn-title{max-width:45%}
+   &:is(html[data-c90] *):has(>.cwny-lanterns)>.cwn-title{max-width:45%}
+   &:not(html[data-c90] *,[data-portrait]):has(>.cwny-lanterns)>.cwn-title{max-width:none}
   }
  }
- /* 手机聊天页只够在标题两边各挂一盏小的；临时聊天多出「退出」按钮，就不挂了 */
+ /* 手机聊天页只够在标题两边各挂一盏小的。临时聊天多出「退出」按钮、没有头像时标题靠左，都放不下；
+    挂灯笼和标题让位写在同一个条件里，不挂就不限宽 */
  &[data-cwn-mode=mobile] .cwn-header:not([data-cwn-welcome-head]){
-  & .is-big{display:none}
+  & .is-big,&>.cwny-lanterns{display:none}
   & .is-small{--at:98px;--h:48px}
-  &:has(>.cwny-lanterns:not([hidden]))>.cwn-title{max-width:calc(100% - 238px)}
-  &>.cwn-temp:not([hidden])~.cwny-lanterns{display:none}
+  &:is(html[data-c90] *,[data-portrait]):not(:has(>.cwn-temp:not([hidden]))):has(>.cwny-lanterns:not([hidden])){
+   &>.cwny-lanterns{display:block}
+   &>.cwn-title{max-width:calc(100% - 238px)}
+  }
  }
- &[data-cwn-mode=mobile]:not([data-c90]) .cwn-header:not([data-cwn-welcome-head],[data-portrait])>.cwny-lanterns{display:none}
 
  /* 侧栏名字旁的小灯笼 */
  & .cwny-mark{
