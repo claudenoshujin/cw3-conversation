@@ -1345,3 +1345,139 @@ test('quotes & tauritavern: collapsed selectionchange and passive reading pointe
   stopAnchor();
   stopQuotes();
 });
+
+test('code-blocks: streaming 250ms replacements cap total hold at 3s with 0 leaked timers, and ordinary code containing "<body>" is never hidden', () => {
+  const { doc, win } = createFakeDom();
+  let mutated = null, clock = 0, nextTimerId = 1, maxTimers = 0;
+  const timers = new Map();
+  win.performance = { now: () => clock };
+  win.MutationObserver = class { constructor(cb) { mutated = cb; } observe() {} disconnect() {} };
+  win.setTimeout = (fn, ms = 0) => {
+    const id = nextTimerId++;
+    timers.set(id, { at: clock + ms, fn });
+    if (timers.size > maxTimers) maxTimers = timers.size;
+    return id;
+  };
+  win.clearTimeout = id => { timers.delete(id); };
+  const advance = ms => {
+    const end = clock + ms;
+    while (true) {
+      let pick = null;
+      for (const [id, item] of timers) {
+        if (item.at <= end && (!pick || item.at < pick.item.at)) pick = { id, item };
+      }
+      if (!pick) break;
+      timers.delete(pick.id);
+      clock = pick.item.at;
+      pick.item.fn();
+    }
+    clock = end;
+  };
+
+  const toggle = doc.createElement('input');
+  toggle.id = 'TH-render-enabled';
+  toggle.checked = true;
+  const chat = doc.createElement('div');
+  chat.id = 'chat';
+  doc.body.append(toggle, chat);
+
+  const life = new AbortController();
+  const cb = createCodeBlocks({ doc, win, signal: life.signal, chat });
+  const pad = 'a'.repeat(5000);
+
+  // 1) 普通长代码（含 "<body>" 字符串、非 HTML 语言标注、普通局部标签）绝不误触发 cwn-code-held
+  const checkFlags = (lang, text) => {
+    const row = doc.createElement('div');
+    row.className = 'mes';
+    const mesText = doc.createElement('div');
+    mesText.className = 'mes_text';
+    const pre = doc.createElement('pre');
+    const code = doc.createElement('code');
+    if (lang) code.classList.add('language-' + lang);
+    code.textContent = text;
+    pre.append(code);
+    mesText.append(pre);
+    row.append(mesText);
+    chat.append(row);
+    mutated([{ addedNodes: [row], removedNodes: [] }]);
+    return [pre.classList.contains('cwn-long-code'), pre.classList.contains('cwn-code-held')];
+  };
+
+  assert.deepEqual(checkFlags('', `const tpl = "<body>hello</body>";\n${pad}`), [true, false], '无语言标注但首部非 HTML 根标签的长代码不隐藏');
+  assert.deepEqual(checkFlags('js', `<body>${pad}</body>`), [true, false], '标有非 HTML 语言（如 language-js）的长代码即使以 <body> 开头也不隐藏');
+  assert.deepEqual(checkFlags('markdown', `<!doctype html>\n<html><body>${pad}</body></html>`), [true, false], 'language-markdown 示例源码不隐藏');
+  assert.deepEqual(checkFlags('html', `const html = "<!doctype html><html><body></body></html>";\n${pad}`), [true, false], '即使误标 language-html 但内容为普通 JS 也不隐藏');
+  assert.deepEqual(checkFlags('', `<div class="card"><span>"<body>"</span>${pad}</div>`), [true, false], '非页面根标签片段含 "<body>" 不隐藏');
+  assert.deepEqual(checkFlags('', `<header>${pad}</header>`), [true, false], '<header> 不误判为 <head>');
+  assert.equal(timers.size, 0, '普通长代码不产生任何隐藏定时器');
+
+  // 2) 模拟流式输出：每 250ms 替换一次 pre（覆盖直接替换与父容器包裹替换、拆分为移除+新增两条记录），持续 10 秒（40 次）
+  const streamRow = doc.createElement('div');
+  streamRow.className = 'mes';
+  const streamText = doc.createElement('div');
+  streamText.className = 'mes_text';
+  streamRow.append(streamText);
+  chat.append(streamRow);
+
+  let currentPre = null, currentCarrier = null;
+  const replaceStreamPre = step => {
+    const pre = doc.createElement('pre');
+    const code = doc.createElement('code');
+    code.classList.add('language-html');
+    code.textContent = `<!doctype html><html><body><div>chunk-${step}</div>${pad}</body></html>`;
+    pre.append(code);
+    // 交替覆盖直接挂 pre 与嵌套容器包裹挂 pre 两种替换形态
+    const nextCarrier = step % 2 === 1 ? (() => { const w = doc.createElement('div'); w.append(pre); return w; })() : pre;
+    const prevCarrier = currentCarrier;
+    if (prevCarrier) prevCarrier.remove();
+    streamText.append(nextCarrier);
+    currentPre = pre;
+    currentCarrier = nextCarrier;
+    mutated(prevCarrier
+      ? [{ addedNodes: [], removedNodes: [prevCarrier] }, { addedNodes: [nextCarrier], removedNodes: [] }]
+      : [{ addedNodes: [nextCarrier], removedNodes: [] }]);
+  };
+
+  replaceStreamPre(0);
+  assert.equal(currentPre.classList.contains('cwn-code-held'), true, '首次命中 HTML 页面源码时压住等待酒馆助手');
+  assert.equal(timers.size, 1);
+
+  for (let step = 1; step <= 40; step++) {
+    advance(250);
+    replaceStreamPre(step);
+    const elapsed = step * 250;
+    if (elapsed < 3000) {
+      assert.equal(currentPre.classList.contains('cwn-code-held'), true, `${elapsed}ms 仍在首次命中 3 秒窗口内`);
+      assert.equal(timers.size, 1, '替换过程中只保留唯一首次计时器，绝不累加');
+    } else {
+      assert.equal(currentPre.classList.contains('cwn-code-held'), false, `${elapsed}ms 满 3 秒后后续流式替换不再隐藏`);
+      assert.equal(timers.size, 0, `${elapsed}ms 超时后无残留定时器`);
+    }
+  }
+
+  assert.equal(currentPre.classList.contains('cwn-code-held'), false, '持续 10 秒后当前代码正常显示');
+  assert.equal(timers.size, 0, '10 秒后未释放定时器数为 0');
+  assert.equal(maxTimers, 1, '全过程同时存活定时器最多不超过 1 个');
+
+  // 3) 下一条新回复（独立 .mes）仍独立享有自己的 3 秒等待窗口，被包裹移除时立即清零定时器
+  const nextRow = doc.createElement('div');
+  nextRow.className = 'mes';
+  const nextWrap = doc.createElement('div');
+  nextWrap.className = 'mes_text';
+  const nextPre = doc.createElement('pre');
+  nextPre.textContent = `<!-- 状态栏 -->\n<html><body>${pad}</body></html>`;
+  nextWrap.append(nextPre);
+  nextRow.append(nextWrap);
+  chat.append(nextRow);
+  mutated([{ addedNodes: [nextRow], removedNodes: [] }]);
+  assert.equal(nextPre.classList.contains('cwn-code-held'), true, '新回复楼层拥有独立 3 秒等待窗口');
+  assert.equal(timers.size, 1);
+
+  // 整楼层（父容器）移除时嵌套的 held pre 也必须同步释放定时器
+  nextRow.remove();
+  mutated([{ addedNodes: [], removedNodes: [nextRow] }]);
+  assert.equal(timers.size, 0, '移除外层容器时嵌套 pre 的定时器立即释放');
+
+  cb.dispose();
+  life.abort();
+});

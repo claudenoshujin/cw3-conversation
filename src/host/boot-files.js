@@ -6,6 +6,8 @@ const LOADABLE = /^\/scripts\/.*\.(?:m?js|css|html)$/;
 const DEFERRED_ASSET = /\/src\/(?:drawers|clawd|themes)\/|\/src\/host\/extension-sources\.js$/;
 const MAX_PRELOADS = 64;
 const MAX_SAVED_FILES = 80;
+// 预取本身也会产生资源请求；每用旧名单预取两轮后跳过一轮，重采真实加载资源以淘汰废弃项。
+const MAX_PRELOAD_RUNS = 2;
 
 function cleanPath(url) {
   const noHash = url.split('#')[0];
@@ -13,14 +15,20 @@ function cleanPath(url) {
   return q < 0 ? noHash : noHash.slice(0, q);
 }
 
-function readList(storage) {
+function readState(storage) {
   try {
-    const list = JSON.parse(storage.getItem(LIST_KEY));
-    return Array.isArray(list) ? list.filter(url => typeof url === 'string') : [];
+    const raw = JSON.parse(storage.getItem(LIST_KEY));
+    if (Array.isArray(raw)) {
+      return { runs: 1, files: raw.filter(url => typeof url === 'string') };
+    }
+    if (raw && typeof raw === 'object' && Array.isArray(raw.files)) {
+      const runs = Number.isInteger(raw.runs) && raw.runs >= 0 ? raw.runs : 1;
+      return { runs, files: raw.files.filter(url => typeof url === 'string') };
+    }
   } catch {
     // 名单坏了就当没有，这次启动结束时会重新记。
-    return [];
   }
+  return { runs: 0, files: [] };
 }
 
 function preloadLink(doc, url) {
@@ -43,10 +51,14 @@ export function preloadBootFiles({ doc, win, disabled = [], coreFiles = [] }) {
   const isOff = path => disabled.some(name => path.startsWith(EXTENSION_ROOT + name + '/'));
   const eligible = path => LOADABLE.test(path) && !DEFERRED_ASSET.test(path) && !isOff(path);
 
+  const state = readState(win.localStorage);
+  const refreshing = state.files.length > 0 && state.runs >= MAX_PRELOAD_RUNS;
   const savedByPath = new Map();
-  for (const url of readList(win.localStorage)) {
-    const path = cleanPath(url);
-    if (eligible(path) && !savedByPath.has(path)) savedByPath.set(path, url);
+  if (!refreshing) {
+    for (const url of state.files) {
+      const path = cleanPath(url);
+      if (eligible(path) && !savedByPath.has(path)) savedByPath.set(path, url);
+    }
   }
 
   const coreSet = new Set(), wantedByPath = new Map();
@@ -84,6 +96,7 @@ export function preloadBootFiles({ doc, win, disabled = [], coreFiles = [] }) {
   try { watch?.observe({ type: 'resource', buffered: true }); }
   catch { /* 旧内核不支持 buffered resource 观察时仅保留静态核心预取 */ }
 
+  const didPreloadSaved = !refreshing && savedByPath.size > 0;
   let finished = false;
   return function finish() {
     if (finished) return;
@@ -96,7 +109,8 @@ export function preloadBootFiles({ doc, win, disabled = [], coreFiles = [] }) {
       nextList.push(file);
       if (nextList.length >= MAX_SAVED_FILES) break;
     }
-    try { win.localStorage.setItem(LIST_KEY, JSON.stringify(nextList)); }
+    const nextRuns = nextList.length && didPreloadSaved ? state.runs + 1 : 0;
+    try { win.localStorage.setItem(LIST_KEY, JSON.stringify({ runs: nextRuns, files: nextList })); }
     catch (error) { console.warn('[cw3] 启动文件名单没存下来，下次启动不会提速', error); }
   };
 }

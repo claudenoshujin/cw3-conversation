@@ -884,7 +884,7 @@ test('boot-files: preloads last boot files, then remembers what this boot used',
     { name: 'https://cdn.test/scripts/x.js', startTime: 220, responseStatus: 200 },
   ]);
   finish();
-  assert.deepEqual(JSON.parse(store.get(KEY)), [ext + 'a/index.js?ver=2'], '只留取得到的，升级后换成新版');
+  assert.deepEqual(JSON.parse(store.get(KEY)), { runs: 2, files: [ext + 'a/index.js?ver=2'] }, '只留取得到的，升级后换成新版');
   assert.equal(doc.head.children.length, before, '预取标签收走');
 
   store.set(KEY, '{坏的');
@@ -949,6 +949,210 @@ test('boot-files: cold-start coreFiles preload, deferred art/drawer filtering, c
     { name: at('/scripts/extensions/third-party/ext-0/index.js'), startTime: 140, responseStatus: 200 },
   ]));
   finishWarm();
-  assert.deepEqual(JSON.parse(store.get(KEY)), ['/scripts/extensions/third-party/ext-0/index.js'], '仅持久化非核心且非懒加载的有效首屏脚本');
+  assert.deepEqual(JSON.parse(store.get(KEY)), { runs: 2, files: ['/scripts/extensions/third-party/ext-0/index.js'] }, '仅持久化非核心且非懒加载的有效首屏脚本');
   assert.equal(doc.head.children.length, baseCount);
+});
+
+test('boot-files: periodic refresh evicts stale files that only survive via preload requests within 3 boots', () => {
+  const KEY = 'cw3:boot-files', at = p => 'http://st.test' + p;
+  const ext = '/scripts/extensions/third-party/demo/';
+  const realFile = ext + 'real.js';
+  const staleFile = ext + 'stale.js';
+  const coreFile = '/scripts/extensions/third-party/cw3-conversation/shell.css';
+
+  // 模拟一次启动：只有挂上 <link> 预取的资源才会产生预取请求，而只有 realFile 会被扩展真实请求。
+  function simulateBoot(store) {
+    const { doc, win } = createFakeDom();
+    let report = () => {};
+    Object.assign(win, {
+      location: { origin: 'http://st.test' },
+      performance: { now: () => 100 },
+      localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+      PerformanceObserver: class { constructor(cb) { report = entries => cb({ getEntries: () => entries }); } observe() {} disconnect() {} },
+    });
+    const finish = preloadBootFiles({ doc, win, disabled: [], coreFiles: [coreFile] });
+    const preloaded = [...doc.head.children].map(l => l.href);
+    const networkEntries = [
+      // 模拟浏览器发出本次挂上的 <link> 预取请求（均返回 200）
+      ...preloaded.map(href => ({ name: at(href), startTime: 105, responseStatus: 200 })),
+      // 模拟本次启动中扩展实际加载的只有 realFile，staleFile 已废弃不再使用
+      { name: at(realFile), startTime: 140, responseStatus: 200 },
+    ];
+    report(networkEntries);
+    finish();
+    const saved = JSON.parse(store.get(KEY));
+    return { preloaded, files: Array.isArray(saved) ? saved : saved.files, runs: saved.runs };
+  }
+
+  // 场景 A：从刚采集完成的名单（runs=0）起算，连续三次启动后废弃文件必被淘汰，第四次恢复干净预取
+  const storeFromFresh = new Map([[KEY, JSON.stringify({ runs: 0, files: [realFile, staleFile] })]]);
+  const boot1 = simulateBoot(storeFromFresh);
+  assert.equal(boot1.preloaded.includes(staleFile), true);
+  const boot2 = simulateBoot(storeFromFresh);
+  assert.equal(boot2.preloaded.includes(staleFile), true);
+  const boot3 = simulateBoot(storeFromFresh);
+  assert.equal(boot3.preloaded.includes(staleFile), false, '第 3 次启动进入重采周期，跳过旧名单预取');
+  assert.equal(boot3.preloaded.includes(coreFile), true, '重采周期仍保留核心静态文件预取');
+  assert.deepEqual(boot3.files, [realFile], '连续三次启动内仅靠预取续命的废弃文件被彻底淘汰');
+  const boot4 = simulateBoot(storeFromFresh);
+  assert.deepEqual(boot4.preloaded, [coreFile, realFile], '淘汰后的下一轮恢复对真实使用文件的预取');
+
+  // 场景 B：兼容旧版纯数组存储格式，连续三次启动内同样淘汰废弃文件
+  const storeFromLegacy = new Map([[KEY, JSON.stringify([realFile, staleFile])]]);
+  simulateBoot(storeFromLegacy);
+  const legacyBoot2 = simulateBoot(storeFromLegacy);
+  assert.deepEqual(legacyBoot2.files, [realFile], '旧版纯数组名单在刷新轮即淘汰废弃文件');
+  const legacyBoot3 = simulateBoot(storeFromLegacy);
+  assert.deepEqual(legacyBoot3.preloaded, [coreFile, realFile]);
+});
+
+test('boot.js: skips preload, observer, and shell.css when CW is disabled or 2.0 owns interface while keeping recovery/priority UI', async () => {
+  const mod = await import('node:module');
+  const stubUrl = 'data:text/javascript,' + encodeURIComponent(
+    'export const extensionNames = globalThis.__stBootExt.extensionNames;' +
+    'export const extension_settings = globalThis.__stBootExt.extension_settings;' +
+    'export const getExtensionManifest = (...a) => globalThis.__stBootExt.getExtensionManifest?.(...a);'
+  );
+  if (typeof mod.registerHooks === 'function') {
+    mod.registerHooks({
+      resolve(specifier, context, nextResolve) {
+        if (specifier === '/scripts/extensions.js') return { url: stubUrl, shortCircuit: true };
+        return nextResolve(specifier, context);
+      },
+    });
+  } else {
+    mod.register('data:text/javascript,' + encodeURIComponent(
+      `export function resolve(s,c,n){return s==='/scripts/extensions.js'?{url:${JSON.stringify(stubUrl)},shortCircuit:true}:n(s,c)}`
+    ));
+  }
+
+  globalThis.__stBootExt = {
+    extensionNames: [],
+    extension_settings: { disabledExtensions: [] },
+    getExtensionManifest: () => null,
+  };
+  const { boot } = await import('../../boot.js');
+  const { disabledEntry } = await import('../../src/drawers/local-settings.js');
+
+  const KEY = 'cw3:boot-files';
+  const cw = '/scripts/extensions/third-party/cw3-conversation/';
+  const coreFiles = [cw + 'shell.css', cw + 'entry.js'];
+  const savedSeed = JSON.stringify({ runs: 0, files: ['/scripts/extensions/third-party/other/index.js'] });
+
+  function makeEnv({ enabled = 'on', formalActive = false } = {}) {
+    const storage = createStorage({ 'cw3:enabled': enabled, [KEY]: savedSeed });
+    const { doc, win } = createFakeDom({ storage });
+    const extSettings = doc.createElement('div');
+    extSettings.id = 'extensions_settings';
+    doc.body.append(extSettings);
+
+    let observerCount = 0, reloads = 0, entryLoads = 0;
+    const timers = [], handlers = {};
+    win.location = { origin: 'http://st.test', reload: () => { reloads++; } };
+    win.performance = { now: () => 100 };
+    win.PerformanceObserver = class {
+      constructor() { observerCount++; }
+      observe() {}
+      disconnect() {}
+    };
+    win.setTimeout = (fn, ms) => { timers.push({ fn, ms }); return timers.length; };
+    win.SillyTavern = {
+      getContext: () => ({
+        eventTypes: { EXTENSION_SETTINGS_LOADED: 'ext_loaded', APP_READY: 'app_ready' },
+        eventSource: { on: (ev, fn) => { (handlers[ev] ??= []).push(fn); } },
+      }),
+    };
+
+    globalThis.__stBootExt.extensionNames.splice(
+      0,
+      globalThis.__stBootExt.extensionNames.length,
+      ...(formalActive ? ['third-party/claude-web', 'third-party/late-ext'] : ['third-party/late-ext']),
+    );
+    globalThis.__stBootExt.extension_settings.disabledExtensions.length = 0;
+    globalThis.__stBootExt.getExtensionManifest = name => {
+      if (name === 'third-party/claude-web') return { version: '2.4.0', homePage: 'https://github.com/claudenoshujin/claude-web' };
+      if (name === 'third-party/late-ext') return { version: '1.0.0', loading_order: 200 };
+      return null;
+    };
+
+    const stylesheets = () => [...doc.head.children].filter(n => n.tagName === 'LINK' && (n.rel === 'stylesheet' || n.getAttribute('rel') === 'stylesheet'));
+    const preloads = () => [...doc.head.children].filter(n => n.tagName === 'LINK' && (n.rel === 'modulepreload' || n.rel === 'preload'));
+
+    const fire = async ev => {
+      for (const fn of handlers[ev] ?? []) {
+        const p = fn();
+        for (const link of stylesheets()) link.onload?.();
+        await p;
+      }
+    };
+
+    boot({
+      doc,
+      win,
+      shellCss: cw + 'shell.css',
+      coreFiles,
+      loadEntry: async () => { entryLoads++; },
+      loadDisabledEntry: async () => ({ disabledEntry }),
+    });
+
+    return { doc, win, storage, extSettings, timers, fire, stylesheets, preloads, stats: () => ({ observerCount, reloads, entryLoads }) };
+  }
+
+  // 1) 关闭 CW 界面（cw3:enabled = off）：跳过预取与采集、不注入 shell.css、仍保留重新启用入口
+  {
+    const env = makeEnv({ enabled: 'off', formalActive: false });
+    assert.equal(env.doc.head.children.length, 0, '关闭 CW 时不创建任何预取 <link>');
+    assert.equal(env.stats().observerCount, 0, '关闭 CW 时不启动 PerformanceObserver 采集');
+    assert.equal(env.timers.length, 0);
+    await env.fire('ext_loaded');
+    await env.fire('app_ready');
+    assert.equal(env.stylesheets().length, 0, '关闭 CW 时不插入 shell.css');
+    assert.equal(env.stats().entryLoads, 0, '关闭 CW 时不加载 entry.js');
+    assert.equal(env.storage.getItem(KEY), savedSeed, '关闭 CW 时不改写启动文件名单');
+    const recover = env.doc.getElementById('c87-recover');
+    assert.ok(recover, '保留重新启用 Claude Web 的勾选入口');
+    const checkbox = recover.querySelector('input');
+    checkbox.checked = true;
+    checkbox.dispatchEvent({ type: 'change', bubbles: true });
+    assert.equal(env.storage.getItem('cw3:enabled'), 'on');
+    assert.equal(env.stats().reloads, 1);
+  }
+
+  // 2) 由 2.0 接管（formalOwnsInterface() === true）：跳过预取与采集、不注入 shell.css、仍显示版本优先级提示
+  {
+    const env = makeEnv({ enabled: 'on', formalActive: true });
+    assert.equal(env.doc.head.children.length, 0, '2.0 接管时不创建任何预取 <link>');
+    assert.equal(env.stats().observerCount, 0, '2.0 接管时不启动 PerformanceObserver 采集');
+    await env.fire('ext_loaded');
+    await env.fire('app_ready');
+    assert.equal(env.stylesheets().length, 0, '2.0 接管时不插入 shell.css');
+    assert.equal(env.stats().entryLoads, 0, '2.0 接管时不加载 entry.js');
+    assert.equal(env.storage.getItem(KEY), savedSeed, '2.0 接管时不改写启动文件名单');
+    const note = env.extSettings.querySelector('p.notes');
+    assert.ok(note?.textContent.includes('2.0'), '保留 2.0/3.0 版本优先级提示');
+  }
+
+  // 3) 正常启用且无 2.0 接管：抢先并行预取，并在顺序 >100 的扩展样式前插入 shell.css、加载 entry.js
+  {
+    const env = makeEnv({ enabled: 'on', formalActive: false });
+    assert.equal(env.preloads().length, 3, '正常启用时立即预取核心与历史名单');
+    assert.equal(env.stats().observerCount, 1);
+    const lateSheet = env.doc.createElement('link');
+    lateSheet.setAttribute('rel', 'stylesheet');
+    lateSheet.setAttribute('href', '/scripts/extensions/third-party/late-ext/style.css');
+    env.doc.head.append(lateSheet);
+
+    await env.fire('ext_loaded');
+    await env.fire('app_ready');
+    assert.equal(env.stats().entryLoads, 1, 'entry.js 仅挂载一次');
+    assert.deepEqual(env.stylesheets().map(s => s.getAttribute('href') || s.href), [
+      cw + 'shell.css',
+      '/scripts/extensions/third-party/late-ext/style.css',
+    ], 'shell.css 插在 loading_order > 100 的扩展样式表之前');
+
+    // 执行结算回调后收走预取 <link>
+    for (const t of env.timers) t.fn();
+    assert.equal(env.preloads().length, 0);
+  }
+  delete globalThis.__stBootExt;
 });

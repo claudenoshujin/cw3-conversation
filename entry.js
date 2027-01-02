@@ -1,4 +1,4 @@
-import { formalOwnsInterface, explainFormalPriority } from './src/host/version-gate.js';
+import { formalOwnsInterface } from './src/host/version-gate.js';
 import { mountRegions } from './src/shell/regions.js';
 import { mountNoel } from './src/themes/noel/noel-v95.js';
 import { mountNewYear } from './src/themes/newyear/newyear.js';
@@ -8,14 +8,9 @@ import { createPrefs } from './src/core/prefs.js';
 
 const DEFERRED_FALLBACK_MS = 2500;
 const doc = document;
-if (!window.__cwClean) {
+if (!window.__cwClean && !formalOwnsInterface()) {
   const prefs = createPrefs(window);
-  const disabled = !prefs.get('enabled');
-  if (formalOwnsInterface()) {
-    if (!disabled) explainFormalPriority(doc);
-  } else if (disabled) {
-    import('./src/drawers/local-settings.js').then(({ disabledEntry }) => disabledEntry(doc, prefs));
-  } else {
+  if (prefs.get('enabled')) {
     const port = createNativePort(doc, () => window.SillyTavern.getContext());
     const lane = createLane(window);
     const app = mountRegions({ doc, window, port, lane, prefs });
