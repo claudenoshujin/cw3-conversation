@@ -794,7 +794,7 @@ test('floor-nav desktop: stays permanently visible without idle hiding', () => {
 });
 
 test('floor-nav overlap guard: drops below header when squeezed and hides when chat is too cramped', () => {
-  const { doc, win, header, chat, formSheld, sendForm, jump, port, triggerResize } = createFloorFixture({ mode: 'mobile' });
+  const { doc, win, header, chat, formSheld, sendForm, jump, port, triggerResize, fireWin } = createFloorFixture({ mode: 'mobile' });
   const layout = { headerBottom: 65, chatBottom: 652 };
   header.getBoundingClientRect = () => ({ top: 0, bottom: layout.headerBottom, height: layout.headerBottom });
   chat.getBoundingClientRect = () => ({ top: layout.headerBottom, bottom: layout.chatBottom, height: Math.max(0, layout.chatBottom - layout.headerBottom) });
@@ -819,6 +819,8 @@ test('floor-nav overlap guard: drops below header when squeezed and hides when c
   // natural top would be 160 - 124 = 36 (under 65px header!); clamp drops it to y = 71 (drop = 35px)
   jump.hidden = false;
   layout.chatBottom = 160;
+  fireWin('resize');
+  assert.equal(drop(), 0, '视口变化时等 ResizeObserver 拿到实际布局再定位');
   triggerResize();
   assert.equal(nav.hasAttribute('data-cwn-cramped'), false);
   assert.equal(drop(), 35);

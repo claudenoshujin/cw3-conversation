@@ -307,6 +307,9 @@ test('clawd & clawd-pointer: flight survives pet star mutations and ground-only 
 
   const formWatch = observers.find(o => o.target === form);
   assert.ok(formWatch, 'clawd 监听了 form DOM 变更');
+  const beforeResize = rafs.size;
+  for (const fn of winListeners.get('resize') ?? []) fn({ type: 'resize' });
+  assert.equal(rafs.size, beforeResize, '原位静止时，键盘 resize 事件不强制重测 Clawd');
   const sendBig = (type, x, y, ts) => clawd.button.dispatchEvent({ type, isPrimary: true, button: 0, pointerId: 1, clientX: x, clientY: y, timeStamp: ts });
   const runRafs = (stepMs = 24) => {
     const batch = [...rafs.entries()];

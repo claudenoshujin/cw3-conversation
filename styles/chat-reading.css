@@ -1,5 +1,10 @@
 /* R11 mobile rhythm. Scope overrides to real message nodes only, not cards or editors.
    The native time, disclosure, controls and per-user font/spacing survive intact. */
+html[data-cwn][data-cwn-mode=mobile] #chat>.mes[style*="--cwn-row-height"]:not(.last_mes,:last-child):not(:has(iframe,video,textarea)){
+ content-visibility:auto;
+ contain-intrinsic-block-size:auto var(--cwn-row-height);
+ overflow-clip-margin:12px;
+}
 html[data-cwn][data-cwn-mode=mobile] #sheld #chat{
  --read-face:"Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
  --turn-spacing:10px;--target-size:var(--cwn-ctl-sm);--tool-gap:4px;
@@ -206,7 +211,11 @@ html[data-cwn][data-c90][data-cwn-mode] {
  --r90-prose:16px;--r90-line:1.84;--r90-para:.85em;
  &[data-cwn-mode=mobile]{--r90-head:65px;--r90-gap:12px;--r90-face:34px;--r90-author:34px;--r90-max:90%;--r90-line:1.78;--r90-para:.75em}
  @media(max-width:370px){&[data-cwn-mode=mobile]{--r90-bubble:9px 13px;--r90-multi:10px 13px;--r90-face:32px;--r90-author:32px}}
- @media(max-height:510px){&[data-cwn-mode]{--r90-head:54px;--r90-gap:5px}}
+ /* 键盘压低视口时只收紧顶栏，避免每楼缩短 14px 导致收键盘后跳离原位置。 */
+ @media(max-height:510px){
+   &[data-cwn-mode]{--r90-head:54px}
+   &[data-cwn-mode=desktop]{--r90-gap:5px}
+ }
  & body .cwn-header:not([data-cwn-welcome-head]){
     align-items:flex-start;padding-top:10px!important;isolation:isolate;border-bottom-color:transparent;
     &>.cwn-title{

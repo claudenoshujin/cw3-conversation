@@ -229,7 +229,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    frame=win.requestAnimationFrame(step);trackSize();
  }
  function reframe(force=false){
-   if(disposed||hidden||resizeFrame||(!force&&!session&&!flight&&!pose.x&&!pose.y))return;
+   if(disposed||hidden||resizeFrame||(force!==true&&!session&&!flight&&!pose.x&&!pose.y))return;
    resizeFrame=win.requestAnimationFrame(()=>{
      resizeFrame=0;if(disposed||hidden)return;
      const next=measureNow();if(!next)return;

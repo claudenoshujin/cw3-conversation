@@ -15,6 +15,36 @@ export function isLukerSelectNative(node) {
   return Boolean(node?.tagName === 'SELECT' && node.classList?.contains('luker-select-native'));
 }
 
+// Luker 在键盘伸缩时更新根节点的 --doc-height。先量出每楼实际高度，
+// 再允许浏览器跳过屏外内容，避免用估算高度改变聊天滚动位置。
+export function trackLukerRows(win, chat) {
+  if (!isLuker(win) || !win.CSS?.supports('contain-intrinsic-block-size', 'auto 1px')) return () => {};
+  const sizes = new win.ResizeObserver(entries => {
+    for (const { target, contentRect } of entries) {
+      if (contentRect.height > 0 && target.parentElement === chat) {
+        target.style.setProperty('--cwn-row-height', contentRect.height + 'px');
+      }
+    }
+  });
+  function release(row) {
+    sizes.unobserve(row);
+    row.style.removeProperty('--cwn-row-height');
+  }
+  const changes = new win.MutationObserver(records => {
+    for (const { addedNodes, removedNodes } of records) {
+      for (const row of removedNodes) if (row.matches?.('.mes')) release(row);
+      for (const row of addedNodes) if (row.matches?.('.mes')) sizes.observe(row);
+    }
+  });
+  for (const row of chat.querySelectorAll(':scope > .mes')) sizes.observe(row);
+  changes.observe(chat, { childList: true });
+  return () => {
+    changes.disconnect();
+    sizes.disconnect();
+    for (const row of chat.querySelectorAll(':scope > .mes')) row.style.removeProperty('--cwn-row-height');
+  };
+}
+
 export function lukerSelectCarrier(node) {
   if (isLukerSelectNative(node) && node.parentElement?.classList?.contains('luker-select')) {
     return node.parentElement;

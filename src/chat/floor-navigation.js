@@ -255,10 +255,13 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
    lastTop=top;lastGap=gap;
    if(moved&&isMobile())scheduleHide(idleDelay());
  },{passive:true,signal});
- win.addEventListener?.('resize',requestPlace,{passive:true,signal});
- view?.addEventListener?.('resize',requestPlace,{passive:true,signal});
+ // 键盘伸缩时等浏览器排完聊天区和输入栏再量，避免在每次视口变化时强制排版。
+ const resizeObs=win.ResizeObserver?new win.ResizeObserver(placeNav):null;
+ if(!resizeObs){
+   win.addEventListener?.('resize',requestPlace,{passive:true,signal});
+   view?.addEventListener?.('resize',requestPlace,{passive:true,signal});
+ }
  view?.addEventListener?.('scroll',requestPlace,{passive:true,signal});
- const resizeObs=win.ResizeObserver?new win.ResizeObserver(requestPlace):null;
  resizeObs?.observe(chat);
  if(group.parentElement)resizeObs?.observe(group.parentElement);
  const jumpObs=win.MutationObserver?new win.MutationObserver(requestPlace):null;

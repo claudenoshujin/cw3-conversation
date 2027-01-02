@@ -24,7 +24,7 @@ import { mountComposer } from '../chat/composer.js';
 import { mountClawd } from '../clawd/clawd.js';
 import { createClawdScroll } from '../clawd/clawd-scroll.js';
 import { retainTavernCards, attachDeleteAnchor } from '../host/tauritavern.js';
-import { attachLukerThemeSync } from '../host/luker.js';
+import { attachLukerThemeSync, trackLukerRows } from '../host/luker.js';
 
 const halloweenDress = () => import('../clawd/pile-costume-art.js').then(art => art.halloweenPileCells);
 
@@ -62,6 +62,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
 
   const appearance = createAppearance({ doc, win, root, prefs, signal });
   off.push(appearance.dispose, attachLukerThemeSync({ win, root }));
+  off.push(trackLukerRows(win, chat));
 
   const header = make('header', 'cwn-header');
   const toggle = button('', 'cwn-toggle', () => rail.setRail(!rail.isOpen()), 'menu');

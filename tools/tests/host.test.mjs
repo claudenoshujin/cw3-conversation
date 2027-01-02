@@ -8,9 +8,45 @@ import { pathToFileURL } from 'node:url';
 
 import { createNativePort, guardDetachedAutocomplete } from '../../src/host/native-port.js';
 import { isTauriTavern, attachDeleteAnchor } from '../../src/host/tauritavern.js';
-import { isLuker, attachLukerThemeSync, lukerSelectCarrier } from '../../src/host/luker.js';
+import { isLuker, attachLukerThemeSync, lukerSelectCarrier, trackLukerRows } from '../../src/host/luker.js';
 import { resolveExtensionSource, nativeStandaloneComponents, nativeExtensionLabels } from '../../src/host/extension-sources.js';
 import { createStorage, createFakeDom } from './fake-dom.mjs';
+
+test('Luker 保留实测楼层高度，跳过零高度并清理移出的消息', () => {
+  const { doc, win } = createFakeDom();
+  const chat = doc.createElement('div'), row = doc.createElement('div');
+  row.className = 'mes';
+  chat.append(row);
+  const observed = new Set();
+  let resize, change;
+  win.CSS = { supports: () => true };
+  win.ResizeObserver = class {
+    constructor(fn) { resize = fn; }
+    observe(node) { observed.add(node); }
+    unobserve(node) { observed.delete(node); }
+    disconnect() { observed.clear(); }
+  };
+  win.MutationObserver = class { constructor(fn) { change = fn; } observe() {} disconnect() {} };
+  trackLukerRows(win, chat)();
+  assert.equal(resize, undefined);
+  win.Luker = {};
+  const stop = trackLukerRows(win, chat);
+  assert.ok(observed.has(row));
+  const height = () => row.style.getPropertyValue('--cwn-row-height');
+  for (const h of [172.5, 0]) resize([{ target: row, contentRect: { height: h } }]);
+  assert.equal(height(), '172.5px');
+  row.remove();
+  change([{ removedNodes: [row], addedNodes: [] }]);
+  assert.equal(observed.size, 0);
+  assert.equal(height(), '');
+  chat.append(row);
+  change([{ removedNodes: [], addedNodes: [row] }]);
+  assert.ok(observed.has(row));
+  resize([{ target: row, contentRect: { height: 80 } }]);
+  stop();
+  assert.equal(height(), '');
+  assert.equal(observed.size, 0);
+});
 
 test('autocomplete: resize skips removed editors and preserves live positioning and teardown', async () => {
   class AutoComplete {
