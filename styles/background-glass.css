@@ -78,7 +78,7 @@ html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=fa
 html[data-cwn][data-c90][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=false][is_system=false][data-cwn-actions]>.mesAvatarWrapper{
  inset:var(--cwn-sp-md) auto auto var(--cwn-sp-lg)!important;
 }
-html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name{
+html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=true]:not(:has(>.mes_block>.mes_text>.edit_textarea))>.mes_block>.ch_name{
  padding:2px 8px;border-radius:999px;
  background:color-mix(in oklab,var(--cwn-bg) var(--c87-item-solid,72%),transparent);
  backdrop-filter:var(--c87-item-blur,blur(12px))!important;-webkit-backdrop-filter:var(--c87-item-blur,blur(12px))!important;
@@ -88,11 +88,11 @@ html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=tr
 html[data-cwn][data-c87-image] #sheld{
  --r90-muted:var(--c87-glass-muted);--p2-quiet:var(--c87-glass-muted);--p2-narration:var(--cwn-ink);
 }
-html[data-cwn][data-c87-image] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.mes_text{
+html[data-cwn][data-c87-image] #sheld #chat>.mes[is_user=true]:not(:has(>.mes_block>.mes_text>.edit_textarea))>.mes_block>.mes_text{
  background:var(--c87-glass-bubble)!important;border:1px solid var(--c87-glass-line)!important;
  box-shadow:0 2px 12px rgb(0 0 0 / .08);
 }
-html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.mes_text{
+html[data-cwn][data-c87-image]:not([data-c87-veil]) #sheld #chat>.mes[is_user=true]:not(:has(>.mes_block>.mes_text>.edit_textarea))>.mes_block>.mes_text{
  backdrop-filter:var(--c87-item-blur,blur(16px) saturate(1.25))!important;-webkit-backdrop-filter:var(--c87-item-blur,blur(16px) saturate(1.25))!important;
 }
 html[data-cwn][data-c87-image] #sheld #chat>.mes :is(.timestamp,.mes_reasoning_header,.mes_reasoning_header_title,.cwn-row-count){

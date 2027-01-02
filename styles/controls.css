@@ -158,8 +158,8 @@ html[data-cwn] .cwn-color-foot{
   &:hover{background:var(--cwn-hover);color:var(--cwn-ink)}
  }
 }
-/* 输入框的建议由 suggest-list.js 显示，浏览器自带的小箭头不再需要；日期类输入框的日历按钮保留。 */
-html[data-cwn] input[list]:not(.mes_text *,[type^=date],[type=month],[type=week],[type=time])::-webkit-calendar-picker-indicator{display:none!important}
+/* 输入框的建议由 suggest-list.js 显示，浏览器自带的小箭头不再需要；日期类输入框的日历按钮保留，角色卡正文内的输入框不接管。 */
+html[data-cwn] :is(#top-settings-holder,dialog,#movingDivs,#shadow_popup,#shadow_select_chat_popup,#bulk_tag_shadow_popup,#character_popup,#world_popup,#form_sheld,.cwn-header,.cwn-rail,.cwn-preset-sidebar,.cwn-compact,.TH-popup,#qr--popout,#qr-assistant,.auto-rewrite-dialog,.auto-rewrite-menu) input[list]:not([type^=date],[type=month],[type=week],[type=time])::-webkit-calendar-picker-indicator{display:none!important}
 /* 鼠标点开时浏览器会给第一项画焦点框，用过键盘才显示。 */
 html[data-cwn] .cwn-options:not([data-cwn-keys])>button{outline:0}
 html[data-cwn] .cwn-options .cwn-symbol{width:17px;flex:none}

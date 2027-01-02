@@ -3,7 +3,15 @@ html[data-cwn] #send_form :is(.cwn-clawd,.cwn-pile)[data-cwn-scroll-hidden]{disp
 html[data-cwn] #send_form button.cwn-clawd[data-cwn-scroll-pause],
 html[data-cwn] #send_form button.cwn-clawd[data-cwn-scroll-pause] *,
 html[data-cwn] #send_form button.cwn-clawd[data-cwn-scroll-pause] *::before,
-html[data-cwn] #send_form button.cwn-clawd[data-cwn-scroll-pause] *::after{animation-play-state:paused!important}
+html[data-cwn] #send_form button.cwn-clawd[data-cwn-scroll-pause] *::after,
+html[data-cwn][data-cwn-qr-assistant] #send_form .cwn-clawd .clawd-rig,
+html[data-cwn][data-cwn-qr-assistant] #send_form .cwn-clawd .clawd-rig *,
+html[data-cwn][data-cwn-qr-assistant] #send_form .cwn-pile-piece img,
+html[data-cwn][data-cwn-qr-assistant] #send_form .cwn-pile [data-puff]::after,
+html[data-cwn-mode=mobile][data-cwn-native-open] #send_form .cwn-clawd .clawd-rig,
+html[data-cwn-mode=mobile][data-cwn-native-open] #send_form .cwn-clawd .clawd-rig *,
+html[data-cwn-mode=mobile][data-cwn-native-open] #send_form .cwn-pile-piece img,
+html[data-cwn-mode=mobile][data-cwn-native-open] #send_form .cwn-pile [data-puff]::after{animation-play-state:paused!important}
 
 /* Release compatibility: keep the actual Petals control in its native carrier.
    CW owns the header but not this third-party button or its panel. */
@@ -13,8 +21,10 @@ html[data-cwn] #top-settings-holder #left-nav-panel.cwn-preset[data-cwn-pick] #o
 html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-pick] #openai_api-presets :has(ap-preset-banner){
  display:contents!important;
 }
-/* :has() 只能写在被隐藏的元素自己身上；写在祖先上、结尾又没有类名时，消息里每插一个节点都会重算整个聊天区。 */
-html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-pick] #openai_api-presets :not(ap-preset-banner,:has(ap-preset-banner),ap-preset-banner *){
+/* :has() 只能写在被隐藏的元素自己身上；按层级逐层隐藏非 banner 分支，避免 :not(ap-preset-banner *) 向上回溯。 */
+html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-pick] #openai_api-presets>:not(ap-preset-banner,:has(ap-preset-banner)),
+html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-pick] #openai_api-presets>:not(ap-preset-banner)>:not(ap-preset-banner,:has(ap-preset-banner)),
+html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-pick] #openai_api-presets>:not(ap-preset-banner)>:not(ap-preset-banner)>:not(ap-preset-banner,:has(ap-preset-banner)){
  display:none!important;
 }
 html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-pick] #openai_api-presets ap-preset-banner{
@@ -44,13 +54,18 @@ html[data-cwn] #sheld #form_sheld{background-color:transparent!important}
 
 /* R110: host drawers mount and close at final geometry; suppress ST's
    allow-discrete height transition and hide-scroll animation in all states. */
-html[data-cwn] #top-settings-holder>.drawer>.drawer-content,
+html[data-cwn] #top-settings-holder .drawer-content,
 html[data-cwn] #top-settings-holder #completion_prompt_manager_popup{
  transition:none!important;animation:none!important
 }
-html[data-cwn] #top-settings-holder>.drawer>.drawer-content.closedDrawer,
-html[data-cwn] #top-settings-holder #completion_prompt_manager_popup.closedDrawer{
+html[data-cwn] #top-settings-holder .drawer-content:not(.openDrawer),
+html[data-cwn] #top-settings-holder #completion_prompt_manager_popup:not(.openDrawer){
  display:none!important
+}
+/* 清理宿主挂在实底容器上的默认毛玻璃（未开“使用酒馆背景”时完全不可见却在手机 WebView 每帧跑离屏模糊，挂在 #chat 上还会困住角色卡的 position:fixed）。 */
+html[data-cwn] :is(#sheld,#chat,#form_sheld),
+html[data-cwn]:not([data-c87-image]) :is(#send_form,#qr--bar,#qr--popout,#top-settings-holder .drawer-content,#completion_prompt_manager_popup,#dialogue_popup,#select_chat_popup,#bulk_tag_popup,#dialogue_del_mes,#floatingPrompt,#cfgConfig,#logprobsViewer,#character_popup,#character_context_menu){
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important
 }
 html[data-cwn] #sheld[data-cwn-empty-chat]>#chat.chat_opened[data-empty-hint]::before{content:none}
 html[data-cwn] #sheld>.c110-empty-chat{
@@ -352,7 +367,7 @@ html[data-cwn] #form_sheld>#send_form{
  border-radius:var(--cwn-r-lg)!important;
  box-shadow:0 2px 12px rgb(0 0 0 / .04),0 0 1px rgb(0 0 0 / .06)!important;
 }
-html[data-cwn] #form_sheld>#send_form:has(#send_textarea:focus-visible){
+html[data-cwn] #form_sheld>#send_form:has(>#nonQRFormItems>#send_textarea:focus-visible){
  outline:none!important;
  border-color:color-mix(in oklab,var(--cwn-ink) 22%,var(--cwn-line))!important;
  box-shadow:0 2px 12px rgb(0 0 0 / .04),0 0 1px rgb(0 0 0 / .06)!important;
