@@ -342,7 +342,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   });
   off.push(composer.dispose);
 
-  const codeBlocks = createCodeBlocks({ doc, win, signal });
+  const codeBlocks = createCodeBlocks({ doc, win, signal, chat });
   off.push(codeBlocks.dispose);
 
   const rows = mountChatRows({ chat, port, lane, story, codeBlocks, scroll });

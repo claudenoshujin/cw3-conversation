@@ -521,6 +521,40 @@ test('code-blocks: decorates nested pre>code in blockquote/li while skipping cus
   life.abort();
 });
 
+test('code-blocks: long status-page source is held until Tavern Helper takes it, then released', () => {
+  const { doc, win } = createFakeDom();
+  let mutated, release;
+  win.MutationObserver = class { constructor(cb) { mutated = cb; } observe() {} disconnect() {} };
+  win.setTimeout = fn => { release = fn; return 1; };
+  win.clearTimeout = () => {};
+  const toggle = doc.createElement('input');
+  toggle.id = 'TH-render-enabled';
+  toggle.checked = true;
+  const chat = doc.createElement('div');
+  doc.body.append(toggle, chat);
+  const addPre = text => {
+    const pre = doc.createElement('pre');
+    pre.textContent = text;
+    chat.append(pre);
+    mutated([{ addedNodes: [pre] }]);
+    return ['cwn-long-code', 'cwn-code-held'].map(name => pre.classList.contains(name));
+  };
+  const cb = createCodeBlocks({ doc, win, signal: new AbortController().signal, chat });
+  const long = 'x'.repeat(30000);
+
+  assert.deepEqual(addPre('<html>短</html>'), [false, false], '短代码不动');
+  assert.deepEqual(addPre(long), [true, false], '普通长代码只在屏幕外省排版');
+  assert.deepEqual(addPre('<body>' + long), [true, true], '会变成状态栏的先压住');
+  const held = chat.querySelector('.cwn-code-held');
+  release();
+  assert.equal(held.classList.contains('cwn-code-held'), false, '没人接手时照常显示代码');
+
+  toggle.checked = false;
+  assert.deepEqual(addPre('<body>' + long), [true, false], '没开渲染时不压');
+  cb.dispose();
+  assert.equal(doc.querySelectorAll('.cwn-long-code').length, 0, '停用后不留标记');
+});
+
 test('chat-reading: mobile restores full --cwn-gutter for chat and composer while desktop keeps floor-nav gutter', () => {
   const reading = fs.readFileSync(new URL('../../styles/chat-reading.css', import.meta.url), 'utf8');
   const shell = fs.readFileSync(new URL('../../styles/base-shell.css', import.meta.url), 'utf8');
