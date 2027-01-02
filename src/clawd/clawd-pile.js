@@ -838,11 +838,11 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    if(qr){ro.observe(qr);qrWatch.observe(qr,{childList:true,subtree:true});}
    queueGeometry();
  });
- ro.observe(root);qr=form.querySelector('#qr--bar');
+ // 坐标相对输入栏，键盘把整栏平移时不用重算。
+ ro.observe(root);ro.observe(form);if(large)ro.observe(large);
+ qr=form.querySelector('#qr--bar');
  if(qr){ro.observe(qr);qrWatch.observe(qr,{childList:true,subtree:true});}
  outer.observe(form,{childList:true});
- on(win,['resize'],queueGeometry,{passive:true});
- on(win.visualViewport,['resize','scroll'],queueGeometry,{passive:true});
 
  function occupied(id,x,from=x){
    return ids.find(other=>other!==id&&!state[other].on.length&&Math.abs(state[other].x-x)<36&&Math.abs(state[other].x-x)<=Math.abs(state[other].x-from))
