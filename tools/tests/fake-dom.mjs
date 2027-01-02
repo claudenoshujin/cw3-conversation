@@ -50,9 +50,11 @@ function matchSimple(node, simple) {
     if (eq < 0) {
       if (!node.hasAttribute(raw)) return false;
     } else {
-      const name = raw.slice(0, eq).trim();
+      const prefix = raw[eq - 1] === '^';
+      const name = raw.slice(0, prefix ? eq - 1 : eq).trim();
       const val = raw.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
-      if (node.getAttribute(name) !== val) return false;
+      const actual = node.getAttribute(name);
+      if (actual === null || (prefix ? !actual.startsWith(val) : actual !== val)) return false;
     }
   }
   return true;

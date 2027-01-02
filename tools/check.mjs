@@ -9,7 +9,7 @@ const allow = {
   entry: ['core', 'host', 'chat', 'drawers', 'clawd', 'themes', 'shell'],
 };
 const area = f => (f.startsWith('src/') ? f.split('/')[1] : 'entry');
-const files = ['entry.js', 'shell.css'].concat(
+const files = ['boot.js', 'entry.js', 'shell.css'].concat(
   ['src', 'styles'].filter(d => fs.existsSync(path.join(root, d))).flatMap(d =>
     fs.readdirSync(path.join(root, d), { recursive: true }).map(f => path.posix.join(d, f.replaceAll('\\', '/')))));
 // 按顶层的分隔符切开选择器，括号和引号里的不切

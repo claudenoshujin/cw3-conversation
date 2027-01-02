@@ -50,11 +50,19 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
   const header = doc.createElement('header'); header.className = 'cwn-header';
   const sheld = doc.createElement('div'); sheld.id = 'sheld';
   const chat = doc.createElement('div'); chat.id = 'chat';
+  const sysMsg = doc.createElement('div');
+  sysMsg.className = 'mes';
+  sysMsg.setAttribute('is_user', 'false');
+  sysMsg.setAttribute('is_system', 'true');
+  const userMsg = doc.createElement('div');
+  userMsg.className = 'mes';
+  userMsg.setAttribute('is_user', 'true');
+  userMsg.setAttribute('is_system', 'false');
   const msg = doc.createElement('div');
   msg.className = 'mes';
   msg.setAttribute('is_user', 'false');
   msg.setAttribute('is_system', 'false');
-  chat.append(msg);
+  chat.append(sysMsg, userMsg, msg);
   const hero = doc.createElement('div');
   hero.className = 'cwn-welcome-hero';
   doc.body.append(header, sheld, chat, hero);
@@ -84,6 +92,8 @@ test('noel Bug 18: seasonal default Dec 20-26, explicit localStorage override, a
   link.dispatchEvent({ type: 'load', bubbles: false });
 
   assert.equal(doc.documentElement.dataset.cwNoel, 'r9i');
+  assert.equal(sysMsg.hasAttribute('data-n179-letter'), false, '系统消息不标首封来信');
+  assert.equal(userMsg.hasAttribute('data-n179-letter'), false, '用户消息不标首封来信');
   assert.equal(msg.hasAttribute('data-n179-letter'), true);
   assert.ok(hero.querySelector('.nv95-cover-issue'));
   assert.ok(hero.querySelector('.nv95-cover-greeting').textContent.includes('哥哥'));

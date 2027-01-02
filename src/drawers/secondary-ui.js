@@ -9,7 +9,7 @@ function text(node,value,undo){
  const old=node.textContent;node.textContent=value;undo.push(()=>node.textContent=old);
 }
 function localizer(doc) {
- const language=q(doc,'#ui_language_select').value||doc.defaultView.localStorage.getItem('language')||doc.documentElement.lang;
+ const language=q(doc,'#ui_language_select')?.value||doc.defaultView.localStorage.getItem('language')||doc.documentElement.lang;
  return (zh,en)=>/^zh(?:-|_|$)/i.test(language)?zh:en;
 }
 function add(doc,parent,tag,cl='',label=''){
@@ -21,7 +21,9 @@ function loan(doc,n,parent,undo){
  undo.push(()=>marker.replaceWith(n));
 }
 function notePane(doc,win,t){
- const pane=doc.getElementById('floatingPrompt'),bar=q(pane,'.panelControlBar');
+ const pane=doc.getElementById('floatingPrompt');
+ if(!pane)return ()=>{};
+ const bar=q(pane,'.panelControlBar');
  const close=q(bar,'#ANClose'),holder=q(pane,'[name=floatingPromptHolder]');
  const blocks=[
   ['chat','本聊天','This chat','extension_floating_prompt'],
@@ -202,5 +204,8 @@ export function mountSecondaryUI(doc){
   }
  });
  observer.observe(doc.body,{childList:true});
+ for(const n of doc.body.children)if(n.nodeType===1&&n.matches('dialog.popup')){
+  const release=decorateDialog(doc,win,n,t);if(release)dialogs.set(n,release);
+ }
  return ()=>{observer.disconnect();disposeNote();for(const release of dialogs.values())release()};
 }

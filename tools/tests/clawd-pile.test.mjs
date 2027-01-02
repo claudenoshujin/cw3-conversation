@@ -630,3 +630,72 @@ test('clawd-pile: single-actor hold preserves siblings, GPU-safe frames omit zIn
   pile.dispose();
   assert.equal(timers.size, 0, 'dispose 后零残留计时器');
 });
+
+test('clawd-pile perf: 20 rapid #qr--bar mutations skip hidden drawer mode, coalesce to 1 rAF when exposed, and clean up on dispose', () => {
+  const { doc, win } = createFakeDom({ storage: createStorage() });
+  let rectCalls = 0, nextRaf = 1;
+  const rafs = new Map(), mObservers = [];
+  win.matchMedia = () => ({ matches: false, addEventListener() {} });
+  win.addEventListener = () => {};
+  win.visualViewport = { addEventListener() {} };
+  win.performance = { now: () => 1000 };
+  win.setTimeout = () => 1;
+  win.clearTimeout = () => {};
+  win.requestAnimationFrame = fn => { const id = nextRaf++; rafs.set(id, fn); return id; };
+  win.cancelAnimationFrame = id => { rafs.delete(id); };
+  win.MutationObserver = class {
+    constructor(cb) { this.cb = cb; this.target = null; mObservers.push(this); }
+    observe(target) { this.target = target; }
+    disconnect() { this.target = null; }
+  };
+
+  const create = doc.createElement.bind(doc);
+  doc.createElement = tag => {
+    const node = create(tag);
+    node.getBoundingClientRect = () => {
+      rectCalls++;
+      return { left: 0, top: 600, right: 600, bottom: 630, width: 600, height: 30 };
+    };
+    return node;
+  };
+
+  const form = doc.createElement('form');
+  const qrBar = doc.createElement('div'); qrBar.id = 'qr--bar';
+  form.dataset.cwnDrawer = 'closed';
+  form.append(qrBar);
+  doc.body.append(form);
+
+  const pile = mountClawdPile({ doc, win, form, lane: createImmediateLane(), large: null, motion: false });
+  const qrWatch = mObservers.find(o => o.target === qrBar);
+  const outerWatch = mObservers.find(o => o.target === form);
+  assert.ok(qrWatch && outerWatch, 'pile 绑定了 qrWatch 与 form 观察器');
+
+  // 1. data-cwn-drawer="closed" 时连续插入 20 个按钮：0 次排帧、0 次测量
+  rafs.clear();
+  rectCalls = 0;
+  for (let i = 0; i < 20; i++) {
+    const btn = doc.createElement('div'); btn.className = 'qr--button';
+    qrBar.append(btn);
+    qrWatch.cb([{ type: 'childList', target: qrBar, addedNodes: [btn], removedNodes: [] }]);
+  }
+  assert.equal(rafs.size, 0, '抽屉收起态下 #qr--bar 变动不排 geomFrame');
+  assert.equal(rectCalls, 0, '抽屉收起态下零 getBoundingClientRect');
+
+  // 2. 展开态（无 data-cwn-drawer）下连续 20 次变动（即使使用 createImmediateLane）严格合并为 1 个 rAF
+  delete form.dataset.cwnDrawer;
+  outerWatch.cb([{ type: 'attributes', target: form, attributeName: 'data-cwn-drawer' }]);
+  for (let i = 0; i < 20; i++) {
+    qrWatch.cb([{ type: 'childList', target: qrBar, addedNodes: [], removedNodes: [] }]);
+  }
+  assert.equal(rafs.size, 1, '展开属性切换 + 20 次 QR 变动严格合帧为 1 个 rAF');
+  const [[rafId, rafFn]] = [...rafs.entries()];
+  rafs.delete(rafId);
+  rafFn();
+  assert.equal(rectCalls, 1 + 1 + 20, '单帧仅测量 root(1) + qrBar(1) + 20 个可见按钮(20)');
+
+  // 3. 排队中的 geomFrame 在 dispose 时被干净取消
+  qrWatch.cb([{ type: 'childList', target: qrBar, addedNodes: [], removedNodes: [] }]);
+  assert.equal(rafs.size, 1);
+  pile.dispose();
+  assert.equal(rafs.size, 0, 'dispose 干净取消未执行的 geomFrame');
+});

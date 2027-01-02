@@ -71,7 +71,7 @@ export function mountChatScroll({ doc, win, root, chat, anchor, port, lane, sign
     observedHeight = height;
     tail.notice(top, gap, height);
     const away = gap > 90;
-    jump.hidden = !away;
+    if (jump.hidden === away) jump.hidden = !away;
     onSample({ top, previousTop, away, moved: top !== previousTop && !atBottom });
   }
 

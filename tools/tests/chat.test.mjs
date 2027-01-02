@@ -11,7 +11,12 @@ import { createCodeBlocks } from '../../src/chat/code-blocks.js';
 import { createPrefs } from '../../src/core/prefs.js';
 import { mountMessageActions } from '../../src/chat/message-actions.js';
 import { mountComposer } from '../../src/chat/composer.js';
+import { mountStory } from '../../src/chat/story.js';
+import { mountQuotes } from '../../src/chat/quotes.js';
+import { mountChatRows } from '../../src/chat/rows.js';
+import { createLane } from '../../src/core/lane.js';
 import { createNativePort } from '../../src/host/native-port.js';
+import { attachDeleteAnchor } from '../../src/host/tauritavern.js';
 import { createFakeDom, createImmediateLane } from './fake-dom.mjs';
 
 test('scroll: mountChatScroll encapsulates inputScrollGeneration via epoch/userMoved/toBottom', () => {
@@ -521,6 +526,40 @@ test('code-blocks: decorates nested pre>code in blockquote/li while skipping cus
   life.abort();
 });
 
+test('code-blocks: long status-page source is held until Tavern Helper takes it, then released', () => {
+  const { doc, win } = createFakeDom();
+  let mutated, release;
+  win.MutationObserver = class { constructor(cb) { mutated = cb; } observe() {} disconnect() {} };
+  win.setTimeout = fn => { release = fn; return 1; };
+  win.clearTimeout = () => {};
+  const toggle = doc.createElement('input');
+  toggle.id = 'TH-render-enabled';
+  toggle.checked = true;
+  const chat = doc.createElement('div');
+  doc.body.append(toggle, chat);
+  const addPre = text => {
+    const pre = doc.createElement('pre');
+    pre.textContent = text;
+    chat.append(pre);
+    mutated([{ addedNodes: [pre] }]);
+    return ['cwn-long-code', 'cwn-code-held'].map(name => pre.classList.contains(name));
+  };
+  const cb = createCodeBlocks({ doc, win, signal: new AbortController().signal, chat });
+  const long = 'x'.repeat(30000);
+
+  assert.deepEqual(addPre('<html>短</html>'), [false, false], '短代码不动');
+  assert.deepEqual(addPre(long), [true, false], '普通长代码只在屏幕外省排版');
+  assert.deepEqual(addPre('<body>' + long), [true, true], '会变成状态栏的先压住');
+  const held = chat.querySelector('.cwn-code-held');
+  release();
+  assert.equal(held.classList.contains('cwn-code-held'), false, '没人接手时照常显示代码');
+
+  toggle.checked = false;
+  assert.deepEqual(addPre('<body>' + long), [true, false], '没开渲染时不压');
+  cb.dispose();
+  assert.equal(doc.querySelectorAll('.cwn-long-code').length, 0, '停用后不留标记');
+});
+
 test('chat-reading: mobile restores full --cwn-gutter for chat and composer while desktop keeps floor-nav gutter', () => {
   const reading = fs.readFileSync(new URL('../../styles/chat-reading.css', import.meta.url), 'utf8');
   const shell = fs.readFileSync(new URL('../../styles/base-shell.css', import.meta.url), 'utf8');
@@ -992,4 +1031,453 @@ test('composer: handles dynamically mounted or absent #extensionsMenuButton/#ext
 
   composer.dispose();
   assert.equal(extMenu.style.getPropertyValue('--cwn-native-menu-cap'), '');
+});
+
+test('story: scans first non-space character and short-circuits user wide check without serializing trailing giant statusbar', () => {
+  const { doc, win } = createFakeDom();
+  doc.documentElement.setAttribute('data-c90', '');
+  const chat = doc.createElement('div');
+  doc.body.append(chat);
+
+  const makeRow = (isUser, ...nodes) => {
+    const row = doc.createElement('div');
+    row.className = 'mes';
+    row.setAttribute('is_system', 'false');
+    row.setAttribute('is_user', String(isUser));
+    const block = doc.createElement('div');
+    block.className = 'mes_block';
+    const body = doc.createElement('div');
+    body.className = 'mes_text';
+    body.append(...nodes);
+    block.append(body);
+    row.append(block);
+    chat.append(row);
+    return row;
+  };
+
+  const pVoiceFullWidth = doc.createElement('p');
+  pVoiceFullWidth.textContent = '\u3000\u3000“全角缩进后的角色台词”';
+  const pVoiceInline = doc.createElement('p');
+  const em = doc.createElement('em');
+  em.textContent = '「内联标签台词」';
+  pVoiceInline.append(em);
+  const pCodeSkip = doc.createElement('p');
+  const codeInline = doc.createElement('code');
+  codeInline.textContent = '“代码块开头不算台词”';
+  pCodeSkip.append(codeInline);
+  const assistantRow = makeRow(false, pVoiceFullWidth, pVoiceInline, pCodeSkip);
+
+  const pUserLead = doc.createElement('p');
+  pUserLead.textContent = '这是一段超过九十个字符的用户输入正文，用来确认前置文本已经越过宽气泡阈值时立即短路退出，绝不会再去读取后面挂载的十几万字状态栏代码块节点。'.repeat(2);
+  const giantPre = doc.createElement('pre');
+  const giantCode = doc.createElement('code');
+  let giantReads = 0;
+  Object.defineProperty(giantCode, 'textContent', {
+    get() { giantReads++; return 'x'.repeat(180000); },
+  });
+  giantPre.append(giantCode);
+  const userRow = makeRow(true, pUserLead, giantPre);
+
+  const pShortUser = doc.createElement('p');
+  pShortUser.textContent = '简短回复';
+  const shortUserRow = makeRow(true, pShortUser);
+
+  const life = new AbortController();
+  const story = mountStory({ chat, root: doc.documentElement, prefs: createPrefs(win), signal: life.signal });
+  story.mark(assistantRow);
+  story.mark(userRow);
+  story.mark(shortUserRow);
+
+  assert.equal(pVoiceFullWidth.hasAttribute('data-c90-voice'), true);
+  assert.equal(pVoiceInline.hasAttribute('data-c90-voice'), true);
+  assert.equal(pCodeSkip.hasAttribute('data-c90-voice'), false);
+  assert.equal(userRow.hasAttribute('data-c90-wide'), true);
+  assert.equal(giantReads, 0, 'exceeding 90 chars in leading paragraph must never read trailing giant code block');
+  assert.equal(shortUserRow.hasAttribute('data-c90-wide'), false);
+
+  story.dispose();
+  life.abort();
+});
+
+test('code-blocks: 3.2k threshold, prefix short-circuit on 180k spans, detached hold timer cleanup, and forged copy rejection', async () => {
+  const { doc, win } = createFakeDom();
+  let mutated = null;
+  const activeTimers = new Map();
+  let nextTimer = 1;
+  win.MutationObserver = class { constructor(cb) { mutated = cb; } observe() {} disconnect() {} };
+  win.setTimeout = fn => { const id = nextTimer++; activeTimers.set(id, fn); return id; };
+  win.clearTimeout = id => { activeTimers.delete(id); };
+  let copied = '';
+  win.navigator = { clipboard: { writeText: async text => { copied = text; } } };
+
+  const toggle = doc.createElement('input');
+  toggle.id = 'TH-render-enabled';
+  toggle.checked = true;
+  const chat = doc.createElement('div');
+  doc.body.append(toggle, chat);
+
+  const life = new AbortController();
+  const cb = createCodeBlocks({ doc, win, signal: life.signal, chat });
+
+  // 1) Medium 4.5k statusbar HTML is now caught by lowered LONG_CODE (3200) and held; removing it cancels timer immediately
+  const medRow = doc.createElement('div');
+  medRow.className = 'mes';
+  const medText = doc.createElement('div');
+  medText.className = 'mes_text';
+  const medPre = doc.createElement('pre');
+  const medCode = doc.createElement('code');
+  medCode.classList.add('language-html');
+  const headSpan = doc.createElement('span');
+  headSpan.textContent = '<!doctype html><html><body>' + 'a'.repeat(4500);
+  let tailReads = 0;
+  const tailSpan = doc.createElement('span');
+  Object.defineProperty(tailSpan, 'textContent', {
+    get() { tailReads++; return 'b'.repeat(180000); },
+  });
+  medCode.append(headSpan, tailSpan);
+  medPre.append(medCode);
+  medText.append(medPre);
+  medRow.append(medText);
+  chat.append(medRow);
+  mutated([{ addedNodes: [medRow], removedNodes: [] }]);
+
+  assert.equal(medPre.classList.contains('cwn-long-code'), true);
+  assert.equal(medPre.classList.contains('cwn-code-held'), true);
+  assert.equal(tailReads, 0, 'prefix sampling must stop at 4KB without touching 180KB trailing span');
+  assert.equal(activeTimers.size, 1);
+  assert.equal(cb.decorate(medRow), 0, 'full HTML statusbar skips code header decoration');
+  assert.equal(tailReads, 0, 'decorate reuses cached prefix probe without reading trailing span');
+
+  // Simulate Tavern Helper replacing medPre with rendered iframe wrapper -> hold timer cleared immediately
+  medPre.remove();
+  mutated([{ addedNodes: [], removedNodes: [medPre] }]);
+  assert.equal(activeTimers.size, 0, 'detached held <pre> immediately releases its timeout');
+
+  // 2) Normal JS code block gets delegated copy button, while forged .cwn-code-copy is ignored
+  const jsRow = doc.createElement('div');
+  const jsText = doc.createElement('div');
+  jsText.className = 'mes_text';
+  const jsPre = doc.createElement('pre');
+  const jsCode = doc.createElement('code');
+  jsCode.classList.add('language-js');
+  jsCode.textContent = 'const ok = 42;';
+  jsPre.append(jsCode);
+  const forged = doc.createElement('button');
+  forged.className = 'cwn-code-copy';
+  jsText.append(jsPre, forged);
+  jsRow.append(jsText);
+  chat.append(jsRow);
+
+  assert.equal(cb.decorate(jsRow), 1);
+  assert.equal(cb.decorate(jsRow), 0, 'repeated decorate on same row is a fast no-op');
+  forged.click();
+  await Promise.resolve();
+  assert.equal(copied, '', 'forged .cwn-code-copy button must be ignored');
+
+  jsPre.querySelector('.cwn-code-copy').click();
+  await Promise.resolve();
+  assert.equal(copied, 'const ok = 42;');
+
+  cb.dispose();
+  life.abort();
+});
+
+test('floor-nav & rows: scroll and CHAT_CHANGED perform zero synchronous layout reads before lane rAF', () => {
+  const { doc, win, header, chat, formSheld, sendForm, jump, port, advance, fireWin, triggerResize, emit } = createFloorFixture({ mode: 'mobile' });
+  const rafs = [];
+  win.requestAnimationFrame = fn => { rafs.push(fn); return rafs.length; };
+  win.cancelAnimationFrame = () => {};
+  const flush = () => { for (const fn of rafs.splice(0)) fn(); };
+  const lane = createLane(win);
+
+  let scrollReads = 0, rectReads = 0;
+  let sTop = 1000, sHeight = 1600, cHeight = 600;
+  Object.defineProperty(chat, 'scrollTop', { get() { scrollReads++; return sTop; }, set(v) { sTop = v; } });
+  Object.defineProperty(chat, 'scrollHeight', { get() { scrollReads++; return sHeight; }, set(v) { sHeight = v; } });
+  Object.defineProperty(chat, 'clientHeight', { get() { scrollReads++; return cHeight; }, set(v) { cHeight = v; } });
+  header.getBoundingClientRect = () => { rectReads++; return { top: 0, bottom: 65, height: 65 }; };
+  chat.getBoundingClientRect = () => { rectReads++; return { top: 65, bottom: 665, height: 600 }; };
+  formSheld.getBoundingClientRect = () => { rectReads++; return { top: 665, bottom: 760, height: 95 }; };
+
+  const dispose = mountFloorNavigation({
+    doc, win, chat, anchor: sendForm, jump, port, lane,
+    onIntent() {}, landOn() {},
+  });
+  const nav = doc.querySelector('.cwn-floor-nav');
+  nav.getBoundingClientRect = () => { rectReads++; return { top: 541, bottom: 569, height: 28 }; };
+  flush();
+
+  // 1) 25 consecutive scroll events must do 0 synchronous scrollTop/scrollHeight/clientHeight/rect reads
+  scrollReads = 0;
+  rectReads = 0;
+  for (let i = 0; i < 25; i++) {
+    sTop = 1000 - i * 10;
+    chat.dispatchEvent({ type: 'scroll', bubbles: false });
+  }
+  assert.equal(scrollReads, 0, 'scroll listener must never read scroll geometry synchronously');
+  assert.equal(rectReads, 0, 'scroll listener must never call getBoundingClientRect synchronously');
+  flush();
+  assert.equal(scrollReads, 3, 'coalesced rAF reads scrollTop/scrollHeight/clientHeight once');
+
+  // 2) CHAT_CHANGED must do 0 synchronous layout reads before rAF
+  scrollReads = 0;
+  rectReads = 0;
+  emit('CHAT_CHANGED');
+  assert.equal(scrollReads, 0, 'CHAT_CHANGED must not force synchronous scroll layout read');
+  assert.equal(rectReads, 0, 'CHAT_CHANGED must not force synchronous rect read');
+  flush();
+
+  // 3) While mobile nav is idle, resize/jump changes defer rect measurements until wake
+  advance(3100);
+  assert.equal(nav.hasAttribute('data-cwn-idle'), true);
+  rectReads = 0;
+  jump.hidden = false;
+  // Re-request placement while idle
+  fireWin('resize');
+  triggerResize();
+  flush();
+  assert.equal(rectReads, 0, 'idle mobile nav skips rect measurements');
+
+  // Waking via real scroll applies deferred placement
+  sTop = 400;
+  chat.dispatchEvent({ type: 'scroll', bubbles: false });
+  flush();
+  flush();
+  assert.equal(nav.hasAttribute('data-cwn-idle'), false);
+  assert.ok(rectReads > 0, 'deferred placement runs once nav wakes');
+
+  // 4) mountChatRows skips already-hydrated rows on MORE_MESSAGES_LOADED
+  let decorated = 0;
+  const rowsCtrl = mountChatRows({
+    chat,
+    port,
+    lane: createImmediateLane(),
+    story: { mark() { decorated++; } },
+    codeBlocks: { decorate() { return 0; } },
+    scroll: { follow() {} },
+  });
+  assert.equal(decorated, 1);
+  const older = doc.createElement('div');
+  older.className = 'mes';
+  older.setAttribute('mesid', '0');
+  chat.prepend(older);
+  emit('MORE_MESSAGES_LOADED');
+  assert.equal(decorated, 2, 'MORE_MESSAGES_LOADED decorates only newly prepended row');
+
+  rowsCtrl.dispose();
+  lane.dispose();
+  dispose();
+});
+
+test('quotes & tauritavern: collapsed selectionchange and passive reading pointerdown are O(1) zero-reflow', () => {
+  const { doc, win } = createFakeDom({ mode: 'mobile' });
+  win.__TAURITAVERN__ = true;
+  win.addEventListener = () => {};
+  win.removeEventListener = () => {};
+  doc.removeEventListener = () => {};
+  let laneCalls = 0;
+  const lane = { request(_k, fn) { laneCalls++; fn(); } };
+
+  const header = doc.createElement('header');
+  const chat = doc.createElement('div');
+  chat.id = 'chat';
+  let rectReads = 0, scrollReads = 0;
+  let sTop = 400, sHeight = 1200;
+  Object.defineProperty(chat, 'scrollTop', { get() { scrollReads++; return sTop; }, set(v) { sTop = v; } });
+  Object.defineProperty(chat, 'scrollHeight', { get() { scrollReads++; return sHeight; }, set(v) { sHeight = v; } });
+  chat.clientHeight = 400;
+  chat.getBoundingClientRect = () => { rectReads++; return { top: 0, bottom: 400 }; };
+
+  const records = [0, 1, 2].map(id => ({ id }));
+  const rows = records.map(r => {
+    const row = doc.createElement('div');
+    row.className = 'mes';
+    row.setAttribute('mesid', String(r.id));
+    row.getBoundingClientRect = () => { rectReads++; return { top: r.id * 400 - sTop, bottom: r.id * 400 + 300 - sTop }; };
+    const text = doc.createElement('div');
+    text.className = 'mes_text';
+    const p = doc.createElement('p');
+    p.textContent = '正文内容 ' + r.id;
+    text.append(p);
+    row.append(text);
+    chat.append(row);
+    return row;
+  });
+  doc.body.append(header, chat);
+
+  let containsCalls = 0;
+  const origContains = chat.contains.bind(chat);
+  chat.contains = node => { containsCalls++; return origContains(node); };
+  win.getSelection = () => ({ isCollapsed: true, rangeCount: 0, anchorNode: rows[1].children[0].children[0] });
+
+  const port = {
+    context: () => ({ chat: records }),
+    subscribe: () => () => {},
+    messageIdentity: id => ({ index: id, owner: { file_name: 'a.jsonl' } }),
+    chatIdentity: () => ({ file_name: 'a.jsonl' }),
+    currentAccount: async () => 'me',
+  };
+
+  const stopQuotes = mountQuotes({ doc, win, chat, header, port, lane, landOn() {} });
+  const stopAnchor = attachDeleteAnchor({ doc, win, chat, port });
+
+  // Reset counters after initial mount capture
+  rectReads = 0;
+  scrollReads = 0;
+  laneCalls = 0;
+  containsCalls = 0;
+
+  // Simulate 15 taps on chat paragraph text (pointerdown + collapsed selectionchange)
+  const para = rows[1].children[0].children[0];
+  for (let i = 0; i < 15; i++) {
+    para.dispatchEvent({ type: 'pointerdown', target: para, bubbles: true });
+    doc.documentElement.dispatchEvent({ type: 'selectionchange', bubbles: false });
+  }
+  assert.equal(rectReads, 0, 'tapping .mes_text must trigger 0 getBoundingClientRect calls');
+  assert.equal(scrollReads, 0, 'tapping .mes_text must trigger 0 scrollTop/scrollHeight reads');
+  assert.equal(laneCalls, 0, 'collapsed selectionchange must schedule 0 lane frames');
+  assert.equal(containsCalls, 0, 'collapsed selectionchange must not walk chat.contains');
+
+  // Even pointerdown on row chrome reuses fresh watermark without re-measuring rects
+  rows[1].dispatchEvent({ type: 'pointerdown', target: rows[1], bubbles: true });
+  assert.equal(rectReads, 0, 'unchanged scroll watermark reuses cached delete anchor without rect reads');
+
+  stopAnchor();
+  stopQuotes();
+});
+
+test('code-blocks: streaming 250ms replacements cap total hold at 3s with 0 leaked timers, and ordinary code containing "<body>" is never hidden', () => {
+  const { doc, win } = createFakeDom();
+  let mutated = null, clock = 0, nextTimerId = 1, maxTimers = 0;
+  const timers = new Map();
+  win.performance = { now: () => clock };
+  win.MutationObserver = class { constructor(cb) { mutated = cb; } observe() {} disconnect() {} };
+  win.setTimeout = (fn, ms = 0) => {
+    const id = nextTimerId++;
+    timers.set(id, { at: clock + ms, fn });
+    if (timers.size > maxTimers) maxTimers = timers.size;
+    return id;
+  };
+  win.clearTimeout = id => { timers.delete(id); };
+  const advance = ms => {
+    const end = clock + ms;
+    while (true) {
+      let pick = null;
+      for (const [id, item] of timers) {
+        if (item.at <= end && (!pick || item.at < pick.item.at)) pick = { id, item };
+      }
+      if (!pick) break;
+      timers.delete(pick.id);
+      clock = pick.item.at;
+      pick.item.fn();
+    }
+    clock = end;
+  };
+
+  const toggle = doc.createElement('input');
+  toggle.id = 'TH-render-enabled';
+  toggle.checked = true;
+  const chat = doc.createElement('div');
+  chat.id = 'chat';
+  doc.body.append(toggle, chat);
+
+  const life = new AbortController();
+  const cb = createCodeBlocks({ doc, win, signal: life.signal, chat });
+  const pad = 'a'.repeat(5000);
+
+  // 1) 普通长代码（含 "<body>" 字符串、非 HTML 语言标注、普通局部标签）绝不误触发 cwn-code-held
+  const checkFlags = (lang, text) => {
+    const row = doc.createElement('div');
+    row.className = 'mes';
+    const mesText = doc.createElement('div');
+    mesText.className = 'mes_text';
+    const pre = doc.createElement('pre');
+    const code = doc.createElement('code');
+    if (lang) code.classList.add('language-' + lang);
+    code.textContent = text;
+    pre.append(code);
+    mesText.append(pre);
+    row.append(mesText);
+    chat.append(row);
+    mutated([{ addedNodes: [row], removedNodes: [] }]);
+    return [pre.classList.contains('cwn-long-code'), pre.classList.contains('cwn-code-held')];
+  };
+
+  assert.deepEqual(checkFlags('', `const tpl = "<body>hello</body>";\n${pad}`), [true, false], '无语言标注但首部非 HTML 根标签的长代码不隐藏');
+  assert.deepEqual(checkFlags('js', `<body>${pad}</body>`), [true, false], '标有非 HTML 语言（如 language-js）的长代码即使以 <body> 开头也不隐藏');
+  assert.deepEqual(checkFlags('markdown', `<!doctype html>\n<html><body>${pad}</body></html>`), [true, false], 'language-markdown 示例源码不隐藏');
+  assert.deepEqual(checkFlags('html', `const html = "<!doctype html><html><body></body></html>";\n${pad}`), [true, false], '即使误标 language-html 但内容为普通 JS 也不隐藏');
+  assert.deepEqual(checkFlags('', `<div class="card"><span>"<body>"</span>${pad}</div>`), [true, false], '非页面根标签片段含 "<body>" 不隐藏');
+  assert.deepEqual(checkFlags('', `<header>${pad}</header>`), [true, false], '<header> 不误判为 <head>');
+  assert.equal(timers.size, 0, '普通长代码不产生任何隐藏定时器');
+
+  // 2) 模拟流式输出：每 250ms 替换一次 pre（覆盖直接替换与父容器包裹替换、拆分为移除+新增两条记录），持续 10 秒（40 次）
+  const streamRow = doc.createElement('div');
+  streamRow.className = 'mes';
+  const streamText = doc.createElement('div');
+  streamText.className = 'mes_text';
+  streamRow.append(streamText);
+  chat.append(streamRow);
+
+  let currentPre = null, currentCarrier = null;
+  const replaceStreamPre = step => {
+    const pre = doc.createElement('pre');
+    const code = doc.createElement('code');
+    code.classList.add('language-html');
+    code.textContent = `<!doctype html><html><body><div>chunk-${step}</div>${pad}</body></html>`;
+    pre.append(code);
+    // 交替覆盖直接挂 pre 与嵌套容器包裹挂 pre 两种替换形态
+    const nextCarrier = step % 2 === 1 ? (() => { const w = doc.createElement('div'); w.append(pre); return w; })() : pre;
+    const prevCarrier = currentCarrier;
+    if (prevCarrier) prevCarrier.remove();
+    streamText.append(nextCarrier);
+    currentPre = pre;
+    currentCarrier = nextCarrier;
+    mutated(prevCarrier
+      ? [{ addedNodes: [], removedNodes: [prevCarrier] }, { addedNodes: [nextCarrier], removedNodes: [] }]
+      : [{ addedNodes: [nextCarrier], removedNodes: [] }]);
+  };
+
+  replaceStreamPre(0);
+  assert.equal(currentPre.classList.contains('cwn-code-held'), true, '首次命中 HTML 页面源码时压住等待酒馆助手');
+  assert.equal(timers.size, 1);
+
+  for (let step = 1; step <= 40; step++) {
+    advance(250);
+    replaceStreamPre(step);
+    const elapsed = step * 250;
+    if (elapsed < 3000) {
+      assert.equal(currentPre.classList.contains('cwn-code-held'), true, `${elapsed}ms 仍在首次命中 3 秒窗口内`);
+      assert.equal(timers.size, 1, '替换过程中只保留唯一首次计时器，绝不累加');
+    } else {
+      assert.equal(currentPre.classList.contains('cwn-code-held'), false, `${elapsed}ms 满 3 秒后后续流式替换不再隐藏`);
+      assert.equal(timers.size, 0, `${elapsed}ms 超时后无残留定时器`);
+    }
+  }
+
+  assert.equal(currentPre.classList.contains('cwn-code-held'), false, '持续 10 秒后当前代码正常显示');
+  assert.equal(timers.size, 0, '10 秒后未释放定时器数为 0');
+  assert.equal(maxTimers, 1, '全过程同时存活定时器最多不超过 1 个');
+
+  // 3) 下一条新回复（独立 .mes）仍独立享有自己的 3 秒等待窗口，被包裹移除时立即清零定时器
+  const nextRow = doc.createElement('div');
+  nextRow.className = 'mes';
+  const nextWrap = doc.createElement('div');
+  nextWrap.className = 'mes_text';
+  const nextPre = doc.createElement('pre');
+  nextPre.textContent = `<!-- 状态栏 -->\n<html><body>${pad}</body></html>`;
+  nextWrap.append(nextPre);
+  nextRow.append(nextWrap);
+  chat.append(nextRow);
+  mutated([{ addedNodes: [nextRow], removedNodes: [] }]);
+  assert.equal(nextPre.classList.contains('cwn-code-held'), true, '新回复楼层拥有独立 3 秒等待窗口');
+  assert.equal(timers.size, 1);
+
+  // 整楼层（父容器）移除时嵌套的 held pre 也必须同步释放定时器
+  nextRow.remove();
+  mutated([{ addedNodes: [], removedNodes: [nextRow] }]);
+  assert.equal(timers.size, 0, '移除外层容器时嵌套 pre 的定时器立即释放');
+
+  cb.dispose();
+  life.abort();
 });

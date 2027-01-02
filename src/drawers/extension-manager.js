@@ -42,5 +42,6 @@ export function mountExtensionManager(doc) {
   for(const {addedNodes} of records)for(const n of addedNodes)if(n.nodeType===1&&n.tagName==='DIALOG')decorate(n);
  });
  observer.observe(doc.body,{childList:true});
+ for(const n of doc.body.children)if(n.nodeType===1&&n.tagName==='DIALOG')decorate(n);
  return ()=>{observer.disconnect();cleanup.forEach(fn=>fn())};
 }

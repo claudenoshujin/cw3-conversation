@@ -50,7 +50,8 @@
 
 ```text
 .
-├── manifest.json          # 保持入口稳定（entry.js / shell.css）
+├── manifest.json          # 入口是 boot.js，排在其他扩展前面
+├── boot.js                # 抢先启动：并行预取各扩展的文件，等它们装完再插入 shell.css 并加载 entry.js
 ├── entry.js               # 根目录总入口：唯一可跨区装配所有模块与主题的位置
 ├── shell.css              # 根目录样式总表：仅按顺序 @import ./styles/*.css
 ├── icons/  fonts/         # 静态图标与随附字体（SIL OFL 1.1）

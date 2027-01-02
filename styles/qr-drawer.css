@@ -16,7 +16,7 @@ html[data-cwn] #sheld #form_sheld #send_form[data-cwn-drawer] {
     & svg {flex:none;width:18px;height:18px}
   }
   & .cwn-qr-pins:not(:empty) {
-    display:flex;min-width:0;align-items:center;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;
+    display:flex;min-width:0;align-items:center;overflow-x:auto;overscroll-behavior:contain;
     & button {max-width:15em;display:block;overflow:hidden;text-overflow:ellipsis}
   }
   &[data-cwn-drawer=closed] > #qr--bar {display:none!important}
@@ -130,7 +130,7 @@ html[data-cwn] #send_form .cwn-qr-restore {
 html[data-cwn][data-cwn-mode=desktop] #send_form .cwn-qr-restore {
   position:absolute;grid-area:auto;top:calc(100% + 1px + 2*var(--cwn-sp-sm));inset-inline-end:0;
 }
-html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #nonQRFormItems:has(.cwn-qr-restore) {
+html[data-cwn][data-cwn-mode=mobile] #sheld #form_sheld #send_form #nonQRFormItems:has(>.cwn-qr-restore) {
   grid-template-columns:auto minmax(0,1fr) auto;
 }
 html[data-cwn] #sheld[data-cwn-welcome] .cwn-qr-restore {display:none}

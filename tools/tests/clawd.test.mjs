@@ -518,3 +518,146 @@ test('clawd & clawd-pointer: long-press pet soothes anger, touch threshold resis
 
   clawd.dispose();
 });
+
+test('clawd perf: 15s activity timer throttle, sleep/drowsy immediate wake, lazy clawd-art.css under no-pet/idle, and coalesced QR measurements', () => {
+  const { doc, win } = createFakeDom();
+  let clock = 1000, nextTimer = 1, nextRaf = 1, nextIdle = 1, sleepAllocs = 0, rectCalls = 0;
+  const timers = new Map(), rafs = new Map(), idles = new Map(), observers = [], viewportListeners = new Map();
+  win.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  win.visualViewport = {
+    offsetLeft: 0, offsetTop: 0, width: 800, height: 600,
+    addEventListener(type, fn) { viewportListeners.set(type, fn); },
+  };
+  win.getComputedStyle = () => ({ getPropertyValue: () => '', boxShadow: 'none', opacity: '0', transform: 'none', transformOrigin: '0 0' });
+  win.performance = { now: () => clock };
+  win.setTimeout = (fn, ms = 0) => {
+    if (ms === 300000) sleepAllocs++;
+    const id = nextTimer++;
+    timers.set(id, { fn, at: clock + ms, ms });
+    return id;
+  };
+  win.clearTimeout = id => { timers.delete(id); };
+  win.requestAnimationFrame = fn => { const id = nextRaf++; rafs.set(id, fn); return id; };
+  win.cancelAnimationFrame = id => { rafs.delete(id); };
+  win.requestIdleCallback = fn => { const id = nextIdle++; idles.set(id, fn); return id; };
+  win.cancelIdleCallback = id => { idles.delete(id); };
+  win.MutationObserver = class {
+    constructor(cb) { this.cb = cb; this.target = null; observers.push(this); }
+    observe(target) { this.target = target; }
+    disconnect() { this.target = null; }
+  };
+
+  const create = doc.createElement.bind(doc);
+  doc.createElement = tag => {
+    const node = create(tag);
+    node.getAnimations = () => [];
+    node.getBoundingClientRect = () => {
+      rectCalls++;
+      return { left: 100, top: 552, right: 148, bottom: 600, width: 48, height: 48 };
+    };
+    node.animate = () => ({ playState: 'running', cancel() { this.playState = 'idle'; this.oncancel?.(); } });
+    return node;
+  };
+
+  const shell = doc.createElement('div');
+  const header = doc.createElement('header');
+  const rail = doc.createElement('aside'); rail.hidden = true;
+  const chat = doc.createElement('div');
+  const form = doc.createElement('form');
+  const textarea = doc.createElement('textarea');
+  form.append(textarea);
+  shell.append(header, rail, chat, form);
+  doc.body.append(shell);
+
+  // 1. data-cwn-no-pet 开启时：不插 clawd-art.css、不排 idle、不挂 formWatch、不分配 5 分钟 sleepTimer
+  doc.documentElement.dataset.cwnNoPet = 'on';
+  const port = { isBusy: () => false, context: () => ({ chat: [] }), subscribe: () => () => {}, onGenerating: () => () => {} };
+  const owned = new Set();
+  const listen = (target, type, fn, opts) => target?.addEventListener?.(type, fn, opts);
+  const clawd = mountClawd({ doc, win, form, textarea, port, listen, owned, root: doc.documentElement, chat, header, rail });
+
+  assert.equal(doc.head.querySelectorAll('link').length, 0, 'no-pet 下首屏零 clawd-art.css 插入');
+  assert.equal(idles.size, 0, 'no-pet 下不排空闲样式任务');
+  assert.equal(observers.some(o => o.target === form), false, 'no-pet 下不监听 #send_form 子树');
+  assert.equal(sleepAllocs, 0, 'no-pet 下不分配睡眠定时器');
+
+  // 2. 开启宠物：clawd-art.css 进入 requestIdleCallback 错峰，空闲触发后挂载
+  delete doc.documentElement.dataset.cwnNoPet;
+  clawd.setMotion();
+  assert.equal(idles.size, 1, '开启宠物后通过 requestIdleCallback 错峰排入 clawd-art.css');
+  assert.equal(doc.head.querySelectorAll('link').length, 0, '首屏繁忙期尚未同步插入 56KB clawd-art.css');
+  const [[idleId, idleFn]] = [...idles.entries()];
+  idles.delete(idleId);
+  idleFn();
+  assert.equal(doc.head.querySelectorAll('link').length, 1, '空闲期到达后挂载 clawd-art.css');
+  assert.equal(sleepAllocs, 1, '开启后分配 1 次睡眠定时器');
+
+  // 3. 15 秒窗口内连续 30 次 pointerdown / keydown / input 零重复 setTimeout 分配
+  for (let i = 0; i < 10; i++) {
+    clock += 400;
+    doc.documentElement.dispatchEvent({ type: 'pointerdown' });
+    doc.documentElement.dispatchEvent({ type: 'keydown', key: 'a' });
+    doc.documentElement.dispatchEvent({ type: 'input' });
+  }
+  assert.equal(sleepAllocs, 1, '15 秒内 30 次全局交互零额外 sleepTimer 分配');
+
+  // 超过 15 秒后的交互正常续期 1 次
+  clock += 16000;
+  doc.documentElement.dispatchEvent({ type: 'pointerdown' });
+  assert.equal(sleepAllocs, 2, '满 15 秒后正常续期一次 sleepTimer');
+
+  // 推进 5 分钟进入 drowsy -> sleep，此时立即触屏不受 15s 节流拦截，立刻唤醒为 wake
+  for (const [id, t] of [...timers.entries()]) {
+    if (t.ms === 300000) { timers.delete(id); clock = t.at; t.fn(); }
+  }
+  assert.equal(clawd.button.dataset.clawdClip, 'drowsy');
+  for (const [id, t] of [...timers.entries()]) {
+    if (t.ms === 1900) { timers.delete(id); clock = t.at; t.fn(); }
+  }
+  assert.equal(clawd.button.dataset.clawdClip, 'sleep');
+  doc.documentElement.dispatchEvent({ type: 'pointerdown' });
+  assert.equal(clawd.button.dataset.clawdClip, 'wake', '睡眠态下触屏立即唤醒');
+
+  // 4. #qr--bar 在抽屉隐藏态（data-cwn-drawer=closed）下连续插入 20 个按钮：0 次排帧、0 次 getBoundingClientRect
+  const formWatch = observers.find(o => o.target === form);
+  assert.ok(formWatch, '开启宠物后已监听 form');
+  const qrBar = doc.createElement('div'); qrBar.id = 'qr--bar';
+  form.dataset.cwnDrawer = 'closed';
+  form.append(qrBar);
+  rafs.clear();
+  rectCalls = 0;
+  for (let i = 0; i < 20; i++) {
+    const b = doc.createElement('div'); b.className = 'qr--button';
+    qrBar.append(b);
+    formWatch.cb([{ type: 'childList', target: qrBar, addedNodes: [b], removedNodes: [] }]);
+  }
+  assert.equal(rafs.size, 0, '抽屉收起态下 #qr--bar 插 20 个按钮不排 reframe rAF');
+  assert.equal(rectCalls, 0, '抽屉收起态下零 getBoundingClientRect');
+
+  // 5. #qr--bar 在展开态（无 data-cwn-drawer）下同一帧分 20 次插入按钮：合并为 1 帧测量
+  delete form.dataset.cwnDrawer;
+  rafs.clear();
+  rectCalls = 0;
+  for (let i = 0; i < 20; i++) {
+    const b = doc.createElement('div'); b.className = 'qr--button';
+    qrBar.append(b);
+    formWatch.cb([{ type: 'childList', target: qrBar, addedNodes: [b], removedNodes: [] }]);
+  }
+  assert.equal(rafs.size, 1, '展开态同一帧 20 次 QR 插入严格合并为 1 个 rAF');
+  const [[rafId, rafFn]] = [...rafs.entries()];
+  rafs.delete(rafId);
+  rafFn(clock);
+  const singlePassRects = rectCalls;
+  assert.ok(singlePassRects > 0 && singlePassRects < 55, `单帧只执行 1 轮测量 (实际 ${singlePassRects} 次 rectCalls)`);
+
+  // 原点静止时 visualViewport scroll 不误触发强制测量
+  rectCalls = 0;
+  rafs.clear();
+  viewportListeners.get('scroll')?.({ type: 'scroll' });
+  assert.equal(rafs.size, 0, '原点静止时 visualViewport scroll 不调度 reframe');
+  assert.equal(rectCalls, 0);
+
+  clawd.dispose();
+  assert.equal(idles.size, 0);
+  assert.equal(rafs.size, 0);
+});

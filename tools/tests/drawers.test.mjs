@@ -11,6 +11,8 @@ import { mountWorld } from '../../src/drawers/pages/world.js';
 import { mountBackground } from '../../src/drawers/pages/background.js';
 import { updateAll, updatingAll } from '../../src/drawers/extension-updates.js';
 import * as routes from '../../src/drawers/routes.js';
+import { createDrawerHost } from '../../src/shell/drawer-host.js';
+import { createNativePort } from '../../src/host/native-port.js';
 
 test('ST 1.14 background: switch between native lists and restore them on close', () => {
   const {doc, win} = createFakeDom();
@@ -721,4 +723,207 @@ test('luker: page-kit borrow() moves and restores .luker-select wrapper and pref
   kit.reset();
   assert.equal(hostOrigin.contains(lukerWrap), true, '.luker-select wrapper restored on reset');
   assert.equal(card.contains(sendRow), true, 'Luker setting row restored on reset');
+});
+
+function buildDrawerTestRig({ mode = 'desktop', loadBundle } = {}) {
+  const { doc, win } = createFakeDom({ mode });
+  win.getComputedStyle = () => ({ getPropertyValue: () => '0' });
+  win.addEventListener = () => {};
+  win.removeEventListener = () => {};
+  win.visualViewport = { offsetLeft: 0, offsetTop: 0, width: 1024, height: 768, addEventListener() {}, removeEventListener() {} };
+
+  const holder = doc.createElement('div');
+  holder.id = 'top-settings-holder';
+  const header = doc.createElement('header');
+  const rail = doc.createElement('aside');
+  const opener = doc.createElement('button');
+  doc.body.append(holder, header, rail, opener);
+  doc.activeElement = opener;
+
+  const drawerDefs = [
+    ['characters', 'rightNavHolder', 'right-nav-panel'],
+    ['presets', 'ai-config-button', 'left-nav-panel'],
+    ['api', 'sys-settings-button', 'rm_api_block'],
+    ['preferences', 'user-settings-button', 'user-settings-block'],
+    ['extensions', 'extensions-settings-button', 'rm_extensions_block'],
+    ['world', 'WI-SP-button', 'WorldInfo'],
+    ['formatting', 'advanced-formatting-button', 'AdvancedFormatting'],
+    ['background', 'backgrounds-button', 'backgrounds-panel'],
+    ['persona', 'persona-management-button', 'PersonaManagement'],
+  ];
+  const panels = {};
+  for (const [key, wrapId, panelId] of drawerDefs) {
+    const wrap = doc.createElement('div');
+    wrap.id = wrapId;
+    wrap.className = 'drawer';
+    const toggle = doc.createElement('div');
+    toggle.className = 'drawer-toggle';
+    const icon = doc.createElement('div');
+    icon.className = 'drawer-icon closedIcon';
+    toggle.append(icon);
+    const panel = doc.createElement('div');
+    panel.id = panelId;
+    panel.className = 'drawer-content closedDrawer';
+    toggle.addEventListener('click', () => {
+      const open = !panel.classList.contains('openDrawer');
+      panel.classList.toggle('openDrawer', open);
+      panel.classList.toggle('closedDrawer', !open);
+      icon.classList.toggle('openIcon', open);
+      icon.classList.toggle('closedIcon', !open);
+    });
+    wrap.append(toggle, panel);
+    holder.append(wrap);
+    panels[key] = panel;
+  }
+
+  for (const id of ['background_fitting', 'bg-filter', 'bg_thumb_zoom_in', 'bg_thumb_zoom_out', 'bg_menu_content', 'bg_chat_hint', 'bg_custom_content']) {
+    const n = doc.createElement('div');
+    n.id = id;
+    panels.background.append(n);
+  }
+
+  const prefs = createPrefs(win);
+  const port = createNativePort(doc, () => ({ characters: [], chatMetadata: {}, eventSource: { on() {}, removeListener() {} }, eventTypes: {} }));
+  const changes = [];
+  const host = createDrawerHost({
+    doc, win, root: doc.documentElement, holder, header,
+    getRail: () => rail,
+    port, prefs,
+    clawdActions: { isMoved: () => false, resetPosition: () => false },
+    closeRail() {},
+    onPanelChange: key => changes.push(key),
+    loadBundle,
+  });
+  return { doc, win, holder, header, rail, opener, panels, prefs, port, host, changes };
+}
+
+test('drawer-host lazy loading: dynamic import opens background cleanly without unstyled flash, caches for synchronous reopen, and restores borrowed nodes', async () => {
+  const { doc, holder, opener, panels, host } = buildDrawerTestRig();
+  const bgNodes = ['background_fitting', 'bg_menu_content', 'bg_custom_content'].map(id => doc.getElementById(id));
+
+  // 冷打开：import() 完成前不提前点开未修饰的原生面板（防闪烁）
+  host.go('background');
+  assert.equal(panels.background.classList.contains('openDrawer'), false, '动态 import 解析前不裸开原生抽屉');
+  for (let i = 0; i < 6 && host.currentKey() !== 'background'; i++) await new Promise(r => setTimeout(r, 0));
+
+  assert.equal(host.currentKey(), 'background');
+  assert.equal(panels.background.dataset.cwnDrawer, 'background');
+  assert.equal(panels.background.dataset.cwnLive, 'background');
+  assert.ok(doc.querySelector('body>.cwn-preset-sidebar'), '左侧设置导航已挂载');
+  assert.ok(doc.querySelector('body>.cwn-preset-backdrop'), '背景遮罩已挂载');
+  assert.equal(holder.hasAttribute('data-cwn-modal-open'), true);
+
+  // 关闭面板：同步收起、归还全部借用节点并还原焦点
+  doc.activeElement = doc.body;
+  opener._focused = false;
+  host.go('background');
+  assert.equal(host.currentKey(), null);
+  assert.equal(doc.querySelector('body>.cwn-preset-sidebar'), null);
+  assert.equal(doc.querySelector('body>.cwn-preset-backdrop'), null);
+  assert.equal(panels.background.querySelector('.cwn-page-head'), null);
+  for (const n of bgNodes) assert.equal(n.parentElement, panels.background, '借出的原生节点完整归还');
+  assert.equal(opener._focused, true, '关闭后焦点还给触发按钮');
+
+  // 二次打开：命中模块缓存，0 微任务同步秒开
+  host.go('background');
+  assert.equal(host.currentKey(), 'background', '模块缓存命中后同步完成挂载');
+  host.dispose();
+  assert.equal(host.currentKey(), null);
+  assert.equal(doc.querySelector('body>.cwn-preset-sidebar'), null);
+  assert.equal(holder.hasAttribute('data-cwn-native-open'), false);
+});
+
+test('drawer-host race conditions: cancel mid-import, rapid out-of-order switching, extensions/presets cleanup, and dispose() mid-flight', async () => {
+  const pending = new Map();
+  const mounted = [];
+  const loadBundle = key => new Promise((resolve, reject) => {
+    pending.set(key, { resolve, reject });
+  });
+  const makeBundle = key => {
+    if (key === 'presets') {
+      return {
+        mountPresetPane: ({ doc, panel }) => {
+          mounted.push('presets');
+          const marker = doc.createElement('div');
+          marker.className = 'test-preset-marker';
+          panel.append(marker);
+          return () => marker.remove();
+        },
+      };
+    }
+    return {
+      mountLocalSettings: key === 'extensions' ? ({ doc, panel }) => {
+        const box = doc.createElement('details');
+        box.className = 'cwn-local-settings';
+        panel.prepend(box);
+        return () => box.remove();
+      } : null,
+      mountDrawerSurface: ({ doc, panel, key: k }) => {
+        mounted.push(k);
+        panel.dataset.cwnDrawer = k;
+        const nav = doc.createElement('nav');
+        nav.className = 'cwn-preset-sidebar';
+        doc.body.append(nav);
+        return () => { nav.remove(); delete panel.dataset.cwnDrawer; };
+      },
+    };
+  };
+
+  const { doc, holder, header, rail, panels, host } = buildDrawerTestRig({ loadBundle });
+
+  // 1. import() 完成前再次点击同一面板 -> 干净取消，绝不迟到弹出
+  host.go('preferences');
+  host.go('preferences');
+  pending.get('preferences').resolve(makeBundle('preferences'));
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(host.currentKey(), null, '加载中途取消后面板不弹出');
+  assert.equal(panels.preferences.classList.contains('openDrawer'), false);
+  assert.deepEqual(mounted, []);
+
+  // 2. 连续快速切换 world -> extensions -> presets，且旧请求乱序晚到 -> 仅最终目标生效
+  host.go('world');
+  host.go('extensions');
+  host.go('presets');
+  pending.get('extensions').resolve(makeBundle('extensions'));
+  pending.get('world').resolve(makeBundle('world'));
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(host.currentKey(), null, '过期的异步加载不得抢挂');
+  assert.deepEqual(mounted, []);
+
+  pending.get('presets').resolve(makeBundle('presets'));
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(host.currentKey(), 'presets');
+  assert.deepEqual(mounted, ['presets']);
+  assert.equal(header.hasAttribute('data-cwn-preset-overlay'), true);
+  assert.equal(rail.hasAttribute('data-cwn-preset-overlay'), true);
+
+  // 3. presets 已打开时切去尚未加载完的 api，中途关闭 presets -> api 到达后必须放弃
+  host.go('api');
+  host.go('presets'); // 关闭当前打开的 presets
+  assert.equal(host.currentKey(), null);
+  assert.equal(header.hasAttribute('data-cwn-preset-overlay'), false);
+  pending.get('api').resolve(makeBundle('api'));
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(host.currentKey(), null, '关闭后晚到的切换请求必须丢弃');
+
+  // 4. extensions 本地设置租约在切换与卸载时干净清理；dispose() 拦截在途加载
+  host.go('extensions'); // 已在步骤 2 缓存，同步打开
+  assert.equal(host.currentKey(), 'extensions');
+  assert.ok(panels.extensions.querySelector('.cwn-local-settings'));
+
+  host.go('formatting'); // 冷加载在途
+  host.dispose();
+  assert.equal(panels.extensions.querySelector('.cwn-local-settings'), null, 'dispose 清理本地设置节点');
+  assert.equal(doc.querySelector('body>.cwn-preset-sidebar'), null, 'dispose 清理侧边导航');
+  assert.equal(holder.hasAttribute('data-cwn-native-open'), false);
+
+  pending.get('formatting').resolve(makeBundle('formatting'));
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(host.currentKey(), null, 'dispose 之后解析的模块绝不挂载');
+  assert.equal(panels.formatting.classList.contains('openDrawer'), false);
 });

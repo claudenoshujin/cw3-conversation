@@ -63,8 +63,11 @@ export function mountComposerResize({doc,root,chat,form,textarea,lane,prefs}){
    }
  }
  function showSaved(){
+   const width=prefs.get('chatWidth'),height=prefs.get('composerHeight');
+   const wantCol=width?width+'px':'',wantInput=height?height+'px':'';
+   if(root.style.getPropertyValue('--cwn-col-set')===wantCol&&root.style.getPropertyValue('--cwn-input-set')===wantInput&&!textarea.style.height?.endsWith('px'))return;
    const restore=holdView(chat);
-   paint(prefs.get('chatWidth'),prefs.get('composerHeight'));restore();
+   paint(width,height);restore();
  }
  /** 对话栏居中，边缘移动 dx，总宽要变 2 倍才跟手。 */
  function apply(from,dx,dy){

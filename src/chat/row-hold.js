@@ -7,7 +7,8 @@ export function createRowHold({win,chat}){
  function align(){
    if(!row)return;
    if(!row.isConnected){stop();return;}
-   chat.scrollTop+=row.getBoundingClientRect().top-chat.getBoundingClientRect().top-gap;
+   const drift=row.getBoundingClientRect().top-chat.getBoundingClientRect().top-gap;
+   if(drift)chat.scrollTop+=drift;
    top=chat.scrollTop;height=chat.scrollHeight;
  }
  function stop(){

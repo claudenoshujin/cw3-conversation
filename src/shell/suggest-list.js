@@ -4,7 +4,7 @@ import { icons } from '../core/ui-icons.js';
 
 // 接管带建议的输入框（<input list>）：点一下列出全部，打字时筛选，焦点始终留在输入框里，不弹浏览器自带的列表。
 
-const TEXT_TYPES=['text','search','url','tel','email','password'];
+const TEXT_TYPES=new Set(['text','search','url','tel','email','password']);
 
 /** 名称或值包含关键词的建议；没有值的占位项不列。 */
 export function matchOptions(options,query){
@@ -78,18 +78,18 @@ export function mountSuggestList({doc,signal}){
  }
  const on=(type,fn)=>doc.addEventListener(type,fn,{capture:true,signal});
  // 角色卡正文里的输入框归角色卡管。
- on('focusin',e=>{const n=e.target;if(n.tagName==='INPUT'&&n.hasAttribute('list')&&TEXT_TYPES.includes(n.type)&&!n.readOnly&&!n.closest('.mes_text')){release();claim(n)}});
- on('focusout',e=>{if(e.target===input)release()});
+ on('focusin',e=>{const n=e.target;if(n?.tagName==='INPUT'&&n.hasAttribute('list')&&TEXT_TYPES.has(n.type)&&!n.readOnly&&!n.closest('.mes_text')){release();claim(n)}});
+ on('focusout',e=>{if(input&&e.target===input)release()});
  on('click',e=>{
-  if(e.target!==input||panel)return;
+  if(!input||e.target!==input||panel)return;
   show('');
   const chosen=panel?[...panel.children].findIndex(row=>row.firstChild.firstChild):-1;
   if(chosen>=0)panel.children[chosen].scrollIntoView({block:'nearest'});
  });
- on('input',e=>{if(e.target===input&&e.isTrusted)show(input.value)});
+ on('input',e=>{if(input&&e.target===input&&e.isTrusted)show(input.value)});
  on('keydown',e=>{
-  if(e.target!==input||e.isComposing)return;
-  const step=({ArrowDown:1,ArrowUp:-1})[e.key];
+  if(!input||e.target!==input||e.isComposing)return;
+  const step=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;
   if(step){
    if(!panel)show('');
    if(!panel)return;

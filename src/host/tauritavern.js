@@ -137,6 +137,7 @@ export function retainTavernCards(doc, win, chat) {
   chat.querySelectorAll(slot + ' > ' + card).forEach(track);
   const changes = new win.MutationObserver(records => {
     for (const record of records) for (const node of record.addedNodes) {
+      if (node.nodeType !== 1) continue;
       if (node.nodeName === 'IFRAME') track(node);
       else if (node.classList?.contains('TH-render')) node.querySelectorAll(card).forEach(track);
     }
@@ -160,36 +161,62 @@ export function attachDeleteAnchor({ doc, win, chat, port }) {
   const RELEASE_MS = 1000, HOLD_MS = 700, LAST_HOLD_MS = 1500, BOTTOM_PX = 80, PIN_TAIL = 20;
   let anchor = null, known = null, holding = false, holdKind = '', userMoved = false;
   let stopAt = 0, captureFrame = 0, holdFrame = 0, releaseTimer = 0, resetTimer = 0, destroyed = false;
+  let anchorDirty = true, capturedTop = -1, capturedHeight = -1, capturedCount = -1;
   let pinned = [];
   let frameObserver = null, frameCleanups = [];
 
-  const messages = () => chat.querySelectorAll(':scope > .mes');
+  function directMessages() {
+    const out = [];
+    for (const c of chat.children) if (c.classList?.contains('mes')) out.push(c);
+    return out;
+  }
+
+  function tailMessages(limit) {
+    const out = [], kids = chat.children;
+    for (let i = kids.length - 1; i >= 0 && out.length < limit; i--) {
+      const c = kids[i];
+      if (c.classList?.contains('mes')) out.push(c);
+    }
+    return out;
+  }
+
   const now = () => win.performance?.now ? win.performance.now() : Date.now();
 
   function capture() {
     if (destroyed || holding || doc.querySelector('dialog[open]')) return;
     const list = port.context()?.chat;
     if (!Array.isArray(list)) return;
+    const scrollTop = chat.scrollTop, scrollHeight = chat.scrollHeight, clientHeight = chat.clientHeight;
+    capturedTop = scrollTop;
+    capturedHeight = scrollHeight;
+    capturedCount = list.length;
+    anchorDirty = false;
     const top = chat.getBoundingClientRect().top;
     // Rows follow chat order. Skip offscreen history without measuring every row.
-    const rows = messages();
+    const rows = directMessages();
     let low = 0, high = rows.length;
     while (low < high) {
-      const mid = Math.floor((low + high) / 2);
+      const mid = (low + high) >> 1;
       const rect = rows[mid].getBoundingClientRect();
-      if (rect.height === 0) break; // Hidden rows have no ordered position.
+      if (rect.bottom <= rect.top) { low = 0; break; } // Hidden rows have no ordered position.
       if (rect.bottom <= top + 1) low = mid + 1;
       else high = mid;
     }
     for (let i = low; i < rows.length; i++) {
       const message = rows[i];
       const rect = message.getBoundingClientRect();
-      if (rect.height === 0 || rect.bottom <= top + 1) continue;
+      if (rect.bottom <= rect.top || rect.bottom <= top + 1) continue;
       const id = Number(message.getAttribute('mesid'));
       const data = list[id];
       const start = Math.max(0, id - 3);
+      const measurePrior = id >= list.length - 1;
       const before = list.slice(start, id).map((entry, idx) => {
-        const prior = chat.querySelector(`:scope > .mes[mesid="${start + idx}"]`);
+        if (!measurePrior) return { data: entry, offset: 0 };
+        const targetId = start + idx;
+        const guess = rows[i - (id - targetId)];
+        const prior = Number(guess?.getAttribute('mesid')) === targetId
+          ? guess
+          : rows.find(r => Number(r.getAttribute('mesid')) === targetId);
         return { data: entry, offset: prior ? prior.getBoundingClientRect().top - top : 0 };
       }).reverse();
       anchor = data ? {
@@ -200,7 +227,7 @@ export function attachDeleteAnchor({ doc, win, chat, port }) {
         count: list.length,
         last: list[list.length - 1],
         beforeLast: list[list.length - 2],
-        atBottom: chat.scrollHeight - chat.clientHeight - chat.scrollTop <= BOTTOM_PX,
+        atBottom: scrollHeight - clientHeight - scrollTop <= BOTTOM_PX,
       } : null;
       return;
     }
@@ -208,6 +235,7 @@ export function attachDeleteAnchor({ doc, win, chat, port }) {
   }
 
   function scheduleCapture() {
+    anchorDirty = true;
     if (captureFrame) return;
     captureFrame = win.requestAnimationFrame(() => {
       captureFrame = 0;
@@ -237,8 +265,8 @@ export function attachDeleteAnchor({ doc, win, chat, port }) {
 
   function moved() {
     userMoved = true;
-    stopHolding();
-    release();
+    if (holding) stopHolding();
+    if (pinned.length) release();
   }
 
   function watchFrameInput() {
@@ -281,8 +309,8 @@ export function attachDeleteAnchor({ doc, win, chat, port }) {
   }
 
   function pinTail(before, all, duration) {
-    release();
-    for (const message of [...messages()].slice(-PIN_TAIL)) {
+    if (pinned.length) release();
+    for (const message of tailMessages(PIN_TAIL)) {
       const value = message.style.getPropertyValue('content-visibility');
       if (value === 'visible' || (!all && (before?.has(message) || value))) continue;
       pinned.push({ message, value, priority: message.style.getPropertyPriority('content-visibility') });
@@ -339,8 +367,13 @@ export function attachDeleteAnchor({ doc, win, chat, port }) {
     if (id < 0) return;
     const duration = lastDeleted ? LAST_HOLD_MS : HOLD_MS;
     pinTail(before, !before, duration);
+    const targetId = String(id);
     const apply = () => {
-      const message = chat.querySelector(`:scope > .mes[mesid="${id}"]`);
+      let message = null;
+      const kids = chat.children;
+      for (let i = kids.length - 1; i >= 0; i--) {
+        if (kids[i].getAttribute?.('mesid') === targetId && kids[i].classList?.contains('mes')) { message = kids[i]; break; }
+      }
       if (!message) return;
       const drift = message.getBoundingClientRect().top - chat.getBoundingClientRect().top - offset;
       if (Math.abs(drift) > 1) chat.scrollTop += drift;
@@ -351,17 +384,31 @@ export function attachDeleteAnchor({ doc, win, chat, port }) {
   function reset() {
     anchor = null;
     known = null;
-    stopHolding();
-    release();
+    anchorDirty = true;
+    if (holding) stopHolding();
+    if (pinned.length) release();
     win.clearTimeout(resetTimer);
     resetTimer = win.setTimeout(() => { resetTimer = 0; capture(); }, 300);
   }
 
-  function onPointerDown() {
+  function isPassiveReadingTarget(target) {
+    const el = target?.nodeType === 1 ? target : target?.parentElement;
+    if (!el?.closest) return false;
+    // 普通阅读与滑动点击（正文段落、代码块、状态栏、顶栏、侧栏、楼层导航、宠物）绝不会直接触发删除，零回流放行。
+    return Boolean(el.closest('.mes_text,.cwn-header,.cwn-rail,.cwn-floor-nav,.cwn-clawd,.cwn-pile'));
+  }
+
+  function onPointerDown(event) {
     userMoved = true;
-    stopHolding();
-    release();
-    known = new WeakSet(messages());
+    if (holding) stopHolding();
+    if (pinned.length) release();
+    known = new WeakSet(tailMessages(PIN_TAIL));
+    if (isPassiveReadingTarget(event?.target)) return;
+    const list = port.context()?.chat;
+    if (!anchorDirty && anchor && Array.isArray(list) && list.length === capturedCount
+      && chat.scrollTop === capturedTop && chat.scrollHeight === capturedHeight) {
+      return;
+    }
     capture();
   }
 

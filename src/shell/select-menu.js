@@ -63,9 +63,9 @@ export function mountSelectMenu({doc,signal}){
  }
  const on=(type,fn,passive=false)=>doc.addEventListener(type,fn,{capture:true,passive,signal});
  on('mousedown',e=>{if(e.button===0&&pickable(e.target))open(e,e.target)});
- on('keydown',e=>{if([' ','ArrowDown','ArrowUp'].includes(e.key)&&!e.ctrlKey&&!e.metaKey&&pickable(e.target))open(e,e.target)});
+ on('keydown',e=>{if(e.target?.tagName==='SELECT'&&(e.key===' '||e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.ctrlKey&&!e.metaKey&&pickable(e.target))open(e,e.target)});
  // 手机浏览器在手指抬起后才弹系统菜单，拦 touchend；滑动不算点按。
- on('touchstart',e=>{const t=e.touches[0];tap=e.touches.length===1&&pickable(e.target,true)?{x:t.clientX,y:t.clientY}:null},true);
+ on('touchstart',e=>{if(e.touches.length!==1||e.target?.tagName!=='SELECT'){tap=null;return;}const t=e.touches[0];tap=pickable(e.target,true)?{x:t.clientX,y:t.clientY}:null},true);
  on('touchend',e=>{
   const t=e.changedTouches[0],start=tap;tap=null;
   if(start&&e.cancelable&&Math.hypot(t.clientX-start.x,t.clientY-start.y)<10)open(e,e.target,true);

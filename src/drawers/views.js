@@ -2,23 +2,40 @@ import {hostActions} from './routes.js';
 import {icons} from '../core/ui-icons.js';
 import {makeMenu} from '../core/compact.js';
 import {createPageKit} from './pages/page-kit.js';
-import {mountApi} from './pages/api.js';
-import {mountFormatting} from './pages/formatting.js';
-import {mountWorld} from './pages/world.js';
-import {mountCharacter} from './pages/character.js';
-import {mountPersona} from './pages/persona.js';
-import {mountBackground} from './pages/background.js';
-import {mountExtensions} from './pages/extensions.js';
-import {mountPreferences} from './pages/preferences.js';
 
-const pages={api:mountApi,formatting:mountFormatting,world:mountWorld,characters:mountCharacter,persona:mountPersona,background:mountBackground,extensions:mountExtensions,preferences:mountPreferences};
+const pageLoaders={
+ api:()=>import('./pages/api.js').then(m=>m.mountApi),
+ formatting:()=>import('./pages/formatting.js').then(m=>m.mountFormatting),
+ world:()=>import('./pages/world.js').then(m=>m.mountWorld),
+ characters:()=>import('./pages/character.js').then(m=>m.mountCharacter),
+ persona:()=>import('./pages/persona.js').then(m=>m.mountPersona),
+ background:()=>import('./pages/background.js').then(m=>m.mountBackground),
+ extensions:()=>import('./pages/extensions.js').then(m=>m.mountExtensions),
+ preferences:()=>import('./pages/preferences.js').then(m=>m.mountPreferences),
+};
+const resolvedPages=new Map(),inflightPages=new Map();
+
+export function getCachedDrawerPage(key){return resolvedPages.get(key)??null}
+
+export function loadDrawerPage(key){
+ if(resolvedPages.has(key))return Promise.resolve(resolvedPages.get(key));
+ if(inflightPages.has(key))return inflightPages.get(key);
+ const load=pageLoaders[key];
+ if(!load)return Promise.reject(new Error('Unknown drawer page: '+key));
+ const pending=load().then(
+  fn=>{inflightPages.delete(key);resolvedPages.set(key,fn);return fn},
+  err=>{inflightPages.delete(key);throw err},
+ );
+ inflightPages.set(key,pending);
+ return pending;
+}
 
 // A drawer owns its view only while it is open. A lease moves a live ST node
 // with its listeners and value, then returns it to its exact marker on exit.
 export function dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,changePref,clawdActions,initialPlugin}){
  const phone=doc.documentElement.dataset.cwnMode==='mobile';
  const life=new AbortController(),menu=makeMenu(doc),root=doc.createElement('div');
- let activePage=null;
+ let activePage=null,mountPage=resolvedPages.get(key)??null,disposed=false;
 
  const nativeBack=doc.createElement('button');
  nativeBack.type='button';nativeBack.className='r6btn r6back';nativeBack.textContent='‹ 返回';nativeBack.hidden=true;
@@ -35,6 +52,7 @@ export function dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,ch
  }
  function release(){
   activePage?.dispose?.();
+  activePage=null;
   kit.reset();
   root.remove();
   delete panel.dataset.cwnLive;
@@ -57,14 +75,26 @@ export function dress({doc,win,key,panel,head,nav,chooser,close,port,go,prefs,ch
    }
   }catch(e){console.error('CW3 drawer: '+key,e);openNative()}
  }
- function mount(){remount(()=>{activePage=pages[key](kit)})}
+ function mount(){
+  if(!mountPage)return;
+  remount(()=>{activePage=mountPage(kit)});
+ }
  function back(){
   delete panel.dataset.cwnOriginal;
   nativeBack.hidden=true;
   if(activePage?.back)activePage.back();else mount();
  }
 
- mount();
- if(initialPlugin)activePage?.launchExtension(initialPlugin);
- return ()=>{life.abort();release();delete panel.dataset.cwnOriginal};
+ if(mountPage){
+  mount();
+  if(initialPlugin)activePage?.launchExtension(initialPlugin);
+ }else{
+  loadDrawerPage(key).then(fn=>{
+   if(disposed)return;
+   mountPage=fn;
+   mount();
+   if(initialPlugin)activePage?.launchExtension(initialPlugin);
+  },e=>{if(!disposed){console.error('CW3 drawer: '+key,e);openNative()}});
+ }
+ return ()=>{disposed=true;life.abort();release();delete panel.dataset.cwnOriginal};
 }

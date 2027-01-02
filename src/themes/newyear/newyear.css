@@ -165,8 +165,9 @@ html[data-cw-newyear=on][data-cwn]{
  }
 
  /* Clawd 放的烟花：高过聊天区（30），低于顶栏（45）和各类弹窗 */
- /* 手机上 body 高度是 0 又是定位基准，inset:0 会把烟花裁没，要写死视口大小 */
+ /* 手机上 body 高度是 0 又是定位基准，inset:0 会把烟花裁没，要写死视口大小；平时没烟花时收起，免得空 fixed 层盖在聊天区上 */
  & .cwny-pop{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;z-index:44;overflow:hidden}
+ & .cwny-pop:empty{display:none}
  & .cwny-firework{
   position:absolute;translate:-50% -50%;aspect-ratio:1;opacity:var(--cwny-burst);
   &>i{position:absolute;inset:0;opacity:0}
@@ -182,6 +183,7 @@ html[data-cw-newyear=on][data-cwn]{
 @media(prefers-reduced-motion:no-preference){
  html[data-cw-newyear=on]:not([data-cwn-motion=off]){
   & .cwny-lantern{animation:cwnySway 3.6s ease-in-out infinite alternate}
+  & .cwn-header[data-cwn-reading] .cwny-lantern{animation-play-state:paused}
   & .cwny-lantern.is-small{animation-duration:3.1s;animation-delay:-1.4s}
   & .cwny-lantern.is-left{animation-direction:alternate-reverse}
   & .cwny-calendar{animation:cwnyFlip .52s cubic-bezier(.22,.7,.24,1)}

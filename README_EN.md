@@ -88,7 +88,8 @@ Copy this repository into your current SillyTavern user's `extensions/cw3-conver
 Zero bundler, pure native ESM organized into 7 unidirectional layers — see [docs/DESIGN.md](docs/DESIGN.md) for the full design rationale, palette, type scale, and motion spec:
 
 ```text
-entry.js / shell.css      Root entry points referenced by manifest.json
+boot.js                   Extension entry referenced by manifest.json; preloads files
+entry.js / shell.css      UI entry and stylesheet index, loaded by boot.js
 styles/                   12 cascade-ordered component stylesheets
 src/
 ├── core/                 Host-free utilities, single prefs store (prefs.js), icons & motion

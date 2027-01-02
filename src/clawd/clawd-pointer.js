@@ -5,7 +5,7 @@ const zero={x:0,y:0},round=n=>Math.round(n*10)/10,round2=n=>Math.round(n*100)/10
 /** One captured gesture, one bounded landing lease, no passive frame loop. */
 export function installClawdPointer({button,win,listen,play,resume,isMotionOff,prepare,ride,measure,form,rig,burst}){
  const rigEl=rig??button.querySelector?.('.clawd-rig');
- let session=null,pose={...zero},flight=null,bounds=null,parkedOn=null;
+ let session=null,pose={...zero},flight=null,bounds=null,parkedOn=null,boundsDirty=true;
  let hold=0,frame=0,resizeFrame=0,tiltFrame=0,suppress=0,taps=0,lastTap=0,disposed=false,hidden=false,observing=false;
  const now=()=>win.performance.now();
  let resizeKnown=false,throws=0,lastThrow=0,walkTimer=0,tilt=0,lastTiltAt=0,flightSeq=0,rigFx=null;
@@ -83,7 +83,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    if(steps<8)return false;
    play('walkLoop');button.toggleAttribute('data-walk-right',dir>0);
    function step(){
-     const next=measureNow();
+     const next=boundsDirty||!bounds?measureNow():bounds;
      if(ride.riders()||!steps--||!next||groundX(next,pose.x+dir*3)!==pose.x+dir*3){resume();return;}
      setPoint(pose.x+dir*3,0);trackSize();
      walkTimer=win.setTimeout(step,300);
@@ -138,6 +138,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
  }
  function measureNow(){
    const refs=measure(pose);
+   boundsDirty=false;
    if(!refs.body.width||!refs.frame.width)return null;
    ride.capture(refs.body,refs.form,pose);
    return clawdLimits({...refs,pose});
@@ -229,7 +230,9 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
    frame=win.requestAnimationFrame(step);trackSize();
  }
  function reframe(force=false){
-   if(disposed||hidden||resizeFrame||(!force&&!session&&!flight&&!pose.x&&!pose.y))return;
+   boundsDirty=true;
+   const forced=force===true;
+   if(disposed||hidden||resizeFrame||(!forced&&!session&&!flight&&!pose.x&&!pose.y))return;
    resizeFrame=win.requestAnimationFrame(()=>{
      resizeFrame=0;if(disposed||hidden)return;
      const next=measureNow();if(!next)return;
@@ -266,8 +269,13 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
      else finish(0,0,null,false);
    }else trackSize();
  }
- listen(win,'resize',reframe,{passive:true});
- listen(win.visualViewport,'resize',reframe,{passive:true});listen(win.visualViewport,'scroll',reframe,{passive:true});
+ const hasQrBar=()=>{
+   const doc=form.ownerDocument;
+   const bar=form.isConnected&&doc?.getElementById?doc.getElementById('qr--bar'):form.querySelector?.('#qr--bar');
+   return Boolean(bar&&!bar.hidden&&!bar.classList?.contains('displayNone')&&!form.hasAttribute?.('data-cwn-drawer')&&form.dataset?.cwnQrFold!=='closed'&&form.contains?.(bar));
+ };
+ listen(win,'resize',()=>reframe(hasQrBar()),{passive:true});
+ listen(win.visualViewport,'resize',()=>reframe(hasQrBar()),{passive:true});listen(win.visualViewport,'scroll',()=>reframe(false),{passive:true});
  listen(button,'pointerenter',()=>{if(physics()&&!hidden)prepare();},{passive:true});
  for(const t of ['swiped-left','swiped-right'])listen(button,t,e=>e.stopPropagation());
  listen(button,'pointerdown',e=>{
@@ -337,6 +345,7 @@ export function installClawdPointer({button,win,listen,play,resume,isMotionOff,p
  listen(button,'lostpointercapture',e=>release(e,false));
  listen(button,'click',e=>{if(!hidden&&(e.detail===0||now()>suppress)){prepare();tap();}});
  return {interrupt,reframe,busy,walk,stopWalk,
+   isReframeQueued:()=>Boolean(resizeFrame),
    isMoved:()=>Boolean(pose.x||pose.y||parkedOn),
    resetPosition(){
      stopWalk();resetSession();clearFlight();cancelSquash();

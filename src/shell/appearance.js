@@ -24,7 +24,7 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
     const next = night ? '切换日间' : '切换夜间';
     themeShortcut.title = next;
     themeShortcut.setAttribute('aria-label', next);
-    themeShortcut.querySelector('path').setAttribute('d', night ? GLYPHS.sun : GLYPHS.moon);
+    themeShortcut.querySelector('path')?.setAttribute('d', night ? GLYPHS.sun : GLYPHS.moon);
   }
 
   function apply() {
@@ -46,13 +46,13 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
       renderPile?.();
       return;
     }
-    if (!costumeLink) {
+    if (!costumeLink && prefs.get('clawd')) {
       costumeLink = doc.createElement('link');
       costumeLink.rel = 'stylesheet';
       costumeLink.href = new URL('../clawd/clawd-halloween-art.css', import.meta.url);
       doc.head.append(costumeLink);
     }
-    root.dataset.cwnHalloween = 'on';
+    if (root.dataset.cwnHalloween !== 'on') root.dataset.cwnHalloween = 'on';
     renderClawdCostume?.(true);
     renderPile?.();
   }
@@ -77,11 +77,13 @@ export function createAppearance({ doc, win, root, prefs, signal }) {
       renderPile = updatePile;
     },
     refreshClawd() {
+      if (prefs.get('halloween') && prefs.get('clawd') && !costumeLink) paintCostume();
       renderClawdMotion?.();
       renderPile?.();
     },
     dispose() {
       costumeLink?.remove();
+      costumeLink = null;
       delete root.dataset.cwnTheme;
       delete root.dataset.cwnMode;
       delete root.dataset.cwn;

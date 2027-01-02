@@ -1,14 +1,27 @@
 /* 适配第三方扩展 st-mate（砚台）和它自动安装的书架（yantai-bookshelf）。没装时这些规则都不会命中。
    它默认自己管整屏布局，规则里重复写了多个 ID，这里也只能重复 ID 才压得住。 */
 
-/* 它的内容和面板都按下面两个 --stm-* 变量避开顶栏，这里换成我们顶栏的高度。 */
+/* 它的内容和面板都按下面两个 --stm-* 变量避开顶栏，这里换成我们顶栏的高度。
+   不用 body:has(>.cwn-header[...])：进出欢迎页改写 body 上的自定义属性会让整棵聊天树重新继承计算，改用相邻/后续兄弟定位受影响容器。 */
 html[data-cwn] body.stm-shell-active{
  --cwn-mate-head:var(--r90-head,56px);--cwn-mate-bar:0px;
  --stm-active-top-offset:0px!important;
  --stm-drawer-top:calc(var(--cwn-mate-head) + var(--cwn-mate-bar))!important;
 }
-html[data-cwn-mode=desktop] body.stm-shell-active:has(>.cwn-header[data-cwn-welcome-head]){--cwn-mate-head:52px}
-html[data-cwn-mode=mobile] body.stm-shell-active:has(>.cwn-header[data-cwn-welcome-head]){--cwn-mate-head:56px}
+html[data-cwn-mode=desktop] body.stm-shell-active{
+ &>#top-settings-holder:has(+.cwn-header[data-cwn-welcome-head]),
+ &>.cwn-header[data-cwn-welcome-head]~#sheld,
+ &>.cwn-header[data-cwn-welcome-head]~[id^=stm-]{
+  --cwn-mate-head:52px;--stm-drawer-top:calc(52px + var(--cwn-mate-bar))!important;
+ }
+}
+html[data-cwn-mode=mobile] body.stm-shell-active{
+ &>#top-settings-holder:has(+.cwn-header[data-cwn-welcome-head]),
+ &>.cwn-header[data-cwn-welcome-head]~#sheld,
+ &>.cwn-header[data-cwn-welcome-head]~[id^=stm-]{
+  --cwn-mate-head:56px;--stm-drawer-top:calc(56px + var(--cwn-mate-bar))!important;
+ }
+}
 /* “伴侣顶栏”模式：它的顶栏在最上面，我们的往下让一格。 */
 html[data-cwn] body.stm-shell-active:not(.stm-native-topbar,.stm-home-cloak,.stm-pure-reading){
  --cwn-mate-bar:calc(var(--stm-bar-core-height) + var(--stm-safe-top));
@@ -27,6 +40,8 @@ html[data-cwn-mode=mobile] body.stm-shell-active #top-settings-holder .drawer-co
 /* 全屏阅读：顶栏一起收起，正文补上同样高的内边距，文字不跳动。 */
 html[data-cwn] body.stm-shell-active.stm-pure-reading:not(.stm-native-drawer-open){
  --stm-active-top-offset:var(--cwn-mate-head)!important;
+ &>.cwn-header[data-cwn-welcome-head]~#sheld,
+ &>.cwn-header[data-cwn-welcome-head]~[id^=stm-]{--stm-active-top-offset:var(--cwn-mate-head)!important}
  & .cwn-header{opacity:0;visibility:hidden;pointer-events:none}
  &:not(.waifuMode) #sheld#sheld#sheld#sheld#sheld{
   top:0!important;height:calc(100dvh - var(--cwn-ime-inset,0px))!important;max-height:calc(100dvh - var(--cwn-ime-inset,0px))!important;

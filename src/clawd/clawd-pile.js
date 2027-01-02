@@ -19,7 +19,7 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  const readState=()=>{try{return JSON.parse(win.localStorage.getItem(key)??win.localStorage.getItem(base)??'null');}catch{return null;}};
  let size=0,state=null,customized=false,drag=null,qr=null,qrRects=[],bigRect=null,largeX=0,largeY=0,largeTilt=0,seat=null,largeStart=null;
  const temporary=new Map(),poses=new Map(),effects=new Map(),artEffects=new Map(),starEffects=new Map(),fleeTimers=new Map(),flingStats=new Map(),tapStats=new Map();
- let costume=null,wearing=null,stacked=-Infinity,reading=false,kickFrame=false,kickTimer=0,tiltFrame=0,petTimer=0,lastFlightId=null;
+ let costume=null,wearing=null,stacked=-Infinity,reading=false,kickFrame=false,kickTimer=0,tiltFrame=0,geomFrame=0,petTimer=0,lastFlightId=null;
  const collided=new Set();
  const on=(node,events,handler,options={})=>events.forEach(t=>node?.addEventListener(t,handler,{...options,signal}));
  const reduced=()=>suspended||!motion||media.matches||doc.hidden;
@@ -49,6 +49,9 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  function clearAllFlee(){for(const id of [...fleeTimers.keys()])clearFlee(id);}
  function stopTilt(){
    if(tiltFrame){win.cancelAnimationFrame?.(tiltFrame);tiltFrame=0;}
+ }
+ function stopGeometry(){
+   if(geomFrame){win.cancelAnimationFrame?.(geomFrame);geomFrame=0;}
  }
  function clearTiltStyles(){
    for(const {shell} of cache.values())if(shell.style.getPropertyValue('--cwn-pile-tilt'))shell.style.removeProperty('--cwn-pile-tilt');
@@ -288,6 +291,8 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
  function all(){for(const id of ids)paint(id);}
  function queuePaint(){lane.request('pile-paint',()=>{if(!signal.aborted)all();});}
  function save(){if(!state||!size)return;try{win.localStorage.setItem(key,JSON.stringify(savePile(state,size)));}catch{}}
+ const isQrBarExposed=bar=>Boolean(bar&&!bar.hidden&&!bar.classList?.contains('displayNone')&&!form.hasAttribute('data-cwn-drawer')&&form.dataset?.cwnQrFold!=='closed');
+ const isQrItemVisible=n=>!n.hidden&&!n.classList?.contains('displayNone')&&!n.classList?.contains('qrq-hidden-by-plugin');
  // Measure once per layout change, never during an idle animation step.
  function geometry(){
    if(suspended||signal.aborted||!root.isConnected)return;
@@ -300,13 +305,35 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
      if(!state)customized=Boolean(saved);
      size=w;state=saved?loadPile(saved,w):home(w);
    }
-   qrRects=[...form.querySelectorAll('#qr--bar .qr--button,#qr--popoutTrigger,#quick-reply-rocket-button')]
-     .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({left:r.left-area.left,top:r.top-area.top,right:r.right-area.left,bottom:r.bottom-area.top}));
+   const nextQr=[];
+   const bar=qr?.isConnected?qr:(form.isConnected&&doc.getElementById?doc.getElementById('qr--bar'):form.querySelector('#qr--bar'));
+   if(isQrBarExposed(bar)&&form.contains(bar)){
+     const barBox=bar.getBoundingClientRect();
+     if(barBox.width&&barBox.height){
+       for(const e of bar.querySelectorAll('.qr--button,#qr--popoutTrigger')){
+         if(!isQrItemVisible(e))continue;
+         const r=e.getBoundingClientRect();
+         if(r.width&&r.height)nextQr.push({left:r.left-area.left,top:r.top-area.top,right:r.right-area.left,bottom:r.bottom-area.top});
+       }
+     }
+   }
+   const rocket=form.isConnected&&doc.getElementById?doc.getElementById('quick-reply-rocket-button'):form.querySelector('#quick-reply-rocket-button');
+   if(rocket&&isQrItemVisible(rocket)&&form.contains(rocket)){
+     const r=rocket.getBoundingClientRect();
+     if(r.width&&r.height)nextQr.push({left:r.left-area.left,top:r.top-area.top,right:r.right-area.left,bottom:r.bottom-area.top});
+   }
+   qrRects=nextQr;
    bigRect=large?.isConnected?(()=>{const b=large.getBoundingClientRect();return {l:b.left-area.left-largeX,r:b.right-area.left-largeX};})():null;
    if(resized)align(state,size,bigX());
    all();
  }
  function queueGeometry(){if(!suspended)lane.request('pile-geometry',geometry);}
+ function scheduleGeometry(){
+   if(suspended||signal.aborted||geomFrame)return;
+   if(typeof win.requestAnimationFrame==='function'){
+     geomFrame=win.requestAnimationFrame(()=>{geomFrame=0;geometry();});
+   }else queueGeometry();
+ }
  function animate(id,keyframes,options){
    const old=effects.get(id);
    if(old){effects.delete(id);old.cancel();}
@@ -828,21 +855,26 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    on(grip,['pointerup','lostpointercapture'],e=>end(e,id));on(grip,['pointercancel'],e=>end(e,id,true));
    on(grip,['click'],e=>{if(e.detail===0)tap(id);});
  }
- const ro=new win.ResizeObserver(queueGeometry);
- const qrWatch=new win.MutationObserver(queueGeometry);
- const outer=new win.MutationObserver(()=>{
-   const next=form.querySelector('#qr--bar');
-   if(next===qr)return;
+ const ro=new win.ResizeObserver(scheduleGeometry);
+ const qrWatch=new win.MutationObserver(()=>{if(isQrBarExposed(qr))scheduleGeometry();});
+ const outer=new win.MutationObserver(records=>{
+   if(Array.isArray(records)&&records.every(r=>r.type==='attributes')){
+     scheduleGeometry();
+     return;
+   }
+   const next=form.isConnected&&doc.getElementById?doc.getElementById('qr--bar'):form.querySelector('#qr--bar');
+   const ownedQr=next&&form.contains(next)?next:null;
+   if(ownedQr===qr)return;
    if(qr)ro.unobserve(qr);
-   qrWatch.disconnect();qr=next;
+   qrWatch.disconnect();qr=ownedQr;
    if(qr){ro.observe(qr);qrWatch.observe(qr,{childList:true,subtree:true});}
-   queueGeometry();
+   if(isQrBarExposed(qr)||!qr)scheduleGeometry();
  });
  ro.observe(root);qr=form.querySelector('#qr--bar');
  if(qr){ro.observe(qr);qrWatch.observe(qr,{childList:true,subtree:true});}
- outer.observe(form,{childList:true});
- on(win,['resize'],queueGeometry,{passive:true});
- on(win.visualViewport,['resize','scroll'],queueGeometry,{passive:true});
+ outer.observe(form,{childList:true,attributes:true,attributeFilter:['data-cwn-drawer','data-cwn-qr-fold']});
+ on(win,['resize'],scheduleGeometry,{passive:true});
+ on(win.visualViewport,['resize','scroll'],scheduleGeometry,{passive:true});
 
  function occupied(id,x,from=x){
    return ids.find(other=>other!==id&&!state[other].on.length&&Math.abs(state[other].x-x)<36&&Math.abs(state[other].x-x)<=Math.abs(state[other].x-from))
@@ -941,10 +973,10 @@ export function mountClawdPile({doc,win,form,lane,large,motion=true,dress=null,n
    setAppearance,setSuspended(next){
      if(next===suspended)return;
      suspended=next;root.toggleAttribute('data-cwn-scroll-hidden',suspended);
-     if(suspended){clearPet();for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();stopKick();stopTilt();clearAllFlee();clearAllStars();clearAllArt();clearTiltStyles();}
+     if(suspended){stopGeometry();clearPet();for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();stopKick();stopTilt();clearAllFlee();clearAllStars();clearAllArt();clearTiltStyles();}
      refreshIdle();
      if(!suspended)queueGeometry();
    },setMotion(enabled){if(motion===enabled)return;motion=enabled;refreshIdle();},
-   dispose(){if(drag){holdPointer(doc,false);drag=null;}clearPet();life.abort();ro.disconnect();qrWatch.disconnect();outer.disconnect();stopKick();stopTilt();clearAllFlee();clearAllStars();clearAllArt();clearTiltStyles();refreshIdle();for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();root.remove();}
+   dispose(){if(drag){holdPointer(doc,false);drag=null;}stopGeometry();clearPet();life.abort();ro.disconnect();qrWatch.disconnect();outer.disconnect();stopKick();stopTilt();clearAllFlee();clearAllStars();clearAllArt();clearTiltStyles();refreshIdle();for(const timer of temporary.values())win.clearTimeout(timer);temporary.clear();root.remove();}
  };
 }

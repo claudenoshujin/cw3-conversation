@@ -3,31 +3,83 @@ import { icons } from '../core/ui-icons.js';
 // Keep native buttons in place so scripts, context menus and Ctrl+click still work.
 const SCRIPT_PREFIX = 'script_container_';
 
-// 酒馆助手只把脚本名写在后台 iframe 的 id 里（TH-script--名称--脚本 id）。
-function scriptName(container) {
-  const suffix = '--' + container.id.slice(SCRIPT_PREFIX.length);
-  const frame = [...container.ownerDocument.querySelectorAll('iframe')].find(node => node.id.startsWith('TH-script--') && node.id.endsWith(suffix));
-  return frame?.id.slice('TH-script--'.length, -suffix.length) || '脚本';
+// 酒馆助手只把脚本名写在后台 iframe 的 id 里（TH-script--名称--脚本 id），同轮分组按需只扫一次文档。
+function createScriptNameLookup(doc) {
+  let frames = null;
+  return container => {
+    const suffix = '--' + container.id.slice(SCRIPT_PREFIX.length);
+    if (!frames) {
+      frames = [];
+      for (const node of doc.querySelectorAll('iframe')) {
+        if (node.id?.startsWith('TH-script--')) frames.push(node.id);
+      }
+    }
+    for (const id of frames) {
+      if (id.endsWith(suffix)) return id.slice('TH-script--'.length, -suffix.length) || '脚本';
+    }
+    return '脚本';
+  };
+}
+
+function isHiddenQrNode(node) {
+  return Boolean(
+    node.hidden
+    || node.hasAttribute('hidden')
+    || node.classList.contains('displayNone')
+    || node.classList.contains('qrq-hidden-by-plugin')
+    || node.style.display === 'none'
+  );
+}
+
+function hasHiddenQrAncestor(node) {
+  let cur = node;
+  while (cur && cur.nodeType === 1) {
+    if (isHiddenQrNode(cur)) return true;
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
+function collectButtonContainers(bar) {
+  const out = [], stack = [];
+  for (let i = bar.children.length - 1; i >= 0; i--) stack.push(bar.children[i]);
+  while (stack.length) {
+    const el = stack.pop();
+    if (el.nodeType !== 1 || el.classList.contains('qr--button') || el.classList.contains('cwn-qr-head')) continue;
+    if (isHiddenQrNode(el)) continue;
+    if (el.classList.contains('qr--buttons')) out.push(el);
+    const kids = el.children;
+    for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i]);
+  }
+  return out;
+}
+
+function findButtonLabel(node) {
+  const kids = node.children;
+  if (!kids.length) return node;
+  for (const c of kids) if (c.classList.contains('qr--button-label')) return c;
+  return node.querySelector('.qr--button-label') ?? node;
 }
 
 export function collectGroups(bar, settings) {
+  if (hasHiddenQrAncestor(bar)) return [];
   const sets = new Map();
   for (const config of [settings?.config, settings?.chatConfig, settings?.charConfig]) {
     for (const { set } of config?.setList ?? []) {
       if (set?.dom) sets.set(set.dom, set);
     }
   }
+  const lookupScriptName = createScriptNameLookup(bar.ownerDocument);
   const groups = [];
-  for (const container of bar.querySelectorAll('.qr--buttons')) {
-    if (container.closest('[hidden],.displayNone,.qrq-hidden-by-plugin') || container.style.display === 'none') continue;
+  for (const container of collectButtonContainers(bar)) {
     const set = sets.get(container);
-    const name = set?.name || (container.id.startsWith(SCRIPT_PREFIX) ? scriptName(container) : '快捷回复');
-    const replies = new Map(set?.qrList.map(reply => [reply.dom, reply]));
+    const name = set?.name || (container.id.startsWith(SCRIPT_PREFIX) ? lookupScriptName(container) : '快捷回复');
+    const replies = set?.qrList ? new Map(set.qrList.map(reply => [reply.dom, reply])) : null;
     const entries = [];
-    for (const node of container.querySelectorAll(':scope > .qr--button')) {
-      if (node.matches('[hidden],.displayNone,.qrq-hidden-by-plugin') || node.style.display === 'none') continue;
-      const reply = replies.get(node);
-      const label = (node.querySelector('.qr--button-label') ?? node).textContent.trim() || reply?.icon || '快捷回复';
+    for (const node of container.children) {
+      if (node.nodeType !== 1 || !node.classList.contains('qr--button') || isHiddenQrNode(node)) continue;
+      const reply = replies?.get(node);
+      const label = findButtonLabel(node).textContent.trim() || reply?.icon || '快捷回复';
       const key = JSON.stringify([set ? 'set' : 'button', set?.name ?? container.id, reply?.id ?? label]);
       entries.push({ node, label, key });
     }
@@ -85,12 +137,20 @@ export function createQrDrawer({ doc, win, form, signal }) {
   let bar, groups = [], open = false, editing = false;
   let saved = new Set();
   const entries = new Map();
+  function hasPopoutTrigger() {
+    if (!bar) return false;
+    if (bar.isConnected) {
+      const n = doc.getElementById('qr--popoutTrigger');
+      return Boolean(n && bar.contains(n));
+    }
+    return Boolean(bar.querySelector('#qr--popoutTrigger'));
+  }
   function paint() {
     form.dataset.cwnDrawer = open ? 'open' : 'closed';
     trigger.setAttribute('aria-expanded', String(open));
     edit.textContent = editing ? '完成' : '管理常用';
     title.textContent = editing ? '点击固定或取消常用' : trigger.title;
-    popout.hidden = !bar.querySelector('#qr--popoutTrigger');
+    popout.hidden = !hasPopoutTrigger();
     for (const [node, entry] of entries) {
       node.toggleAttribute('data-cwn-pinned', saved.has(entry.key));
     }

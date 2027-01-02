@@ -1,7 +1,11 @@
 /* R5: one active native panel with its own short-lived navigation. */
 /* 导航和菜单会直接挂到 body，避开酒馆主题的文字阴影。 */
 html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar,.cwn-compact),
-html[data-cwn] :is(.cwn-page-head,.cwn-preset-head,.cwn-query-bar,.cwn-preset-sidebar,.cwn-compact) *,
+html[data-cwn] .cwn-page-head *,
+html[data-cwn] .cwn-preset-head *,
+html[data-cwn] .cwn-query-bar *,
+html[data-cwn] .cwn-preset-sidebar *,
+html[data-cwn] .cwn-compact *,
 html[data-cwn] .cwn-preset-sidebar input::placeholder{text-shadow:none!important}
 html[data-cwn-mode=desktop] body>.cwn-preset-sidebar{display:flex;position:fixed;z-index:66;flex-direction:column;box-sizing:border-box;inset:var(--cwn-preset-bound-y) auto auto var(--cwn-preset-bound-x);width:var(--cwn-preset-nav-w);height:calc(100dvh - 2*var(--cwn-preset-bound-y));padding:var(--cwn-sp-lg) var(--cwn-sp-md);background:var(--cwn-rail);border-right:1px solid var(--cwn-line);border-radius:var(--cwn-r-lg) 0 0 var(--cwn-r-lg);overflow:auto;pointer-events:auto}
 html[data-cwn] .cwn-preset-sidebar .cwn-preset-side-link:not([hidden]){display:flex;gap:var(--cwn-sp-sm);align-items:center;min-height:var(--cwn-ctl);padding:0 var(--cwn-sp-sm);border-radius:var(--cwn-r-sm)}
@@ -20,7 +24,7 @@ html[data-cwn] #top-settings-holder #completion_prompt_manager_popup[data-cwn-in
 /* 酒馆默认只留 3–5px，框里的字会贴着边框；个别页面有更具体的尺寸时以那边为准。 */
 html[data-cwn] :where(#top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),.cwn-preset)) :where(select:not([multiple],[size],.select2-hidden-accessible),input.text_pole){min-height:var(--cwn-ctl);padding-inline:var(--cwn-sp-md)}
 /* 统一底色时的 background 简写清掉了原生下拉箭头，这里跟主题色重画；第三方扩展的下拉框保持原样。 */
-html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),[data-cwn-live=extensions],.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) select:not([multiple],[size],[name=entryStateSelector],.select2-hidden-accessible,[data-extension-detail^="third-party/"]:not([data-extension-detail$="/cw3-conversation"]) *),
+html[data-cwn] #top-settings-holder :is([data-cwn-drawer]:not([data-cwn-drawer=extensions]),[data-cwn-live=extensions]>.cwn-r86-page>:is(:not([data-extension-detail]),[data-extension-detail]:not([data-extension-detail^="third-party/"]),[data-extension-detail$="/cw3-conversation"]),.cwn-preset,#completion_prompt_manager_popup[data-cwn-inline-editor]) select:not([multiple],[size],[name=entryStateSelector],.select2-hidden-accessible),
 html[data-cwn] #completion_prompt_manager_popup[data-cwn-inline-editor] select:not([multiple],[size],.select2-hidden-accessible){
  background-image:linear-gradient(45deg,transparent 41%,var(--cwn-muted) 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,var(--cwn-muted) 41% 59%,transparent 59%)!important;
  background-position:right 14px center,right 10px center!important;background-size:5px 5px!important;background-repeat:no-repeat!important;padding-right:26px!important
@@ -51,7 +55,7 @@ html[data-cwn] #left-nav-panel.cwn-preset :is(select,textarea,input[type=number]
 /* “固定面板”在弹窗里不起作用，锁没锁都不显示。 */
 html[data-cwn-mode=desktop] #left-nav-panel.cwn-preset #lm_button_panel_pin_div{display:none}
 /* 参数页是酒馆的原生长表单，按语义卡片分组（方案 B + P5 底色填充），宽度随抽屉铺满。 */
-html[data-cwn] #left-nav-panel.cwn-preset .range-block:not(#completion_prompt_manager *,:has(#completion_prompt_manager)){
+html[data-cwn] #left-nav-panel.cwn-preset[data-cwn-preset=parameters] .range-block:not(:has(#completion_prompt_manager)){
  margin-block:0 var(--cwn-sp-xl);
  & .range-block-title{margin-block:0 var(--cwn-sp-sm);text-align:start;font:500 var(--cwn-fs-sm)/1.5 var(--cwn-sans);color:var(--r6ink)}
  &:has(>label.checkbox_label){flex-flow:row wrap;&>label.checkbox_label{flex:1 0 100%}}
@@ -610,13 +614,13 @@ html[data-cwn-mode=desktop] #sheld #chat>.mes{margin-inline:auto!important;align
 html[data-cwn-mode=desktop] #sheld:not([data-cwn-welcome])>#chat{padding-bottom:55px!important}
 html[data-cwn-mode=desktop] #cwn-rail button.cwn-search:after{content:'Ctrl K';font:var(--cwn-fs-xs) var(--cwn-sans);color:var(--cwn-muted);margin-left:auto}
 html[data-cwn] #sheld #chat .mes>.mes_block>.ch_name .name_text{font-weight:600;max-width:min(65%,28em);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:4px!important}
-html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name{order:2;display:flex;align-items:center!important;justify-content:flex-end!important;gap:var(--cwn-sp-sm);height:auto;min-height:var(--cwn-ctl-sm);flex-wrap:nowrap}
+html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(>.mes_block>.mes_text>.edit_textarea))>.mes_block{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:4px!important}
+html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(>.mes_block>.mes_text>.edit_textarea))>.mes_block>.ch_name{order:2;display:flex;align-items:center!important;justify-content:flex-end!important;gap:var(--cwn-sp-sm);height:auto;min-height:var(--cwn-ctl-sm);flex-wrap:nowrap}
 html[data-cwn] #sheld #chat>.mes[is_user=true]>.mes_block>.ch_name .name_text{display:none!important}
 html[data-cwn] #sheld #chat>.mes[is_user=true]>.mes_block>.ch_name .mes_buttons{display:flex;align-items:center;gap:var(--cwn-sp-xs);padding:0;margin-inline:0 calc((16px - var(--cwn-ctl-sm))/2)!important;position:relative;inset:auto}
-html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint){font-size:0!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);margin:0;padding:0;border-radius:var(--cwn-r-sm);color:var(--cwn-muted);filter:none;opacity:.85;transition:background-color var(--cwn-dur-fast) var(--cwn-ease),color var(--cwn-dur-fast) var(--cwn-ease),opacity var(--cwn-dur-fast) var(--cwn-ease)}
-html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint):hover{background:var(--cwn-hover);color:var(--cwn-ink);opacity:1}
-html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(.edit_textarea))>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint)::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--cwn-action-glyph) center/contain no-repeat;mask:var(--cwn-action-glyph) center/contain no-repeat}
+html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(>.mes_block>.mes_text>.edit_textarea))>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint){font-size:0!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--cwn-ctl-sm);height:var(--cwn-ctl-sm);margin:0;padding:0;border-radius:var(--cwn-r-sm);color:var(--cwn-muted);filter:none;opacity:.85;transition:background-color var(--cwn-dur-fast) var(--cwn-ease),color var(--cwn-dur-fast) var(--cwn-ease),opacity var(--cwn-dur-fast) var(--cwn-ease)}
+html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(>.mes_block>.mes_text>.edit_textarea))>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint):hover{background:var(--cwn-hover);color:var(--cwn-ink);opacity:1}
+html[data-cwn] #sheld #chat>.mes[is_user=true]:not(:has(>.mes_block>.mes_text>.edit_textarea))>.mes_block>.ch_name>.mes_buttons>:is(.mes_edit,.extraMesButtonsHint)::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--cwn-action-glyph) center/contain no-repeat;mask:var(--cwn-action-glyph) center/contain no-repeat}
 html[data-cwn] #sheld #chat>.mes>.mes_block>.ch_name small.timestamp{display:block;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;direction:ltr;text-align:start;font-variant-numeric:tabular-nums}
 html[data-cwn-mode=mobile] #cwn-rail{width:min(320px,90vw)!important}
 html[data-cwn-mode=mobile] #cwn-rail{--cwn-recent-face:28px}
