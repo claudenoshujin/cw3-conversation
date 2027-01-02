@@ -1,7 +1,17 @@
-// 酒馆逐个加载扩展，每个都要来回等几次文件。记住上次启动用到的文件，这次一开始就并行取好。
+// 酒馆逐个加载扩展，每个都要来回等几次文件。先按核心清单兜底冷启动，再结合上次记录的名单以低抢占优先级并行预取。
 const LIST_KEY = 'cw3:boot-files';
 const EXTENSION_ROOT = '/scripts/extensions/';
 const LOADABLE = /^\/scripts\/.*\.(?:m?js|css|html)$/;
+// 抽屉页、次级弹窗、Clawd 像素美术与主题包均属按需/空闲加载资产，禁止挤占首屏预取带宽。
+const DEFERRED_ASSET = /\/src\/(?:drawers|clawd|themes)\/|\/src\/host\/extension-sources\.js$/;
+const MAX_PRELOADS = 64;
+const MAX_SAVED_FILES = 80;
+
+function cleanPath(url) {
+  const noHash = url.split('#')[0];
+  const q = noHash.indexOf('?');
+  return q < 0 ? noHash : noHash.slice(0, q);
+}
 
 function readList(storage) {
   try {
@@ -14,8 +24,10 @@ function readList(storage) {
 }
 
 function preloadLink(doc, url) {
-  const link = doc.createElement('link'), path = url.split('?')[0];
+  const link = doc.createElement('link'), path = cleanPath(url);
   link.href = url;
+  // 降低预取网络抢占级别，利用扩展串行间隙填满空闲连接，不阻塞酒馆首屏 /api/settings/get 与聊天读取。
+  link.fetchPriority = 'low';
   if (/\.m?js$/.test(path)) link.rel = 'modulepreload';
   else {
     link.rel = 'preload';
@@ -25,28 +37,66 @@ function preloadLink(doc, url) {
   return link;
 }
 
-/** 预取上次用到的文件，并记录这次用到的；返回的 finish 在启动完成后调用，存名单并收走预取标签。 */
-export function preloadBootFiles({ doc, win, disabled }) {
+/** 预取核心与上次用到的首屏文件，并记录这次实际用到的；返回的 finish 在启动稳定后调用，存名单并收走预取标签。 */
+export function preloadBootFiles({ doc, win, disabled = [], coreFiles = [] }) {
   const origin = win.location.origin, began = win.performance.now(), used = new Map();
-  const isOff = url => disabled.some(name => url.startsWith(EXTENSION_ROOT + name + '/'));
-  const wanted = new Set(readList(win.localStorage).filter(url => !isOff(url)));
+  const isOff = path => disabled.some(name => path.startsWith(EXTENSION_ROOT + name + '/'));
+  const eligible = path => LOADABLE.test(path) && !DEFERRED_ASSET.test(path) && !isOff(path);
+
+  const savedByPath = new Map();
+  for (const url of readList(win.localStorage)) {
+    const path = cleanPath(url);
+    if (eligible(path) && !savedByPath.has(path)) savedByPath.set(path, url);
+  }
+
+  const coreSet = new Set(), wantedByPath = new Map();
+  for (const url of coreFiles) {
+    if (typeof url !== 'string') continue;
+    const path = cleanPath(url);
+    if (!eligible(path) || wantedByPath.has(path)) continue;
+    coreSet.add(path);
+    wantedByPath.set(path, savedByPath.get(path) ?? url);
+    if (wantedByPath.size >= MAX_PRELOADS) break;
+  }
+  for (const [path, url] of savedByPath) {
+    if (wantedByPath.size >= MAX_PRELOADS) break;
+    if (!wantedByPath.has(path)) wantedByPath.set(path, url);
+  }
+
+  const wanted = new Set(wantedByPath.values());
   const links = [...wanted].map(url => preloadLink(doc, url));
-  doc.head.append(...links);
-  const watch = new win.PerformanceObserver(list => {
+  if (links.length) doc.head.append(...links);
+
+  const scriptPrefix = origin + '/scripts/';
+  const watch = win.PerformanceObserver ? new win.PerformanceObserver(list => {
     for (const entry of list.getEntries()) {
-      const url = new URL(entry.name);
-      if (entry.startTime < began || url.origin !== origin || !LOADABLE.test(url.pathname)) continue;
+      if (entry.startTime < began || entry.responseStatus >= 400) continue;
+      const raw = entry.name;
+      // 字符串前缀短路：跳过 data:/blob:/跨源与非 /scripts/ 资源，避免对大图 base64 构造 URL 或因异常地址抛错。
+      if (typeof raw !== 'string' || !raw.startsWith(scriptPrefix)) continue;
+      const file = raw.slice(origin.length).split('#')[0];
+      const path = cleanPath(file);
+      if (!eligible(path)) continue;
       // 预取也会记到这里。卸载或改名的取不到，剔除；升级后 ?ver= 变了，留这次新要的那个。
-      if (entry.responseStatus >= 400) continue;
-      const file = url.pathname + url.search;
-      if (!used.has(url.pathname) || !wanted.has(file)) used.set(url.pathname, file);
+      if (!used.has(path) || !wanted.has(file)) used.set(path, file);
     }
-  });
-  watch.observe({ type: 'resource', buffered: true });
+  }) : null;
+  try { watch?.observe({ type: 'resource', buffered: true }); }
+  catch { /* 旧内核不支持 buffered resource 观察时仅保留静态核心预取 */ }
+
+  let finished = false;
   return function finish() {
-    watch.disconnect();
+    if (finished) return;
+    finished = true;
+    watch?.disconnect();
     for (const link of links) link.remove();
-    try { win.localStorage.setItem(LIST_KEY, JSON.stringify([...used.values()])); }
+    const nextList = [];
+    for (const [path, file] of used) {
+      if (coreSet.has(path)) continue;
+      nextList.push(file);
+      if (nextList.length >= MAX_SAVED_FILES) break;
+    }
+    try { win.localStorage.setItem(LIST_KEY, JSON.stringify(nextList)); }
     catch (error) { console.warn('[cw3] 启动文件名单没存下来，下次启动不会提速', error); }
   };
 }

@@ -1,18 +1,92 @@
-import { mountDrawerSurface } from '../drawers/drawers.js';
-import { mountLocalSettings } from '../drawers/local-settings.js';
-import { mountPresetPane } from '../drawers/preset-pane.js';
 import { FAST, leave, motion } from '../core/motion.js';
 import { icons } from '../core/ui-icons.js';
 
+const PREWARM_DELAY_MS = 1500;
+const PREWARM_ORDER = ['characters', 'presets', 'preferences', 'world', 'extensions', 'api', 'persona', 'background', 'formatting'];
+const sharedBundles = new Map(), sharedInflight = new Map();
+
+function loadRealBundle(key) {
+  if (key === 'presets') {
+    return import('../drawers/preset-pane.js').then(({ mountPresetPane }) => ({ mountPresetPane }));
+  }
+  return Promise.all([
+    import('../drawers/drawers.js'),
+    import('../drawers/views.js').then(m => m.loadDrawerPage(key)),
+    key === 'extensions' ? import('../drawers/local-settings.js') : null,
+  ]).then(([{ mountDrawerSurface }, mountPage, local]) => ({
+    mountDrawerSurface,
+    mountPage,
+    mountLocalSettings: local?.mountLocalSettings ?? null,
+  }));
+}
+
+function createBundleStore(customLoader) {
+  const cache = customLoader ? new Map() : sharedBundles;
+  const inflight = customLoader ? new Map() : sharedInflight;
+  const loader = customLoader ?? loadRealBundle;
+  return {
+    get: key => cache.get(key) ?? null,
+    ensure(key) {
+      if (cache.has(key)) return Promise.resolve(cache.get(key));
+      if (inflight.has(key)) return inflight.get(key);
+      let task;
+      try { task = Promise.resolve(loader(key)); }
+      catch (err) { task = Promise.reject(err); }
+      const pending = task.then(
+        bundle => { inflight.delete(key); cache.set(key, bundle); return bundle; },
+        err => { inflight.delete(key); throw err; },
+      );
+      inflight.set(key, pending);
+      return pending;
+    },
+  };
+}
+
 // Coordinates opening/closing native ST drawers, CW drawer surfaces, preset overlay,
 // local extension settings lease, and third-party topbar extension drawers.
-export function createDrawerHost({ doc, win, root, holder, header, getRail, port, prefs, clawdActions, closeRail, onPanelChange }) {
+export function createDrawerHost({ doc, win, root, holder, header, getRail, port, prefs, clawdActions, closeRail, onPanelChange, loadBundle }) {
+  const bundles = createBundleStore(loadBundle);
   let panelKey = null, panelWatch = null, releasePanel = null;
   let extraWatch = null, extraClose = null;
   let finishClosing = null, closingKey = null, activeFades = [];
-  let opener = null;
+  let opener = null, pendingOpener = null, pendingKey = null, routeSeq = 0, disposed = false;
   // 用户一打开面板就停手，免得把他要看的收回去。
   const stopHoldingPinned = port.holdPinnedDrawers();
+
+  let prewarmTimer = 0, prewarmIdle = 0, prewarmIndex = 0;
+  const cancelIdle = win.cancelIdleCallback
+    ? () => { if (prewarmIdle) { win.cancelIdleCallback(prewarmIdle); prewarmIdle = 0; } }
+    : () => { if (prewarmIdle) { win.clearTimeout(prewarmIdle); prewarmIdle = 0; } };
+  const nextIdle = fn => {
+    if (win.requestIdleCallback) prewarmIdle = win.requestIdleCallback(fn, { timeout: 3000 });
+    else {
+      prewarmIdle = win.setTimeout(fn, 180);
+      prewarmIdle?.unref?.();
+    }
+  };
+  function prewarmStep() {
+    prewarmIdle = 0;
+    if (disposed || prewarmIndex >= PREWARM_ORDER.length) return;
+    const key = PREWARM_ORDER[prewarmIndex++];
+    if (bundles.get(key)) { prewarmStep(); return; }
+    bundles.ensure(key).then(
+      () => { if (!disposed) nextIdle(prewarmStep); },
+      () => { if (!disposed) nextIdle(prewarmStep); },
+    );
+  }
+  const offPrewarmReady = !loadBundle && port.subscribe ? port.subscribe(['APP_READY'], () => {
+    if (disposed || prewarmTimer) return;
+    prewarmTimer = win.setTimeout(() => {
+      prewarmTimer = 0;
+      if (!disposed) nextIdle(prewarmStep);
+    }, PREWARM_DELAY_MS);
+    prewarmTimer?.unref?.();
+  }) : null;
+  function stopPrewarm() {
+    offPrewarmReady?.();
+    if (prewarmTimer) { win.clearTimeout(prewarmTimer); prewarmTimer = 0; }
+    cancelIdle();
+  }
 
   function cancelFades() {
     for (const fade of activeFades.splice(0)) fade.cancel();
@@ -44,7 +118,7 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
     return button;
   }
 
-  function leaseExtensions(panel) {
+  function leaseExtensions(panel, mountLocalSettings) {
     const lease = new AbortController(), releaseSettings = mountLocalSettings({ doc, panel, prefs, go });
     function nativeAdvancedPreset(e) {
       if (e.defaultPrevented || (e.type === 'keydown' && e.key !== 'Enter')) return;
@@ -58,15 +132,15 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   }
 
   /** 给已打开的原生面板换上 CW 外观，返回还原函数。 */
-  function dressPanel(panel, key, initialPlugin, from) {
+  function dressPanel(panel, key, initialPlugin, from, bundle) {
     if (key === 'presets') {
-      const release = mountPresetPane({ doc, panel, port, from, onClose: () => go('presets'), onRoute: go });
+      const release = bundle.mountPresetPane({ doc, panel, port, from, onClose: () => go('presets'), onRoute: go });
       paintPresetSurface(true);
       return () => { release(); paintPresetSurface(false); };
     }
-    const releaseExtensions = key === 'extensions' ? leaseExtensions(panel) : null;
+    const releaseExtensions = key === 'extensions' ? leaseExtensions(panel, bundle.mountLocalSettings) : null;
     const close = addClose(panel, '关闭当前设置面板', () => go(key));
-    const releaseSurface = mountDrawerSurface({ doc, win, port, panel, key, go, prefs, changePref: prefs.set, clawdActions, initialPlugin, from });
+    const releaseSurface = bundle.mountDrawerSurface({ doc, win, port, panel, key, go, prefs, changePref: prefs.set, clawdActions, initialPlugin, from });
     return () => { releaseSurface(); close.remove(); releaseExtensions?.(); };
   }
 
@@ -83,12 +157,20 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   }
 
   function go(key, initialPlugin = '') {
+    if (disposed) return;
     if (finishClosing) {
       const repeated = closingKey === key;
       finishClosing();
       if (repeated) return;
     }
+    // 仍在等待冷加载的同一面板再次触发时视为取消打开，不闪现也不残留。
+    const cancelSamePending = pendingKey === key && !initialPlugin && panelKey !== key;
+    pendingKey = null;
+    ++routeSeq;
+    if (cancelSamePending) { pendingOpener = null; return; }
+
     if (panelKey === key && !initialPlugin) {
+      pendingOpener = null;
       cancelFades();
       const fades = fadeDialog(port.drawerPanel(key), 'out', { fill: 'forwards' });
       if (fades.length) {
@@ -98,15 +180,40 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
           finishClosing = null;
           holder.removeAttribute('data-cwn-modal-fading');
           // 淡出期间酒馆可能已经自己关掉面板，再切换一次反而会重新打开。
-          if (panelKey === key) route(key);
+          if (panelKey === key) commitRoute(key, '', bundles.get(key));
           for (const fade of fades) fade.cancel();
         };
         const close = finishClosing;
         fades[0].finished.then(() => { if (finishClosing === close) close(); }, () => {});
         return;
       }
+      commitRoute(key, '', bundles.get(key));
+      return;
     }
-    route(key, initialPlugin);
+
+    const cached = bundles.get(key);
+    if (cached) {
+      commitRoute(key, initialPlugin, cached);
+      return;
+    }
+
+    if (!panelKey && !pendingOpener) pendingOpener = doc.activeElement;
+    pendingKey = key;
+    const ticket = routeSeq;
+    bundles.ensure(key).then(bundle => {
+      if (disposed || ticket !== routeSeq) return;
+      pendingKey = null;
+      commitRoute(key, initialPlugin, bundle);
+    }, err => {
+      if (disposed || ticket !== routeSeq) return;
+      pendingKey = null;
+      pendingOpener = null;
+      console.error('[cw3] drawer load failed:', key, err);
+      stopHoldingPinned();
+      port.closeOtherDrawers(key);
+      port.drawer(key);
+      closeRail();
+    });
   }
 
   // 关闭设置后把键盘焦点还给打开它的按钮；用户已经点到别处就不抢。手机上还焦点可能弹出键盘，所以跳过。
@@ -116,10 +223,11 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
     opener = null;
   }
 
-  function route(key, initialPlugin = '') {
+  function commitRoute(key, initialPlugin = '', bundle = null) {
     stopHoldingPinned();
     const from = panelKey, panel = port.drawerPanel(key);
-    if (!from) opener = doc.activeElement;
+    if (!from) opener = pendingOpener ?? doc.activeElement;
+    pendingOpener = null;
     // 导航会整个重建，离开偏好设置时把旧的二级列表带到新导航里淡出。
     let outgoing = key === from ? null : doc.querySelector('body>.cwn-preset-sidebar>.r6subnav');
     cancelFades();
@@ -136,8 +244,8 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
       holder.toggleAttribute('data-cwn-modal-open', open);
       root.toggleAttribute('data-cwn-native-open', open);
       onPanelChange(panelKey);
-      if (open && !releasePanel) {
-        releasePanel = dressPanel(panel, key, initialPlugin, from);
+      if (open && !releasePanel && bundle) {
+        releasePanel = dressPanel(panel, key, initialPlugin, from, bundle);
         if (!from) {
           const fades = fadeDialog(panel, 'in');
           if (fades.length) {
@@ -162,6 +270,11 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   }
 
   function openExtra({ id, toggle, panel }) {
+    if (disposed) return;
+    finishClosing?.();
+    ++routeSeq;
+    pendingKey = null;
+    pendingOpener = null;
     stopHoldingPinned();
     port.closeOtherDrawers(id);
     clearExtra();
@@ -184,11 +297,19 @@ export function createDrawerHost({ doc, win, root, holder, header, getRail, port
   }
 
   function dispose() {
+    stopPrewarm();
     stopHoldingPinned();
     finishClosing?.();
+    disposed = true;
+    ++routeSeq;
+    pendingKey = null;
+    pendingOpener = null;
     cancelFades();
     panelWatch?.disconnect();
+    panelWatch = null;
     releasePanel?.();
+    releasePanel = null;
+    panelKey = null;
     clearExtra();
     holder.removeAttribute('data-cwn-native-open');
     holder.removeAttribute('data-cwn-modal-open');

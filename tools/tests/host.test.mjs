@@ -890,3 +890,65 @@ test('boot-files: preloads last boot files, then remembers what this boot used',
   store.set(KEY, '{坏的');
   assert.doesNotThrow(() => preloadBootFiles({ doc, win, disabled: [] }), '名单坏了照常启动');
 });
+
+test('boot-files: cold-start coreFiles preload, deferred art/drawer filtering, concurrency cap, low priority, and malformed URL safety', () => {
+  const { doc, win } = createFakeDom();
+  const store = new Map(), KEY = 'cw3:boot-files', at = p => 'http://st.test' + p;
+  let report;
+  Object.assign(win, {
+    location: { origin: 'http://st.test' },
+    performance: { now: () => 100 },
+    localStorage: { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) },
+    PerformanceObserver: class { constructor(cb) { report = entries => cb({ getEntries: () => entries }); } observe() {} disconnect() {} },
+  });
+
+  const cw = '/scripts/extensions/third-party/cw3-conversation/';
+  const coreFiles = [cw + 'shell.css', cw + 'styles/base-shell.css', cw + 'entry.js'];
+
+  // 1. 冷启动（名单为空）直接按 coreFiles 建立低抢占预取
+  const baseCount = doc.head.children.length;
+  const finishCold = preloadBootFiles({ doc, win, disabled: [], coreFiles });
+  const coldLinks = [...doc.head.children].slice(baseCount);
+  assert.deepEqual(coldLinks.map(l => l.href), coreFiles, '冷启动零名单时仍预取核心资源');
+  assert.equal(coldLinks.every(l => l.fetchPriority === 'low'), true, '预取均标记为 low 优先级避免饿死首屏 API');
+  finishCold();
+  finishCold(); // 幂等调用不抛错
+  assert.equal(doc.head.children.length, baseCount);
+
+  // 2. 热启动：剔除懒加载抽屉/Clawd 美术/主题与重复核心项，并将单次预取限制在 64 个以内
+  const bloated = [
+    cw + 'entry.js',
+    cw + 'src/drawers/pages/preferences.js',
+    cw + 'src/drawers/secondary-ui.js',
+    cw + 'src/host/extension-sources.js',
+    cw + 'src/clawd/clawd-halloween-activity-art.css',
+    cw + 'src/clawd/clawd-pile.js',
+    cw + 'src/themes/noel/noel-v95.css',
+    ...Array.from({ length: 80 }, (_, i) => `/scripts/extensions/third-party/ext-${i}/index.js`),
+  ];
+  store.set(KEY, JSON.stringify(bloated));
+
+  const finishWarm = preloadBootFiles({ doc, win, disabled: [], coreFiles });
+  const warmLinks = [...doc.head.children].slice(baseCount);
+  assert.equal(warmLinks.length, 64, '单次并发预取上限控制在 64 个');
+  assert.deepEqual(warmLinks.slice(0, 3).map(l => l.href), coreFiles, '核心首屏样式与入口排在最前');
+  assert.equal(warmLinks.some(l => /\/src\/(?:drawers|clawd|themes)\/|extension-sources\.js/.test(l.href)), false, '过滤懒加载模块与大体积像素美术');
+
+  // 3. PerformanceObserver 遇到非法 URL / data: / blob: 不崩溃，且不把懒加载资源写回名单
+  assert.doesNotThrow(() => report([
+    { name: '', startTime: 120, responseStatus: 200 },
+    { name: '://malformed-url', startTime: 120, responseStatus: 200 },
+    { name: null, startTime: 120, responseStatus: 200 },
+    { name: 'data:image/png;base64,' + 'A'.repeat(4096), startTime: 120, responseStatus: 200 },
+    { name: 'blob:http://st.test/abc', startTime: 120, responseStatus: 200 },
+    { name: 'http://st.test.evil.com/scripts/x.js', startTime: 120, responseStatus: 200 },
+    { name: at(cw + 'entry.js'), startTime: 120, responseStatus: 200 },
+    { name: at(cw + 'src/drawers/pages/preferences.js'), startTime: 130, responseStatus: 200 },
+    { name: at(cw + 'src/clawd/clawd-art.css'), startTime: 130, responseStatus: 200 },
+    { name: at(cw + 'src/themes/newyear/newyear.css'), startTime: 130, responseStatus: 200 },
+    { name: at('/scripts/extensions/third-party/ext-0/index.js'), startTime: 140, responseStatus: 200 },
+  ]));
+  finishWarm();
+  assert.deepEqual(JSON.parse(store.get(KEY)), ['/scripts/extensions/third-party/ext-0/index.js'], '仅持久化非核心且非懒加载的有效首屏脚本');
+  assert.equal(doc.head.children.length, baseCount);
+});
