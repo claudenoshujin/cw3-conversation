@@ -3,6 +3,7 @@ import { createQrPopout } from './qr-popout.js';
 
 export function attachQrSlot({win,doc,form,lane}){
  const shell=doc.getElementById('form_sheld'),textarea=doc.getElementById('send_textarea');
+ const leftForm=form.querySelector('#leftSendForm');
  const life=new AbortController(),active=life.signal,narrow=win.matchMedia('(max-width:700px)');
  const drawer=createQrDrawer({win,doc,form,signal:active});
  const popout=createQrPopout({win,doc,signal:active});
@@ -20,10 +21,11 @@ export function attachQrSlot({win,doc,form,lane}){
  function render(){
    const plugin=qr&&doc.body.classList.contains('qra-enabled');
    drawer.sync(plugin ? null : qr);
-   if(!plugin||!doc.getElementById('qrq-auto-shrink-style-tag')||form.querySelector('#quick-reply-rocket-button')){
+   const rocket=form.isConnected?doc.getElementById('quick-reply-rocket-button'):form.querySelector('#quick-reply-rocket-button');
+   if(!plugin||!doc.getElementById('qrq-auto-shrink-style-tag')||rocket&&form.contains(rocket)){
      closed=false;toggle.remove();form.removeAttribute('data-cwn-qr-fold');
    }else{
-     if(!toggle.isConnected)form.querySelector('#leftSendForm').append(toggle);
+     if(!toggle.isConnected)(leftForm||form.querySelector('#leftSendForm'))?.append(toggle);
      toggle.hidden=compact.matches&&doc.activeElement===textarea;
      closed=!open||toggle.hidden;
      form.dataset.cwnQrFold=closed?'closed':'open';
@@ -50,15 +52,21 @@ export function attachQrSlot({win,doc,form,lane}){
    const popoutNode=doc.getElementById('qr--popout');
    const floating=!!popoutNode?.querySelector('.qr--close');
    popout.sync(floating?popoutNode:null);
-   if(floating&&!restore.isConnected)form.querySelector('#leftSendForm').after(restore);
+   if(floating&&!restore.isConnected)(leftForm||form.querySelector('#leftSendForm'))?.after(restore);
    if(!floating)restore.remove();
-   const next=form.querySelector(':scope > #qr--bar');
+   let next=null;
+   for(const c of form.children)if(c.id==='qr--bar'){next=c;break;}
    if(qr===next)return;
    resize.disconnect();qrChildren.disconnect();qr=next;
    if(qr){resize.observe(qr);qrChildren.observe(qr,{childList:true,subtree:true,characterData:true,attributeFilter:['hidden','class','style']});lane.request('qr-plugin-classify',classify);}
    render();
  }
- const mount=new win.MutationObserver(bind);
+ const touchesQr=records=>!Array.isArray(records)||!records.length||records.some(r=>{
+   for(const n of r.addedNodes||[])if(n.id==='qr--bar'||n.id==='qr--popout')return true;
+   for(const n of r.removedNodes||[])if(n.id==='qr--bar'||n.id==='qr--popout')return true;
+   return false;
+ });
+ const mount=new win.MutationObserver(records=>{if(touchesQr(records))bind();});
  mount.observe(form,{childList:true});
  mount.observe(doc.body,{childList:true});
  active.addEventListener('abort',()=>restore.remove());
@@ -69,7 +77,8 @@ export function attachQrSlot({win,doc,form,lane}){
  });
  styles.observe(doc.head,{childList:true});
  styles.observe(doc.body,{attributeFilter:['class'],attributeOldValue:true});
- styles.observe(form.querySelector('#rightSendForm'),{childList:true});
+ const rightForm=form.querySelector('#rightSendForm');
+ if(rightForm)styles.observe(rightForm,{childList:true});
  life.signal.addEventListener('abort',drawer.detach);
  toggle.addEventListener('click',()=>{open=!open;render();},{signal:active});
  for(const m of [narrow,compact])m.addEventListener('change',render,{signal:active});

@@ -18,6 +18,20 @@ export function mountMessageActions({doc, chat, lane, port}) {
  const picker=create('span','cwn-row-variants'),count=create('output','cwn-row-count');
  const left=icon('上一条回复','left'),right=icon('下一条回复','right'),roll=icon('重新生成（保留已有回复）','roll');
  picker.append(left,count,right);
+ function makeFavorite(){
+   const b=create('button','cwn-save-row');b.type='button';b.title='收藏消息';b.setAttribute('aria-label','收藏消息');return b;
+ }
+ const favoriteProto=makeFavorite(), canCloneFavorite=typeof favoriteProto.cloneNode==='function';
+ function findButtonsBar(row){
+   for(const c of row.children){
+     if(!c.classList.contains('mes_block'))continue;
+     for(const b of c.children){
+       if(!b.classList.contains('ch_name'))continue;
+       for(const m of b.children)if(m.classList.contains('mes_buttons'))return m;
+     }
+   }
+   return row.querySelector(':scope>.mes_block>.ch_name>.mes_buttons');
+ }
  function forget(row){
    const {favorite,moves}=mounted.get(row);mounted.delete(row);
    if(last===row){picker.remove();roll.remove();last=null;}
@@ -26,26 +40,47 @@ export function mountMessageActions({doc, chat, lane, port}) {
    row.removeAttribute('data-cwn-actions');
  }
  function mount(row){
-   const bar=row.querySelector(':scope>.mes_block>.ch_name>.mes_buttons');
-   const moves=['.mes_copy','.mes_narrate'].map(cls=>{
-     const node=bar.querySelector(cls),marker=doc.createComment('cwn-native-action-home');
-     node.before(marker);bar.append(node);return [node,marker];
-   });
-   const favorite=create('button','cwn-save-row');favorite.type='button';favorite.title='收藏消息';favorite.setAttribute('aria-label','收藏消息');bar.append(favorite);
+   const bar=findButtonsBar(row);
+   if(!bar)return;
+   let copyNode=null,narrateNode=null,hint=null;
+   for(const c of bar.children){
+     if(c.classList.contains('extraMesButtonsHint'))hint=c;
+     else if(c.classList.contains('mes_copy'))copyNode=c;
+     else if(c.classList.contains('mes_narrate'))narrateNode=c;
+     else if(c.classList.contains('extraMesButtons')){
+       for(const e of c.children){
+         if(!copyNode&&e.classList.contains('mes_copy'))copyNode=e;
+         else if(!narrateNode&&e.classList.contains('mes_narrate'))narrateNode=e;
+       }
+     }
+   }
+   if(!copyNode)copyNode=bar.querySelector('.mes_copy');
+   if(!narrateNode)narrateNode=bar.querySelector('.mes_narrate');
+   const moves=[];
+   for(const node of [copyNode,narrateNode]){
+     if(!node)continue;
+     const marker=doc.createComment('cwn-native-action-home');
+     node.before(marker);bar.append(node);moves.push([node,marker]);
+   }
+   const favorite=canCloneFavorite?favoriteProto.cloneNode(true):makeFavorite();
+   bar.append(favorite);
    row.dataset.cwnActions='';
-   mounted.set(row,{bar,moves,favorite});
+   mounted.set(row,{bar,moves,favorite,hint});
  }
  function refresh(){
    for(const row of mounted.keys())if(row.parentElement!==chat)forget(row);
-   for(const row of chat.querySelectorAll(':scope>.mes[is_user=false][is_system=false]'))if(!mounted.has(row))mount(row);
+   for(const row of chat.children){
+     if(!mounted.has(row)&&row.classList.contains('mes')&&row.getAttribute('is_user')==='false'&&row.getAttribute('is_system')==='false')mount(row);
+   }
    const row=port.atLast();
    // A user row temporarily becomes last during a send. Keep the existing
    // toolbar mounted and hidden by .last_mes rather than deleting it mid-frame.
    // Move the same controls only when there is an actual assistant target.
    if(!mounted.has(row)){clearSettle();return;}
    if(last!==row){
-     const {bar}=mounted.get(row);
-     bar.prepend(picker);bar.querySelector(':scope>.extraMesButtonsHint').before(roll);
+     const entry=mounted.get(row), {bar}=entry;
+     const hint=entry.hint?.parentElement===bar?entry.hint:(entry.hint=bar.querySelector(':scope>.extraMesButtonsHint'));
+     bar.prepend(picker);hint?.before(roll);
      last=row;
    }
    const data=port.swipeProjection(row);

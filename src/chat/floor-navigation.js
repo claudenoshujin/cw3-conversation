@@ -16,31 +16,65 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
  picker.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 5h8M8 10h8M8 15h8M4 5h.1M4 10h.1M4 15h.1"/></svg>');
  const group=mk('div','cwn-floor-nav');group.append(back,previous,picker);anchor.before(group);group.append(jump);
  let pane=null, pop=null, press=null, timer=0, operation=0, focusReturn=null, origin=null, flashRow=null, flashTimer=0;
- let hideTimer=0, hideAt=0, currentDrop=0, lastTop=chat.scrollTop, lastGap=chat.scrollHeight-chat.clientHeight-lastTop;
+ let hideTimer=0, hideAt=0, currentDrop=0, lastTop=0, lastGap=0, resetBaseline=true;
+ let hasOlder=false, firstUserRow=null, floorsDirty=true, placeDirty=false, headerEl=null;
  const held=new Set();
  const now=()=>win.performance?.now?win.performance.now():Date.now();
  const isMobile=()=>root.dataset.cwnMode==='mobile';
  const idleDelay=()=>!back.hidden?RETURN_MS:IDLE_MS;
  const isShellHidden=()=>Boolean(sheld?.hasAttribute('data-cwn-welcome')||sheld?.hasAttribute('data-cwn-empty-chat'));
+ const schedule=(key,fn)=>{if(lane)lane.request(key,fn);else fn();};
  function clearHide(){win.clearTimeout(hideTimer);hideTimer=0;hideAt=0;}
- function setIdle(on){group.toggleAttribute('data-cwn-idle',on);}
+ function setIdle(on){
+   const wasIdle=group.hasAttribute('data-cwn-idle');
+   if(wasIdle===on)return;
+   group.toggleAttribute('data-cwn-idle',on);
+   if(!on&&placeDirty)requestPlace();
+ }
  function setDrop(px){
    if(px===currentDrop)return;
    currentDrop=px;
    if(px>0)group.style.setProperty('--cwn-floor-drop',px+'px');
    else group.style.removeProperty('--cwn-floor-drop');
  }
- let hasOlder=false;
+ function findFirstMes(userOnly=false){
+   for(const c of chat.children){
+     if(!c.classList.contains('mes'))continue;
+     if(!userOnly||c.getAttribute('is_user')==='true')return c;
+   }
+   return null;
+ }
+ function refreshFloorBounds(){
+   floorsDirty=false;
+   const first=findFirstMes(false);
+   hasOlder=first?port.previousUserFloor(Number(first.getAttribute('mesid')))!==null:false;
+   firstUserRow=hasOlder?null:findFirstMes(true);
+ }
+ function syncFloorBounds(){
+   if(signal.aborted||isShellHidden())return;
+   refreshFloorBounds();
+   syncPrevious();
+ }
  function placeNav(){
    if(!group.isConnected||isShellHidden())return;
-   hasOlder=olderFloor()!==null;
-   syncPrevious();
+   if(resetBaseline){
+     lastTop=chat.scrollTop;lastGap=chat.scrollHeight-chat.clientHeight-lastTop;resetBaseline=false;
+   }
+   if(floorsDirty)refreshFloorBounds();
+   if(isMobile()&&group.hasAttribute('data-cwn-idle')){
+     placeDirty=true;
+     syncPrevious(lastTop);
+     return;
+   }
+   placeDirty=false;
    const host=group.parentElement;
    const chatRect=chat.getBoundingClientRect?.(), hostRect=host?.getBoundingClientRect?.(), groupRect=group.getBoundingClientRect?.();
+   syncPrevious(undefined,chatRect?.top);
    if(!chatRect||!hostRect||!groupRect||!groupRect.height)return;
    // 真实布局里 #form_sheld 位于 #chat 下方；测试桩无布局时两者都在 (0,0)，跳过防重叠计算。
    if(hostRect.top<chatRect.bottom-2)return;
-   const headerRect=doc.querySelector('.cwn-header')?.getBoundingClientRect?.();
+   if(!headerEl?.isConnected)headerEl=doc.querySelector('.cwn-header');
+   const headerRect=headerEl?.getBoundingClientRect?.();
    const headerBottom=headerRect?.height>0?headerRect.bottom:0;
    const vvTop=view?.offsetTop>0?view.offsetTop:0;
    const ceiling=Math.max(chatRect.top,headerBottom,vvTop)+TOP_GAP;
@@ -65,7 +99,8 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
    const maxDrop=Math.max(0,Math.floor(floor-(backOnly?naturalTop+backHeight:naturalBottom)));
    setDrop(Math.min(overflowTop,maxDrop));
  }
- const requestPlace=()=>{if(lane)lane.request('floor-nav-place',placeNav);else placeNav();};
+ const requestPlace=()=>schedule('floor-nav-place',placeNav);
+ const requestFloorBounds=()=>schedule('floor-bounds',syncFloorBounds);
  function pauseHide(){clearHide();setIdle(false);}
  function scheduleHide(ms,force=false){
    if(signal.aborted)return;
@@ -76,7 +111,6 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
    if(!force&&!wasIdle&&hideTimer&&target<=hideAt)return;
    clearHide();
    setIdle(false);
-   if(wasIdle)requestPlace();
    hideAt=target;
    hideTimer=win.setTimeout(()=>{
      hideTimer=0;hideAt=0;
@@ -98,9 +132,18 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
  function clearReturn(){origin=null;back.hidden=true;}
  function readingPosition(){
    const top=chat.getBoundingClientRect().top;
-   for(const row of chat.querySelectorAll(':scope > .mes')){
-     const rect=row.getBoundingClientRect();
-     if(rect.bottom>top)return {row,offset:rect.top-top};
+   const rows=[];
+   for(const c of chat.children)if(c.classList.contains('mes'))rows.push(c);
+   let low=0,high=rows.length;
+   while(low<high){
+     const mid=(low+high)>>1, rect=rows[mid].getBoundingClientRect();
+     if(rect.bottom<=rect.top){low=0;break;}
+     if(rect.bottom<=top)low=mid+1;
+     else high=mid;
+   }
+   for(let i=low;i<rows.length;i++){
+     const rect=rows[i].getBoundingClientRect();
+     if(rect.bottom>rect.top&&rect.bottom>top)return {row:rows[i],offset:rect.top-top};
    }
    return {top:chat.scrollTop};
  }
@@ -127,24 +170,40 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
    requestPlace();
  }
  function olderFloor(){
-   const first=chat.querySelector(':scope>.mes');
+   const first=findFirstMes(false);
    return first?port.previousUserFloor(Number(first.getAttribute('mesid'))):null;
  }
  // 滚动时只量最早一条发言；真正点击时再找离视口最近的一条。
- function syncPrevious(){
+ function syncPrevious(scrollTop,chatTop){
    if(signal.aborted)return;
-   const first=!hasOlder&&chat.querySelector(':scope>.mes[is_user=true]');
-   const available=hasOlder||Boolean(first&&chat.scrollTop>0&&first.getBoundingClientRect().top<chat.getBoundingClientRect().top+8);
-   if(previous.getAttribute('aria-disabled')===String(!available))return;
-   previous.setAttribute('aria-disabled',String(!available));
+   if(floorsDirty)refreshFloorBounds();
+   let available=hasOlder;
+   if(!available){
+     const first=firstUserRow?.parentElement===chat?firstUserRow:(firstUserRow=findFirstMes(true));
+     if(first){
+       const st=scrollTop??chat.scrollTop;
+       if(st>0){
+         const topLine=(chatTop??chat.getBoundingClientRect().top)+8;
+         available=first.getBoundingClientRect().top<topLine;
+       }
+     }
+   }
+   const disabled=String(!available);
+   if(previous.getAttribute('aria-disabled')===disabled)return;
+   previous.setAttribute('aria-disabled',disabled);
    previous.title=(available?'上一条我说的':'没有更早的发言')+' · 长按选择楼层';
    previous.setAttribute('aria-label',previous.title);
  }
  function beforeViewport(){
    if(chat.scrollTop<=0)return olderFloor();
    const line=chat.getBoundingClientRect().top+8;
-   const rows=chat.querySelectorAll(':scope>.mes[is_user=true]');
-   for(let i=rows.length-1;i>=0;i--)if(rows[i].getBoundingClientRect().top<line)return Number(rows[i].getAttribute('mesid'));
+   const kids=chat.children;
+   for(let i=kids.length-1;i>=0;i--){
+     const row=kids[i];
+     if(row.classList.contains('mes')&&row.getAttribute('is_user')==='true'&&row.getBoundingClientRect().top<line){
+       return Number(row.getAttribute('mesid'));
+     }
+   }
    return olderFloor();
  }
  function open(from=previous){
@@ -247,14 +306,20 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
  win.addEventListener?.('pointerup',e=>releaseHold(e.pointerId??0),{passive:true,signal});
  win.addEventListener?.('pointercancel',e=>releaseHold(e.pointerId??0),{passive:true,signal});
  win.addEventListener?.('blur',()=>releaseHold(),{signal});
- chat.addEventListener('scroll',()=>{
-   if(lane)lane.request('floor-previous',syncPrevious);else syncPrevious();
+ function sampleScroll(){
+   if(signal.aborted)return;
    const top=chat.scrollTop, gap=chat.scrollHeight-chat.clientHeight-top;
-   const atBottom=gap<=6&&lastGap<=6;
-   const moved=top!==lastTop&&!atBottom;
-   lastTop=top;lastGap=gap;
-   if(moved&&isMobile())scheduleHide(idleDelay());
- },{passive:true,signal});
+   if(resetBaseline){
+     lastTop=top;lastGap=gap;resetBaseline=false;
+   }else{
+     const atBottom=gap<=6&&lastGap<=6;
+     const moved=top!==lastTop&&!atBottom;
+     lastTop=top;lastGap=gap;
+     if(moved&&isMobile())scheduleHide(idleDelay());
+   }
+   syncPrevious(top);
+ }
+ chat.addEventListener('scroll',()=>schedule('floor-scroll',sampleScroll),{passive:true,signal});
  win.addEventListener?.('resize',requestPlace,{passive:true,signal});
  view?.addEventListener?.('resize',requestPlace,{passive:true,signal});
  view?.addEventListener?.('scroll',requestPlace,{passive:true,signal});
@@ -263,7 +328,11 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
  if(group.parentElement)resizeObs?.observe(group.parentElement);
  const jumpObs=win.MutationObserver?new win.MutationObserver(requestPlace):null;
  jumpObs?.observe(jump,{attributes:true,attributeFilter:['hidden']});
- jumpObs?.observe(chat,{childList:true});
+ const chatObs=win.MutationObserver?new win.MutationObserver(()=>{
+   floorsDirty=true;
+   requestFloorBounds();
+ }):null;
+ chatObs?.observe(chat,{childList:true});
  const modeObs=win.MutationObserver?new win.MutationObserver(()=>{
    if(isMobile())scheduleHide(INTRO_MS,true);
    else{clearHide();setIdle(false);}
@@ -274,7 +343,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
  const sheldObs=sheld&&win.MutationObserver?new win.MutationObserver(()=>{
    const hidden=isShellHidden();
    if(wasShellHidden&&!hidden){
-     lastTop=chat.scrollTop;lastGap=chat.scrollHeight-chat.clientHeight-lastTop;
+     resetBaseline=true;floorsDirty=true;
      scheduleHide(INTRO_MS,true);
      requestPlace();
    }
@@ -298,7 +367,7 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
  },{signal});
  const off=port.subscribe(['CHAT_CHANGED'],()=>{
    stopPress();clearFlash();clearReturn();close(false);
-   lastTop=chat.scrollTop;lastGap=chat.scrollHeight-chat.clientHeight-lastTop;
+   resetBaseline=true;floorsDirty=true;
    scheduleHide(INTRO_MS,true);
    requestPlace();
  });
@@ -306,8 +375,8 @@ export function mountFloorNavigation({doc,win,chat,anchor,jump,port,lane,onInten
  requestPlace();
  return ()=>{
    active.abort();held.clear();close(false);clearHide();clearFlash();clearReturn();off();stopPress();
-   resizeObs?.disconnect();jumpObs?.disconnect();modeObs?.disconnect();sheldObs?.disconnect();
-   setDrop(0);group.removeAttribute('data-cwn-idle');group.removeAttribute('data-cwn-cramped');
+   resizeObs?.disconnect();jumpObs?.disconnect();chatObs?.disconnect();modeObs?.disconnect();sheldObs?.disconnect();
+   setDrop(0);group.removeAttribute('data-cwn-idle');group.removeAttribute('data-cwn-cramped');group.removeAttribute('data-cwn-back-only');
    jump.remove();
    group.remove();
  };

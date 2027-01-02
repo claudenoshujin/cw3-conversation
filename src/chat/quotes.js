@@ -28,8 +28,49 @@ export function mountQuotes({doc,win,chat,header,port,lane,landOn}){
    if(!draft)return;
    draft.hidden=!active;if(active)draftText.textContent=active.text;
  }
+ function cleanCapped(root,max){
+   if(!root)return '';
+   if(root.firstChild===undefined&&!root.childNodes.length)return clean(root.textContent);
+   let out='',pendingSpace=false;
+   const push=chunk=>{
+     if(!chunk)return false;
+     for(let i=0;i<chunk.length;i++){
+       const c=chunk.charCodeAt(i);
+       const space=c<=32?(c===32||(c>=9&&c<=13)):(c===0x3000||c===0x00a0||(c>=0x1680&&/\s/.test(chunk[i])));
+       if(space){if(out.length)pendingSpace=true;}
+       else{
+         if(pendingSpace){out+=' ';pendingSpace=false;if(out.length>max)return true;}
+         out+=chunk[i];if(out.length>max)return true;
+       }
+     }
+     return false;
+   };
+   if(root.firstChild!==undefined){
+     let cur=root.firstChild;
+     while(cur){
+       if(cur.nodeType===3&&push(cur.data))return out;
+       if(cur.firstChild){cur=cur.firstChild;continue;}
+       while(cur&&cur!==root&&!cur.nextSibling)cur=cur.parentNode;
+       if(!cur||cur===root)break;
+       cur=cur.nextSibling;
+     }
+     return out;
+   }
+   const stack=[root];
+   while(stack.length){
+     const node=stack.pop();
+     if(node.nodeType===3){if(push(node.data??node.textContent))return out;continue;}
+     if(node.nodeType!==1)continue;
+     const kids=node.childNodes;
+     if(!kids.length){if(push(node.textContent))return out;continue;}
+     const own=Object.getOwnPropertyDescriptor(node,'textContent')?.value;
+     if(own&&push(own))return out;
+     for(let i=kids.length-1;i>=0;i--)stack.push(kids[i]);
+   }
+   return out;
+ }
  function selection(){
-   const sel=win.getSelection();if(sel.isCollapsed)return null;
+   const sel=win.getSelection?.();if(!sel||sel.isCollapsed||!sel.rangeCount)return null;
    const r=sel.getRangeAt(0), find=n=>(n.nodeType===1?n:n.parentElement).closest('.mes_text');
    const a=find(r.startContainer), b=find(r.endContainer);
    if(!a||a!==b||!chat.contains(a))return null;
@@ -55,7 +96,9 @@ export function mountQuotes({doc,win,chat,header,port,lane,landOn}){
    syncDraft();
  }
  function shouldRead(){
-   if(active||chat.contains(win.getSelection().anchorNode))lane.request('selection-in-chat',paintSelection);
+   const sel=win.getSelection?.();
+   if(!active&&(!sel||sel.isCollapsed))return;
+   if(active||chat.contains(sel.anchorNode))lane.request('selection-in-chat',paintSelection);
  }
  doc.addEventListener('selectionchange',shouldRead,{signal});
  chat.addEventListener('scroll',()=>{if(!bubble.hidden)bubble.hidden=true;},{signal,passive:true});
@@ -68,7 +111,7 @@ export function mountQuotes({doc,win,chat,header,port,lane,landOn}){
  const recordMatches=(a,b)=>key(a.owner)===key(b.owner)&&a.raw===b.raw&&a.sendDate===b.sendDate&&!!a.user===!!b.user;
  chat.addEventListener('cwn-bookmark-row',e=>{
    const row=e.target.closest('.mes'),source=port.messageIdentity(Number(row.getAttribute('mesid')));
-   const text=clean(row.querySelector('.mes_text').textContent);
+   const text=cleanCapped(row.querySelector('.mes_text'),4001);
    if(!text||text.length>4000){notify('info','请选取 4000 字以内的正文收藏。');return}
    void save({...source,text});
  },{signal});
