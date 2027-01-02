@@ -11,6 +11,7 @@ import { isTauriTavern, attachDeleteAnchor } from '../../src/host/tauritavern.js
 import { isLuker, attachLukerThemeSync, lukerSelectCarrier } from '../../src/host/luker.js';
 import { resolveExtensionSource, nativeStandaloneComponents, nativeExtensionLabels } from '../../src/host/extension-sources.js';
 import { createStorage, createFakeDom } from './fake-dom.mjs';
+import { preloadBootFiles } from '../../src/host/boot-files.js';
 
 test('autocomplete: resize skips removed editors and preserves live positioning and teardown', async () => {
   class AutoComplete {
@@ -854,4 +855,38 @@ test('正文重写扩展：扩展页能接入它挂在原生设置里的入口',
   mount.append(entry);
   panel.append(mount);
   assert.equal(resolveExtensionSource(doc, panel, { id: 'third-party/SillyTavern-Auto-Rewrite', third: true }).node, entry);
+});
+
+test('boot-files: preloads last boot files, then remembers what this boot used', () => {
+  const { doc, win } = createFakeDom();
+  const store = new Map(), KEY = 'cw3:boot-files', at = path => 'http://st.test' + path;
+  let report;
+  Object.assign(win, {
+    location: { origin: 'http://st.test' },
+    performance: { now: () => 100 },
+    localStorage: { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) },
+    PerformanceObserver: class { constructor(cb) { report = entries => cb({ getEntries: () => entries }); } observe() {} disconnect() {} },
+  });
+  const ext = '/scripts/extensions/third-party/';
+  store.set(KEY, JSON.stringify([ext + 'a/index.js?ver=1', ext + 'a/style.css', ext + 'off/index.js', ext + 'gone/index.js', ext + 'a/panel.html']));
+
+  const before = doc.head.children.length;
+  const finish = preloadBootFiles({ doc, win, disabled: ['third-party/off'] });
+  const links = [...doc.head.children].slice(before);
+  assert.deepEqual(links.map(link => [link.rel, link.as]), [['modulepreload', undefined], ['preload', 'style'], ['modulepreload', undefined], ['preload', 'fetch']], '停用的扩展不预取');
+
+  report([
+    { name: at('/scripts/old.js'), startTime: 50 },
+    { name: at(ext + 'a/index.js?ver=1'), startTime: 110, responseStatus: 200 },
+    { name: at(ext + 'gone/index.js'), startTime: 110, responseStatus: 404 },
+    { name: at(ext + 'a/index.js?ver=2'), startTime: 200, responseStatus: 200 },
+    { name: at('/api/settings/get'), startTime: 210, responseStatus: 200 },
+    { name: 'https://cdn.test/scripts/x.js', startTime: 220, responseStatus: 200 },
+  ]);
+  finish();
+  assert.deepEqual(JSON.parse(store.get(KEY)), [ext + 'a/index.js?ver=2'], '只留取得到的，升级后换成新版');
+  assert.equal(doc.head.children.length, before, '预取标签收走');
+
+  store.set(KEY, '{坏的');
+  assert.doesNotThrow(() => preloadBootFiles({ doc, win, disabled: [] }), '名单坏了照常启动');
 });

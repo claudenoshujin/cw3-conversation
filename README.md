@@ -88,7 +88,8 @@
 项目采用原生 ESM、无打包工具、按职责划分的七层结构，完整设计原则、色板、字号与动效规范见 [docs/DESIGN.md](docs/DESIGN.md)：
 
 ```text
-entry.js / shell.css      根目录入口（manifest.json 稳定指向此处）
+boot.js                   扩展入口（manifest.json 指向此处），负责预取文件
+entry.js / shell.css      界面总入口和样式总表，由 boot.js 加载
 styles/                   12 份按级联顺序加载的组件样式表
 src/
 ├── core/                 纯工具、统一设置中心 prefs.js、图标与动效（不认识酒馆）
