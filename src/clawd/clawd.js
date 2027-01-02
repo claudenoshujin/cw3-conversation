@@ -4,7 +4,19 @@ import {createAmbient} from './clawd-ambient.js';
 import {bindRhythm} from './clawd-rhythm.js';
 import {pauseIdleArt} from './clawd-scroll.js';
 export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,header,rail,trick=()=>null}){
- const style=doc.createElement('link');style.rel='stylesheet';style.href=new URL('./clawd-art.css',import.meta.url);doc.head.append(style);owned.add(style);
+ let style=null,styleIdleId=0;
+ const cancelStyleIdle=()=>{if(styleIdleId){win.cancelIdleCallback?.(styleIdleId);styleIdleId=0;}};
+ const ensureStyle=()=>{
+   cancelStyleIdle();
+   if(style||disposed||root.hasAttribute('data-cwn-no-pet'))return;
+   style=doc.createElement('link');style.rel='stylesheet';style.href=new URL('./clawd-art.css',import.meta.url);
+   doc.head.append(style);owned.add(style);
+ };
+ const queueStyle=()=>{
+   if(style||styleIdleId||disposed||root.hasAttribute('data-cwn-no-pet'))return;
+   if(typeof win.requestIdleCallback==='function')styleIdleId=win.requestIdleCallback(()=>{styleIdleId=0;ensureStyle();},{timeout:900});
+   else ensureStyle();
+ };
  const button=doc.createElement('button');button.type='button';button.className='cwn-clawd';button.title='Clawd';button.setAttribute('aria-label','Clawd');
  const rig=doc.createElement('span'),atom=doc.createElement('span'),flex=doc.createElement('span');
  rig.className='clawd-rig';rig.setAttribute('aria-hidden','true');atom.className='clr-root';flex.className='clr-flex';
@@ -84,7 +96,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    }
    return art.get(name);
  }
- const prepare=()=>{if(!halloween())load('input');load('gesture');};
+ const prepare=()=>{ensureStyle();if(!halloween())load('input');load('gesture');};
  const seated=()=>button.hasAttribute('data-c155-seated');
  const drafting=()=>doc.activeElement===textarea&&!!textarea.value;
  const idleBlink=createIdleBlink({win,eye:flex.querySelector('.clr-p-eyes'),
@@ -137,7 +149,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
      syncScrollArt();
      if(next)button.dataset.clawdClip=next;else delete button.dataset.clawdClip;
      // 第一次做动作时才加载，不占首屏。
-     if(next&&active())load('reaction');
+     if(next&&active()){ensureStyle();load('reaction');}
      idleBlink.update();
      if(/^(write|sitWrite)/.test(next))rhythm.slow();
    }
@@ -157,17 +169,27 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    else if(!['tilt','wow','untilt'].includes(state))play('compose');
    return state==='compose';
  }
- function activity(){
-   win.clearTimeout(sleepTimer);
-   if(!active())return;
+ let lastActivityAt=-Infinity;
+ function activity(force){
+   if(disposed||!active()){
+     if(sleepTimer){win.clearTimeout(sleepTimer);sleepTimer=0;}
+     return;
+   }
+   const now=win.performance?.now?.()??Date.now();
+   if(force!==true&&sleepTimer&&state!=='sleep'&&state!=='drowsy'&&now>=lastActivityAt&&now-lastActivityAt<15000)return;
+   lastActivityAt=now;
+   if(sleepTimer)win.clearTimeout(sleepTimer);
    if(state==='sleep')play('wake',3700);
    else if(state==='drowsy')resume();
    sleepTimer=win.setTimeout(()=>{
+     sleepTimer=0;
      if(!active()||generation||scrollPaused||pointer.busy())return;
      play('drowsy',1900,()=>play('sleep'));
    },300000);
  }
  function reconcile(){
+   queueStyle();
+   syncFormWatch();
    pointer.suspend(scrollHidden||root.hasAttribute('data-cwn-no-pet'));
    pointer.reduce();
    if(!active())cancelFx();
@@ -197,7 +219,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
  }
  function finish(outcome){
    if(!generation)return;
-   win.clearTimeout(sitTimer);generation=null;activity();
+   win.clearTimeout(sitTimer);generation=null;activity(true);
    if(pointer.busy()||!active())return;
    const special=halloween();
    if(special&&outcome==='error'&&!seated()){
@@ -230,17 +252,43 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    port.subscribe(['MESSAGE_RECEIVED'],()=>{if(doc.hidden)letterPending=true;}),
    port.subscribe(['CHAT_CHANGED'],()=>{
      letterPending=slumped=false;
-     win.clearTimeout(sitTimer);generation=null;pointer.interrupt(true);resume();activity();
+     win.clearTimeout(sitTimer);generation=null;pointer.interrupt(true);resume();activity(true);
    }),
  ];
+ const isQrBarExposed=bar=>Boolean(bar&&!bar.hidden&&!bar.classList?.contains('displayNone')&&!form.hasAttribute('data-cwn-drawer')&&form.dataset?.cwnQrFold!=='closed');
+ const isQrItemVisible=n=>!n.hidden&&!n.classList?.contains('displayNone')&&!n.classList?.contains('qrq-hidden-by-plugin');
  // Geometry is sampled on press or viewport changes, not motion frames.
  function measure(){
-   const body=button.getBoundingClientRect(),frame=chat.getBoundingClientRect();
+   const body=button.getBoundingClientRect();
+   if(!body.width)return {body,frame:body};
+   const frame=chat.getBoundingClientRect();
+   if(!frame.width)return {body,frame};
    const deck=form.getBoundingClientRect(),bar=header.getBoundingClientRect(),side=!rail.hidden?rail.getBoundingClientRect():null;
    const vv=win.visualViewport,l=Math.max(0,vv.offsetLeft),t=Math.max(0,vv.offsetTop);
    const viewport={left:l,top:t,right:l+vv.width};
-   const qr=[...form.querySelectorAll('#qr--bar .qr--button,#qr--popoutTrigger,#quick-reply-rocket-button'),
-     ...form.parentElement.querySelectorAll('.cwn-floor-nav button')].map(n=>n.getBoundingClientRect());
+   const qr=[];
+   const qrBar=form.isConnected&&doc.getElementById?doc.getElementById('qr--bar'):form.querySelector('#qr--bar');
+   if(isQrBarExposed(qrBar)&&form.contains(qrBar)){
+     const barBox=qrBar.getBoundingClientRect();
+     if(barBox.width&&barBox.height){
+       for(const n of qrBar.querySelectorAll('.qr--button,#qr--popoutTrigger'))if(isQrItemVisible(n))qr.push(n.getBoundingClientRect());
+     }
+   }
+   const rocket=form.isConnected&&doc.getElementById?doc.getElementById('quick-reply-rocket-button'):form.querySelector('#quick-reply-rocket-button');
+   if(rocket&&isQrItemVisible(rocket)&&form.contains(rocket))qr.push(rocket.getBoundingClientRect());
+   const parentKids=form.parentElement?.children;
+   if(parentKids){
+     for(let i=0;i<parentKids.length;i++){
+       const sib=parentKids[i];
+       if(sib.classList?.contains('cwn-floor-nav')&&!sib.hidden){
+         const navBox=sib.getBoundingClientRect();
+         if(navBox.width&&navBox.height){
+           for(const n of sib.querySelectorAll('button'))if(!n.hidden)qr.push(n.getBoundingClientRect());
+         }
+         break;
+       }
+     }
+   }
    const companions=pile?.groundBlocks(deck)??[];
    return {body,frame,form:deck,viewport,header:bar.height?bar:null,rail:side?.width?side:null,qr,companions};
  }
@@ -255,21 +303,51 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
  // 忽略大只自身（含撞击星）、小堆叠与输入框调尺寸控件，免得迸星或拖尺寸时触发 reframe。
  const isIgnoredNode=node=>Boolean(node&&node.nodeType===1&&(node===button||button.contains?.(node)||node.closest?.('.cwn-clawd,.cwn-pile,.cwn-resize,.cwn-resize-pill')));
  const isQrNode=node=>Boolean(node&&node.nodeType===1&&(node.id==='qr--bar'||node.matches?.('.qr--button,#qr--popoutTrigger,#quick-reply-rocket-button,.cwn-floor-nav,.cwn-floor-nav button')||node.closest?.('#qr--bar,.cwn-floor-nav')));
+ const hasExternalNode=list=>{
+   if(!list)return false;
+   for(let i=0;i<list.length;i++)if(!isIgnoredNode(list[i]))return true;
+   return false;
+ };
+ const hasQrNode=list=>{
+   if(!list)return false;
+   for(let i=0;i<list.length;i++)if(isQrNode(list[i]))return true;
+   return false;
+ };
+ let watchingForm=false;
  const formWatch=new win.MutationObserver(records=>{
+   if(disposed||scrollHidden||root.hasAttribute('data-cwn-no-pet')||pointer.isReframeQueued())return;
    if(!Array.isArray(records)){pointer.reframe();return;}
+   const qrBar=form.isConnected&&doc.getElementById?doc.getElementById('qr--bar'):form.querySelector('#qr--bar');
+   const qrHidden=Boolean(qrBar&&!isQrBarExposed(qrBar));
    let external=false,qrTouched=false;
-   for(const r of records){
+   for(let i=0;i<records.length;i++){
+     const r=records[i];
+     if(r.type==='attributes'){
+       if(r.target===form){external=true;qrTouched=true;break;}
+       continue;
+     }
      if(isIgnoredNode(r.target))continue;
-     const changed=[...(r.addedNodes??[]),...(r.removedNodes??[])];
-     if(!changed.length||changed.some(n=>!isIgnoredNode(n))){
+     if(qrHidden&&(r.target===qrBar||qrBar.contains?.(r.target)))continue;
+     const aLen=r.addedNodes?.length??0,rmLen=r.removedNodes?.length??0;
+     if(qrHidden&&aLen+rmLen===1&&(r.addedNodes?.[0]===qrBar||r.removedNodes?.[0]===qrBar))continue;
+     if((!aLen&&!rmLen)||hasExternalNode(r.addedNodes)||hasExternalNode(r.removedNodes)){
        external=true;
-       if(isQrNode(r.target)||changed.some(isQrNode))qrTouched=true;
+       if(!qrTouched&&(isQrNode(r.target)||hasQrNode(r.addedNodes)||hasQrNode(r.removedNodes))){
+         qrTouched=true;
+         break;
+       }
      }
    }
    if(external)pointer.reframe(qrTouched);
  });
- formWatch.observe(form,{childList:true,subtree:true});
- cleanup.push(()=>formWatch.disconnect());
+ function syncFormWatch(){
+   const want=!disposed&&!root.hasAttribute('data-cwn-no-pet');
+   if(want===watchingForm)return;
+   watchingForm=want;
+   if(want)formWatch.observe(form,{childList:true,subtree:true,attributes:true,attributeFilter:['data-cwn-drawer','data-cwn-qr-fold']});
+   else formWatch.disconnect();
+ }
+ cleanup.push(()=>{watchingForm=false;formWatch.disconnect();});
  reconcile();
  function setScrollState(paused,hidden){
    if(scrollPaused===paused&&scrollHidden===hidden)return;
@@ -297,7 +375,7 @@ export function mountClawd({doc,win,form,textarea,port,listen,owned,root,chat,he
    setCostume(on){setCostume(on);reconcile();},setMotion:reconcile,
    setPile(next){if(!next&&pile)pointer.supportLost();pile=next;},
    dispose(){
-     disposed=true;cancelFx();idleBlink.stop();ambient.cancel();rhythm.dispose();pointer.dispose();
+     disposed=true;cancelStyleIdle();cancelFx();idleBlink.stop();ambient.cancel();rhythm.dispose();pointer.dispose();
      cleanup.forEach(f=>f());pile=null;
      for(const timer of [sleepTimer,sitTimer,playTimer])win.clearTimeout(timer);
      setCostume(false);

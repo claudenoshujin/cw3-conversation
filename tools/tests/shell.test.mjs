@@ -1,6 +1,7 @@
 // src/shell 的测试：侧栏、最近聊天、账号菜单、下拉和建议列表、取色、弹窗关闭。
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 
 import { createStorage, createFakeDom } from './fake-dom.mjs';
 import { createPrefs } from '../../src/core/prefs.js';
@@ -14,9 +15,10 @@ import { attachCapabilities } from '../../src/shell/account.js';
 import { dropRoom, mountSelectMenu, optionRows } from '../../src/shell/select-menu.js';
 import { matchOptions, mountSuggestList } from '../../src/shell/suggest-list.js';
 import { hexToHsv, hsvToHex, hsvToRgba, mountColorPanel, parseHex } from '../../src/shell/color-panel.js';
-import { isDeletePrompt } from '../../src/shell/delete-confirm.js';
+import { isDeletePrompt, mountDeleteConfirm } from '../../src/shell/delete-confirm.js';
 import { mountOutsideClose } from '../../src/shell/outside-close.js';
 import { mountCompactMenus } from '../../src/shell/compact-menus.js';
+import { mountWelcome } from '../../src/shell/welcome.js';
 
 test('rail-order: saved order drops retired entries and keeps the rest', async () => {
   const saved = [
@@ -434,10 +436,15 @@ test('outside-close: an enlarged avatar closes on an outside click or Escape, un
   const { signal } = new AbortController();
   mountOutsideClose({ doc, win, signal });
   let closed = 0, stopped = 0;
-  const image = { querySelector: sel => sel === '.dragClose' ? { click: () => closed++ } : null };
-  let open = image;
-  doc.querySelector = sel => sel.startsWith('.zoomed_avatar') ? open : null;
-  const click = inside => doc.documentElement.dispatchEvent({ type: 'click', target: { id: '', closest: () => inside ? {} : null } });
+  const image = doc.createElement('div');
+  image.className = 'zoomed_avatar';
+  image.setAttribute('forchar', 'Alice');
+  const dragClose = doc.createElement('div');
+  dragClose.className = 'dragClose';
+  dragClose.addEventListener('click', () => closed++);
+  image.append(dragClose);
+  doc.body.append(image);
+  const click = inside => doc.documentElement.dispatchEvent({ type: 'click', target: { id: '', tagName: 'DIV', closest: () => inside ? {} : null } });
   const escape = () => doc.documentElement.dispatchEvent({ type: 'keydown', key: 'Escape', target: {}, stopImmediatePropagation: () => stopped++ });
 
   click(true);
@@ -451,9 +458,97 @@ test('outside-close: an enlarged avatar closes on an outside click or Escape, un
   escape();
   assert.deepEqual([closed, stopped], [2, 1], '可移动面板开着时，大图留在原处');
   doc.body.classList.remove('movingUI');
-  open = null;
+  image.remove();
   escape();
   assert.equal(stopped, 1, '没有大图时不拦 Esc');
+});
+
+test('outside-close & delete-confirm: ordinary chat taps and composer typing trigger zero full-document queries', () => {
+  const { doc, win } = createFakeDom();
+  let observerCb = null;
+  win.MutationObserver = class {
+    constructor(cb) { observerCb = cb; }
+    observe() {}
+    disconnect() {}
+  };
+  const life = new AbortController();
+  mountOutsideClose({ doc, win, signal: life.signal });
+  mountDeleteConfirm({ doc, win, signal: life.signal });
+
+  const sheld = doc.createElement('div'); sheld.id = 'sheld';
+  const chat = doc.createElement('div'); chat.id = 'chat';
+  const row = doc.createElement('div'); row.className = 'mes';
+  const text = doc.createElement('div'); text.className = 'mes_text';
+  const textarea = doc.createElement('textarea'); textarea.id = 'send_textarea';
+  row.append(text); chat.append(row); sheld.append(chat, textarea);
+  doc.body.append(sheld);
+
+  let docQueries = 0;
+  const origQS = doc.querySelector.bind(doc), origQSA = doc.querySelectorAll.bind(doc);
+  doc.querySelector = sel => { docQueries++; return origQS(sel); };
+  doc.querySelectorAll = sel => { docQueries++; return origQSA(sel); };
+
+  for (let i = 0; i < 20; i++) {
+    doc.documentElement.dispatchEvent({ type: 'pointerdown', target: text, clientX: 120, clientY: 200 });
+    doc.documentElement.dispatchEvent({ type: 'click', target: text, clientX: 120, clientY: 200 });
+    doc.documentElement.dispatchEvent({ type: 'input', target: textarea });
+  }
+  assert.equal(docQueries, 0, '20 次普通阅读点击与主输入框打字零全文档 querySelector 扫描');
+
+  // delete-confirm 忽略普通浮层节点，仅对真实删除确认 dialog.popup 标红确认按钮
+  const toast = doc.createElement('div'); toast.className = 'toast';
+  const dialog = doc.createElement('dialog'); dialog.className = 'popup';
+  const content = doc.createElement('div'); content.className = 'popup-content';
+  const h3 = doc.createElement('h3'); h3.textContent = '删除角色？';
+  const ok = doc.createElement('div'); ok.className = 'popup-button-ok';
+  const cancel = doc.createElement('div'); cancel.className = 'popup-button-cancel';
+  content.append(h3); dialog.append(content, ok, cancel);
+  observerCb([{ addedNodes: [toast, dialog] }]);
+  assert.equal(ok.hasAttribute('data-cwn-destructive'), true);
+  life.abort();
+});
+
+test('welcome: chat message mutations while in active chat do not spam onPaint hooks, while clearing chat still notifies', () => {
+  const { doc, win } = createFakeDom();
+  win.navigator = { language: 'zh-CN' };
+  win.sessionStorage = createStorage();
+  let chatWatch = null;
+  win.MutationObserver = class {
+    constructor(cb) { chatWatch = cb; }
+    observe() {}
+    disconnect() {}
+  };
+  const sheld = doc.createElement('div'); sheld.id = 'sheld';
+  const chat = doc.createElement('div'); chat.id = 'chat';
+  const firstMes = doc.createElement('div'); firstMes.className = 'mes';
+  chat.append(firstMes); sheld.append(chat); doc.body.append(sheld);
+
+  let showWelcome = false, paintCalls = 0;
+  const welcome = mountWelcome({
+    doc, win, chat,
+    port: { welcomeState: () => ({ show: showWelcome, person: '哥哥' }), subscribe: () => () => {} },
+    lane: { request: (_, fn) => fn() },
+  });
+  welcome.onPaint(() => { paintCalls++; });
+  assert.equal(paintCalls, 1, '注册时立即同步通知一次初始状态');
+
+  // 在非欢迎页连续插入多楼消息：不重复广播 hooks
+  for (let i = 0; i < 10; i++) {
+    const m = doc.createElement('div'); m.className = 'mes';
+    chat.append(m);
+    chatWatch();
+  }
+  assert.equal(paintCalls, 1, '聊天中连续新增消息不重复触发 welcome hooks');
+
+  // 临时聊天清空全部消息（即使 showWelcome 仍为 false）：hasMes 变化仍通知 header 更新空状态
+  chat.replaceChildren();
+  chatWatch();
+  assert.equal(paintCalls, 2, '消息区被清空为 0 条时通知一次以同步空聊天提示');
+
+  showWelcome = true;
+  chatWatch();
+  assert.equal(paintCalls, 3, '切回欢迎页正常渲染并通知');
+  welcome.dispose();
 });
 
 test('outside-close: a press outside cancels a popup, but never one that was typed in, is loading or has a list open', () => {
@@ -613,4 +708,131 @@ test('mobile sideSwipe: swiping left on open rail closes the sidebar symmetrical
   assert.deepEqual(calls, [false], 'left swipe on open rail closes sidebar');
   account.dispose();
   life.abort();
+});
+
+test('mountRegions: skips Clawd/Pile entirely when clawd=off, defers clawd-pile.js via requestIdleCallback on boot, coalesces sprite sync, and cancels cleanly on dispose', async () => {
+  const hook = registerHooks({
+    resolve(specifier, context, nextResolve) {
+      if (specifier.startsWith('/scripts/')) {
+        return { shortCircuit: true, url: 'data:text/javascript,export const extension_settings={};' };
+      }
+      return nextResolve(specifier, context);
+    },
+  });
+  try {
+  const { mountRegions } = await import('../../src/shell/regions.js');
+  function setupHost(initialStorage = {}) {
+    const { doc, win, storage } = createFakeDom({ mode: 'mobile', storage: createStorage(initialStorage) });
+    let nextIdle = 1;
+    const idles = new Map();
+    const NodeCtor = doc.body.constructor;
+    win.Node = NodeCtor;
+    win.Element = NodeCtor;
+    win.HTMLElement = NodeCtor;
+    win.HTMLIFrameElement = NodeCtor;
+    win.getSelection = () => ({ isCollapsed: true, rangeCount: 0 });
+    doc.getSelection = win.getSelection;
+    doc.elementsFromPoint = () => [];
+    let nextTimer = 1;
+    const timers = new Map();
+    win.setTimeout = fn => { const id = nextTimer++; timers.set(id, fn); return id; };
+    win.clearTimeout = id => { timers.delete(id); };
+    win.requestAnimationFrame = fn => win.setTimeout(fn);
+    win.cancelAnimationFrame = id => win.clearTimeout(id);
+    win.navigator = { userAgent: 'Mozilla/5.0 (Linux; Android 14; Mobile)', language: 'zh-CN' };
+    win.sessionStorage = createStorage();
+    win.toastr = { info() {}, warning() {}, error() {}, success() {} };
+    win.jQuery = () => ({ on() {}, off() {} });
+    win.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+    win.visualViewport = { offsetLeft: 0, offsetTop: 0, width: 390, height: 800, addEventListener() {}, removeEventListener() {} };
+    win.getComputedStyle = () => ({ getPropertyValue: () => '0' });
+    win.addEventListener = () => {};
+    win.removeEventListener = () => {};
+    win.requestIdleCallback = fn => { const id = nextIdle++; idles.set(id, fn); return id; };
+    win.cancelIdleCallback = id => { idles.delete(id); };
+
+    const holder = doc.createElement('div'); holder.id = 'top-settings-holder';
+    const sheld = doc.createElement('div'); sheld.id = 'sheld';
+    const chat = doc.createElement('div'); chat.id = 'chat';
+    const formSheld = doc.createElement('div'); formSheld.id = 'form_sheld';
+    const form = doc.createElement('form'); form.id = 'send_form';
+    const leftSend = doc.createElement('div'); leftSend.id = 'leftSendForm';
+    const rightSend = doc.createElement('div'); rightSend.id = 'rightSendForm';
+    const textarea = doc.createElement('textarea'); textarea.id = 'send_textarea';
+    textarea.setAttribute('connected_text', '输入消息');
+    const sprite = doc.createElement('div'); sprite.id = 'expression-holder';
+    const spriteImg = doc.createElement('img'); spriteImg.setAttribute('src', 'a.png');
+    sprite.append(spriteImg);
+    form.append(leftSend, textarea, rightSend);
+    formSheld.append(form);
+    sheld.append(chat, formSheld);
+    doc.body.append(holder, sheld, sprite);
+
+    const native = createNativePort(doc, () => ({
+      characterId: 0,
+      characters: [{ name: 'Alice', avatar: 'Alice.png' }],
+      groups: [],
+      chatId: 'Alice - chat',
+      chat: [],
+      eventSource: { on() {}, removeListener() {} },
+      eventTypes: new Proxy({}, { get: (_, k) => String(k) }),
+      getThumbnailUrl: () => '',
+      getRequestHeaders: () => ({}),
+      powerUserSettings: { personas: {} },
+      accountStorage: { getItem: () => null, setItem() {} },
+    }));
+    const laneTasks = new Map();
+    const lane = {
+      request(key, fn) { laneTasks.set(key, fn); },
+      flush() { const list = [...laneTasks.values()]; laneTasks.clear(); for (const fn of list) fn(); },
+      dispose() { laneTasks.clear(); },
+    };
+    const prefs = createPrefs(win);
+    return { doc, win, storage, prefs, port: native, lane, laneTasks, idles, form, sprite, spriteImg };
+  }
+
+  // 1. clawd=off 时：首屏零 .cwn-clawd 节点、零 clawd-art.css、零万圣节样式表、零空闲加载排队；动态开启后即时补挂
+  {
+    const env = setupHost({ 'cw3:clawd': 'off', 'cw3:halloween': 'on' });
+    const app = mountRegions({ doc: env.doc, window: env.win, port: env.port, lane: env.lane, prefs: env.prefs });
+    assert.equal(env.form.querySelector('.cwn-clawd'), null, 'clawd=off 时首屏不创建 .cwn-clawd DOM');
+    assert.equal(env.doc.head.querySelectorAll('link').length, 0, 'clawd=off 时不挂载 clawd-art.css 或万圣节 CSS');
+    assert.equal(env.idles.size, 0, 'clawd=off 时不排空闲任务');
+    assert.equal(env.doc.documentElement.hasAttribute('data-cwn-sprite'), true, '初始可见立绘同步标记 data-cwn-sprite');
+
+    // 动态打开 clawd：立即挂载 .cwn-clawd + 万圣节样式，并通过 requestIdleCallback 排队加载 clawd-pile.js
+    env.prefs.set('clawd', true);
+    assert.ok(env.form.querySelector('.cwn-clawd'), '开启 clawd 后即时补挂 .cwn-clawd');
+    assert.ok(env.idles.size >= 1, '开启后通过 requestIdleCallback 排入美术与堆叠加载');
+    app.dispose();
+    assert.equal(env.idles.size, 0, 'dispose 干净取消所有未执行的 requestIdleCallback');
+  }
+
+  // 2. 默认 clawd=on & pile=on 时：首屏不阻塞挂载 .cwn-pile，空闲回调触发后才动态加载挂载，且 dressPile 幂等短路
+  {
+    const env = setupHost();
+    const app = mountRegions({ doc: env.doc, window: env.win, port: env.port, lane: env.lane, prefs: env.prefs });
+    assert.ok(env.form.querySelector('.cwn-clawd'), '默认开启时 .cwn-clawd 骨架就位');
+    assert.equal(env.form.querySelector('.cwn-pile'), null, '首屏同步阶段不立即阻塞挂载 .cwn-pile');
+    const idleCountBeforeDress = env.idles.size;
+    const loader = async () => () => [];
+    app.dressPile(loader);
+    app.dressPile(loader);
+    assert.equal(env.idles.size, idleCountBeforeDress, '并发 dressPile 与重复同值调用不重复堆叠空闲任务');
+
+    for (const [id, fn] of [...env.idles.entries()]) {
+      env.idles.delete(id);
+      fn();
+    }
+    for (let i = 0; i < 6 && !env.form.querySelector('.cwn-pile'); i++) {
+      await new Promise(resolve => setTimeout(resolve, 5));
+    }
+    assert.ok(env.form.querySelector('.cwn-pile'), '空闲回调执行后成功异步挂载 .cwn-pile');
+    app.dispose();
+    assert.equal(env.form.querySelector('.cwn-pile'), null, 'dispose 移除 .cwn-pile');
+    assert.equal(env.form.querySelector('.cwn-clawd'), null, 'dispose 移除 .cwn-clawd');
+  }
+  } finally {
+    hook.deregister?.();
+  }
 });

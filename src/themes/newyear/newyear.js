@@ -109,9 +109,9 @@ export function mountNewYear({doc,lane,prefs,welcome,dressPile,teachClawd}){
   }
   if(!ready)return;
   active??=mount();
-  root.dataset.cwNewyear='on';
+  if(root.dataset.cwNewyear!=='on')root.dataset.cwNewyear='on';
   const clawd=prefs.get('newyearClawd');
-  root.dataset.cwNewyearClawd=clawd;
+  if(root.dataset.cwNewyearClawd!==clawd)root.dataset.cwNewyearClawd=clawd;
   dressPile(dressed()?newYearDress:null);
   teachClawd(dressed()&&prefs.get('newyearFireworks')?trick:null);
   active.lanterns.hidden=active.mark.hidden=!prefs.get('newyearLanterns');

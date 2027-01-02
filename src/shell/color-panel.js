@@ -129,8 +129,8 @@ export function mountColorPanel({doc,signal}){
  }
  // 鼠标、触摸、键盘和点标签文字，最后都会变成输入框的 click。角色卡正文里的取色框归角色卡管。
  doc.addEventListener('click',e=>{
-  const node=e.target,tavern=node?.tagName===TAVERN_PICKER;
-  if(!tavern&&(node?.tagName!=='INPUT'||node.type!=='color'||node.matches(':disabled'))||node.closest('.mes_text'))return;
+  const node=e.target,tag=node?.tagName,tavern=tag===TAVERN_PICKER;
+  if(!tavern&&(tag!=='INPUT'||node.type!=='color'||node.disabled||node.matches?.(':disabled'))||node.closest('.mes_text'))return;
   e.preventDefault();
   if(tavern)e.stopPropagation(); // 不让组件打开它自己的面板
   if(panel&&input===node)close(true);else open(node);

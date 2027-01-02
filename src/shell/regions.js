@@ -34,9 +34,13 @@ const ICON = {
 };
 
 export function mountRegions({ doc, window: win, port, lane, prefs }) {
-  const { chat, holder } = port.nodes();
+  const { chat, holder, form: composerForm, textarea: composerArea } = port.nodes();
   const root = doc.documentElement;
   const chatShell = chat.closest('#sheld');
+  const setFlag = (el, attr, on) => {
+    const want = Boolean(on);
+    if (el.hasAttribute(attr) !== want) el.toggleAttribute(attr, want);
+  };
   const lifetime = new AbortController(), off = [];
   const signal = lifetime.signal;
   const listen = (node, type, callback, cfg = {}) => node.addEventListener(type, callback, { ...cfg, signal });
@@ -167,13 +171,20 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   empty.setAttribute('role', 'status');
   chat.after(empty);
 
+  function hasNonSystemMessage() {
+    for (let n = chat.firstElementChild; n; n = n.nextElementSibling) {
+      if (n.classList.contains('mes') && n.getAttribute('is_system') === 'false') return true;
+    }
+    return false;
+  }
+
   function paintHeader() {
     const welcome = port.welcomeState().show;
-    header.toggleAttribute('data-cwn-welcome-head', welcome);
+    setFlag(header, 'data-cwn-welcome-head', welcome);
     const model = port.info();
-    const emptyChat = !welcome && !!model.file && !chat.querySelector(':scope>.mes[is_system="false"]');
-    chat.parentElement.toggleAttribute('data-cwn-empty-chat', emptyChat);
-    empty.hidden = !emptyChat;
+    const emptyChat = !welcome && !!model.file && !hasNonSystemMessage();
+    setFlag(chat.parentElement, 'data-cwn-empty-chat', emptyChat);
+    if (empty.hidden === emptyChat) empty.hidden = !emptyChat;
     const actor = model.name || 'Claude';
     const full = port.shortTitle(model.file, model.name, model.group) || 'Claude';
     const prefix = model.name ? model.name + ' · ' : '';
@@ -181,27 +192,29 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
     const sub = !root.hasAttribute('data-c90') ? full : full === actor ? '' : full.startsWith(prefix) ? full.slice(prefix.length) : full;
     if (titleActor.textContent !== actor) titleActor.textContent = actor;
     if (titleName.textContent !== sub) titleName.textContent = sub;
-    temp.hidden = !port.canTemporary();
+    const hideTemp = !port.canTemporary();
+    if (temp.hidden !== hideTemp) temp.hidden = hideTemp;
     const inTemp = port.inTemporary();
-    temp.setAttribute('aria-label', inTemp ? '退出临时聊天' : '临时聊天');
-    temp.toggleAttribute('data-cwn-on', inTemp);
-    chat.toggleAttribute('data-cwn-group', !!model.group);
-    paintPlaceholder();
+    const tempLabel = inTemp ? '退出临时聊天' : '临时聊天';
+    if (temp.getAttribute('aria-label') !== tempLabel) temp.setAttribute('aria-label', tempLabel);
+    setFlag(temp, 'data-cwn-on', inTemp);
+    setFlag(chat, 'data-cwn-group', !!model.group);
+    paintPlaceholder(model, welcome);
     rail.syncPersonaLabel(model.persona);
   }
 
-  function paintPlaceholder() {
-    const { form, textarea } = port.nodes(), { name } = port.info();
-    const text = form.classList.contains('no-connection')
-      ? textarea.getAttribute('no_connection_text')
+  function paintPlaceholder(model = port.info(), welcome = null) {
+    const { name } = model;
+    const text = composerForm.classList.contains('no-connection')
+      ? composerArea.getAttribute('no_connection_text')
       : name
         ? (root.hasAttribute('data-c90') ? '对' + name + '说些什么…' : '回复 ' + name)
-        : port.welcomeState().show ? '回复 Assistant' : textarea.getAttribute('connected_text');
-    if (textarea.placeholder !== text) textarea.placeholder = text;
+        : (welcome ?? port.welcomeState().show) ? '回复 Assistant' : composerArea.getAttribute('connected_text');
+    if (composerArea.placeholder !== text) composerArea.placeholder = text;
   }
   // API 状态一变，酒馆就会改回自己的提示文字，而且不发事件。
-  const placeholderWatch = new win.MutationObserver(paintPlaceholder);
-  placeholderWatch.observe(port.nodes().textarea, { attributes: true, attributeFilter: ['placeholder'] });
+  const placeholderWatch = new win.MutationObserver(() => paintPlaceholder());
+  placeholderWatch.observe(composerArea, { attributes: true, attributeFilter: ['placeholder'] });
   off.push(() => placeholderWatch.disconnect());
 
   off.push(prefs.subscribe(['genTimer', 'halloween', 'layout', 'story'], (key, value) => {
@@ -233,15 +246,22 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
 
   // 用轻量 DOM 属性同步立绘和 QR 助手可见状态，替代 body:has()，避免拉伸窗口时触发整页样式重算。
   {
-    const hiddenStyle = el => /display\s*:\s*none/i.test(el?.getAttribute('style') || '');
-    let spriteEl = null, qrEl = null;
-    const syncSprite = () => {
-      const shown = Boolean(spriteEl && !hiddenStyle(spriteEl) &&
-        [...spriteEl.querySelectorAll('img[src]')].some(img => img.getAttribute('src') && !hiddenStyle(img)));
-      root.toggleAttribute('data-cwn-sprite', shown);
+    const RE_DISPLAY_NONE = /display\s*:\s*none/i;
+    const hiddenStyle = el => {
+      const s = el?.getAttribute('style');
+      return Boolean(s && RE_DISPLAY_NONE.test(s));
     };
-    const syncQr = () => root.toggleAttribute('data-cwn-qr-assistant', Boolean(qrEl?.classList.contains('visible')));
-    const spriteObs = new win.MutationObserver(syncSprite);
+    let spriteEl = null, qrEl = null;
+    const hasVisibleSprite = el => {
+      if (!el || el.hidden || hiddenStyle(el)) return false;
+      for (const img of el.querySelectorAll('img[src]')) {
+        if (img.getAttribute('src') && !hiddenStyle(img)) return true;
+      }
+      return false;
+    };
+    const syncSprite = () => setFlag(root, 'data-cwn-sprite', hasVisibleSprite(spriteEl));
+    const syncQr = () => setFlag(root, 'data-cwn-qr-assistant', Boolean(qrEl?.classList.contains('visible')));
+    const spriteObs = new win.MutationObserver(() => lane.request('sprite', syncSprite));
     const qrObs = new win.MutationObserver(syncQr);
     const bindHost = () => {
       const nextSprite = doc.getElementById('expression-holder');
@@ -257,11 +277,17 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
         syncQr();
       }
     };
+    const hasHostNode = list => {
+      for (let i = 0; i < list.length; i++) {
+        const id = list[i].id;
+        if (id === 'expression-holder' || id === 'qr-assistant') return true;
+      }
+      return false;
+    };
     const bodyWatch = new win.MutationObserver(records => {
-      for (const r of records) {
-        for (const n of [...r.addedNodes, ...r.removedNodes]) {
-          if (n.id === 'expression-holder' || n.id === 'qr-assistant') { bindHost(); return; }
-        }
+      for (let i = 0; i < records.length; i++) {
+        const r = records[i];
+        if (hasHostNode(r.addedNodes) || hasHostNode(r.removedNodes)) { bindHost(); return; }
       }
     });
     bodyWatch.observe(doc.body, { childList: true });
@@ -272,14 +298,21 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
     });
   }
 
-  const markEditing = el => header.toggleAttribute('data-cwn-editing',
-    !!(el?.isContentEditable || el?.matches('textarea,input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit])')));
+  const NON_EDIT_INPUTS = new Set(['checkbox', 'radio', 'range', 'button', 'submit']);
+  const isEditingTarget = el => {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.isContentEditable) return true;
+    const tag = el.tagName;
+    if (tag === 'TEXTAREA') return true;
+    return tag === 'INPUT' && !NON_EDIT_INPUTS.has((el.type || '').toLowerCase());
+  };
+  const markEditing = el => setFlag(header, 'data-cwn-editing', isEditingTarget(el));
   listen(doc, 'focusin', e => markEditing(e.composedPath()[0]));
   listen(doc, 'focusout', e => markEditing(e.relatedTarget));
   markEditing(doc.activeElement);
 
   const scroll = mountChatScroll({
-    doc, win, root, chat, anchor: port.nodes().form, port, lane, signal, prefs,
+    doc, win, root, chat, anchor: composerForm, port, lane, signal, prefs,
     onSample: ({ top, previousTop, away, moved }) => {
       people.scroll(top, previousTop);
       petScroll.sample(away, moved);
@@ -294,49 +327,114 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
   const composer = mountComposer({
     doc, win, root, chat, port, lane, prefs,
     scrollEpoch: scroll.epoch,
-    mountCompanion: ({ form, textarea, listen: composerListen, owned }) => {
-      const clawd = mountClawd({ doc, win, form, textarea, port, listen: composerListen, owned, root, chat, header, rail: rail.rail, trick: () => themeTrick });
-      let pile = null, pileGeneration = 0;
-      const updatePile = () => {
-        const ticket = ++pileGeneration;
-        if (!prefs.get('pile') || !prefs.get('clawd')) { clawd.setPile(null); pile?.dispose(); pile = null; return; }
-        if (pile) { pile.setMotion(root.dataset.cwnMotion === 'on'); pile.setAppearance(pileDress(), root.dataset.cwnTheme === 'night'); return; }
-        void import('../clawd/clawd-pile.js').then(({ mountClawdPile }) => {
-          if (ticket !== pileGeneration) return;
-          pile = mountClawdPile({
-            doc, win, form, lane, large: clawd.button,
-            motion: root.dataset.cwnMotion === 'on',
-            dress: pileDress(),
-            night: root.dataset.cwnTheme === 'night',
-            suspended: petScroll.state().hidden,
-            onSupportLost: clawd.supportLost,
-            onBonk: clawd.bonk,
-            onCushion: clawd.cushion,
-          });
-          clawd.setPile(pile.ride);
-          pile.setReading(petScroll.state().paused && !petScroll.state().hidden);
-        }).catch(() => win.toastr.warning('Clawd companions could not load.'));
+    mountCompanion: ({ form, textarea, listen: composerListen, owned, signal: composerSignal }) => {
+      let clawd = null, pile = null, pileGeneration = 0, pilePending = false, pileIdle = 0, pileIdleRic = false;
+      const cancelPileIdle = () => {
+        if (!pileIdle) return;
+        if (pileIdleRic) win.cancelIdleCallback?.(pileIdle);
+        else win.clearTimeout(pileIdle);
+        pileIdle = 0;
       };
+      const ensureClawd = () => {
+        if (clawd || composerSignal?.aborted || !prefs.get('clawd')) return clawd;
+        clawd = mountClawd({ doc, win, form, textarea, port, listen: composerListen, owned, root, chat, header, rail: rail.rail, trick: () => themeTrick });
+        const { paused, hidden } = petScroll.state();
+        clawd.setScrollState(paused, hidden);
+        return clawd;
+      };
+      if (prefs.get('clawd')) ensureClawd();
+
+      const updatePile = () => {
+        if (!prefs.get('pile') || !prefs.get('clawd')) {
+          ++pileGeneration;
+          cancelPileIdle();
+          pilePending = false;
+          clawd?.setPile(null);
+          pile?.dispose();
+          pile = null;
+          return;
+        }
+        const hostClawd = ensureClawd();
+        if (!hostClawd) return;
+        if (pile) {
+          pile.setMotion(root.dataset.cwnMotion === 'on');
+          pile.setAppearance(pileDress(), root.dataset.cwnTheme === 'night');
+          return;
+        }
+        if (pilePending) return;
+        pilePending = true;
+        const ticket = ++pileGeneration;
+        const launch = () => {
+          pileIdle = 0;
+          if (ticket !== pileGeneration || composerSignal?.aborted) { pilePending = false; return; }
+          void import('../clawd/clawd-pile.js').then(({ mountClawdPile }) => {
+            if (ticket !== pileGeneration || composerSignal?.aborted) return;
+            pilePending = false;
+            const activeClawd = ensureClawd();
+            if (!activeClawd) return;
+            const { paused, hidden } = petScroll.state();
+            pile = mountClawdPile({
+              doc, win, form, lane, large: activeClawd.button,
+              motion: root.dataset.cwnMotion === 'on',
+              dress: pileDress(),
+              night: root.dataset.cwnTheme === 'night',
+              suspended: hidden,
+              onSupportLost: activeClawd.supportLost,
+              onBonk: activeClawd.bonk,
+              onCushion: activeClawd.cushion,
+            });
+            activeClawd.setPile(pile.ride);
+            pile.setReading(paused && !hidden);
+          }).catch(() => {
+            if (ticket === pileGeneration) pilePending = false;
+            win.toastr.warning('Clawd companions could not load.');
+          });
+        };
+        if (typeof win.requestIdleCallback === 'function') {
+          pileIdleRic = true;
+          pileIdle = win.requestIdleCallback(launch, { timeout: 1200 });
+        } else {
+          pileIdleRic = false;
+          pileIdle = win.setTimeout(launch, 48);
+        }
+      };
+
       clawdReset = {
-        isMoved: () => clawd.isMoved() || Boolean(pile?.isCustomized?.()),
+        isMoved: () => Boolean(clawd?.isMoved()) || Boolean(pile?.isCustomized?.()),
         resetPosition: () => {
-          clawd.resetPosition();
+          clawd?.resetPosition();
           pile?.resetPosition?.();
           return true;
         },
       };
-      renderClawdScroll = (paused, hidden) => { clawd.setScrollState(paused, hidden); pile?.setSuspended(hidden); pile?.setReading(paused && !hidden); };
+      renderClawdScroll = (paused, hidden) => {
+        clawd?.setScrollState(paused, hidden);
+        pile?.setSuspended(hidden);
+        pile?.setReading(paused && !hidden);
+      };
       const { paused, hidden } = petScroll.state();
       renderClawdScroll(paused, hidden);
-      appearance.setClawdHooks({ setCostume: clawd.setCostume, setMotion: clawd.setMotion, updatePile });
+      appearance.setClawdHooks({
+        setCostume: on => {
+          if (on && prefs.get('clawd')) ensureClawd()?.setCostume(true);
+          else clawd?.setCostume(on);
+        },
+        setMotion: () => {
+          if (prefs.get('clawd')) ensureClawd()?.setMotion();
+          else clawd?.setMotion();
+        },
+        updatePile,
+      });
       updatePile();
       return () => {
         clawdReset = null;
         appearance.setClawdHooks();
         renderClawdScroll = null;
         ++pileGeneration;
+        cancelPileIdle();
+        pilePending = false;
         pile?.dispose();
-        clawd.dispose();
+        clawd?.dispose();
       };
     },
   });
@@ -354,7 +452,7 @@ export function mountRegions({ doc, window: win, port, lane, prefs }) {
 
   return {
     welcome,
-    dressPile(load) { themeDress = load; appearance.refreshClawd(); },
+    dressPile(load) { if (themeDress === load) return; themeDress = load; appearance.refreshClawd(); },
     /** 主题给 Clawd 加一个待机动作 { clip, ms, weight, minutes, run(button) }，传 null 收回。 */
     teachClawd(trick) { themeTrick = trick; },
     dispose() {

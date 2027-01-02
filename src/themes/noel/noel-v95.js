@@ -42,7 +42,11 @@ export function mountNoel({doc,port,lane,prefs,welcome,dressPile}){
  }
  function syncFolio(){
   if(!active||!chat){setFolio(null);return;}
-  setFolio(chat.querySelector(':scope > .mes[is_user="false"][is_system="false"]'));
+  let first=null;
+  for(let n=chat.firstElementChild;n;n=n.nextElementSibling){
+   if(n.classList.contains('mes')&&n.getAttribute('is_user')==='false'&&n.getAttribute('is_system')==='false'){first=n;break;}
+  }
+  setFolio(first);
  }
  function paintWelcome(){
   if(!active||!welcomeState.hero)return;

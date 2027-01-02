@@ -68,7 +68,7 @@ export function mountRail({
   const search = mountRailSearch({ doc, win, port, rail, brand, lane, onChoose: onChooseHistory });
   const railHotkey = e => {
     if (!e.defaultPrevented && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey
-      && e.key.toLowerCase() === 'k'
+      && (e.key === 'k' || e.key === 'K')
       && ![...doc.querySelectorAll('.openDrawer,.cwn-compact,.c87-account,[role=dialog]')].some(n => !n.inert && n.checkVisibility())
       && (!e.target.closest('input,textarea,[contenteditable=true]') || e.target.id === 'send_textarea')) {
       e.preventDefault();
@@ -216,7 +216,7 @@ export function mountRail({
     closeSearch: () => search.close(),
     editOrder: order.edit,
     refreshPersona() { personaDirty = true; void showPersona(); },
-    syncPersonaLabel(name) { personaLabel.textContent = name; },
+    syncPersonaLabel(name) { if (personaLabel.textContent !== name) personaLabel.textContent = name; },
     dispose() {
       extraObs.disconnect();
       search.close();
